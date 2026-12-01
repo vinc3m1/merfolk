@@ -222,7 +222,7 @@ flowchart-layout/link-lengths	39	74	74	14/31/31	0/4/4	0/4/4
 flowchart-layout/long-edges	47	120	120	17/51/51	0/6/6	0/6/6
 flowchart-layout/multiline-labels	40	42	42	8/21/21	0/3/3	0/58/58
 flowchart-layout/node-lists	35	84	225	8/56/142	0/5/5	0/5/5
-flowchart-layout/optional-work-share	3225	13320	38759	962/682/841	0/120/120	0/580/580
+flowchart-layout/optional-work-share	3225	13320	38759	962/683/842	0/120/120	0/580/580
 flowchart-layout/parallel-edges	35	47	47	11/33/33	0/3/3	0/8/8
 flowchart-layout/self-loop-label-past-the-left	29	28	28	8/20/20	0/3/3	0/29/29
 flowchart-layout/self-loop-label-past-the-top	34	18	43	7/8/18	0/2/3	0/86/171
@@ -303,7 +303,7 @@ flowchart-phone-fit/subgraph-links-beside-links-through-it	97	240	1125	31/80/325
 flowchart-phone-fit/wrap-edge-label	31	31	80	5/19/47	0/3/4	0/54/100
 flowchart-phone-fit/wrap-node-labels	56	64	191	11/30/89	0/4/5	0/103/128
 flowchart-phone-fit/wrap-styled-labels	56	64	191	11/30/89	0/4/5	0/100/125
-flowchart-shapes/all-names	1674	1077	2937	296/163/190	0/147/147	0/478/478
+flowchart-shapes/all-names	1674	1077	2937	296/165/192	0/147/147	0/478/478
 flowchart-shapes/asset-size-huge	82	33	89	13/19/41	0/2/2	0/4/4
 flowchart-shapes/asset-size-infinite	160	20	20	10/17/17	0/2/2	0/3/3
 flowchart-shapes/asset-size-negative	94	50	50	14/30/30	0/4/4	0/10/10
@@ -545,9 +545,9 @@ flowchart-subgraph/end-and-semicolons	58	45	45	17/27/27	0/6/6	0/13/13
 flowchart-subgraph/header-errors	82	9	9	20/9/9	0/2/2	0/3/3
 flowchart-subgraph/inner-wins	60	35	86	19/33/79	0/5/5	0/5/5
 flowchart-subgraph/keyword-and-symbol-ids	97	62	154	28/31/58	0/10/10	0/28/28
-flowchart-subgraph/limit-count	9258	8328	14656	2004/2016/2029	0/1000/1000	0/3893/3893
+flowchart-subgraph/limit-count	9258	8328	14656	2004/2031/2044	0/1000/1000	0/3893/3893
 flowchart-subgraph/limit-depth	449	9	9	71/9/9	0/2/2	0/6/6
-flowchart-subgraph/limit-depth-by-id	1148	324	714	326/135/142	0/65/65	0/184/184
+flowchart-subgraph/limit-depth-by-id	1148	324	714	326/136/143	0/65/65	0/184/184
 flowchart-subgraph/made-up-id-merges-with-a-written-one	43	19	19	13/20/20	0/3/3	0/5/5
 flowchart-subgraph/member-order	59	61	154	19/28/56	0/7/7	0/7/7
 flowchart-subgraph/nested	102	112	202	24/71/126	0/7/7	0/50/50
@@ -573,8 +573,8 @@ fuzz-regressions/classdef-many-declarations	1469	443	949	44/56/83	0/40/40	0/110/
 fuzz-regressions/comment-after-line-separator	11	5	5	4/7/7	0/1/1	0/3/3
 fuzz-regressions/comment-in-label-and-after-blank-line	28	38	38	5/21/21	0/4/4	0/38/38
 fuzz-regressions/edge-label-over-lines-to-a-far-link	33	34	34	10/21/21	0/4/4	0/15/15
-fuzz-regressions/gantt-excluded-days-over-millennia	43	40121	40373	14/162/164	0/13/46	0/116/444
-fuzz-regressions/gantt-task-outside-its-section	42	302	64	14/7/7	0/17/8	0/155/63
+fuzz-regressions/gantt-excluded-days-over-millennia	43	40121	40373	14/163/164	0/13/46	0/116/444
+fuzz-regressions/gantt-task-outside-its-section	42	302	64	14/7/8	0/17/8	0/155/63
 fuzz-regressions/hourglass-centre-off-the-grid	106	45	45	14/22/22	0/6/6	0/37/37
 fuzz-regressions/journey-many-actors	245	1203	1203	7/2003/2003	0/802/802	0/2985/2985
 fuzz-regressions/label-past-the-length-limit	277	271	271	4/19/19	0/2/2	0/2001/2001
@@ -589,97 +589,97 @@ fuzz-regressions/requirement-classdef-on-many-elements	1476	889	1013	81/31/46	0/
 fuzz-regressions/sequence-activations-ended-in-the-middle	134	138	138	56/25/25	0/7/7	0/16/16
 fuzz-regressions/sequence-nested-activations	139	184	184	63/66/74	0/3/11	0/3/11
 fuzz-regressions/state-composite-inside-itself	22	31	31	8/21/21	0/2/2	0/2/2
-fuzz-regressions/state-composites-chained-past-the-nesting-cap	1150	1878	1878	268/912/912	0/133/133	0/379/379
+fuzz-regressions/state-composites-chained-past-the-nesting-cap	1150	1878	1878	268/914/914	0/133/133	0/379/379
 fuzz-regressions/state-composites-redeclared-in-a-ring	35	27	27	12/19/19	0/3/3	0/3/3
 fuzz-regressions/state-label-that-measures-nothing	28	25	25	9/18/18	0/1/1	0/0/0
-fuzz-regressions/state-note-past-the-nesting-cap	516	514	514	135/86/86	0/66/66	0/184/184
+fuzz-regressions/state-note-past-the-nesting-cap	516	514	514	135/87/87	0/66/66	0/184/184
 fuzz-regressions/state-regions-nested-past-the-depth-limit	431	1064	1064	98/391/391	0/64/64	0/172/172
 fuzz-regressions/unclosed-edge-label-before-quote	37	14	14	12/18/18	0/2/2	0/7/7
 fuzz-regressions/xychart-title-a-billion-points-tall	16	18	18	9/2/2	0/13/13	0/34/34
-gantt-dates/after-until	71	209	360	20/6/10	0/19/57	0/124/308
-gantt-dates/chain-eleven	137	635	602	36/7/8	0/28/22	0/170/95
-gantt-dates/duration-number-forms	46	61	73	14/6/10	0/6/18	0/18/26
-gantt-dates/durations	88	221	599	24/6/11	0/24/97	0/158/636
-gantt-dates/excludes	60	174	92	18/6/10	0/18/15	0/146/32
-gantt-dates/excludes-everything	33	20134	20244	10/84/88	0/16/33	0/142/284
-gantt-dates/excludes-many-long-tasks	1592	310813	311016	310/1217/1219	0/157/174	0/2207/2227
-gantt-dates/format-12-hour	32	129	110	10/6/10	0/11/13	0/84/48
-gantt-dates/format-advanced-tokens	33	244	85	10/6/10	0/11/10	0/92/54
-gantt-dates/format-fraction-of-second	24	219	207	8/6/10	0/10/9	0/82/44
-gantt-dates/format-localized	28	341	71	10/7/10	0/18/13	0/154/48
-gantt-dates/format-month-names	29	212	60	10/6/10	0/16/13	0/134/48
-gantt-dates/format-offset	33	130	99	10/6/10	0/14/13	0/114/48
-gantt-dates/format-short-tokens	35	320	78	12/7/10	0/16/12	0/134/38
-gantt-dates/format-time	42	116	83	14/6/10	0/20/16	0/86/27
-gantt-dates/format-timestamps	35	132	57	12/6/10	0/15/16	0/116/42
-gantt-dates/format-weekday-name	31	235	77	10/6/10	0/11/10	0/92/54
-gantt-dates/formats	35	162	150	12/6/7	0/13/9	0/99/57
-gantt-dates/inclusive-end-dates	37	222	70	12/6/10	0/16/13	0/134/48
-gantt-dates/javascript-fallback	55	172	279	16/6/10	0/19/46	0/140/270
-gantt-dates/javascript-fallback-forms	175	393	673	40/7/12	0/29/110	0/144/478
-gantt-dates/javascript-fallback-invalid	29	311	295	10/6/10	0/12/14	0/94/58
-gantt-dates/lowercase-format	30	273	72	10/6/10	0/14/12	0/114/38
-gantt-dates/no-date-format	22	158	151	8/6/10	0/12/14	0/94/58
-gantt-dates/week-token	28	311	304	10/6/10	0/12/14	0/94/58
-gantt-parse/acc-description-keyword	21	114	95	8/6/10	0/11/10	0/92/54
-gantt-parse/acc-title-next-line	22	114	95	8/6/10	0/11/10	0/92/54
-gantt-parse/accessibility	46	116	97	14/6/10	0/12/11	0/100/62
-gantt-parse/click	93	236	75	26/6/7	0/14/10	0/101/57
-gantt-parse/click-across-lines	25	114	95	9/6/10	0/11/10	0/92/54
-gantt-parse/click-entities	90	236	87	26/6/10	0/14/22	0/98/66
-gantt-parse/colon-alone	11	2	2	6/5/5	0/0/0	0/0/0
-gantt-parse/comments	48	230	73	14/6/7	0/18/9	0/142/48
-gantt-parse/config-numbers-out-of-range	38	203	45	11/6/7	0/15/6	0/136/45
-gantt-parse/crlf	27	116	94	10/6/7	0/11/7	0/93/52
-gantt-parse/date-at-line-start	24	2	2	8/5/5	0/0/0	0/0/0
-gantt-parse/duplicate-ids	37	134	43	12/6/8	0/17/6	0/142/26
-gantt-parse/first-task-no-start	28	220	58	10/6/7	0/12/8	0/101/59
-gantt-parse/frontmatter-config	52	206	60	12/6/10	0/12/14	0/58/38
-gantt-parse/hash-and-semicolon	40	236	75	12/6/7	0/14/10	0/105/61
-gantt-parse/header-word	14	114	95	6/6/10	0/11/10	0/92/54
-gantt-parse/invalid-date	29	309	297	10/6/7	0/12/8	0/99/57
-gantt-parse/keyword-lines	47	168	57	14/6/7	0/14/8	0/148/86
-gantt-parse/lenient-recovers	50	217	69	16/6/10	0/17/17	0/136/52
-gantt-parse/limit-tasks	30	222	73	10/6/10	0/17/17	0/136/52
-gantt-parse/more-than-three-fields	30	229	208	10/6/7	0/12/8	0/97/55
-gantt-parse/only-tags	37	156	143	12/6/7	0/12/8	0/102/60
-gantt-parse/proto-ids	49	126	268	14/6/10	0/16/45	0/118/296
-gantt-parse/settings	102	52	52	30/6/7	0/5/5	0/19/17
-gantt-parse/tags-and-ids	67	253	95	18/6/7	0/20/11	0/163/67
-gantt-parse/task-without-data	20	114	95	8/6/10	0/11/10	0/92/54
-gantt-parse/top-axis-statement	26	203	48	10/6/10	0/15/9	0/132/44
-gantt-parse/unterminated-call	22	114	95	7/6/10	0/11/10	0/92/54
-gantt-parse/unterminated-description	15	2	2	5/5/5	0/0/0	0/0/0
-gantt-parse/unterminated-href	21	114	95	7/6/10	0/11/10	0/92/54
-gantt-phone-fit/long-word	81	180	192	16/6/11	0/20/30	0/401/1053
-gantt-phone-fit/milestone-last-day	61	117	56	18/6/8	0/14/10	0/113/61
-gantt-phone-fit/release-plan	185	431	351	36/6/8	0/25/23	0/534/472
-gantt-phone-fit/today-line	69	213	117	20/6/7	0/18/9	0/160/66
-gantt-scene/accessibility	65	229	67	18/6/7	0/13/9	0/114/71
-gantt-scene/basic	185	431	351	36/6/8	0/25/23	0/534/472
-gantt-scene/compact	59	286	77	19/6/7	0/17/9	0/124/40
-gantt-scene/config-every-setting	107	46	46	22/6/7	0/8/8	0/40/37
-gantt-scene/empty	13	2	2	6/5/5	0/0/0	0/0/0
-gantt-scene/excludes-just-over-six-years	47	86	304	12/6/10	0/9/33	0/64/248
-gantt-scene/excludes-just-under-six-years	47	2278	2496	12/14/19	0/9/33	0/64/248
-gantt-scene/hours	42	254	36	14/6/7	0/13/6	0/71/34
-gantt-scene/milestones-and-verts	74	295	70	21/6/7	0/18/8	0/106/42
-gantt-scene/multiline-sections	42	228	67	14/6/7	0/14/9	0/107/66
-gantt-scene/theme-variables	43	203	45	14/6/7	0/15/6	0/133/42
-gantt-scene/tick-interval	45	31	34	15/6/10	0/5/8	0/20/22
-gantt-scene/tick-interval-far-weeks	32	15	15	12/6/6	0/2/2	0/3/2
-gantt-scene/tick-steps-milliseconds	41	67	45	14/6/7	0/11/7	0/63/37
-gantt-scene/tick-steps-weeks	54	39	39	18/6/7	0/6/6	0/30/28
-gantt-scene/tick-steps-years	40	78	159	14/6/7	0/16/35	0/65/139
-gantt-scene/title-only-white-space	34	203	45	12/6/7	0/15/6	0/142/51
-gantt-scene/title-white-space	44	264	55	14/6/7	0/15/7	0/143/61
-gantt-scene/today-from-the-clock	43	181	180	14/6/7	0/24/24	0/225/222
-gantt-scene/today-line	46	120	46	14/6/7	0/13/6	0/119/46
-gantt-scene/today-marker-combining-comma	35	99	65	12/6/7	0/13/7	0/113/52
-gantt-scene/today-marker-off	43	112	39	14/6/7	0/12/5	0/111/39
-gantt-scene/today-marker-styled	48	112	39	14/6/7	0/12/5	0/111/39
-gantt-stream/every-prefix	78	137	60	23/6/7	0/17/7	0/145/42
-gantt-stream/keywords-across-lines	48	210	59	15/6/10	0/16/13	0/134/48
+gantt-dates/after-until	71	209	360	20/7/11	0/19/57	0/124/308
+gantt-dates/chain-eleven	137	635	602	36/8/9	0/28/22	0/170/95
+gantt-dates/duration-number-forms	46	61	73	14/7/11	0/6/18	0/18/26
+gantt-dates/durations	88	221	599	24/7/12	0/24/97	0/158/636
+gantt-dates/excludes	60	174	92	18/7/11	0/18/15	0/146/32
+gantt-dates/excludes-everything	33	20134	20244	10/85/89	0/16/33	0/142/284
+gantt-dates/excludes-many-long-tasks	1592	310813	311016	310/1220/1222	0/157/174	0/2207/2227
+gantt-dates/format-12-hour	32	129	110	10/7/11	0/11/13	0/84/48
+gantt-dates/format-advanced-tokens	33	244	85	10/7/11	0/11/10	0/92/54
+gantt-dates/format-fraction-of-second	24	219	207	8/7/11	0/10/9	0/82/44
+gantt-dates/format-localized	28	341	71	10/8/11	0/18/13	0/154/48
+gantt-dates/format-month-names	29	212	60	10/7/11	0/16/13	0/134/48
+gantt-dates/format-offset	33	130	99	10/7/11	0/14/13	0/114/48
+gantt-dates/format-short-tokens	35	320	78	12/7/11	0/16/12	0/134/38
+gantt-dates/format-time	42	116	83	14/7/11	0/20/16	0/86/27
+gantt-dates/format-timestamps	35	132	57	12/7/11	0/15/16	0/116/42
+gantt-dates/format-weekday-name	31	235	77	10/7/11	0/11/10	0/92/54
+gantt-dates/formats	35	162	150	12/7/8	0/13/9	0/99/57
+gantt-dates/inclusive-end-dates	37	222	70	12/7/11	0/16/13	0/134/48
+gantt-dates/javascript-fallback	55	172	279	16/7/11	0/19/46	0/140/270
+gantt-dates/javascript-fallback-forms	175	393	673	40/8/13	0/29/110	0/144/478
+gantt-dates/javascript-fallback-invalid	29	311	295	10/7/11	0/12/14	0/94/58
+gantt-dates/lowercase-format	30	273	72	10/7/11	0/14/12	0/114/38
+gantt-dates/no-date-format	22	158	151	8/7/11	0/12/14	0/94/58
+gantt-dates/week-token	28	311	304	10/7/11	0/12/14	0/94/58
+gantt-parse/acc-description-keyword	21	114	95	8/7/11	0/11/10	0/92/54
+gantt-parse/acc-title-next-line	22	114	95	8/7/11	0/11/10	0/92/54
+gantt-parse/accessibility	46	116	97	14/7/11	0/12/11	0/100/62
+gantt-parse/click	93	236	75	26/7/8	0/14/10	0/101/57
+gantt-parse/click-across-lines	25	114	95	9/7/11	0/11/10	0/92/54
+gantt-parse/click-entities	90	236	87	26/7/11	0/14/22	0/98/66
+gantt-parse/colon-alone	11	2	2	6/6/6	0/0/0	0/0/0
+gantt-parse/comments	48	230	73	14/7/8	0/18/9	0/142/48
+gantt-parse/config-numbers-out-of-range	38	203	45	11/7/8	0/15/6	0/136/45
+gantt-parse/crlf	27	116	94	10/7/8	0/11/7	0/93/52
+gantt-parse/date-at-line-start	24	2	2	8/6/6	0/0/0	0/0/0
+gantt-parse/duplicate-ids	37	134	43	12/7/9	0/17/6	0/142/26
+gantt-parse/first-task-no-start	28	220	58	10/7/8	0/12/8	0/101/59
+gantt-parse/frontmatter-config	52	206	60	12/7/11	0/12/14	0/58/38
+gantt-parse/hash-and-semicolon	40	236	75	12/7/8	0/14/10	0/105/61
+gantt-parse/header-word	14	114	95	6/7/11	0/11/10	0/92/54
+gantt-parse/invalid-date	29	309	297	10/7/8	0/12/8	0/99/57
+gantt-parse/keyword-lines	47	168	57	14/7/8	0/14/8	0/148/86
+gantt-parse/lenient-recovers	50	217	69	16/7/11	0/17/17	0/136/52
+gantt-parse/limit-tasks	30	222	73	10/7/11	0/17/17	0/136/52
+gantt-parse/more-than-three-fields	30	229	208	10/7/8	0/12/8	0/97/55
+gantt-parse/only-tags	37	156	143	12/7/8	0/12/8	0/102/60
+gantt-parse/proto-ids	49	126	268	14/7/11	0/16/45	0/118/296
+gantt-parse/settings	102	52	52	30/7/8	0/5/5	0/19/17
+gantt-parse/tags-and-ids	67	253	95	18/7/8	0/20/11	0/163/67
+gantt-parse/task-without-data	20	114	95	8/7/11	0/11/10	0/92/54
+gantt-parse/top-axis-statement	26	203	48	10/7/11	0/15/9	0/132/44
+gantt-parse/unterminated-call	22	114	95	7/7/11	0/11/10	0/92/54
+gantt-parse/unterminated-description	15	2	2	5/6/6	0/0/0	0/0/0
+gantt-parse/unterminated-href	21	114	95	7/7/11	0/11/10	0/92/54
+gantt-phone-fit/long-word	81	180	192	16/7/12	0/20/30	0/401/1053
+gantt-phone-fit/milestone-last-day	61	117	56	18/7/9	0/14/10	0/113/61
+gantt-phone-fit/release-plan	185	431	351	36/7/9	0/25/23	0/534/472
+gantt-phone-fit/today-line	69	213	117	20/7/8	0/18/9	0/160/66
+gantt-scene/accessibility	65	229	67	18/7/8	0/13/9	0/114/71
+gantt-scene/basic	185	431	351	36/7/9	0/25/23	0/534/472
+gantt-scene/compact	59	286	77	19/7/8	0/17/9	0/124/40
+gantt-scene/config-every-setting	107	46	46	22/7/8	0/8/8	0/40/37
+gantt-scene/empty	13	2	2	6/6/6	0/0/0	0/0/0
+gantt-scene/excludes-just-over-six-years	47	86	304	12/7/11	0/9/33	0/64/248
+gantt-scene/excludes-just-under-six-years	47	2278	2496	12/15/19	0/9/33	0/64/248
+gantt-scene/hours	42	254	36	14/7/8	0/13/6	0/71/34
+gantt-scene/milestones-and-verts	74	295	70	21/7/8	0/18/8	0/106/42
+gantt-scene/multiline-sections	42	228	67	14/7/8	0/14/9	0/107/66
+gantt-scene/theme-variables	43	203	45	14/7/8	0/15/6	0/133/42
+gantt-scene/tick-interval	45	31	34	15/7/11	0/5/8	0/20/22
+gantt-scene/tick-interval-far-weeks	32	15	15	12/7/7	0/2/2	0/3/2
+gantt-scene/tick-steps-milliseconds	41	67	45	14/7/8	0/11/7	0/63/37
+gantt-scene/tick-steps-weeks	54	39	39	18/7/8	0/6/6	0/30/28
+gantt-scene/tick-steps-years	40	78	159	14/7/8	0/16/35	0/65/139
+gantt-scene/title-only-white-space	34	203	45	12/7/8	0/15/6	0/142/51
+gantt-scene/title-white-space	44	264	55	14/7/8	0/15/7	0/143/61
+gantt-scene/today-from-the-clock	43	181	180	14/7/8	0/24/24	0/225/222
+gantt-scene/today-line	46	120	46	14/7/8	0/13/6	0/119/46
+gantt-scene/today-marker-combining-comma	35	99	65	12/7/8	0/13/7	0/113/52
+gantt-scene/today-marker-off	43	112	39	14/7/8	0/12/5	0/111/39
+gantt-scene/today-marker-styled	48	112	39	14/7/8	0/12/5	0/111/39
+gantt-stream/every-prefix	78	137	60	23/7/8	0/17/7	0/145/42
+gantt-stream/keywords-across-lines	48	210	59	15/7/11	0/16/13	0/134/48
 gitgraph-parse/accessibility-and-title	29	7	7	12/4/4	0/3/3	0/28/28
 gitgraph-parse/basic	51	19	19	22/4/4	0/9/9	0/63/63
 gitgraph-parse/cherry-pick	72	23	23	34/4/4	0/11/11	0/69/69
@@ -739,7 +739,7 @@ gitgraph-stream/every-prefix	24	9	9	14/4/4	0/5/5	0/11/11
 gitgraph-stream/string-across-lines	14	7	7	8/4/4	0/3/3	0/14/14
 host-style/c4-element-style	42	24	133	12/8/16	0/7/14	0/50/100
 host-style/class-colours	54	48	48	13/23/23	0/2/2	0/8/8
-host-style/gantt-today-marker	39	170	53	12/6/7	0/18/7	0/166/55
+host-style/gantt-today-marker	39	170	53	12/7/8	0/18/7	0/166/55
 host-style/pie-text-size	31	9	9	10/7/7	0/5/5	0/18/18
 host-style/quadrant-point-style	27	9	9	7/2/3	0/10/20	0/26/52
 host-style/sequence-rect	25	8	8	10/9/21	0/5/17	0/15/55
@@ -1923,7 +1923,7 @@ er/platform-yari2-004	42	47	47	8/28/28	0/5/5	0/29/29
 er/platform-yari2-005	170	130	130	18/36/36	0/38/38	0/272/272
 er/platform-yari2-006	65	37	37	12/19/19	0/9/9	0/67/67
 er/platform-yari2-007	125	176	176	20/48/48	0/15/15	0/128/128
-er/platform-yari2-008	1064	726	726	56/86/86	0/272/272	0/2378/2378
+er/platform-yari2-008	1064	726	726	56/90/90	0/272/272	0/2378/2378
 er/spec-erdiagram-001	15	15	15	7/18/18	0/2/2	0/14/14
 er/spec-erdiagram-002	9	0	0	5/5/5	0/0/0	0/0/0
 er/spec-erdiagram-003	13	4	4	6/7/7	0/1/1	0/3/3
@@ -3979,135 +3979,135 @@ flowchart/spec-subgraph-021	72	57	57	23/42/42	0/5/5	0/5/5
 flowchart/spec-subgraph-022	60	57	57	19/42/42	0/5/5	0/5/5
 flowchart/spec-subgraph-023	37	26	26	11/21/21	0/3/3	0/10/10
 flowchart/spec-subgraph-024	54	52	52	13/33/33	0/4/4	0/11/11
-gantt/demo-gantt-001	91	106	101	24/6/7	0/14/14	0/168/140
-gantt/demo-gantt-002	97	113	109	24/6/7	0/14/14	0/212/184
-gantt/demo-gantt-003	99	199	108	28/6/7	0/22/10	0/186/72
-gantt/demo-gantt-004	53	145	55	16/6/7	0/13/7	0/93/81
-gantt/demo-gantt-005	59	185	56	18/6/7	0/17/6	0/102/80
-gantt/demo-gantt-006	50	30	30	16/6/7	0/4/4	0/73/73
-gantt/demo-gantt-007	58	33	33	16/6/7	0/4/4	0/97/97
-gantt/demo-gantt-008	283	352	343	64/6/8	0/33/38	0/575/869
-gantt/demo-gantt-009	237	325	307	52/6/8	0/34/34	0/553/809
-gantt/demo-gantt-010	157	488	216	47/7/7	0/32/23	0/151/97
-gantt/docs-config-accessibility-005	95	106	101	24/6/7	0/14/14	0/168/140
-gantt/docs-intro-examples-004	85	186	105	20/6/7	0/15/8	0/235/108
-gantt/docs-intro-syntax-reference-002	42	82	334	11/6/8	0/11/32	0/98/305
-gantt/docs-syntax-gantt-001	72	106	101	20/6/7	0/14/14	0/163/144
-gantt/docs-syntax-gantt-002	271	557	495	52/7/9	0/33/37	0/775/829
-gantt/docs-syntax-gantt-003	43	110	82	12/6/7	0/14/9	0/117/61
-gantt/docs-syntax-gantt-004	64	250	247	18/6/7	0/14/14	0/183/169
-gantt/docs-syntax-gantt-005	55	100	81	16/6/8	0/10/7	0/73/66
-gantt/docs-syntax-gantt-006	52	120	128	16/6/7	0/12/8	0/73/49
-gantt/docs-syntax-gantt-007	18	2	2	8/5/5	0/0/0	0/0/0
-gantt/docs-syntax-gantt-008	59	116	112	17/6/7	0/14/14	0/163/141
-gantt/docs-syntax-gantt-009	72	106	101	20/6/7	0/14/14	0/163/144
-gantt/docs-syntax-gantt-010	97	196	211	30/6/7	0/26/14	0/134/94
-gantt/docs-syntax-gantt-011	238	152	268	33/6/7	0/19/47	0/104/136
-gantt/e2e-gantt-nightly-check-handle-multiline-section-titles-with-different-line-breaks	266	346	308	52/6/8	0/34/34	0/717/811
-gantt/e2e-gantt-nightly-check-should-default-to-showing-today-marker	53	138	48	16/6/7	0/13/7	0/91/79
-gantt/e2e-gantt-nightly-check-should-fail-rendering-a-gantt-chart-for-issue-1060-with-invalid-da	215	1126	1308	50/9/15	0/28/58	0/373/670
-gantt/e2e-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead-of-2024-issue	54	77	220	18/6/7	0/13/40	0/75/208
-gantt/e2e-gantt-nightly-check-should-handle-milliseconds	77	97	61	22/6/8	0/19/12	0/158/152
-gantt/e2e-gantt-nightly-check-should-handle-multiple-dependencies-syntax-with-after-and-until	161	250	249	34/6/8	0/17/19	0/266/222
-gantt/e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x	48	20	20	16/6/7	0/4/4	0/49/49
-gantt/e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x-2	48	2030	2030	16/13/14	0/484/484	0/1489/1489
-gantt/e2e-gantt-nightly-check-should-handle-seconds-only-format-with-tickinterval-issue-5496	39	13	15	14/6/7	0/2/3	0/19/33
-gantt/e2e-gantt-nightly-check-should-hide-today-marker	60	138	48	18/6/7	0/13/7	0/95/83
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday	47	162	63	16/6/7	0/18/5	0/180/49
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday-in-yyy	55	294	89	16/6/7	0/14/6	0/145/59
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday	48	162	63	16/6/7	0/18/5	0/180/49
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-day-and-topaxis-is-tr	90	623	618	26/7/8	0/77/77	0/587/560
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-month	90	258	253	26/6/7	0/10/10	0/118/91
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-week	90	296	291	26/6/7	0/17/17	0/167/140
+gantt/demo-gantt-001	91	106	101	24/7/8	0/14/14	0/168/140
+gantt/demo-gantt-002	97	113	109	24/7/8	0/14/14	0/212/184
+gantt/demo-gantt-003	99	199	108	28/7/8	0/22/10	0/186/72
+gantt/demo-gantt-004	53	145	55	16/7/8	0/13/7	0/93/81
+gantt/demo-gantt-005	59	185	56	18/7/8	0/17/6	0/102/80
+gantt/demo-gantt-006	50	30	30	16/7/8	0/4/4	0/73/73
+gantt/demo-gantt-007	58	33	33	16/7/8	0/4/4	0/97/97
+gantt/demo-gantt-008	283	352	343	64/7/9	0/33/38	0/575/869
+gantt/demo-gantt-009	237	325	307	52/7/9	0/34/34	0/553/809
+gantt/demo-gantt-010	157	488	216	47/8/8	0/32/23	0/151/97
+gantt/docs-config-accessibility-005	95	106	101	24/7/8	0/14/14	0/168/140
+gantt/docs-intro-examples-004	85	186	105	20/7/8	0/15/8	0/235/108
+gantt/docs-intro-syntax-reference-002	42	82	334	11/7/9	0/11/32	0/98/305
+gantt/docs-syntax-gantt-001	72	106	101	20/7/8	0/14/14	0/163/144
+gantt/docs-syntax-gantt-002	271	557	495	52/8/10	0/33/37	0/775/829
+gantt/docs-syntax-gantt-003	43	110	82	12/7/8	0/14/9	0/117/61
+gantt/docs-syntax-gantt-004	64	250	247	18/7/8	0/14/14	0/183/169
+gantt/docs-syntax-gantt-005	55	100	81	16/7/9	0/10/7	0/73/66
+gantt/docs-syntax-gantt-006	52	120	128	16/7/8	0/12/8	0/73/49
+gantt/docs-syntax-gantt-007	18	2	2	8/6/6	0/0/0	0/0/0
+gantt/docs-syntax-gantt-008	59	116	112	17/7/8	0/14/14	0/163/141
+gantt/docs-syntax-gantt-009	72	106	101	20/7/8	0/14/14	0/163/144
+gantt/docs-syntax-gantt-010	97	196	211	30/7/8	0/26/14	0/134/94
+gantt/docs-syntax-gantt-011	238	152	268	33/7/8	0/19/47	0/104/136
+gantt/e2e-gantt-nightly-check-handle-multiline-section-titles-with-different-line-breaks	266	346	308	52/7/9	0/34/34	0/717/811
+gantt/e2e-gantt-nightly-check-should-default-to-showing-today-marker	53	138	48	16/7/8	0/13/7	0/91/79
+gantt/e2e-gantt-nightly-check-should-fail-rendering-a-gantt-chart-for-issue-1060-with-invalid-da	215	1126	1308	50/10/15	0/28/58	0/373/670
+gantt/e2e-gantt-nightly-check-should-handle-dates-with-year-typo-like-202-instead-of-2024-issue	54	77	220	18/7/8	0/13/40	0/75/208
+gantt/e2e-gantt-nightly-check-should-handle-milliseconds	77	97	61	22/7/9	0/19/12	0/158/152
+gantt/e2e-gantt-nightly-check-should-handle-multiple-dependencies-syntax-with-after-and-until	161	250	249	34/7/9	0/17/19	0/266/222
+gantt/e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x	48	20	20	16/7/8	0/4/4	0/49/49
+gantt/e2e-gantt-nightly-check-should-handle-numeric-timestamps-with-dateformat-x-2	48	2030	2030	16/22/23	0/484/484	0/1489/1489
+gantt/e2e-gantt-nightly-check-should-handle-seconds-only-format-with-tickinterval-issue-5496	39	13	15	14/7/8	0/2/3	0/19/33
+gantt/e2e-gantt-nightly-check-should-hide-today-marker	60	138	48	18/7/8	0/13/7	0/95/83
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday	47	162	63	16/7/8	0/18/5	0/180/49
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-friday-and-saturday-in-yyy	55	294	89	16/7/8	0/14/6	0/145/59
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday	48	162	63	16/7/8	0/18/5	0/180/49
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-day-and-topaxis-is-tr	90	623	618	26/9/10	0/77/77	0/587/560
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-month	90	258	253	26/7/8	0/10/10	0/118/91
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-1-week	90	296	291	26/7/8	0/17/17	0/167/140
 gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-15-minutes	90	1083	1078	26/10/11	0/56/56	0/440/413
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-milliseconds	88	79	74	26/6/7	0/14/14	0/146/119
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-seconds	86	94	89	26/6/7	0/14/14	0/132/105
-gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-6-hours	90	475	470	26/7/8	0/36/36	0/387/360
-gantt/e2e-gantt-nightly-check-should-render-done-task-outside-text-readable-in-dark-mode-regress	84	203	103	18/6/8	0/15/11	0/334/343
-gantt/e2e-gantt-nightly-check-should-render-done-tasks-with-readable-text-in-dark-mode	120	211	150	26/6/8	0/17/14	0/326/284
-gantt/e2e-gantt-nightly-check-should-render-multi-line-excludes-issue-6270	59	195	94	18/6/8	0/16/7	0/179/98
-gantt/e2e-gantt-nightly-check-should-render-only-the-day-when-using-dateformat-d	24	81	77	10/6/10	0/12/11	0/24/18
-gantt/e2e-gantt-nightly-check-should-render-when-compact-is-true	160	488	216	46/7/7	0/32/23	0/151/97
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-a-section-is-true	71	108	106	20/6/8	0/14/15	0/181/176
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-task-data	71	108	106	20/6/8	0/14/15	0/181/175
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-title	72	109	104	20/6/7	0/14/14	0/187/159
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-a-section-is-true	71	109	108	20/6/8	0/14/15	0/183/180
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-task-data	71	108	108	20/6/8	0/14/15	0/183/179
-gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-title	72	109	104	20/6/7	0/14/14	0/189/161
-gantt/e2e-gantt-nightly-check-should-style-today-marker	67	141	51	18/6/7	0/13/7	0/119/107
-gantt/e2e-gantt-pr-check-multiple-dependencies-syntax	63	104	88	18/6/7	0/14/9	0/105/72
-gantt/e2e-gantt-pr-check-should-render-a-gantt-chart-usemaxwidth-false	254	335	301	52/6/8	0/30/34	0/661/759
-gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-a-specific-date-in-yyyy-mm-dd-h	49	294	89	14/6/7	0/14/6	0/145/59
-gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday-in-yyyy-mm	55	335	100	16/7/7	0/16/7	0/165/69
-gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-a-vert-tag	72	101	78	22/6/7	0/20/10	0/159/82
-gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-tick-is-1-week-with-the-day-starting	97	296	291	28/6/7	0/17/17	0/167/140
-gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-very-large-intervals-skipping-exclud	90	212	381	26/6/7	0/14/46	0/151/348
-gantt/e2e-gantt-pr-check-should-render-done-task-inside-text-readable-in-dark-mode	66	196	81	18/6/7	0/21/10	0/248/135
-gantt/e2e-gantt-pr-check-should-render-vertical-markers-without-creating-extra-rows-and-show-the	203	294	302	48/6/7	0/28/24	0/265/225
-gantt/e2e-gantt-visual-check-dark-theme	277	380	338	54/6/8	0/29/34	0/710/782
-gantt/e2e-gantt-visual-check-redux-color-theme	116	147	137	30/6/7	0/19/19	0/223/165
-gantt/platform-click-security-loose-007	326	388	361	69/6/8	0/34/40	0/783/927
-gantt/platform-click-security-other-003	304	375	343	64/6/8	0/33/38	0/754/871
-gantt/platform-showcase-base-005	277	380	338	50/6/8	0/29/34	0/709/781
-gantt/spec-gantt-001	12	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-002	18	2	2	8/5/5	0/0/0	0/0/0
-gantt/spec-gantt-003	23	8	8	8/6/6	0/1/1	0/45/45
-gantt/spec-gantt-004	22	8	8	8/6/6	0/1/1	0/40/40
-gantt/spec-gantt-005	22	7	7	8/6/6	0/1/1	0/38/38
-gantt/spec-gantt-006	30	8	8	10/6/6	0/1/1	0/45/45
-gantt/spec-gantt-007	34	2	2	12/5/5	0/0/0	0/0/0
-gantt/spec-gantt-008	36	8	8	12/6/6	0/1/1	0/45/45
-gantt/spec-gantt-009	37	8	8	12/6/6	0/1/1	0/45/45
-gantt/spec-gantt-010	37	8	8	12/6/6	0/1/1	0/45/45
-gantt/spec-gantt-011	37	8	8	12/6/6	0/1/1	0/45/45
-gantt/spec-gantt-012	41	8	8	12/6/6	0/1/1	0/45/45
-gantt/spec-gantt-013	41	219	54	12/6/8	0/16/6	0/208/118
-gantt/spec-gantt-014	41	219	54	12/6/8	0/16/6	0/209/120
-gantt/spec-gantt-015	41	219	54	12/6/8	0/16/6	0/209/120
-gantt/spec-gantt-016	65	145	76	18/6/7	0/17/8	0/192/102
-gantt/spec-gantt-017	40	218	50	12/6/7	0/16/5	0/197/87
-gantt/spec-gantt-018	63	307	71	18/7/8	0/16/8	0/191/100
-gantt/spec-gantt-019	67	307	71	18/7/8	0/16/8	0/191/100
-gantt/spec-gantt-020	47	169	46	14/6/7	0/18/6	0/174/53
-gantt/spec-gantt-021	50	169	46	14/6/7	0/18/6	0/174/53
-gantt/spec-gantt-022	11	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-023	11	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-024	12	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-025	12	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-026	11	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-027	12	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-028	11	2	2	6/5/5	0/0/0	0/0/0
-gantt/spec-gantt-029	41	203	37	13/6/7	0/15/4	0/144/33
-gantt/spec-gantt-030	42	203	37	13/6/7	0/15/4	0/144/33
-gantt/spec-ganttdb-001	28	113	80	10/6/7	0/14/8	0/132/71
-gantt/spec-ganttdb-002	27	149	136	10/6/7	0/11/7	0/102/61
-gantt/spec-ganttdb-003	27	248	262	10/6/7	0/11/7	0/102/61
-gantt/spec-ganttdb-004	27	248	262	10/6/7	0/11/7	0/102/61
-gantt/spec-ganttdb-005	27	99	53	10/6/7	0/13/7	0/122/61
-gantt/spec-ganttdb-006	27	129	30	10/6/7	0/17/4	0/162/31
-gantt/spec-ganttdb-007	27	113	80	10/6/7	0/14/8	0/132/71
-gantt/spec-ganttdb-008	26	215	53	10/6/7	0/11/7	0/102/61
-gantt/spec-ganttdb-009	35	100	38	12/6/7	0/11/5	0/98/36
-gantt/spec-ganttdb-010	35	91	358	12/6/8	0/12/47	0/108/456
-gantt/spec-ganttdb-011	35	100	38	12/6/7	0/11/5	0/98/36
-gantt/spec-ganttdb-012	34	155	51	12/6/7	0/16/6	0/148/46
-gantt/spec-ganttdb-013	33	109	37	12/6/7	0/12/5	0/108/36
-gantt/spec-ganttdb-014	56	94	64	18/6/7	0/14/10	0/116/72
-gantt/spec-ganttdb-015	49	133	61	16/6/7	0/14/7	0/116/43
-gantt/spec-ganttdb-016	51	235	100	16/6/7	0/23/10	0/206/73
-gantt/spec-ganttdb-017	53	258	113	16/6/7	0/24/10	0/218/74
-gantt/spec-ganttdb-018	54	131	131	16/6/7	0/11/11	0/88/84
-gantt/spec-ganttdb-019	97	234	157	26/6/8	0/20/14	0/198/157
-gantt/spec-ganttdb-020	43	269	65	14/6/8	0/13/6	0/150/103
-gantt/spec-ganttdb-021	46	20136	20238	14/84/86	0/16/30	0/164/311
-gantt/spec-ganttdb-022	46	169	172	14/6/8	0/9/10	0/94/111
-gantt/spec-ganttdb-023	222	268	259	48/6/8	0/28/37	0/541/848
-gantt/spec-ganttdb-024	40	183	64	12/6/8	0/19/8	0/216/138
-gantt/spec-ganttdb-025	31	121	109	10/6/8	0/11/7	0/135/118
-gantt/spec-ganttdb-026	37	222	64	12/6/7	0/16/7	0/142/50
-gantt/spec-ganttdb-027	20	67	67	8/6/6	0/2/2	0/6/5
-gantt/spec-ganttdb-028	26	13	15	10/6/7	0/2/3	0/19/33
-gantt/spec-ganttdb-029	37	98	304	12/6/7	0/12/39	0/126/394
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-milliseconds	88	79	74	26/7/8	0/14/14	0/146/119
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-2-seconds	86	94	89	26/7/8	0/14/14	0/132/105
+gantt/e2e-gantt-nightly-check-should-render-a-gantt-diagram-with-tick-is-6-hours	90	475	470	26/8/9	0/36/36	0/387/360
+gantt/e2e-gantt-nightly-check-should-render-done-task-outside-text-readable-in-dark-mode-regress	84	203	103	18/7/9	0/15/11	0/334/343
+gantt/e2e-gantt-nightly-check-should-render-done-tasks-with-readable-text-in-dark-mode	120	211	150	26/7/9	0/17/14	0/326/284
+gantt/e2e-gantt-nightly-check-should-render-multi-line-excludes-issue-6270	59	195	94	18/7/9	0/16/7	0/179/98
+gantt/e2e-gantt-nightly-check-should-render-only-the-day-when-using-dateformat-d	24	81	77	10/7/11	0/12/11	0/24/18
+gantt/e2e-gantt-nightly-check-should-render-when-compact-is-true	160	488	216	46/8/8	0/32/23	0/151/97
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-a-section-is-true	71	108	106	20/7/9	0/14/15	0/181/176
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-task-data	71	108	106	20/7/9	0/14/15	0/181/175
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-hashtag-in-the-title	72	109	104	20/7/8	0/14/14	0/187/159
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-a-section-is-true	71	109	108	20/7/9	0/14/15	0/183/180
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-task-data	71	108	108	20/7/9	0/14/15	0/183/179
+gantt/e2e-gantt-nightly-check-should-render-when-theres-a-semicolon-in-the-title	72	109	104	20/7/8	0/14/14	0/189/161
+gantt/e2e-gantt-nightly-check-should-style-today-marker	67	141	51	18/7/8	0/13/7	0/119/107
+gantt/e2e-gantt-pr-check-multiple-dependencies-syntax	63	104	88	18/7/8	0/14/9	0/105/72
+gantt/e2e-gantt-pr-check-should-render-a-gantt-chart-usemaxwidth-false	254	335	301	52/7/9	0/30/34	0/661/759
+gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-a-specific-date-in-yyyy-mm-dd-h	49	294	89	14/7/8	0/14/6	0/145/59
+gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-excluding-saturday-and-sunday-in-yyyy-mm	55	335	100	16/7/8	0/16/7	0/165/69
+gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-a-vert-tag	72	101	78	22/7/8	0/20/10	0/159/82
+gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-tick-is-1-week-with-the-day-starting	97	296	291	28/7/8	0/17/17	0/167/140
+gantt/e2e-gantt-pr-check-should-render-a-gantt-diagram-with-very-large-intervals-skipping-exclud	90	212	381	26/7/8	0/14/46	0/151/348
+gantt/e2e-gantt-pr-check-should-render-done-task-inside-text-readable-in-dark-mode	66	196	81	18/7/8	0/21/10	0/248/135
+gantt/e2e-gantt-pr-check-should-render-vertical-markers-without-creating-extra-rows-and-show-the	203	294	302	48/7/8	0/28/24	0/265/225
+gantt/e2e-gantt-visual-check-dark-theme	277	380	338	54/7/9	0/29/34	0/710/782
+gantt/e2e-gantt-visual-check-redux-color-theme	116	147	137	30/7/8	0/19/19	0/223/165
+gantt/platform-click-security-loose-007	326	388	361	69/7/9	0/34/40	0/783/927
+gantt/platform-click-security-other-003	304	375	343	64/7/9	0/33/38	0/754/871
+gantt/platform-showcase-base-005	277	380	338	50/7/9	0/29/34	0/709/781
+gantt/spec-gantt-001	12	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-002	18	2	2	8/6/6	0/0/0	0/0/0
+gantt/spec-gantt-003	23	8	8	8/7/7	0/1/1	0/45/45
+gantt/spec-gantt-004	22	8	8	8/7/7	0/1/1	0/40/40
+gantt/spec-gantt-005	22	7	7	8/7/7	0/1/1	0/38/38
+gantt/spec-gantt-006	30	8	8	10/7/7	0/1/1	0/45/45
+gantt/spec-gantt-007	34	2	2	12/6/6	0/0/0	0/0/0
+gantt/spec-gantt-008	36	8	8	12/7/7	0/1/1	0/45/45
+gantt/spec-gantt-009	37	8	8	12/7/7	0/1/1	0/45/45
+gantt/spec-gantt-010	37	8	8	12/7/7	0/1/1	0/45/45
+gantt/spec-gantt-011	37	8	8	12/7/7	0/1/1	0/45/45
+gantt/spec-gantt-012	41	8	8	12/7/7	0/1/1	0/45/45
+gantt/spec-gantt-013	41	219	54	12/7/9	0/16/6	0/208/118
+gantt/spec-gantt-014	41	219	54	12/7/9	0/16/6	0/209/120
+gantt/spec-gantt-015	41	219	54	12/7/9	0/16/6	0/209/120
+gantt/spec-gantt-016	65	145	76	18/7/8	0/17/8	0/192/102
+gantt/spec-gantt-017	40	218	50	12/7/8	0/16/5	0/197/87
+gantt/spec-gantt-018	63	307	71	18/7/9	0/16/8	0/191/100
+gantt/spec-gantt-019	67	307	71	18/7/9	0/16/8	0/191/100
+gantt/spec-gantt-020	47	169	46	14/7/8	0/18/6	0/174/53
+gantt/spec-gantt-021	50	169	46	14/7/8	0/18/6	0/174/53
+gantt/spec-gantt-022	11	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-023	11	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-024	12	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-025	12	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-026	11	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-027	12	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-028	11	2	2	6/6/6	0/0/0	0/0/0
+gantt/spec-gantt-029	41	203	37	13/7/8	0/15/4	0/144/33
+gantt/spec-gantt-030	42	203	37	13/7/8	0/15/4	0/144/33
+gantt/spec-ganttdb-001	28	113	80	10/7/8	0/14/8	0/132/71
+gantt/spec-ganttdb-002	27	149	136	10/7/8	0/11/7	0/102/61
+gantt/spec-ganttdb-003	27	248	262	10/7/8	0/11/7	0/102/61
+gantt/spec-ganttdb-004	27	248	262	10/7/8	0/11/7	0/102/61
+gantt/spec-ganttdb-005	27	99	53	10/7/8	0/13/7	0/122/61
+gantt/spec-ganttdb-006	27	129	30	10/7/8	0/17/4	0/162/31
+gantt/spec-ganttdb-007	27	113	80	10/7/8	0/14/8	0/132/71
+gantt/spec-ganttdb-008	26	215	53	10/7/8	0/11/7	0/102/61
+gantt/spec-ganttdb-009	35	100	38	12/7/8	0/11/5	0/98/36
+gantt/spec-ganttdb-010	35	91	358	12/7/8	0/12/47	0/108/456
+gantt/spec-ganttdb-011	35	100	38	12/7/8	0/11/5	0/98/36
+gantt/spec-ganttdb-012	34	155	51	12/7/8	0/16/6	0/148/46
+gantt/spec-ganttdb-013	33	109	37	12/7/8	0/12/5	0/108/36
+gantt/spec-ganttdb-014	56	94	64	18/7/8	0/14/10	0/116/72
+gantt/spec-ganttdb-015	49	133	61	16/7/8	0/14/7	0/116/43
+gantt/spec-ganttdb-016	51	235	100	16/7/8	0/23/10	0/206/73
+gantt/spec-ganttdb-017	53	258	113	16/7/8	0/24/10	0/218/74
+gantt/spec-ganttdb-018	54	131	131	16/7/8	0/11/11	0/88/84
+gantt/spec-ganttdb-019	97	234	157	26/7/9	0/20/14	0/198/157
+gantt/spec-ganttdb-020	43	269	65	14/7/9	0/13/6	0/150/103
+gantt/spec-ganttdb-021	46	20136	20238	14/85/87	0/16/30	0/164/311
+gantt/spec-ganttdb-022	46	169	172	14/7/9	0/9/10	0/94/111
+gantt/spec-ganttdb-023	222	268	259	48/7/9	0/28/37	0/541/848
+gantt/spec-ganttdb-024	40	183	64	12/7/9	0/19/8	0/216/138
+gantt/spec-ganttdb-025	31	121	109	10/7/9	0/11/7	0/135/118
+gantt/spec-ganttdb-026	37	222	64	12/7/8	0/16/7	0/142/50
+gantt/spec-ganttdb-027	20	67	67	8/7/7	0/2/2	0/6/5
+gantt/spec-ganttdb-028	26	13	15	10/7/8	0/2/3	0/19/33
+gantt/spec-ganttdb-029	37	98	304	12/7/8	0/12/39	0/126/394
 gitgraph/demo-git-001	32	17	17	17/4/4	0/5/5	0/72/72
 gitgraph/demo-git-002	32	17	17	17/4/4	0/5/5	0/72/72
 gitgraph/demo-git-004	45	19	19	25/4/4	0/6/6	0/76/76
@@ -4516,34 +4516,34 @@ mindmap/spec-mindmapcolors-002	93	18	27	20/4/7	0/9/18	0/53/106
 mindmap/spec-mindmapcolors-003	137	28	42	30/4/7	0/14/28	0/86/172
 mindmap/spec-mindmapcolors-004	25	4	4	9/4/4	0/2/2	0/9/9
 mindmap/spec-mindmapcolors-005	7	2	2	4/4/4	0/1/1	0/4/4
-packet/docs-syntax-packet-001	99	85	187	56/3/42	0/48/90	0/260/368
-packet/docs-syntax-packet-002	34	32	65	19/3/15	0/16/30	0/92/118
-packet/docs-syntax-packet-003	31	21	25	16/3/7	0/12/12	0/29/29
-packet/docs-syntax-packet-004	31	21	44	13/3/11	0/10/20	0/53/71
-packet/e2e-packet-pr-check-should-render-a-complex-packet-diagram-with-showbits-false	98	79	168	54/3/38	0/46/82	0/226/316
-packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-order	22	21	25	15/3/7	0/12/12	0/29/29
-packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	12	10	15	7/3/5	0/4/6	0/19/21
-packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	11	10	15	7/3/5	0/4/6	0/19/21
-packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	11	11	13	9/3/5	0/5/5	0/4/4
+packet/docs-syntax-packet-001	99	85	187	56/36/124	0/48/90	0/260/368
+packet/docs-syntax-packet-002	34	32	65	19/14/44	0/16/30	0/92/118
+packet/docs-syntax-packet-003	31	21	25	16/9/15	0/12/12	0/29/29
+packet/docs-syntax-packet-004	31	21	44	13/10/30	0/10/20	0/53/71
+packet/e2e-packet-pr-check-should-render-a-complex-packet-diagram-with-showbits-false	98	79	168	54/34/112	0/46/82	0/226/316
+packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-order	22	21	25	15/9/15	0/12/12	0/29/29
+packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	12	10	15	7/6/10	0/4/6	0/19/21
+packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	11	10	15	7/6/10	0/4/6	0/19/21
+packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	11	11	13	9/7/9	0/5/5	0/4/4
 packet/spec-packet-001	3	5	5	3/3/3	0/1/1	0/0/0
 packet/spec-packet-002	3	5	5	3/3/3	0/1/1	0/0/0
 packet/spec-packet-002-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-003	22	10	15	9/3/5	0/4/6	0/21/23
+packet/spec-packet-003	22	10	15	9/6/10	0/4/6	0/21/23
 packet/spec-packet-003-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-004	13	12	18	9/3/6	0/6/8	0/15/17
+packet/spec-packet-004	13	12	18	9/7/12	0/6/8	0/15/17
 packet/spec-packet-004-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-005	12	13	19	9/3/6	0/7/9	0/13/17
-packet/spec-packet-006	15	20	60	11/3/16	0/11/29	0/27/61
+packet/spec-packet-005	12	13	19	9/7/14	0/7/9	0/13/17
+packet/spec-packet-006	15	20	60	11/11/42	0/11/29	0/27/61
 packet/spec-packet-006-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-007	14	17	43	10/3/12	0/9/20	0/23/43
+packet/spec-packet-007	14	17	43	10/9/30	0/9/20	0/23/43
 packet/spec-packet-007-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-008	12	9	17	8/3/6	0/4/7	0/7/11
+packet/spec-packet-008	12	9	17	8/6/13	0/4/7	0/7/11
 packet/spec-packet-008-2	3	5	5	3/3/3	0/1/1	0/0/0
-packet/spec-packet-009	12	9	14	8/3/5	0/4/6	0/7/9
-packet/spec-packet-010	12	9	17	8/3/6	0/4/7	0/7/11
-packet/spec-packet-011	12	9	14	8/3/5	0/4/6	0/7/9
-packet/spec-packet-012	17	12	21	11/3/7	0/6/9	0/13/17
-packet/spec-packet-013	12	9	17	8/3/6	0/4/7	0/7/11
+packet/spec-packet-009	12	9	14	8/6/10	0/4/6	0/7/9
+packet/spec-packet-010	12	9	17	8/6/13	0/4/7	0/7/11
+packet/spec-packet-011	12	9	14	8/6/10	0/4/6	0/7/9
+packet/spec-packet-012	17	12	21	11/7/15	0/6/9	0/13/17
+packet/spec-packet-013	12	9	17	8/6/13	0/4/7	0/7/11
 packet/spec-packet-014	6	5	5	5/3/3	0/1/1	0/0/0
 pie/demo-pie-001	32	17	17	9/9/9	0/7/7	0/58/58
 pie/demo-pie-002	51	24	24	14/11/11	0/9/9	0/79/79
@@ -4760,7 +4760,7 @@ radar/test-radar-077	23	32	32	11/2/2	0/4/4	0/8/8
 radar/test-radar-078	24	32	32	11/2/2	0/4/4	0/8/8
 radar/test-radar-079	23	32	32	11/2/2	0/4/4	0/8/8
 radar/test-radar-080	23	32	32	11/2/2	0/4/4	0/8/8
-requirement/demo-requirements-001	868	506	984	79/114/199	0/81/162	0/1240/2480
+requirement/demo-requirements-001	868	506	984	79/115/201	0/81/162	0/1240/2480
 requirement/docs-config-accessibility-008	94	45	45	12/19/19	0/10/10	0/127/127
 requirement/docs-syntax-requirementdiagram-001	74	45	45	8/19/19	0/10/10	0/127/127
 requirement/docs-syntax-requirementdiagram-002	131	84	164	12/23/45	0/17/34	0/272/544
@@ -4784,7 +4784,7 @@ requirement/e2e-requirement-nightly-check-a-requirement-diagram-with-rl-directio
 requirement/e2e-requirement-nightly-check-a-requirement-diagram-with-tb-direction-default	80	45	45	10/19/19	0/10/10	0/127/127
 requirement/e2e-requirement-nightly-check-a-simple-requirement-diagram-default	74	45	45	8/19/19	0/10/10	0/127/127
 requirement/e2e-requirement-nightly-check-a-simple-requirement-diagram-neo-look-neo-dark-theme	76	45	45	8/19/19	0/10/10	0/127/127
-requirement/e2e-requirement-nightly-check-all-relationship-types-neo-look-neo-dark-theme	478	290	559	44/38/54	0/70/140	0/730/1460
+requirement/e2e-requirement-nightly-check-all-relationship-types-neo-look-neo-dark-theme	478	290	559	44/39/56	0/70/140	0/730/1460
 requirement/e2e-requirement-nightly-check-all-requirement-types-neo-look-neo-dark-theme	251	126	246	14/22/37	0/36/72	0/547/1094
 requirement/e2e-requirement-nightly-check-an-element-with-type-and-docref-neo-look-neo-dark-theme	86	50	50	8/19/19	0/11/11	0/160/160
 requirement/e2e-requirement-nightly-check-diagram-with-bt-direction-neo-look-neo-dark-theme	100	48	48	10/19/19	0/13/13	0/152/152
@@ -4841,41 +4841,41 @@ requirement/spec-requirementdiagram-025	11	0	0	4/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-026	11	0	0	4/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-027	11	0	0	4/5/5	0/0/0	0/0/0
 requirement/spec-requirementdiagram-028	11	0	0	4/5/5	0/0/0	0/0/0
-sankey/demo-sankey-001	108	977	1807	14/184/353	0/13/13	0/177/177
-sankey/demo-sankey-002	24	488	1320	8/123/352	0/7/14	0/36/72
-sankey/demo-sankey-003	368	7376	13848	70/536/1001	0/48/48	0/623/623
-sankey/docs-syntax-sankey-001	354	7376	13848	70/536/1001	0/48/48	0/623/623
-sankey/docs-syntax-sankey-002	21	210	538	4/45/124	0/4/8	0/108/216
-sankey/docs-syntax-sankey-003	14	203	524	4/45/124	0/4/8	0/54/108
-sankey/docs-syntax-sankey-004	15	140	350	3/38/105	0/3/6	0/87/174
-sankey/docs-syntax-sankey-005	16	140	350	3/38/105	0/3/6	0/91/182
-sankey/docs-syntax-sankey-006	26	204	526	5/45/124	0/4/8	0/57/114
-sankey/docs-syntax-sankey-007	27	204	526	5/45/124	0/4/8	0/57/114
-sankey/docs-syntax-sankey-008	35	204	526	5/45/124	0/4/8	0/57/114
-sankey/e2e-sankey-nightly-check-align-nodes-left	22	488	488	8/123/123	0/7/7	0/22/22
-sankey/e2e-sankey-nightly-check-align-nodes-right	23	488	488	8/123/123	0/7/7	0/22/22
-sankey/e2e-sankey-nightly-check-center-nodes	23	494	494	8/123/123	0/7/7	0/22/22
-sankey/e2e-sankey-nightly-check-custom-node-colors	13	160	420	4/57/162	0/3/6	0/12/24
-sankey/e2e-sankey-nightly-check-custom-node-width	10	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-default-node-width	8	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-fallback-colors-for-unspecified-nodes	11	160	420	4/57/162	0/3/6	0/12/24
-sankey/e2e-sankey-nightly-check-justify-nodes	23	482	482	8/123/123	0/7/7	0/22/22
-sankey/e2e-sankey-nightly-check-legacy-label-style-by-default	7	160	420	4/57/162	0/3/6	0/12/24
-sankey/e2e-sankey-nightly-check-legacy-plain-labels	10	160	420	4/57/162	0/3/6	0/12/24
-sankey/e2e-sankey-nightly-check-links-are-gradient	8	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-links-same-color-as-source-node	7	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-links-same-color-as-target-node	7	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-links-use-hex-color	8	74	182	3/31/86	0/2/4	0/8/16
-sankey/e2e-sankey-nightly-check-outlined-labels	10	160	420	4/57/162	0/3/6	0/12/24
-sankey/e2e-sankey-pr-check-should-render-a-simple-example	6	76	186	2/31/86	0/2/4	0/26/52
-sankey/e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors	108	965	1783	14/184/353	0/13/13	0/177/177
-sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	58	960	1778	14/184/353	0/13/13	0/151/151
-sankey/spec-sankey-001	360	7425	13873	71/562/1051	0/52/52	0/1010/1010
-sankey/spec-sankey-002	359	7425	13873	71/562/1051	0/52/52	0/1010/1010
-sankey/spec-sankey-003	9	84	193	3/32/87	0/2/4	0/18/36
-sankey/spec-sankey-004	9	84	193	3/32/87	0/2/4	0/18/36
-sankey/spec-sankey-005	102	1152	2130	17/173/328	0/19/38	0/413/826
-sankey/spec-sankey-006	101	1152	2130	17/173/328	0/19/38	0/413/826
+sankey/demo-sankey-001	108	977	1807	14/197/366	0/13/13	0/177/177
+sankey/demo-sankey-002	24	488	1320	8/130/366	0/7/14	0/36/72
+sankey/demo-sankey-003	368	7376	13848	70/584/1049	0/48/48	0/623/623
+sankey/docs-syntax-sankey-001	354	7376	13848	70/584/1049	0/48/48	0/623/623
+sankey/docs-syntax-sankey-002	21	210	538	4/49/132	0/4/8	0/108/216
+sankey/docs-syntax-sankey-003	14	203	524	4/49/132	0/4/8	0/54/108
+sankey/docs-syntax-sankey-004	15	140	350	3/41/111	0/3/6	0/87/174
+sankey/docs-syntax-sankey-005	16	140	350	3/41/111	0/3/6	0/91/182
+sankey/docs-syntax-sankey-006	26	204	526	5/49/132	0/4/8	0/57/114
+sankey/docs-syntax-sankey-007	27	204	526	5/49/132	0/4/8	0/57/114
+sankey/docs-syntax-sankey-008	35	204	526	5/49/132	0/4/8	0/57/114
+sankey/e2e-sankey-nightly-check-align-nodes-left	22	488	488	8/130/130	0/7/7	0/22/22
+sankey/e2e-sankey-nightly-check-align-nodes-right	23	488	488	8/130/130	0/7/7	0/22/22
+sankey/e2e-sankey-nightly-check-center-nodes	23	494	494	8/130/130	0/7/7	0/22/22
+sankey/e2e-sankey-nightly-check-custom-node-colors	13	160	420	4/60/168	0/3/6	0/12/24
+sankey/e2e-sankey-nightly-check-custom-node-width	10	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-default-node-width	8	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-fallback-colors-for-unspecified-nodes	11	160	420	4/60/168	0/3/6	0/12/24
+sankey/e2e-sankey-nightly-check-justify-nodes	23	482	482	8/130/130	0/7/7	0/22/22
+sankey/e2e-sankey-nightly-check-legacy-label-style-by-default	7	160	420	4/60/168	0/3/6	0/12/24
+sankey/e2e-sankey-nightly-check-legacy-plain-labels	10	160	420	4/60/168	0/3/6	0/12/24
+sankey/e2e-sankey-nightly-check-links-are-gradient	8	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-links-same-color-as-source-node	7	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-links-same-color-as-target-node	7	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-links-use-hex-color	8	74	182	3/33/90	0/2/4	0/8/16
+sankey/e2e-sankey-nightly-check-outlined-labels	10	160	420	4/60/168	0/3/6	0/12/24
+sankey/e2e-sankey-pr-check-should-render-a-simple-example	6	76	186	2/33/90	0/2/4	0/26/52
+sankey/e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors	108	965	1783	14/197/366	0/13/13	0/177/177
+sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	58	960	1778	14/197/366	0/13/13	0/151/151
+sankey/spec-sankey-001	360	7425	13873	71/614/1103	0/52/52	0/1010/1010
+sankey/spec-sankey-002	359	7425	13873	71/614/1103	0/52/52	0/1010/1010
+sankey/spec-sankey-003	9	84	193	3/34/91	0/2/4	0/18/36
+sankey/spec-sankey-004	9	84	193	3/34/91	0/2/4	0/18/36
+sankey/spec-sankey-005	102	1152	2130	17/192/366	0/19/38	0/413/826
+sankey/spec-sankey-006	101	1152	2130	17/192/366	0/19/38	0/413/826
 sequence/demo-sequence-001	230	133	333	44/56/158	0/39/141	0/766/2694
 sequence/demo-sequence-003	85	29	47	15/12/18	0/3/9	0/81/243
 sequence/demo-sequence-004	36	24	44	10/16/36	0/9/29	0/98/320
@@ -5777,37 +5777,37 @@ mindmap-scene/root-only	9	2	2	4/4/4	0/1/1	0/5/5
 mindmap-scene/shapes	69	16	24	18/4/7	0/8/16	0/46/92
 mindmap-stream/grows	24	10	10	12/4/4	0/5/5	0/11/11
 mindmap-stream/shape-across-lines	20	6	6	8/4/4	0/3/3	0/12/12
-packet-parse/accessibility	32	13	15	13/3/5	0/7/7	0/13/13
-packet-parse/basic	100	85	187	56/3/42	0/48/90	0/260/368
-packet-parse/beta-glued	7	8	9	6/3/4	0/3/3	0/2/2
-packet-parse/bits-and-splits	36	36	80	24/3/21	0/23/40	0/62/101
-packet-parse/config	30	10	10	11/3/3	0/3/3	0/2/2
-packet-parse/config-directive	19	16	16	11/3/3	0/9/9	0/17/17
-packet-parse/config-ignored	18	9	10	7/3/4	0/4/4	0/3/3
-packet-parse/empty-title	11	8	9	8/3/4	0/3/3	0/2/2
-packet-parse/lenient-recovery	16	13	15	12/3/5	0/7/7	0/7/7
-packet-parse/limit-fields	15	17	20	12/3/6	0/10/10	0/12/12
+packet-parse/accessibility	32	13	15	13/7/11	0/7/7	0/13/13
+packet-parse/basic	100	85	187	56/36/124	0/48/90	0/260/368
+packet-parse/beta-glued	7	8	9	6/6/7	0/3/3	0/2/2
+packet-parse/bits-and-splits	36	36	80	24/17/59	0/23/40	0/62/101
+packet-parse/config	30	10	10	11/9/9	0/3/3	0/2/2
+packet-parse/config-directive	19	16	16	11/9/9	0/9/9	0/17/17
+packet-parse/config-ignored	18	9	10	7/6/7	0/4/4	0/3/3
+packet-parse/empty-title	11	8	9	8/6/7	0/3/3	0/2/2
+packet-parse/lenient-recovery	16	13	15	12/7/11	0/7/7	0/7/7
+packet-parse/limit-fields	15	17	20	12/8/15	0/10/10	0/12/12
 packet-parse/reject-decimal	5	5	5	4/3/3	0/1/1	0/0/0
-packet-parse/reject-end-before-start	10	9	14	8/3/5	0/4/6	0/4/6
-packet-parse/reject-header-word	7	8	9	6/3/4	0/3/3	0/2/2
+packet-parse/reject-end-before-start	10	9	14	8/6/10	0/4/6	0/4/6
+packet-parse/reject-header-word	7	8	9	6/6/7	0/3/3	0/2/2
 packet-parse/reject-no-label	4	5	5	4/3/3	0/1/1	0/0/0
-packet-parse/reject-not-contiguous	10	9	14	8/3/5	0/4/6	0/4/6
+packet-parse/reject-not-contiguous	10	9	14	8/6/10	0/4/6	0/4/6
 packet-parse/reject-unclosed-string	5	5	5	4/3/3	0/1/1	0/0/0
 packet-parse/reject-unquoted-label	5	5	5	4/3/3	0/1/1	0/0/0
 packet-parse/reject-zero-bits	6	5	5	5/3/3	0/1/1	0/0/0
-packet-parse/same-line	9	8	9	7/3/4	0/3/3	0/8/8
-packet-parse/strings	25	23	28	18/3/8	0/11/11	0/34/34
-packet-phone-fit/past-row-cap	2034	5795	61475	1984/3/15363	0/3871/30751	0/19647/156622
-packet-phone-fit/split-rows	100	85	187	56/3/42	0/48/90	0/260/368
-packet-scene/descending	34	28	38	20/3/10	0/17/19	0/41/45
+packet-parse/same-line	9	8	9	7/6/7	0/3/3	0/8/8
+packet-parse/strings	25	23	28	18/10/15	0/11/11	0/34/34
+packet-phone-fit/past-row-cap	2034	5795	61475	1984/3933/46593	0/3871/30751	0/19647/156622
+packet-phone-fit/split-rows	100	85	187	56/36/124	0/48/90	0/260/368
+packet-scene/descending	34	28	38	20/12/23	0/17/19	0/41/45
 packet-scene/empty	3	5	5	3/3/3	0/1/1	0/0/0
-packet-scene/frontmatter-title	17	11	12	9/3/4	0/4/4	0/23/23
-packet-scene/no-bits	24	15	28	13/3/11	0/4/4	0/42/42
-packet-scene/tcp	100	85	187	56/3/42	0/48/90	0/260/368
-packet-scene/theme	69	17	27	14/3/7	0/7/11	0/42/48
-packet-stream/every-prefix	20	18	29	13/3/8	0/10/14	0/39/45
-packet-stream/open-description	15	13	15	10/3/5	0/7/7	0/7/7
-packet-stream/yaml-held	12	13	15	10/3/5	0/7/7	0/7/7
+packet-scene/frontmatter-title	17	11	12	9/6/7	0/4/4	0/23/23
+packet-scene/no-bits	24	15	28	13/10/30	0/4/4	0/42/42
+packet-scene/tcp	100	85	187	56/36/124	0/48/90	0/260/368
+packet-scene/theme	69	17	27	14/7/17	0/7/11	0/42/48
+packet-stream/every-prefix	20	18	29	13/10/21	0/10/14	0/39/45
+packet-stream/open-description	15	13	15	10/7/11	0/7/7	0/7/7
+packet-stream/yaml-held	12	13	15	10/7/11	0/7/7	0/7/7
 pie-parse/accessibility	22	9	9	7/7/7	0/5/5	0/8/8
 pie-parse/accessibility-block	13	5	5	6/5/5	0/3/3	0/5/5
 pie-parse/basic	16	16	16	7/9/9	0/7/7	0/46/46
@@ -5947,52 +5947,52 @@ requirement-scene/styles-and-loops	127	45	119	23/20/50	0/8/24	0/81/243
 requirement-scene/theme	50	31	31	12/19/19	0/5/5	0/41/41
 requirement-stream/direction-later	41	31	31	10/19/19	0/5/5	0/38/38
 requirement-stream/every-prefix	57	34	34	11/19/19	0/7/7	0/53/53
-sankey-parse/basic	16	232	612	4/64/181	0/4/8	0/44/88
-sankey-parse/blank-row	6	160	420	4/57/162	0/3/6	0/9/18
-sankey-parse/config	44	160	420	5/57/162	0/3/6	0/3/6
-sankey-parse/config-ignored	31	74	182	3/31/86	0/2/4	0/8/16
-sankey-parse/css-colours	15	160	420	4/57/162	0/3/6	0/9/18
-sankey-parse/empty-field	6	74	182	4/31/86	0/2/4	0/6/12
-sankey-parse/empty-name	4	83	191	3/32/87	0/2/4	0/4/8
+sankey-parse/basic	16	232	612	4/68/189	0/4/8	0/44/88
+sankey-parse/blank-row	6	160	420	4/60/168	0/3/6	0/9/18
+sankey-parse/config	44	160	420	5/60/168	0/3/6	0/3/6
+sankey-parse/config-ignored	31	74	182	3/33/90	0/2/4	0/8/16
+sankey-parse/css-colours	15	160	420	4/60/168	0/3/6	0/9/18
+sankey-parse/empty-field	6	74	182	4/33/90	0/2/4	0/6/12
+sankey-parse/empty-name	4	83	191	3/34/91	0/2/4	0/4/8
 sankey-parse/entity	3	8	8	2/4/4	0/0/0	0/0/0
-sankey-parse/four-fields	6	74	182	4/31/86	0/2/4	0/6/12
-sankey-parse/frontmatter-title	4	74	182	3/31/86	0/2/4	0/6/12
+sankey-parse/four-fields	6	74	182	4/33/90	0/2/4	0/6/12
+sankey-parse/frontmatter-title	4	74	182	3/33/90	0/2/4	0/6/12
 sankey-parse/header-alone	1	8	8	1/4/4	0/0/0	0/0/0
-sankey-parse/header-case	5	160	420	3/57/162	0/3/6	0/9/18
-sankey-parse/header-trailing-space	3	74	182	2/31/86	0/2/4	0/6/12
-sankey-parse/header-word	2	74	182	2/31/86	0/2/4	0/6/12
-sankey-parse/limit-links	6	246	658	4/83/238	0/4/8	0/12/24
-sankey-parse/limit-nodes	4	128	320	3/44/123	0/4/8	0/12/24
-sankey-parse/multiline-quoted	7	162	424	3/57/162	0/3/6	0/29/58
-sankey-parse/non-ascii	4	74	182	3/31/86	0/2/4	0/6/12
+sankey-parse/header-case	5	160	420	3/60/168	0/3/6	0/9/18
+sankey-parse/header-trailing-space	3	74	182	2/33/90	0/2/4	0/6/12
+sankey-parse/header-word	2	74	182	2/33/90	0/2/4	0/6/12
+sankey-parse/limit-links	6	246	658	4/87/246	0/4/8	0/12/24
+sankey-parse/limit-nodes	4	128	320	3/48/131	0/4/8	0/12/24
+sankey-parse/multiline-quoted	7	162	424	3/60/168	0/3/6	0/29/58
+sankey-parse/non-ascii	4	74	182	3/33/90	0/2/4	0/6/12
 sankey-parse/quote-then-text	5	8	8	3/4/4	0/0/0	0/0/0
 sankey-parse/tab	2	8	8	2/4/4	0/0/0	0/0/0
-sankey-parse/unclosed-quote	5	74	182	3/31/86	0/2/4	0/6/12
-sankey-parse/unpainted-link-colour	8	160	420	4/57/162	0/3/6	0/9/18
-sankey-parse/unpainted-node-colour	9	160	420	4/57/162	0/3/6	0/9/18
-sankey-parse/values	21	615	1624	11/58/149	0/11/22	0/43/86
-sankey-phone-fit/fit-chart	26	581	1574	8/92/257	0/8/16	0/99/198
-sankey-phone-fit/too-many-columns	354	7376	13848	70/536/1001	0/48/48	0/623/623
-sankey-scene/align-center	16	494	1338	8/123/352	0/7/14	0/22/44
-sankey-scene/align-left	16	488	1320	8/123/352	0/7/14	0/22/44
-sankey-scene/align-right	16	488	1320	8/123/352	0/7/14	0/22/44
-sankey-scene/basic	9	384	1036	6/78/219	0/5/10	0/18/36
-sankey-scene/circular	8	177	437	5/58/163	0/3/6	0/11/22
-sankey-scene/degenerate-values	7	126	298	4/47/130	0/4/8	0/12/24
-sankey-scene/energy	354	7376	13848	70/536/1001	0/48/48	0/623/623
-sankey-scene/link-colour	9	130	330	4/38/105	0/3/6	0/11/22
-sankey-scene/link-source	10	222	586	5/64/181	0/4/8	0/14/28
-sankey-scene/link-target	10	222	586	5/64/181	0/4/8	0/14/28
-sankey-scene/no-values	8	130	330	4/38/105	0/3/6	0/3/6
-sankey-scene/node-colors	19	309	826	6/90/257	0/5/10	0/23/46
-sankey-scene/outlined	14	296	788	6/71/200	0/5/10	0/19/38
-sankey-scene/prefix-suffix	11	132	334	4/38/105	0/3/6	0/23/46
-sankey-scene/sizes	16	198	198	5/45/45	0/4/4	0/14/14
-sankey-scene/theme	23	160	420	7/57/162	0/3/6	0/11/22
-sankey-scene/unpainted-colours	14	222	586	5/64/181	0/4/8	0/14/28
-sankey-scene/unpainted-link-source	12	160	420	4/57/162	0/3/6	0/11/22
-sankey-stream/every-prefix	7	228	604	4/64/181	0/4/8	0/18/36
-sankey-stream/quoted-across-lines	8	230	608	4/64/181	0/4/8	0/31/62
+sankey-parse/unclosed-quote	5	74	182	3/33/90	0/2/4	0/6/12
+sankey-parse/unpainted-link-colour	8	160	420	4/60/168	0/3/6	0/9/18
+sankey-parse/unpainted-node-colour	9	160	420	4/60/168	0/3/6	0/9/18
+sankey-parse/values	21	615	1624	11/69/171	0/11/22	0/43/86
+sankey-phone-fit/fit-chart	26	581	1574	8/100/273	0/8/16	0/99/198
+sankey-phone-fit/too-many-columns	354	7376	13848	70/584/1049	0/48/48	0/623/623
+sankey-scene/align-center	16	494	1338	8/130/366	0/7/14	0/22/44
+sankey-scene/align-left	16	488	1320	8/130/366	0/7/14	0/22/44
+sankey-scene/align-right	16	488	1320	8/130/366	0/7/14	0/22/44
+sankey-scene/basic	9	384	1036	6/83/229	0/5/10	0/18/36
+sankey-scene/circular	8	177	437	5/61/169	0/3/6	0/11/22
+sankey-scene/degenerate-values	7	126	298	4/51/138	0/4/8	0/12/24
+sankey-scene/energy	354	7376	13848	70/584/1049	0/48/48	0/623/623
+sankey-scene/link-colour	9	130	330	4/41/111	0/3/6	0/11/22
+sankey-scene/link-source	10	222	586	5/68/189	0/4/8	0/14/28
+sankey-scene/link-target	10	222	586	5/68/189	0/4/8	0/14/28
+sankey-scene/no-values	8	130	330	4/41/111	0/3/6	0/3/6
+sankey-scene/node-colors	19	309	826	6/95/267	0/5/10	0/23/46
+sankey-scene/outlined	14	296	788	6/76/210	0/5/10	0/19/38
+sankey-scene/prefix-suffix	11	132	334	4/41/111	0/3/6	0/23/46
+sankey-scene/sizes	16	198	198	5/49/49	0/4/4	0/14/14
+sankey-scene/theme	23	160	420	7/60/168	0/3/6	0/11/22
+sankey-scene/unpainted-colours	14	222	586	5/68/189	0/4/8	0/14/28
+sankey-scene/unpainted-link-source	12	160	420	4/60/168	0/3/6	0/11/22
+sankey-stream/every-prefix	7	228	604	4/68/189	0/4/8	0/18/36
+sankey-stream/quoted-across-lines	8	230	608	4/68/189	0/4/8	0/31/62
 sequence-parse/activations	31	23	29	10/15/27	0/7/19	0/44/123
 sequence-parse/autonumber	33	20	20	13/19/19	0/11/11	0/35/35
 sequence-parse/autonumber-trailing-space	9	6	6	5/7/7	0/3/3	0/4/4
@@ -6146,7 +6146,7 @@ validate/misspelt-type	0	0	0	0/0/0	0/0/0	0/0/0
 validate/not-drawn-type	0	0	0	0/0/0	0/0/0	0/0/0
 validate/note-semicolon	15	7	7	7/8/20	0/4/16	0/14/54
 validate/prose-before-header	0	0	0	0/0/0	0/0/0	0/0/0
-validate/sankey-loop	8	177	437	5/58/163	0/3/6	0/11/22
+validate/sankey-loop	8	177	437	5/61/169	0/3/6	0/11/22
 validate/smart-quotes	22	0	0	4/5/5	0/0/0	0/0/0
 validate/stray-end	18	21	21	7/19/19	0/2/2	0/2/2
 validate/strict-twin	17	26	26	5/19/19	0/3/3	0/6/6
@@ -6208,16 +6208,16 @@ hostile/many long Markdown labels	46149	377	842	42/36/65	0/1/2	0/2000/4000
 hostile/a state label read as Markdown	6012	256	256	6/7/7	0/1/1	0/2000/2000
 hostile/a requirement text read as Markdown	6021	257	513	4/7/12	0/3/6	0/2016/4032
 hostile/a long plain label	6011	254	254	3/7/7	0/1/1	0/2000/2000
-hostile/flowchart classDef	23123	15323	39369	1904/1916/1943	0/1900/1900	0/8390/8390
-hostile/class diagram classDef	21025	12411	12411	4506/3013/3013	0/1500/1500	0/6390/6390
-hostile/state classDef	22511	13793	13793	6006/1216/1216	0/1200/1200	0/4890/4890
-hostile/ER classDef	27422	17223	17223	5705/1916/1916	0/1900/1900	0/8390/8390
-hostile/block classDef	7202	5003	35013	2003/3004/33014	0/1000/1000	0/3890/3890
-hostile/requirement classDef	1005184	986529	992358	3506/716/731	0/1400/2800	0/10390/20780
-hostile/linkStyle on many edges	14128	10697	29151	983/1487/1516	0/980/980	0/3700/3700
-hostile/linkStyle of widths on many edges	18635	10697	29151	984/1487/1516	0/980/980	0/3700/3700
+hostile/flowchart classDef	23123	15323	39369	1904/1945/1972	0/1900/1900	0/8390/8390
+hostile/class diagram classDef	21025	12411	12411	4506/3036/3036	0/1500/1500	0/6390/6390
+hostile/state classDef	22511	13793	13793	6006/1234/1234	0/1200/1200	0/4890/4890
+hostile/ER classDef	27422	17223	17223	5705/1945/1945	0/1900/1900	0/8390/8390
+hostile/block classDef	7202	5003	35013	2003/3019/33029	0/1000/1000	0/3890/3890
+hostile/requirement classDef	1005184	986529	992358	3506/737/773	0/1400/2800	0/10390/20780
+hostile/linkStyle on many edges	14128	10697	29151	983/1502/1531	0/980/980	0/3700/3700
+hostile/linkStyle of widths on many edges	18635	10697	29151	984/1502/1531	0/980/980	0/3700/3700
 hostile/a task with thousands of actors	5120	21003	21003	7/35003/35003	0/14002/14002	0/67785/67785
-hostile/many tasks with many actors	5530	17791	24692	605/28653/29858	0/11761/18362	0/60171/92362
+hostile/many tasks with many actors	5530	17791	24692	605/28657/29866	0/11761/18362	0/60171/92362
 hostile/nested activations	11029	14704	14704	4903/4906/4914	0/3/11	0/3/11
 hostile/activations between messages	10804	7204	7204	4803/2406/2414	0/3/11	0/3/11
 hostile/activations ended in the middle	8120	608858	1819958	3305/1109/3321	0/4/16	0/4/16
@@ -6228,78 +6228,78 @@ hostile/validate: many smart quotes	38143	0	0	2702/5/5	0/0/0	0/0/0
 hostile/validate: many sequence messages with pipe labels	11030	0	0	4904/1/1	0/0/0	0/0/0
 hostile/validate: many sequence messages cut by a semicolon	14005	8004	8004	8004/4006/4006	0/3/3	0/3/3
 hostile/validate: many code fences drawn as a node	42005	4	4	12002/7/7	0/1/1	0/3/3
-hostile/2000 nodes	7367	14656	39968	2002/2016/2043	0/2000/2000	0/8890/8890
-hostile/500-edge chain	3228	7218	7218	1002/1017/1017	0/501/501	0/1894/1894
+hostile/2000 nodes	7367	14656	39968	2002/2047/2074	0/2000/2000	0/8890/8890
+hostile/500-edge chain	3228	7218	7218	1002/1024/1024	0/501/501	0/1894/1894
 hostile/bipartite 22x22	2975	4884	13208	970/564/628	0/44/44	0/112/112
 hostile/three ranks of crossings	2930	15177	45586	962/649/777	0/48/48	0/114/114
-hostile/long edges over a 250-rank chain	3140	88236	263192	998/1733/3696	0/251/251	0/894/894
-hostile/subgraphs nested 64 deep	986	2511	7023	258/925/2256	0/129/129	0/367/367
-hostile/490 edges between 40 subgraphs	5460	27275	130598	1542/2271/6066	0/520/520	0/2470/2470
-hostile/24 labels of 2000 units	6283	6291	6291	72/63/63	0/24/24	0/47760/47760
-hostile/24 edge labels of 2000 units	6195	6417	6417	50/65/65	0/49/49	0/47825/47825
+hostile/long edges over a 250-rank chain	3140	88236	263192	998/1736/3699	0/251/251	0/894/894
+hostile/subgraphs nested 64 deep	986	2511	7023	258/927/2258	0/129/129	0/367/367
+hostile/490 edges between 40 subgraphs	5460	27275	130598	1542/2279/6074	0/520/520	0/2470/2470
+hostile/24 labels of 2000 units	6283	6291	6291	72/74/74	0/24/24	0/47760/47760
+hostile/24 edge labels of 2000 units	6195	6417	6417	50/76/76	0/49/49	0/47825/47825
 hostile/24 unbroken 2000-unit words	6283	564	832	72/63/75	0/1/1	0/1990/1990
-hostile/1000 wrapping labels	12767	12091	32054	1207/1120/1164	0/1001/1002	0/39003/39043
+hostile/1000 wrapping labels	12767	12091	32054	1207/1135/1179	0/1001/1002	0/39003/39043
 hostile/4900 sequence messages	10416	9804	9804	4903/4906/4906	0/3/3	0/3/3
 hostile/sequence of 2000-unit wrapped messages	6022	6004	17908	27/53/103	0/26/76	0/47762/143284
 hostile/sequence with 1600 nested loops	259	196	196	129/72/84	0/5/17	0/8/26
 hostile/sequence with 40 participants and notes	7035	4534	26424	786/823/5279	0/782/5238	0/34987/240895
-hostile/gantt 150 four-year tasks without weekends	1309	310655	310854	310/1217/1219	0/156/173	0/691/711
-hostile/gantt 1500 chained four-year tasks without weekends	13294	3077082	3077333	3010/12018/12020	0/1509/1542	0/7971/6801
-hostile/gantt 2000 chained tasks	15148	99399	99399	3562/385/385	0/1798/1798	0/9753/7976
-hostile/gantt 2000 tasks after scattered tasks	15928	104580	104567	3874/404/406	0/1943/1939	0/10579/8606
-hostile/class diagram 500 relations	8825	11683	11683	2202/1116/1116	0/900/900	0/5670/5670
-hostile/state diagram 500 transitions	5491	13420	13420	1004/1451/1451	0/800/800	0/2980/2980
-hostile/ER 500 relations	6440	12044	12044	1003/886/886	0/800/800	0/2980/2980
-hostile/mindmap 2000 nodes	3507	1002	1503	1003/4/7	0/501/1002	0/1894/3788
-hostile/kanban 2000 items	45198	4915	4915	2454/15/15	0/1226/1226	0/37721/37721
+hostile/gantt 150 four-year tasks without weekends	1309	310655	310854	310/1220/1222	0/156/173	0/691/711
+hostile/gantt 1500 chained four-year tasks without weekends	13294	3077082	3077333	3010/12037/12039	0/1509/1542	0/7971/6801
+hostile/gantt 2000 chained tasks	15148	99399	99399	3562/407/407	0/1798/1798	0/9753/7976
+hostile/gantt 2000 tasks after scattered tasks	15928	104580	104567	3874/428/429	0/1943/1939	0/10579/8606
+hostile/class diagram 500 relations	8825	11683	11683	2202/1130/1130	0/900/900	0/5670/5670
+hostile/state diagram 500 transitions	5491	13420	13420	1004/1463/1463	0/800/800	0/2980/2980
+hostile/ER 500 relations	6440	12044	12044	1003/898/898	0/800/800	0/2980/2980
+hostile/mindmap 2000 nodes	3507	1002	1503	1003/11/21	0/501/1002	0/1894/3788
+hostile/kanban 2000 items	45198	4915	4915	2454/34/34	0/1226/1226	0/37721/37721
 hostile/xychart 5000 points	1740	16	16	1/2/2	0/2/2	0/0/0
-hostile/pie 2000 slices	4981	4001	4001	2003/2003/2003	0/2001/2001	0/8890/8890
-hostile/sankey 490 links	1113	60120	172024	491/1228/2699	0/120/240	0/730/1460
-hostile/gitgraph 1500 commits on 30 branches	3590	1546	1546	2137/4/4	0/523/523	0/5538/5538
-hostile/timeline 1500 events	7374	4061	12162	3044/6/15	0/2021/6042	0/28413/85186
-hostile/block 1000 blocks	1616	5003	20008	1003/3004/18009	0/1000/1000	0/3890/3890
-hostile/architecture 300 services	2832	2700	3600	1201/5/8	0/899/1798	0/1090/2180
-hostile/C4 300 elements	2905	2111	254180	1200/8/314	0/1201/2402	0/4103/8206
-hostile/requirement 500 elements	12639	9618	9618	1600/815/815	0/1999/1999	0/18167/18167
-hostile/journey 2000 tasks	7671	4026	14046	4043/32/8094	0/2024/10044	0/10854/27704
-hostile/packet 2000 fields	10545	8005	10005	6003/3/2003	0/6001/6001	0/24335/24335
-hostile/quadrant 2000 points	6865	2008	2008	2003/2/2	0/2009/2009	0/8890/8890
-hostile/radar 500 axes	441	4016	4016	15/2/2	0/502/502	0/1891/1891
-hostile/packet pieces split again for a phone	363	556	51456	106/3/12803	0/202/25602	0/3143/148654
-hostile/packet pieces of a label of many lines	269	6274	12304	12/3/15	0/14/26	0/2052/2108
-hostile/a packet of 2,000 rows split again for a phone	2013	6006	64006	2006/3/16003	0/4002/32002	0/27455/219659
+hostile/pie 2000 slices	4981	4001	4001	2003/2034/2034	0/2001/2001	0/8890/8890
+hostile/sankey 490 links	1113	60120	172024	491/1349/2941	0/120/240	0/730/1460
+hostile/gitgraph 1500 commits on 30 branches	3590	1546	1546	2137/12/12	0/523/523	0/5538/5538
+hostile/timeline 1500 events	7374	4061	12162	3044/37/108	0/2021/6042	0/28413/85186
+hostile/block 1000 blocks	1616	5003	20008	1003/3019/18024	0/1000/1000	0/3890/3890
+hostile/architecture 300 services	2832	2700	3600	1201/19/36	0/899/1798	0/1090/2180
+hostile/C4 300 elements	2905	2111	254180	1200/26/350	0/1201/2402	0/4103/8206
+hostile/requirement 500 elements	12639	9618	9618	1600/846/846	0/1999/1999	0/18167/18167
+hostile/journey 2000 tasks	7671	4026	14046	4043/63/8156	0/2024/10044	0/10854/27704
+hostile/packet 2000 fields	10545	8005	10005	6003/2596/6096	0/6001/6001	0/24335/24335
+hostile/quadrant 2000 points	6865	2008	2008	2003/33/33	0/2009/2009	0/8890/8890
+hostile/radar 500 axes	441	4016	4016	15/9/9	0/502/502	0/1891/1891
+hostile/packet pieces split again for a phone	363	556	51456	106/207/38804	0/202/25602	0/3143/148654
+hostile/packet pieces of a label of many lines	269	6274	12304	12/16/40	0/14/26	0/2052/2108
+hostile/a packet of 2,000 rows split again for a phone	2013	6006	64006	2006/4066/48504	0/4002/32002	0/27455/219659
 hostile/a journey legend cut a character at a time	6257	2840	3096	9/74/85	0/37/42	0/22471/24478
 hostile/participants named by thousands of messages	10414	12328	12328	4167/8165/12165	0/2000/6000	0/8000/24000
 hostile/thousands of theme variables in one list	89943	5	5	757/5/5	0/3/3	0/5/5
 hostile/a click naming one node thousands of times with a long link	18144	4	4	5/7/7	0/1/1	0/1/1
 hostile/a classDef naming one class many times	92340	90004	90004	5/7/7	0/1/1	0/1/1
 hostile/a cssClass naming one class many times	1002393	62567	62567	1006/7/7	0/1/1	0/1/1
-hostile/a classDef against long class lists	1286992	79482	79482	2907/613/613	0/300/300	0/1090/1090
+hostile/a classDef against long class lists	1286992	79482	79482	2907/617/617	0/300/300	0/1090/1090
 hostile/a state style of many ids and styles	56040	0	0	7/5/5	0/0/0	0/0/0
 hostile/many state keywords on one line	31006	0	0	12404/5/5	0/0/0	0/0/0
 hostile/a state with thousands of classes visited thousands of times	1519576	3006	3006	6007/7/7	0/1/1	0/1/1
-hostile/a state described thousands of times	33007	6005	6005	12004/7/7	0/6000/6000	0/6000/6000
+hostile/a state described thousands of times	33007	6005	6005	12004/100/100	0/6000/6000	0/6000/6000
 hostile/an ER class naming one entity many times	91662	90004	90004	307/7/7	0/1/1	0/1/1
 hostile/a requirement classDef against long class lists	163076	6	6	608/7/7	0/2/2	0/12/12
 hostile/thousands of quadrant classDefs	7865	8	8	2003/2/2	0/9/9	0/0/0
-hostile/a Gantt date format of unclosed brackets	6023	3114	3092	10/7/8	0/11/7	0/93/52
-hostile/a Gantt date of 45,000 digits	5648	135045	135045	10/54/54	0/2/2	0/3/2
+hostile/a Gantt date format of unclosed brackets	6023	3114	3092	10/8/9	0/11/7	0/93/52
+hostile/a Gantt date of 45,000 digits	5648	135045	135045	10/55/55	0/2/2	0/3/2
 hostile/Gantt days excluded with a long format	280	3707	3927	12/20/22	0/21/58	0/193/562
-hostile/Gantt days included with a long format	405	2220	2220	12/13/14	0/22/22	0/203/202
-hostile/Gantt week ticks far apart	31	1100	1100	12/9/10	0/144/144	0/1423/1422
-hostile/a Gantt click naming one task thousands of times	18158	116	94	13/6/7	0/11/7	0/93/52
-hostile/Gantt axis labels of 2,000 units	61	262407	262407	14/885/886	0/203/203	0/388386/388385
-hostile/Gantt axis labels written from 2,000 directives	537	260846	260846	14/856/857	0/202/202	0/400003/400002
+hostile/Gantt days included with a long format	405	2220	2220	12/14/15	0/22/22	0/203/202
+hostile/Gantt week ticks far apart	31	1100	1100	12/12/13	0/144/144	0/1423/1422
+hostile/a Gantt click naming one task thousands of times	18158	116	94	13/7/8	0/11/7	0/93/52
+hostile/Gantt axis labels of 2,000 units	61	262407	262407	14/936/937	0/203/203	0/388386/388385
+hostile/Gantt axis labels written from 2,000 directives	537	260846	260846	14/907/908	0/202/202	0/400003/400002
 hostile/a pie title of colons	6245	255	255	5/5/5	0/3/3	0/2005/2005
 hostile/a style line of colons	22891	4	4	5/7/7	0/1/1	0/1/1
-hostile/kanban ticket patterns	6063	52891	52891	81/4/4	0/77/77	0/22842/22842
-hostile/kanban cards sharing a long link	10206	22156	22156	3965/4/4	0/3961/3961	0/3964/3964
-hostile/sankey prefix and suffix	6179	55420	109632	102/1318/2534	0/200/400	0/400000/800000
-hostile/architecture groups sliding along a row	11374	64629	126999	4321/101/200	0/4028/8056	0/0/0
+hostile/kanban ticket patterns	6063	52891	52891	81/10/10	0/77/77	0/22842/22842
+hostile/kanban cards sharing a long link	10206	22156	22156	3965/65/65	0/3961/3961	0/3964/3964
+hostile/sankey prefix and suffix	6179	55420	109632	102/1617/3132	0/200/400	0/400000/800000
+hostile/architecture groups sliding along a row	11374	64629	126999	4321/163/324	0/4028/8056	0/0/0
 hostile/git graph quotes never closed	6251	2	2	5/4/4	0/1/1	0/4/4
 hostile/a YAML flow map of many keys	9972	5	5	75/5/5	0/3/3	0/5/5
-hostile/radar entries by name	19925	6016	6016	190/2/2	0/2002/2002	0/2001/2001
-hostile/radar axis label in every curve	6254	2272	2272	8/2/2	0/2001/2001	0/10885/10885
+hostile/radar entries by name	19925	6016	6016	190/33/33	0/2002/2002	0/2001/2001
+hostile/radar axis label in every curve	6254	2272	2272	8/33/33	0/2001/2001	0/10885/10885
 hostile/mindmap blank lines	15343	2	2	9092/4/4	0/1/1	0/4/4
 hostile/xy chart category in every bar	10165	2257	2257	3986/2/2	0/4/4	0/2001/2001
 hostile/sequence transcript of many blocks	16447	10201	10201	10199/9/9	0/5/5	0/10/10
@@ -6330,92 +6330,92 @@ hostile/subgraph nesting 2	19883	4	4	6003/7/7	0/1/1	0/1/1
 hostile/subgraph nesting 3	26630	5	5	6002/8/8	0/1/1	0/1/1
 hostile/subgraph nesting 4	9387	7329	12658	2002/2016/2029	0/1/1	0/3/3
 hostile/subgraph nesting 5	30005	0	0	12002/5/5	0/0/0	0/0/0
-hostile/subgraph nesting 6	821	334	742	195/146/173	0/66/66	0/188/188
+hostile/subgraph nesting 6	821	334	742	195/147/174	0/66/66	0/188/188
 hostile/subgraph nesting 7	429	0	0	65/5/5	0/0/0	0/0/0
-hostile/subgraph nesting 8	9583	8328	14656	2102/2026/2049	0/1000/1000	0/3778/3778
-hostile/gantt scene 0	43	40121	40373	14/162/164	0/13/46	0/116/444
-hostile/gantt scene 1	46	40132	40384	14/162/164	0/13/46	0/116/444
-hostile/gantt scene 2	202	411972	412086	52/1614/1615	0/33/48	0/185/314
-hostile/gantt scene 3	5542	40111	40393	14/162/164	0/12/49	0/106/474
-hostile/gantt scene 4	15409	14197	14175	4406/59/60	0/2209/2205	0/9970/8830
-hostile/gantt scene 5	15243	13353	13075	4407/52/52	0/1155/1144	0/5750/4540
+hostile/subgraph nesting 8	9583	8328	14656	2102/2041/2064	0/1000/1000	0/3778/3778
+hostile/gantt scene 0	43	40121	40373	14/163/164	0/13/46	0/116/444
+hostile/gantt scene 1	46	40132	40384	14/163/164	0/13/46	0/116/444
+hostile/gantt scene 2	202	411972	412086	52/1615/1616	0/33/48	0/185/314
+hostile/gantt scene 3	5542	40111	40393	14/163/165	0/12/49	0/106/474
+hostile/gantt scene 4	15409	14197	14175	4406/86/87	0/2209/2205	0/9970/8830
+hostile/gantt scene 5	15243	13353	13075	4407/67/66	0/1155/1144	0/5750/4540
 hostile/sequence properties of one long string	6132	2	2	4/3/3	0/1/1	0/1/1
 hostile/sequence properties of a wide list	6621	2	2	393/3/3	0/1/1	0/1/1
-audit/packet-resplit-long-label	363	556	51456	106/3/12803	0/202/25602	0/3143/148654
-audit/packet-resplit-newline-label-oom	269	6274	12304	12/3/15	0/14/26	0/2052/2108
-audit/packet-resplit-full-oom	2013	6006	64006	2006/3/16003	0/4002/32002	0/27455/219659
+audit/packet-resplit-long-label	363	556	51456	106/207/38804	0/202/25602	0/3143/148654
+audit/packet-resplit-newline-label-oom	269	6274	12304	12/16/40	0/14/26	0/2052/2108
+audit/packet-resplit-full-oom	2013	6006	64006	2006/4066/48504	0/4002/32002	0/27455/219659
 audit/gitgraph-lexer-unclosed-string	6251	2	2	5/4/4	0/1/1	0/4/4
-audit/sankey-prefix-suffix-per-node	6741	277020	548032	502/6518/12534	0/1000/2000	0/2000000/4000000
-audit/radar-named-entry-indexof	19925	6016	6016	190/2/2	0/2002/2002	0/2001/2001
-audit/radar-spoken-axis-label	6254	2272	2272	8/2/2	0/2001/2001	0/10885/10885
+audit/sankey-prefix-suffix-per-node	6741	277020	548032	502/8017/15532	0/1000/2000	0/2000000/4000000
+audit/radar-named-entry-indexof	19925	6016	6016	190/33/33	0/2002/2002	0/2001/2001
+audit/radar-spoken-axis-label	6254	2272	2272	8/33/33	0/2001/2001	0/10885/10885
 audit/xychart-spoken-category	10165	2257	2257	3986/2/2	0/4/4	0/2001/2001
 audit/quadrant-classdef-indexof	8520	8	8	2274/2/2	0/9/9	0/0/0
-audit/gantt-dateformat-unclosed-brackets	6023	3114	3092	10/7/8	0/11/7	0/93/52
-audit/gantt-word-token-long-digits	5648	135045	135045	10/54/54	0/2/2	0/3/2
+audit/gantt-dateformat-unclosed-brackets	6023	3114	3092	10/8/9	0/11/7	0/93/52
+audit/gantt-word-token-long-digits	5648	135045	135045	10/55/55	0/2/2	0/3/2
 audit/gantt-excludes-walk-bracket-format	280	3707	3927	12/20/22	0/21/58	0/193/562
-audit/gantt-axis-20000-long-ticks	61	26105972	26105972	14/87539/87540	0/20002/20002	0/38664825/38664824
-audit/gantt-axis-format-expansion	537	12924510	12924510	14/42259/42260	0/10002/10002	0/20000003/20000002
-audit/gantt-includes-walk-bracket-format	405	2220	2220	12/13/14	0/22/22	0/203/202
-audit/gantt-week-tick-interval-walk	31	1100	1100	12/9/10	0/144/144	0/1423/1422
-audit/gantt-click-callback-repeated-ids	18158	116	94	13/6/7	0/11/7	0/93/52
+audit/gantt-axis-20000-long-ticks	61	26105972	26105972	14/92696/92697	0/20002/20002	0/38664825/38664824
+audit/gantt-axis-format-expansion	537	12924510	12924510	14/44838/44839	0/10002/10002	0/20000003/20000002
+audit/gantt-includes-walk-bracket-format	405	2220	2220	12/14/15	0/22/22	0/203/202
+audit/gantt-week-tick-interval-walk	31	1100	1100	12/12/13	0/144/144	0/1423/1422
+audit/gantt-click-callback-repeated-ids	18158	116	94	13/7/8	0/11/7	0/93/52
 audit/config-theme-variable-probes	89943	5	5	757/5/5	0/3/3	0/5/5
 audit/config-yaml-flow-map-keys	31176	5	5	237/5/5	0/3/3	0/5/5
 audit/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 audit/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
 audit/flowchart-classdef-repeated-ids	36046515	36000004	36000004	5/7/7	0/1/1	0/1/1
 audit/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
-audit/flowchart-reportbreaks-one-letter-words	6283	6291	7143	72/63/101	0/24/24	0/47750/47750
+audit/flowchart-reportbreaks-one-letter-words	6283	6291	7143	72/74/112	0/24/24	0/47750/47750
 audit/class-cssclass-concat	32018518	2000505	2000505	8006/7/7	0/1/1	0/1/1
-audit/class-classdef-scan	8525867	511773	511773	6507/2013/2013	0/1000/1000	0/3890/3890
+audit/class-classdef-scan	8525867	511773	511773	6507/2028/2028	0/1000/1000	0/3890/3890
 audit/requirement-class-scan	16022876	6	6	4208/7/7	0/2/2	0/12/12
 audit/er-class-ids-x-names	50002176	0	0	4170/0/0	0/0/0	0/0/0
 audit/state-style-ids-x-styles	56040	0	0	7/5/5	0/0/0	0/0/0
 audit/state-class-join	3039076	6006	6006	12007/7/7	0/1/1	0/1/1
 audit/state-lexer-state-rescan	31006	0	0	12404/5/5	0/0/0	0/0/0
-audit/state-descriptions-copy	66007	12005	12005	24004/7/7	0/12000/12000	0/12000/12000
-audit/architecture-group-slide	11374	64629	126999	4321/101/200	0/4028/8056	0/0/0
+audit/state-descriptions-copy	66007	12005	12005	24004/194/194	0/12000/12000	0/12000/12000
+audit/architecture-group-slide	11374	64629	126999	4321/163/324	0/4028/8056	0/0/0
 audit/journey-legend-charbreak	6257	2840	3096	9/74/85	0/37/42	0/22471/24478
-audit/kanban-ticket-dollar-expand	6063	52891	52891	81/4/4	0/77/77	0/22842/22842
-audit/kanban-ticket-sanitize-per-card	10206	22156	22156	3965/4/4	0/3961/3961	0/3964/3964
+audit/kanban-ticket-dollar-expand	6063	52891	52891	81/10/10	0/77/77	0/22842/22842
+audit/kanban-ticket-sanitize-per-card	10206	22156	22156	3965/65/65	0/3961/3961	0/3964/3964
 audit/sequence-transcript-block-scan	16447	10201	10201	10199/9/9	0/5/5	0/10/10
 audit/sequence-participant-lookup	11231	13962	13962	4993/8976/12964	0/1994/5982	0/5982/17946
 audit/sequence-activation-settle	10600	2365154	7086754	4355/1045/3129	0/2/6	0/2/6
 audit/mindmap-spaceline-hascomment	15343	2	2	9092/4/4	0/1/1	0/4/4
 scale/flowchart-40	638	2771	8126	164/369/923	0/40/40	0/270/270
 scale/sequence-40	152	136	296	43/97/273	0/48/224	0/406/1998
-scale/class-40	1123	741	1242	282/140/197	0/120/120	0/1010/1010
-scale/state-40	457	1072	1072	84/147/147	0/80/80	0/220/220
-scale/er-40	526	907	907	83/113/113	0/80/80	0/300/300
-scale/gantt-40	365	436	436	88/6/8	0/55/85	0/454/624
-scale/mindmap-40	891	232	383	164/4/7	0/81/162	0/664/1328
-scale/flowchart-160	2561	14969	44042	644/779/1584	0/160/160	0/1170/1170
+scale/class-40	1123	741	1242	282/141/198	0/120/120	0/1010/1010
+scale/state-40	457	1072	1072	84/148/148	0/80/80	0/220/220
+scale/er-40	526	907	907	83/114/114	0/80/80	0/300/300
+scale/gantt-40	365	436	436	88/7/9	0/55/85	0/454/624
+scale/mindmap-40	891	232	383	164/5/9	0/81/162	0/664/1328
+scale/flowchart-160	2561	14969	44042	644/781/1586	0/160/160	0/1170/1170
 scale/sequence-160	610	496	1136	163/337/993	0/168/824	0/1666/8298
-scale/class-160	4536	2989	5018	1122/500/677	0/480/480	0/4310/4310
-scale/state-160	1844	4745	4745	324/507/507	0/320/320	0/1060/1060
-scale/er-160	2124	3953	3953	323/347/347	0/320/320	0/1380/1380
-scale/gantt-160	1437	1430	1675	328/8/11	0/174/218	0/1464/1744
-scale/mindmap-160	3741	952	1583	644/4/7	0/321/642	0/2824/5648
-regression/architecture-group-slide	11374	64629	126999	4321/101/200	0/4028/8056	0/0/0
+scale/class-160	4536	2989	5018	1122/507/684	0/480/480	0/4310/4310
+scale/state-160	1844	4745	4745	324/511/511	0/320/320	0/1060/1060
+scale/er-160	2124	3953	3953	323/351/351	0/320/320	0/1380/1380
+scale/gantt-160	1437	1430	1675	328/11/13	0/174/218	0/1464/1744
+scale/mindmap-160	3741	952	1583	644/9/17	0/321/642	0/2824/5648
+regression/architecture-group-slide	11374	64629	126999	4321/163/324	0/4028/8056	0/0/0
 regression/config-theme-variable-probes	89943	5	5	757/5/5	0/3/3	0/5/5
 regression/config-yaml-flow-map-keys	31176	5	5	237/5/5	0/3/3	0/5/5
 regression/gitgraph-lexer-unclosed-string	6251	2	2	5/4/4	0/1/1	0/4/4
 regression/journey-legend-charbreak	6257	2840	3096	9/74/85	0/37/42	0/22471/24478
-regression/kanban-ticket-dollar-expand	6063	52891	52891	81/4/4	0/77/77	0/22842/22842
-regression/kanban-ticket-sanitize-per-card	10206	22156	22156	3965/4/4	0/3961/3961	0/3964/3964
+regression/kanban-ticket-dollar-expand	6063	52891	52891	81/10/10	0/77/77	0/22842/22842
+regression/kanban-ticket-sanitize-per-card	10206	22156	22156	3965/65/65	0/3961/3961	0/3964/3964
 regression/mindmap-spaceline-hascomment	15343	2	2	9092/4/4	0/1/1	0/4/4
-regression/packet-resplit-full-oom	2013	6006	64006	2006/3/16003	0/4002/32002	0/27455/219659
-regression/packet-resplit-long-label	363	556	51456	106/3/12803	0/202/25602	0/3143/148654
-regression/packet-resplit-newline-label-oom	269	6274	12304	12/3/15	0/14/26	0/2052/2108
-regression/radar-named-entry-indexof	19925	6016	6016	190/2/2	0/2002/2002	0/2001/2001
-regression/radar-spoken-axis-label	6254	2272	2272	8/2/2	0/2001/2001	0/10885/10885
-regression/sankey-prefix-suffix-per-node	6741	277020	548032	502/6518/12534	0/1000/2000	0/2000000/4000000
+regression/packet-resplit-full-oom	2013	6006	64006	2006/4066/48504	0/4002/32002	0/27455/219659
+regression/packet-resplit-long-label	363	556	51456	106/207/38804	0/202/25602	0/3143/148654
+regression/packet-resplit-newline-label-oom	269	6274	12304	12/16/40	0/14/26	0/2052/2108
+regression/radar-named-entry-indexof	19925	6016	6016	190/33/33	0/2002/2002	0/2001/2001
+regression/radar-spoken-axis-label	6254	2272	2272	8/33/33	0/2001/2001	0/10885/10885
+regression/sankey-prefix-suffix-per-node	6741	277020	548032	502/8017/15532	0/1000/2000	0/2000000/4000000
 regression/sequence-activation-settle	10600	2365154	7086754	4355/1045/3129	0/2/6	0/2/6
 regression/sequence-participant-lookup	11231	13962	13962	4993/8976/12964	0/1994/5982	0/5982/17946
 regression/sequence-transcript-block-scan	16447	10201	10201	10199/9/9	0/5/5	0/10/10
 regression/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 regression/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
 regression/xychart-spoken-category	10165	2257	2257	3986/2/2	0/4/4	0/2001/2001
-regression/class-classdef-scan-300	1286992	79482	79482	2907/613/613	0/300/300	0/1090/1090
+regression/class-classdef-scan-300	1286992	79482	79482	2907/617/617	0/300/300	0/1090/1090
 regression/class-cssclass-concat-1000	1002393	62567	62567	1006/7/7	0/1/1	0/1/1
 regression/er-class-ids-x-names-300	91662	90004	90004	307/7/7	0/1/1	0/1/1
 regression/flowchart-classdef-repeated-ids-300	92340	90004	90004	5/7/7	0/1/1	0/1/1
@@ -6423,16 +6423,16 @@ regression/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 regression/quadrant-classdef-indexof-2000	7865	8	8	2003/2/2	0/9/9	0/0/0
 regression/requirement-class-scan-400	163076	6	6	608/7/7	0/2/2	0/12/12
 regression/state-class-join-3000	1519576	3006	3006	6007/7/7	0/1/1	0/1/1
-regression/state-descriptions-copy-6000	33007	6005	6005	12004/7/7	0/6000/6000	0/6000/6000
+regression/state-descriptions-copy-6000	33007	6005	6005	12004/100/100	0/6000/6000	0/6000/6000
 regression/state-lexer-state-rescan	31006	0	0	12404/5/5	0/0/0	0/0/0
 regression/state-style-ids-x-styles	56040	0	0	7/5/5	0/0/0	0/0/0
-regression/gantt-150-four-year-tasks	1309	310655	310854	310/1217/1219	0/156/173	0/691/711
-regression/gantt-2000-chained-tasks	15148	99399	99399	3562/385/385	0/1798/1798	0/9753/7976
-regression/gantt-axis-format-expansion-200	537	260846	260846	14/856/857	0/202/202	0/400003/400002
-regression/gantt-axis-long-ticks-200	61	262407	262407	14/885/886	0/203/203	0/388386/388385
-regression/gantt-click-callback-repeated-ids	18158	116	94	13/6/7	0/11/7	0/93/52
-regression/gantt-dateformat-unclosed-brackets	6023	3114	3092	10/7/8	0/11/7	0/93/52
+regression/gantt-150-four-year-tasks	1309	310655	310854	310/1220/1222	0/156/173	0/691/711
+regression/gantt-2000-chained-tasks	15148	99399	99399	3562/407/407	0/1798/1798	0/9753/7976
+regression/gantt-axis-format-expansion-200	537	260846	260846	14/907/908	0/202/202	0/400003/400002
+regression/gantt-axis-long-ticks-200	61	262407	262407	14/936/937	0/203/203	0/388386/388385
+regression/gantt-click-callback-repeated-ids	18158	116	94	13/7/8	0/11/7	0/93/52
+regression/gantt-dateformat-unclosed-brackets	6023	3114	3092	10/8/9	0/11/7	0/93/52
 regression/gantt-excludes-walk-bracket-format	280	3707	3927	12/20/22	0/21/58	0/193/562
-regression/gantt-includes-walk-bracket-format	405	2220	2220	12/13/14	0/22/22	0/203/202
-regression/gantt-week-tick-interval-walk	31	1100	1100	12/9/10	0/144/144	0/1423/1422
-regression/gantt-word-token-long-digits	5648	135045	135045	10/54/54	0/2/2	0/3/2
+regression/gantt-includes-walk-bracket-format	405	2220	2220	12/14/15	0/22/22	0/203/202
+regression/gantt-week-tick-interval-walk	31	1100	1100	12/12/13	0/144/144	0/1423/1422
+regression/gantt-word-token-long-digits	5648	135045	135045	10/55/55	0/2/2	0/3/2

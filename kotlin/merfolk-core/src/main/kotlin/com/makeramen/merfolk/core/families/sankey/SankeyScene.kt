@@ -279,9 +279,14 @@ internal object SankeyScene {
         val texts = ArrayList<String>(n)
         val prefix = LabelText.joinedSpace(s.prefix)
         val suffix = LabelText.joinedSpace(s.suffix)
-        for (i in 0 until n) texts.add(labelText(model, l.nodeValue[i], model.nodes[i].id, prefix, suffix))
         var requests = ArrayList<TextRequest>(n)
-        for (t in texts) requests.add(TextRequest(t, LABEL_SIZE))
+        // A check a node: each label reads the prefix and suffix, as far as the label limit.
+        for (i in 0 until n) {
+            if (!control.charge(0)) return null
+            val t = labelText(model, l.nodeValue[i], model.nodes[i].id, prefix, suffix)
+            texts.add(t)
+            requests.add(TextRequest(t, LABEL_SIZE))
+        }
         var measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
         var rounds = 1
         var width = s.width
@@ -584,7 +589,10 @@ internal object SankeyScene {
         val room = if (columns > 1) step - s.nodeWidth - LABEL_GAP * 2.0 else width - s.nodeWidth - LABEL_GAP * 2.0
         if (room < MIN_ROOM || extent > width) return null
         val requests = ArrayList<TextRequest>(n)
-        for (i in 0 until n) requests.add(TextRequest(texts[i], LABEL_SIZE, room))
+        for (i in 0 until n) {
+            if (!control.charge(0)) return null
+            requests.add(TextRequest(texts[i], LABEL_SIZE, room))
+        }
         val measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
         measuredAgain[0] = true
         var tallest = 0.0

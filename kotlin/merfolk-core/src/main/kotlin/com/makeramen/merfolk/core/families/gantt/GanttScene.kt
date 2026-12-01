@@ -150,7 +150,7 @@ internal object GanttScene {
             if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED, null, null, geometry.wrappedLabels, fits,
             theme.metrics.fontSize * fitScale, 1, 1, AdaptationDecision.NONE,
         )
-        val scene = build(model, schedule, geometry, metrics, theme, report)
+        val scene = build(model, schedule, geometry, metrics, theme, report, control) ?: return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         if (!control.charge(model.tasks.size.toLong())) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         return SceneResult(scene, diagnostics)
     }
@@ -311,7 +311,8 @@ internal object GanttScene {
         metrics: GanttMetrics,
         theme: Theme,
         report: AdaptationReport,
-    ): Scene {
+        control: Control,
+    ): Scene? {
         val tasks = model.tasks
         val ops = ArrayList<DrawOp>()
         val columnOps = ArrayList<DrawOp>()
@@ -353,9 +354,17 @@ internal object GanttScene {
                 gridOps.add(DrawOp.Path(listOf(PathCommand.MoveTo(t.x, metrics.topPadding), PathCommand.LineTo(t.x, g.chartHeight - metrics.gridLineStartPadding)), null, gridStroke))
             }
         }
+        // The tick labels were measured and charged with the axis, each up to the label limit, and
+        // there may be thousands: a check every [GanttLayout.TICKS_PER_CHECK] of them.
         val axisOps = ArrayList<DrawOp>()
-        for (t in g.ticks) t.label?.let { if (!it.left.isNaN()) axisOps.add(text(it, tok(AXIS_TEXT))) }
-        for (t in g.topTicks) t.label?.let { if (!it.left.isNaN()) axisOps.add(text(it, tok(AXIS_TEXT))) }
+        for ((i, t) in g.ticks.withIndex()) {
+            if (i % GanttLayout.TICKS_PER_CHECK == GanttLayout.TICKS_PER_CHECK - 1 && !control.charge(0)) return null
+            t.label?.let { if (!it.left.isNaN()) axisOps.add(text(it, tok(AXIS_TEXT))) }
+        }
+        for ((i, t) in g.topTicks.withIndex()) {
+            if (i % GanttLayout.TICKS_PER_CHECK == GanttLayout.TICKS_PER_CHECK - 1 && !control.charge(0)) return null
+            t.label?.let { if (!it.left.isNaN()) axisOps.add(text(it, tok(AXIS_TEXT))) }
+        }
         if (g.pinned) {
             headerOps.add(DrawOp.Rect(0.0, g.headerTop, g.width, g.headerBottom - g.headerTop, 0.0, tok(Tokens.BACKGROUND), null))
             headerOps.addAll(axisOps)

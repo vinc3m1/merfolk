@@ -133,6 +133,36 @@ class ControlTest {
     }
 
     @Test
+    fun aLongBatchIsMeasuredInCheckedPieces() {
+        // 200 requests of 100 units: pieces of at most 64 requests and 4,096 units of text (40 here),
+        // each charged and checked before the host measures it, with the answers in order.
+        val batch = List(200) { TextRequest("x".repeat(100), 16.0) }
+        val pieces = ArrayList<Int>()
+        val host = object : TextMeasurer {
+            override val fingerprint: String = "pieces"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+                pieces.add(batch.size)
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        var checks = 0
+        val control = Control { checks++; false }
+        assertEquals(TestTextMeasurer().measure(batch), ChargedMeasurer(host, control).measure(batch))
+        assertEquals(listOf(40, 40, 40, 40, 40), pieces)
+        assertEquals(5, checks)
+        assertEquals(ChargedMeasurer.textUnits(batch), control.workUsed)
+        // Stopped part way, the rest is measured as empty text, in one piece.
+        pieces.clear()
+        val cut = Control(workBudget = 1_000)
+        val measured = ChargedMeasurer(host, cut).measure(batch)
+        assertEquals(StopReason.WORK_BUDGET, cut.stopReason)
+        assertEquals(listOf(40, 40, 120), pieces)
+        assertEquals(batch.size, measured.size)
+        assertEquals(TestTextMeasurer().measure(TextRequest("", 16.0)), measured[199])
+    }
+
+    @Test
     fun parsingIsChargedByTheTextItReads() {
         // One unit per 8 UTF-16 units of the text, a line at a time as a statement step reaches it, in
         // every family, on top of its tokens and statements: a title 8,000 units longer costs 1,000 more.

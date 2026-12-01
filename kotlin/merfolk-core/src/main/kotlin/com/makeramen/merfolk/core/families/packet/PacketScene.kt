@@ -244,6 +244,8 @@ internal object PacketScene {
         val labelAt = IntArray(model.fields.size) { -1 }
         var n = 0
         for (r in rows) {
+            // A check a row, here and as they are drawn: their pieces and label lines were charged above.
+            if (!control.charge(0)) return null
             for (b in r) {
                 if (labelAt[b.field] < 0) {
                     labelAt[b.field] = requests.size
@@ -274,6 +276,7 @@ internal object PacketScene {
         val outline = Stroke(ColorRef.Token(BLOCK_STROKE), st.stroke, emptyList())
         var q = 0
         for (ri in rows.indices) {
+            if (!control.charge(0)) return null
             val wordY = ri.toDouble() * (rowHeight + paddingY) + paddingY
             for (b in rows[ri]) {
                 val bits = b.end - b.start + 1.0
@@ -312,6 +315,7 @@ internal object PacketScene {
         val ops = ArrayList<DrawOp>()
         val elements = ArrayList<SceneElement>()
         for (k in model.fields.indices) {
+            if (!control.charge(0)) return null
             val f = model.fields[k]
             val groupOps = fieldOps[k] ?: continue
             val boxes = fieldBoxes[k] ?: continue

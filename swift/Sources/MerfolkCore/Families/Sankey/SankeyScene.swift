@@ -241,9 +241,14 @@ enum SankeyScene {
         var texts: [String] = []
         let prefix = LabelText.joinedSpace(s.prefix)
         let suffix = LabelText.joinedSpace(s.suffix)
-        for i in 0..<n { texts.append(labelText(model, l.nodeValue[i], model.nodes[i].id, prefix, suffix)) }
         var requests: [TextRequest] = []
-        for t in texts { requests.append(TextRequest(t, size: labelSize)) }
+        // A check a node: each label reads the prefix and suffix, as far as the label limit.
+        for i in 0..<n {
+            if !control.charge(0) { return nil }
+            let t = labelText(model, l.nodeValue[i], model.nodes[i].id, prefix, suffix)
+            texts.append(t)
+            requests.append(TextRequest(t, size: labelSize))
+        }
         guard var measured = Planner.measureOnce(measurer, requests) else { throw MeasurerFailed() }
         var rounds = 1
         var width = s.width
@@ -545,7 +550,10 @@ enum SankeyScene {
         let room = columns > 1 ? step - s.nodeWidth - labelGap * 2.0 : width - s.nodeWidth - labelGap * 2.0
         if room < minRoom || extent > width { return nil }
         var requests: [TextRequest] = []
-        for i in 0..<n { requests.append(TextRequest(texts[i], size: labelSize, maxWidth: room)) }
+        for i in 0..<n {
+            if !control.charge(0) { return nil }
+            requests.append(TextRequest(texts[i], size: labelSize, maxWidth: room))
+        }
         guard let measured = Planner.measureOnce(measurer, requests) else { throw MeasurerFailed() }
         measuredAgain = true
         var tallest = 0.0

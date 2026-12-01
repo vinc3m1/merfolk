@@ -245,6 +245,8 @@ enum PacketScene {
         at.reserveCapacity(pieces * 3 + 1)
         var labelAt = [Int](repeating: -1, count: model.fields.count)
         for r in rows {
+            // A check a row, here and as they are drawn: their pieces and label lines were charged above.
+            if !control.charge(0) { return nil }
             for b in r {
                 guard b.field >= 0 && b.field < labelAt.count else { throw MeasurerFailed() }
                 if labelAt[b.field] < 0 {
@@ -276,6 +278,7 @@ enum PacketScene {
         let outline = Stroke(.token(blockStroke), st.stroke, [])
         var q = 0
         for ri in rows.indices {
+            if !control.charge(0) { return nil }
             let wordY = Double(ri) * (rowHeight + paddingY) + paddingY
             for b in rows[ri] {
                 guard b.field >= 0 && b.field < model.fields.count, q < at.count else { throw MeasurerFailed() }
@@ -330,6 +333,7 @@ enum PacketScene {
         var ops: [DrawOp] = []
         var elements: [SceneElement] = []
         for k in model.fields.indices {
+            if !control.charge(0) { return nil }
             let f = model.fields[k]
             let boxes = fieldBoxes[k]
             guard let firstBox = boxes.first else { continue }

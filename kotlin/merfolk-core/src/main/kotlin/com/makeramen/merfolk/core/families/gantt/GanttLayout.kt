@@ -156,6 +156,12 @@ internal object GanttLayout {
     /** The pinned layout's timeline is never wider than this. */
     const val MAX_TIMELINE = 3000.0
 
+    /**
+     * Ticks laid out or drawn between two checks: their labels were measured and charged, and an axis
+     * may have tens of thousands of them, each up to the label limit.
+     */
+    const val TICKS_PER_CHECK = 256
+
     private const val PAD = 8.0
 
     /**
@@ -262,6 +268,8 @@ internal object GanttLayout {
             if (!work.charge(1L, label.length.toLong())) break
             out.add(TextRequest(label, size))
         }
+        // What is pending, charged and checked: an axis may have just written thousands of labels.
+        work.flush()
         return out
     }
 
@@ -400,6 +408,7 @@ internal object GanttLayout {
         val tickList = ArrayList<GanttTick>()
         val topTickList = ArrayList<GanttTick>()
         for (i in ticks.indices) {
+            if (i % TICKS_PER_CHECK == TICKS_PER_CHECK - 1 && !measure.work.flush()) throw GanttMeasure.Failed()
             val x = m.leftPadding + scale.at(ticks[i])
             val r = requests[tickRequest + i]
             val mm = measured[tickRequest + i]
@@ -902,6 +911,7 @@ internal object GanttLayout {
         var lastRight = Double.NEGATIVE_INFINITY
         var lastLabel = ""
         for (i in ticks.indices) {
+            if (i % TICKS_PER_CHECK == TICKS_PER_CHECK - 1 && !measure.work.flush()) throw GanttMeasure.Failed()
             val x = x0 + scale.at(ticks[i])
             val mm = extraMeasured[i]
             // A label that would run into the one before it, or only repeat it, is left out; its grid line stays.

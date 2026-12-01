@@ -136,7 +136,9 @@ enum GanttScene {
             geometry.pinned ? [Adaptations.pinnedColumn] : [], geometry.fallback, policy, policy == .adaptive ? viewport.widthClass : .unbounded,
             nil, nil, geometry.wrappedLabels, fits, theme.metrics.fontSize * fitScale, 1, 1, .none
         )
-        let scene = build(model, schedule, geometry, metrics, theme, report)
+        guard let scene = build(model, schedule, geometry, metrics, theme, report, control) else {
+            return SceneResult(nil, [Merfolk.stopDiagnostic(control)])
+        }
         if !control.charge(model.tasks.count) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         return SceneResult(scene, diagnostics)
     }
@@ -296,8 +298,9 @@ enum GanttScene {
     private static func finite(_ b: Box) -> Bool { !b.x.isNaN && !b.y.isNaN && !b.width.isNaN && !b.height.isNaN }
 
     private static func build(
-        _ model: GanttModel, _ schedule: GanttScheduleResult, _ g: GanttGeometry, _ metrics: GanttMetrics, _ theme: Theme, _ report: AdaptationReport
-    ) -> Scene {
+        _ model: GanttModel, _ schedule: GanttScheduleResult, _ g: GanttGeometry, _ metrics: GanttMetrics, _ theme: Theme, _ report: AdaptationReport,
+        _ control: Control
+    ) -> Scene? {
         let tasks = model.tasks
         var ops: [DrawOp] = []
         var columnOps: [DrawOp] = []
@@ -340,9 +343,17 @@ enum GanttScene {
                 )))
             }
         }
+        // The tick labels were measured and charged with the axis, each up to the label limit, and
+        // there may be thousands: a check every `GanttLayout.ticksPerCheck` of them.
         var axisOps: [DrawOp] = []
-        for t in g.ticks { if let l = t.label, !l.left.isNaN { axisOps.append(.text(text(l, tok(axisText)))) } }
-        for t in g.topTicks { if let l = t.label, !l.left.isNaN { axisOps.append(.text(text(l, tok(axisText)))) } }
+        for (i, t) in g.ticks.enumerated() {
+            if i % GanttLayout.ticksPerCheck == GanttLayout.ticksPerCheck - 1 && !control.charge(0) { return nil }
+            if let l = t.label, !l.left.isNaN { axisOps.append(.text(text(l, tok(axisText)))) }
+        }
+        for (i, t) in g.topTicks.enumerated() {
+            if i % GanttLayout.ticksPerCheck == GanttLayout.ticksPerCheck - 1 && !control.charge(0) { return nil }
+            if let l = t.label, !l.left.isNaN { axisOps.append(.text(text(l, tok(axisText)))) }
+        }
         if g.pinned {
             headerOps.append(.rect(DrawOp.Rect(0.0, g.headerTop, g.width, g.headerBottom - g.headerTop, 0.0, tok(Tokens.background), nil)))
             headerOps.append(contentsOf: axisOps)

@@ -183,6 +183,10 @@ enum GanttLayout {
     /// The pinned layout's timeline is never wider than this.
     static let maxTimeline = 3000.0
 
+    /// Ticks laid out or drawn between two checks: their labels were measured and charged, and an axis
+    /// may have tens of thousands of them, each up to the label limit.
+    static let ticksPerCheck = 256
+
     private static let pad = 8.0
 
     /// The title as Mermaid's SVG text shows it: each run of white space one space, none at either end
@@ -304,11 +308,14 @@ enum GanttLayout {
     /// rest is cut), each charged to `work` as it is written; fewer once `work` says stop.
     private static func tickLabels(_ ticks: [Double], _ format: [UInt16], _ size: Double, _ work: GanttWork) -> [TextRequest] {
         var out: [TextRequest] = []
+        out.reserveCapacity(ticks.count)
         for t in ticks {
             let label = GanttAxis.format(format, t, LabelLength.maxLength, work)
             if !work.charge(1, label.utf16.count) { break }
             out.append(TextRequest(label, size: size))
         }
+        // What is pending, charged and checked: an axis may have just written thousands of labels.
+        _ = work.flush()
         return out
     }
 
@@ -450,6 +457,7 @@ enum GanttLayout {
         var tickList: [GanttTick] = []
         var topTickList: [GanttTick] = []
         for i in 0..<ticks.count {
+            if i % ticksPerCheck == ticksPerCheck - 1 && !measure.work.flush() { throw GanttMeasure.Failed() }
             let x = m.leftPadding + scale.at(ticks[i])
             let r = req(tickRequest + i)
             let mm = meas(tickRequest + i)
@@ -967,6 +975,7 @@ enum GanttLayout {
         var lastRight = -Double.infinity
         var lastLabel = ""
         for i in 0..<ticks.count {
+            if i % ticksPerCheck == ticksPerCheck - 1 && !measure.work.flush() { throw GanttMeasure.Failed() }
             let x = x0 + scale.at(ticks[i])
             let mm = ext(i)
             // A label that would run into the one before it, or only repeat it, is left out; its grid line stays.

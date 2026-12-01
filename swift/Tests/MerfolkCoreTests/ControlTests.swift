@@ -136,6 +136,36 @@ struct ControlTests {
         #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
     }
 
+    @Test func aLongBatchIsMeasuredInCheckedPieces() {
+        // 200 requests of 100 units: pieces of at most 64 requests and 4,096 units of text (40 here),
+        // each charged and checked before the host measures it, with the answers in order.
+        let batch = [TextRequest](repeating: TextRequest(String(repeating: "x", count: 100), size: 16), count: 200)
+        final class Host: TextMeasurer, @unchecked Sendable {
+            var pieces: [Int] = []
+            var fingerprint: String { "pieces" }
+            func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+                pieces.append(batch.count)
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        final class Counter: @unchecked Sendable { var checks = 0 }
+        let host = Host()
+        let counter = Counter()
+        let control = Control { counter.checks += 1; return false }
+        #expect(ChargedMeasurer(host, control).measure(batch) == TestTextMeasurer().measure(batch))
+        #expect(host.pieces == [40, 40, 40, 40, 40])
+        #expect(counter.checks == 5)
+        #expect(control.workUsed == ChargedMeasurer.textUnits(batch))
+        // Stopped part way, the rest is measured as empty text, in one piece.
+        host.pieces = []
+        let cut = Control(workBudget: 1_000)
+        let measured = ChargedMeasurer(host, cut).measure(batch)
+        #expect(cut.stopReason == .workBudget)
+        #expect(host.pieces == [40, 40, 120])
+        #expect(measured.count == batch.count)
+        #expect(measured.last == TestTextMeasurer().measure([TextRequest("", size: 16)]).first)
+    }
+
     @Test func parsingIsChargedByTheTextItReads() {
         // One unit per 8 UTF-16 units of the text, a line at a time as a statement step reaches it, in
         // every family, on top of its tokens and statements: a title 8,000 units longer costs 1,000 more.

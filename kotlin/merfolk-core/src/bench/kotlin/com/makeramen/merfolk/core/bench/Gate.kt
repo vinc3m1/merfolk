@@ -409,6 +409,19 @@ internal object Regressions {
         "state-descriptions-copy-6000" to "stateDiagram-v2\n" + "a:x\n".repeat(6_000),
         "state-lexer-state-rescan" to "stateDiagram-v2\n" + "state a ".repeat(6_200) + "\n",
         "state-style-ids-x-styles" to "stateDiagram-v2\nstyle a" + ",".repeat(24_900) + " x" + ",".repeat(24_900) + "x\n",
+        // Gantt charts (AdversarialInputTest has the same strings): the audit's, its two axis inputs
+        // smaller (200 ticks, named with their size), and the probe's charts at the limits.
+        "gantt-150-four-year-tasks" to "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nsection A\n" + (0 until 150).joinToString("") { "t$it :t$it, 2000-01-03, 1460d\n" },
+        "gantt-2000-chained-tasks" to ("gantt\ndateFormat YYYY-MM-DD\nsection A\n" +
+            (0 until 2_000).joinToString("") { if (it == 0) "t0 :t0, 2020-01-01, 1d\n" else "t$it :t$it, after t${it - 1}, 1d\n" }).take(50_000),
+        "gantt-axis-format-expansion-200" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n",
+        "gantt-axis-long-ticks-200" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n",
+        "gantt-click-callback-repeated-ids" to "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + list("a", 12_000) + " call f(" + "x".repeat(25_000) + ")\n",
+        "gantt-dateformat-unclosed-brackets" to "gantt\ndateFormat " + "[".repeat(48_000) + "\nsection s\na :2020-01-01, 1d\n",
+        "gantt-excludes-walk-bracket-format" to "gantt\ndateFormat " + "[".repeat(2_000) + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n",
+        "gantt-includes-walk-bracket-format" to "gantt\ndateFormat " + "[".repeat(3_000) + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n",
+        "gantt-week-tick-interval-walk" to "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n",
+        "gantt-word-token-long-digits" to "gantt\ndateFormat MMMM\nsection s\na :" + "1".repeat(45_000) + ", 1d\n",
     )
 
     /** [n] copies of [item] joined with commas. */

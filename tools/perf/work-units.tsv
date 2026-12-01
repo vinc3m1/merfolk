@@ -4962,3 +4962,13 @@ regression/state-class-join-3000	1518011	3006	3006
 regression/state-descriptions-copy-6000	30005	6005	6005
 regression/state-lexer-state-rescan	24804	0	0
 regression/state-style-ids-x-styles	49812	0	0
+regression/gantt-150-four-year-tasks	767	310655	310854
+regression/gantt-2000-chained-tasks	8898	99399	99399
+regression/gantt-axis-format-expansion-200	26	260846	260846
+regression/gantt-axis-long-ticks-200	26	262407	262407
+regression/gantt-click-callback-repeated-ids	12024	116	94
+regression/gantt-dateformat-unclosed-brackets	18	3114	3092
+regression/gantt-excludes-walk-bracket-format	22	3707	3927
+regression/gantt-includes-walk-bracket-format	22	2220	2220
+regression/gantt-week-tick-interval-walk	22	1100	1100
+regression/gantt-word-token-long-digits	18	135045	135045

@@ -392,11 +392,45 @@ enum Regressions {
                 "state-style-ids-x-styles",
                 "stateDiagram-v2\nstyle a" + String(repeating: ",", count: 24_900) + " x" + String(repeating: ",", count: 24_900) + "x\n"
             ),
+            // Gantt charts (AdversarialInputTests has the same strings): the audit's, its two axis inputs
+            // smaller (200 ticks, named with their size), and the probe's charts at the limits.
+            ("gantt-150-four-year-tasks", "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nsection A\n" + (0..<150).map { "t\($0) :t\($0), 2000-01-03, 1460d\n" }.joined()),
+            ("gantt-2000-chained-tasks", ganttChained()),
+            (
+                "gantt-axis-format-expansion-200",
+                "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + String(repeating: "%c", count: 2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n"
+            ),
+            (
+                "gantt-axis-long-ticks-200",
+                "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + String(repeating: "%c", count: 91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n"
+            ),
+            (
+                "gantt-click-callback-repeated-ids",
+                "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + list("a", 12_000) + " call f(" + String(repeating: "x", count: 25_000) + ")\n"
+            ),
+            ("gantt-dateformat-unclosed-brackets", "gantt\ndateFormat " + String(repeating: "[", count: 48_000) + "\nsection s\na :2020-01-01, 1d\n"),
+            (
+                "gantt-excludes-walk-bracket-format",
+                "gantt\ndateFormat " + String(repeating: "[", count: 2_000) + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n"
+            ),
+            (
+                "gantt-includes-walk-bracket-format",
+                "gantt\ndateFormat " + String(repeating: "[", count: 3_000) + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n"
+            ),
+            ("gantt-week-tick-interval-walk", "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n"),
+            ("gantt-word-token-long-digits", "gantt\ndateFormat MMMM\nsection s\na :" + String(repeating: "1", count: 45_000) + ", 1d\n"),
         ]
     }
 
     /// `n` copies of `item` joined with commas.
     private static func list(_ item: String, _ n: Int) -> String { [String](repeating: item, count: n).joined(separator: ",") }
+
+    /// 2,000 Gantt tasks each after the one before, cut to the source limit (all ASCII: a unit a character).
+    static func ganttChained() -> String {
+        var s = "gantt\ndateFormat YYYY-MM-DD\nsection A\n"
+        for i in 0..<2_000 { s += i == 0 ? "t0 :t0, 2020-01-01, 1d\n" : "t\(i) :t\(i), after t\(i - 1), 1d\n" }
+        return String(decoding: Array(s.utf16.prefix(50_000)), as: UTF16.self)
+    }
 
     /// 12,000 items of one `themeVariables` list, each its own variable (`pie1[0]`, `pie1[1]`, ...).
     static func themeList() -> String {

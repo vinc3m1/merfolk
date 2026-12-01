@@ -1,0 +1,662 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 2,
+          "offset": 15,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 17,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "A\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "This shows X.\n+ \n    ===\n\n",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Next:\n\n",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 11,
+          "offset": 71,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 12,
+          "offset": 73,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 10
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "1. Step one\n--\n\n",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 79,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Then:\n\n",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 97,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 19,
+          "offset": 123,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 125,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 104,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "C\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> Quoted text\n>     ===\n",
+      "range": {
+        "end": 155,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "\nTabs:\n\n",
+      "range": {
+        "end": 163,
+        "endColumn": 1,
+        "endLine": 26,
+        "start": 155,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 27,
+          "offset": 180,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 28,
+          "offset": 182,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 189,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 163,
+        "startColumn": 1,
+        "startLine": 26
+      },
+      "source": "D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 33,
+        "start": 189,
+        "startColumn": 1,
+        "startLine": 29
+      }
+    },
+    {
+      "index": 4,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 34,
+          "offset": 267,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 35,
+          "offset": 269,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 275,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 252,
+        "startColumn": 1,
+        "startLine": 33
+      },
+      "source": "E\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "~~~\n  x\n~~~\n",
+      "range": {
+        "end": 290,
+        "endColumn": 1,
+        "endLine": 39,
+        "start": 275,
+        "startColumn": 1,
+        "startLine": 36
+      }
+    },
+    {
+      "index": 5,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 40,
+          "offset": 307,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 41,
+          "offset": 309,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 316,
+        "endColumn": 1,
+        "endLine": 42,
+        "start": 290,
+        "startColumn": 1,
+        "startLine": 39
+      },
+      "source": "F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n     code\n\n",
+      "range": {
+        "end": 328,
+        "endColumn": 1,
+        "endLine": 45,
+        "start": 316,
+        "startColumn": 1,
+        "startLine": 42
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Last:\n\n",
+      "range": {
+        "end": 335,
+        "endColumn": 1,
+        "endLine": 47,
+        "start": 328,
+        "startColumn": 1,
+        "startLine": 45
+      }
+    },
+    {
+      "index": 6,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 48,
+          "offset": 356,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 49,
+          "offset": 358,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 367,
+        "endColumn": 1,
+        "endLine": 50,
+        "start": 335,
+        "startColumn": 1,
+        "startLine": 47
+      },
+      "source": "G\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "-  Nested\n        ```js\n",
+      "range": {
+        "end": 392,
+        "endColumn": 1,
+        "endLine": 52,
+        "start": 367,
+        "startColumn": 1,
+        "startLine": 50
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 2,
+          "offset": 15,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 17,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "A\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "This shows X.\n+ \n    ===\n\n",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Next:\n\n",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 11,
+          "offset": 71,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 12,
+          "offset": 73,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 10
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "1. Step one\n--\n\n",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 79,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Then:\n\n",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 97,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 5,
+          "line": 19,
+          "offset": 123,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 20,
+          "offset": 125,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 104,
+        "startColumn": 1,
+        "startLine": 18
+      },
+      "source": "C\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> Quoted text\n>     ===\n",
+      "range": {
+        "end": 155,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "\nTabs:\n\n",
+      "range": {
+        "end": 163,
+        "endColumn": 1,
+        "endLine": 26,
+        "start": 155,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    },
+    {
+      "index": 3,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 27,
+          "offset": 180,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 28,
+          "offset": 182,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 189,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 163,
+        "startColumn": 1,
+        "startLine": 26
+      },
+      "source": "D\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 33,
+        "start": 189,
+        "startColumn": 1,
+        "startLine": 29
+      }
+    },
+    {
+      "index": 4,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 34,
+          "offset": 267,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 35,
+          "offset": 269,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 275,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 252,
+        "startColumn": 1,
+        "startLine": 33
+      },
+      "source": "E\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "~~~\n  x\n~~~\n",
+      "range": {
+        "end": 290,
+        "endColumn": 1,
+        "endLine": 39,
+        "start": 275,
+        "startColumn": 1,
+        "startLine": 36
+      }
+    },
+    {
+      "index": 5,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 40,
+          "offset": 307,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 41,
+          "offset": 309,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 316,
+        "endColumn": 1,
+        "endLine": 42,
+        "start": 290,
+        "startColumn": 1,
+        "startLine": 39
+      },
+      "source": "F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n     code\n\n",
+      "range": {
+        "end": 328,
+        "endColumn": 1,
+        "endLine": 45,
+        "start": 316,
+        "startColumn": 1,
+        "startLine": 42
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Last:\n\n",
+      "range": {
+        "end": 335,
+        "endColumn": 1,
+        "endLine": 47,
+        "start": 328,
+        "startColumn": 1,
+        "startLine": 45
+      }
+    },
+    {
+      "index": 6,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 48,
+          "offset": 356,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 49,
+          "offset": 358,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 367,
+        "endColumn": 1,
+        "endLine": 50,
+        "start": 335,
+        "startColumn": 1,
+        "startLine": 47
+      },
+      "source": "G\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "-  Nested\n        ```js\n",
+      "range": {
+        "end": 392,
+        "endColumn": 1,
+        "endLine": 52,
+        "start": 367,
+        "startColumn": 1,
+        "startLine": 50
+      }
+    }
+  ]
+}

@@ -85,6 +85,33 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun theTextAfterADiagramInAListReadsAsInTheMessage() {
+        // A lazy `===` is the paragraph's text in the message. Without the item's indentation it would be the
+        // paragraph's underline, so it is written 4 columns in, which a paragraph's line ignores.
+        val lazy = MermaidMarkdown.split("+ ```mermaid\n  A\n  ```\n  This shows X.\n  + \n===\n")
+        assertEquals(listOf("This shows X.\n+ \n    ===\n"), lazy.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // The same under a block quote's `>`, whose item is missing; a lazy `--` under an item opened after the
+        // diagram stays lazy in the text, so it is written as it is.
+        val quoted = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n> ===\n")
+        assertEquals(listOf("> Quoted\n>     ===\n"), quoted.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        val nested = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  1. Step\n--\n")
+        assertEquals(listOf("1. Step\n--\n"), nested.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // Indented 4, a lazy line starts no block in the message; past that item's 3 columns it would open a fence.
+        val fenced = MermaidMarkdown.split("10.  ```mermaid\n     A\n     ```\n     -  Nested\n    ```js\n")
+        assertEquals(listOf("-  Nested\n        ```js\n"), fenced.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // A tab after the item's indentation spans other columns once that is gone: it is written as the spaces it
+        // spans in the message, after a nested marker (the tab after `-` at column 2 is one column) and before a
+        // code block's text (all of the tab that runs past its 4 columns, as CommonMark makes the rest spaces).
+        val marker = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  -\tNested\n")
+        assertEquals(listOf("- Nested\n"), marker.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        val code = MermaidMarkdown.split("1. ```mermaid\n   A\n   ```\n\n   \t\tcode\n")
+        assertEquals(listOf("\n     code\n"), code.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // In a fence, the rest of a tab the item takes in part is spaces too.
+        val fence = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n\tx\n  ~~~\n")
+        assertEquals(listOf("~~~\n  x\n~~~\n"), fence.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+    }
+
+    @Test
     fun aLoneCarriageReturnBeforeAnEmptyLineKeepsBothLines() {
         // `A\r`, then ` \n`, empty once the fence's indentation is off: `A\r\n` would be one line break. The empty
         // line's `\n` is written `\r`, so the source has the message's three lines, and each maps onto its own.

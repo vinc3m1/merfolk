@@ -1,0 +1,51 @@
++ ```mermaid
+  A
+  ```
+  This shows X.
+  + 
+===
+
+Next:
+
+- ```mermaid
+  B
+  ```
+  1. Step one
+--
+
+Then:
+
+> - ```mermaid
+>   C
+>   ```
+>   Quoted text
+> ===
+
+Tabs:
+
+1. ```mermaid
+   D
+   ```
+   -	Nested
+   	   still nested
+
+   	 	more of the nested item
+- ```mermaid
+  E
+  ```
+  ~~~
+	x
+  ~~~
+3. ```mermaid
+   F
+   ```
+
+   		code
+
+Last:
+
+10.  ```mermaid
+     G
+     ```
+     -  Nested
+    ```js

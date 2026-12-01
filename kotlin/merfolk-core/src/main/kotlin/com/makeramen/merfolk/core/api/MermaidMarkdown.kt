@@ -41,8 +41,10 @@ public sealed class MarkdownPart {
      * Markdown text, for the host's Markdown library. It is the message's text as written, except that
      * after a diagram that closed inside a list item, the lines that still continue the item lose its
      * indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
-     * That text ends where a line leaves the item, and the next part starts there, so a later item of the list
-     * (`2. Next step`) is read as a list item, not as more of the text before it.
+     * Tabs before a block's text are spaces there, and a lazy line that would start a block there (a setext
+     * underline) is indented 4 columns more, so each reads as in the message. That text ends where a line leaves the item, and
+     * the next part starts there, so a later item of the list (`2. Next step`) is read as a list item, not as
+     * more of the text before it.
      */
     public class Text internal constructor(
         public val markdown: String,
@@ -145,10 +147,10 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
 
     /**
      * An open container: its [kind]; an item's content indentation in columns, from where its marker's
-     * indentation starts; whether an item holds anything yet; and where its markers end on the current line,
-     * as text (a tab partly taken is taken whole).
+     * indentation starts; whether an item holds anything yet; and where its markers end on the current line:
+     * the unit (a tab partly taken is the tab) and the column.
      */
-    private class Container(val kind: ContainerKind, val width: Int, var hasContent: Boolean, var markersEnd: Int)
+    private class Container(val kind: ContainerKind, val width: Int, var hasContent: Boolean, var markersPos: Int, var markersColumn: Int)
 
     /**
      * The open leaf block, which decides what the next line can be. Each line leaves one of these, so every
@@ -213,6 +215,10 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
     private var textStartColumn = 1
     private var stripDepth = 0
 
+    // The cursor of a text line being written without the list indentation: the next unit and its column.
+    private var outPos = 0
+    private var outColumn = 0
+
     // The place after the last line read.
     private var afterOffset = 0
     private var afterLine = 1
@@ -266,7 +272,8 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                     break
                 }
             }
-            containers[matched].markersEnd = restStart()
+            containers[matched].markersPos = pos
+            containers[matched].markersColumn = col
             matched++
         }
         val allMatched = matched == depth
@@ -284,7 +291,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                         finishDiagram(diagram, afterOffset, afterLine, afterColumn, true)
                         stripDepth = depth
                     } else {
-                        appendText(start, next, matched)
+                        appendText(start, next, matched, col + indent(), 0)
                     }
                     return true
                 }
@@ -292,7 +299,10 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                     advanceColumns(minOf(indent(), fence.indent))
                     addBodyLine(diagram, restStart(), end, next, lineNo)
                 } else {
-                    appendText(start, next, matched)
+                    // CommonMark takes up to the fence's indentation off the line, and a tab it or the containers
+                    // take in part is spaces.
+                    val taken = minOf(indent(), fence.indent)
+                    appendText(start, next, matched, col + if (partial && taken == 0) 1 else taken, 0)
                 }
                 setAfter(start, end, next, lineNo)
                 return true
@@ -362,14 +372,17 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         if (lazy) {
             markContent()
             paragraphLine(true)
-            appendText(start, next, matched)
+            appendText(start, next, matched, col + indent(), shieldColumns(matched))
         } else if (blank) {
             leaf = Leaf.None
-            appendText(start, next, matched)
+            // In an indented code block, a blank line's text starts 4 columns in.
+            appendText(start, next, matched, col + minOf(indent(), 4), 0)
         } else {
             val ind = indent()
             val f = firstNonSpace()
             val run = if (ind <= 3) fenceRun(f) else 0
+            // Where the leaf's text starts: after the line's indentation, or 4 columns in for an indented code block.
+            var textColumn = col + ind
             markContent()
             if (run > 0) {
                 val diagram = if (isMermaidInfo(f + run)) startDiagram(start, lineNo) else null
@@ -383,7 +396,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 }
             } else if (ind >= 4) {
                 // An indented code block, or a paragraph's continuation: the leaf stays as it was.
-                if (isParagraph) paragraphLine(true)
+                if (isParagraph) paragraphLine(true) else textColumn = col + 4
             } else if (atxHeading(f) || thematicBreak(f)) {
                 leaf = Leaf.None
             } else if (inParagraph && opened == 0 && setextUnderline(f)) {
@@ -400,7 +413,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 paragraphLine(isParagraph)
                 leaf = Leaf.Paragraph
             }
-            appendText(start, next, matched)
+            appendText(start, next, matched, textColumn, 0)
         }
         setAfter(start, end, next, lineNo)
         return true
@@ -425,7 +438,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
 
     private fun push(index: Int, kind: ContainerKind, width: Int, content: Boolean) {
         if (index > 0 && containers[index - 1].kind == ContainerKind.ITEM) containers[index - 1].hasContent = true
-        val container = Container(kind, width, content, restStart())
+        val container = Container(kind, width, content, pos, col)
         if (index < containers.size) containers[index] = container else containers.add(container)
     }
 
@@ -434,16 +447,80 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         if (depth > 0 && containers[depth - 1].kind == ContainerKind.ITEM) containers[depth - 1].hasContent = true
     }
 
-    /** The text line from [start] to [next], without the list indentation of the containers that held the last diagram. */
-    private fun appendText(start: Int, next: Int, matched: Int) {
+    /**
+     * The text line from [start] to [next], without the list indentation of the containers that held the last
+     * diagram (their block quotes' markers stay). Once indentation is gone a tab after it may span other columns,
+     * so on such a line the tabs before [textColumn], where its leaf block's text starts (all of a tab that runs
+     * past it), are written as the spaces they span in the message. A lazy line that would start a block without
+     * that indentation is written [shield] columns further in, where it is the paragraph's text again (see
+     * [shieldColumns]).
+     */
+    private fun appendText(start: Int, next: Int, matched: Int, textColumn: Int, shield: Int) {
         val k = minOf(stripDepth, matched)
-        var from = start
+        var strips = shield > 0
         for (i in 0 until k) {
-            val to = containers[i].markersEnd
-            if (containers[i].kind == ContainerKind.QUOTE) textOut.append(text, from, to)
-            from = to
+            if (containers[i].kind == ContainerKind.ITEM) strips = true
         }
-        appendLine(textOut, from, next)
+        if (!strips) {
+            appendLine(textOut, start, next)
+            return
+        }
+        outPos = start
+        outColumn = 0
+        for (i in 0 until k) {
+            if (containers[i].kind == ContainerKind.QUOTE) writeColumns(containers[i].markersColumn, false)
+            outPos = containers[i].markersPos
+            outColumn = containers[i].markersColumn
+        }
+        for (i in 0 until shield) textOut.append(' ')
+        writeColumns(textColumn, true)
+        appendLine(textOut, outPos, next)
+    }
+
+    /**
+     * Writes the line from the write cursor up to column [to], each tab as the spaces it spans: the part of a tab
+     * before [to] when it runs past, or all of it when [wholeTabs].
+     */
+    private fun writeColumns(to: Int, wholeTabs: Boolean) {
+        while (outColumn < to && outPos < lineEnd) {
+            if (text[outPos] == '\t') {
+                val tabEnd = (outColumn / 4 + 1) * 4
+                val stop = if (wholeTabs || tabEnd <= to) tabEnd else to
+                while (outColumn < stop) {
+                    textOut.append(' ')
+                    outColumn++
+                }
+                if (stop == tabEnd) outPos++
+            } else {
+                textOut.append(text[outPos])
+                outPos++
+                outColumn++
+            }
+        }
+    }
+
+    /**
+     * How many columns further in a lazy line, which matched only the first [matched] containers, is written in the
+     * text after a diagram: 4, or 0 when it needs none. Where only list items that held the diagram are missing, the
+     * line is in every container of its paragraph there once those items' indentation is gone, if it is indented
+     * enough for the items opened since; with less than 4 columns left it may then start a block, which a lazy line
+     * never does: a setext underline, or, when the line is indented 4 or more in the message (which kept it from
+     * starting one there), a fence, a heading, a thematic break, a block quote or a list item. 4 columns more keep it
+     * the paragraph's text. A missing block quote's `>` keeps it lazy there.
+     */
+    private fun shieldColumns(matched: Int): Int {
+        if (matched >= stripDepth) return 0
+        var width = 0
+        for (i in matched until depth) {
+            if (containers[i].kind == ContainerKind.QUOTE) return 0
+            if (i >= stripDepth) width += containers[i].width
+        }
+        val ind = indent()
+        if (ind < width || ind - width >= 4) return 0
+        val f = firstNonSpace()
+        val opens = setextUnderline(f) ||
+            (ind >= 4 && (fenceRun(f) > 0 || atxHeading(f) || thematicBreak(f) || text[f] == '>' || listMarkerEnd(f) >= 0))
+        return if (opens) 4 else 0
     }
 
     /**

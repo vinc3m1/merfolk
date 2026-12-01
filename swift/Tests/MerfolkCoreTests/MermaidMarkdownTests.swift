@@ -95,6 +95,32 @@ struct MermaidMarkdownTests {
         #expect(texts(nested).map(\.markdown) == ["1. a\n", "More.\n\n", "Back in a.\n", "2. c\n"])
     }
 
+    @Test func theTextAfterADiagramInAListReadsAsInTheMessage() {
+        // A lazy `===` is the paragraph's text in the message. Without the item's indentation it would be the
+        // paragraph's underline, so it is written 4 columns in, which a paragraph's line ignores.
+        let lazy = MermaidMarkdown.split("+ ```mermaid\n  A\n  ```\n  This shows X.\n  + \n===\n")
+        #expect(texts(lazy).map(\.markdown) == ["This shows X.\n+ \n    ===\n"])
+        // The same under a block quote's `>`, whose item is missing; a lazy `--` under an item opened after the
+        // diagram stays lazy in the text, so it is written as it is.
+        let quoted = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n> ===\n")
+        #expect(texts(quoted).map(\.markdown) == ["> Quoted\n>     ===\n"])
+        let nested = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  1. Step\n--\n")
+        #expect(texts(nested).map(\.markdown) == ["1. Step\n--\n"])
+        // Indented 4, a lazy line starts no block in the message; past that item's 3 columns it would open a fence.
+        let fenced = MermaidMarkdown.split("10.  ```mermaid\n     A\n     ```\n     -  Nested\n    ```js\n")
+        #expect(texts(fenced).map(\.markdown) == ["-  Nested\n        ```js\n"])
+        // A tab after the item's indentation spans other columns once that is gone: it is written as the spaces it
+        // spans in the message, after a nested marker (the tab after `-` at column 2 is one column) and before a
+        // code block's text (all of the tab that runs past its 4 columns, as CommonMark makes the rest spaces).
+        let marker = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  -\tNested\n")
+        #expect(texts(marker).map(\.markdown) == ["- Nested\n"])
+        let code = MermaidMarkdown.split("1. ```mermaid\n   A\n   ```\n\n   \t\tcode\n")
+        #expect(texts(code).map(\.markdown) == ["\n     code\n"])
+        // In a fence, the rest of a tab the item takes in part is spaces too.
+        let fence = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n\tx\n  ~~~\n")
+        #expect(texts(fence).map(\.markdown) == ["~~~\n  x\n~~~\n"])
+    }
+
     @Test func aLoneCarriageReturnBeforeAnEmptyLineKeepsBothLines() throws {
         // `A\r`, then ` \n`, empty once the fence's indentation is off: `A\r\n` would be one line break. The empty
         // line's `\n` is written `\r`, so the source has the message's three lines, and each maps onto its own.

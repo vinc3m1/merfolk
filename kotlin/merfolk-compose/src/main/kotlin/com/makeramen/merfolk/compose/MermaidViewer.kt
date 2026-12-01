@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.makeramen.merfolk.android.AuthoredLayout
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.ViewerChrome
 import com.makeramen.merfolk.android.ViewerGlyph
@@ -69,9 +70,11 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * With [asAuthored] and a [source], the source is rendered again laid out as authored
  * ([MermaidAdaptation.AS_AUTHORED], through `MermaidDiagram.render` and its caches) and shown once
- * ready; until then, and if it fails, [diagram] stays. Its layout differs from the row's, so the
- * viewer then keeps a zoom of its own, starting at its initial fit, and [viewportState] hands back no
- * snapshot.
+ * ready; until then, and if it fails, [diagram] stays. A [style] with another font, font size,
+ * source styles or minimum font size lays it out again, the last layout as authored staying on screen
+ * (and in [share]) until the new one is ready; if that fails, [diagram] shows. Its layout differs from
+ * the row's, so the viewer then keeps a zoom of its own, starting at its initial fit, and
+ * [viewportState] hands back no snapshot, after a failure too.
  *
  * The bar sits inside `WindowInsets.safeDrawing` and takes the diagram's colours for [style]'s colour
  * scheme: the bar and the space around the diagram are its `background`, the glyphs its `lineColor`.
@@ -100,14 +103,17 @@ public fun MermaidViewer(
 ) {
     val context = LocalContext.current
     val authoredMode = asAuthored && source != null
-    // The diagram laid out as authored, once its render is done; null before and on failure.
-    var authored by remember(diagram, source, asAuthored) { mutableStateOf<MermaidDiagram?>(null) }
+    // The layout as authored: off, rendering with the last one kept, ready or failed (merfolk-android's
+    // AuthoredLayout, as MermaidViewerView's; the iOS viewers' is the same).
+    var authored by remember(diagram, source, asAuthored) { mutableStateOf(AuthoredLayout.start(authoredMode)) }
     if (authoredMode) {
         LaunchedEffect(diagram, source, style.font, style.fontSize, style.sourceStyles, style.minFontSize) {
+            // A new font: the layout on screen stays until the new one is ready.
+            authored = authored.rendering()
             authored = try {
-                MermaidDiagram.render(context, source!!, style = style, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
+                AuthoredLayout.Ready(MermaidDiagram.render(context, source!!, style = style, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)))
             } catch (_: MermaidRenderException) {
-                null
+                AuthoredLayout.Failed
             }
             authoredRenders.incrementAndGet()
         }
@@ -115,7 +121,7 @@ public fun MermaidViewer(
         LaunchedEffect(viewportState) { viewportState.resetZoom() }
     }
     val own = remember(diagram, source, asAuthored) { MermaidViewportState() }
-    val shown = if (authoredMode) authored ?: diagram else diagram
+    val shown = authored.shown(diagram)
     val dark = isDark(style)
     val bar = Color(ViewerChrome.barColor(style, shown, dark))
     val icon = Color(ViewerChrome.iconColor(style, shown, dark))

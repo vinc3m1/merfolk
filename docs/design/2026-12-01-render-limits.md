@@ -166,6 +166,8 @@ Where the probe saw the same thing on its own inputs:
 
 Each measure request is charged one unit, whatever its length (up to 2,000 UTF-16 units after the cut). The probe counts the text: a sequence of 24 messages of 2,000 units measures 143,284 units of text for 52 work units in its adaptive stage (2,755 per unit); a sequence with 800 notes measures 240,895 in 5,238 requests; the packet fixture `past-row-cap` 197,502 in 46,081 requests. The audit's Gantt axis input measures 38.7 million units of text in 20,002 requests, and its packet input 821 million. The core never sees the platform measurer's time (CoreText on iOS, `StaticLayout` on Android), which grows with the text; on a device it is about a millisecond for a small diagram (performance research, 2026-11-22). Measurement must be charged by length.
 
+**Charged by length since 2026-12-01T02:40.** Every request's text now costs one unit per 8 UTF-16 units (as cut to the label limit), charged as the batch reaches the host's measurer, on top of the unit a family charges for the request: `Families.scene` hands every family the host's measurer wrapped in `ChargedMeasurer` (Kotlin and Swift), the one place measured text is charged, and a render that a charge stopped has no scene, whichever check saw it. Why 8: on the JVM the test measurer takes about 21 ns a UTF-16 unit on long unwrapped labels (the audit's packet labels, 821.5 M units of text in 17.2 s of CPU time, everything else in the stage included) and 33 to 63 ns on 2,000-unit labels and messages it wraps (the hostile set's `sequence of 2000-unit wrapped messages` and `24 labels of 2000 units`, whole stages, so upper bounds); 8 units of text then cost 170 to 500 ns, a half to one and a half of the corpus's median unit (334 ns), where 16 would cost one to three. The platform measurers take longer per character than the test measurer, so the smaller divisor errs toward charging measuring too much. Over the performance gate's 4,945 inputs the units grew 1.4% (5,619,732 to 5,698,780); the largest legitimate input from 716,097 to 716,171 (its view render, parse and adaptive scene, 575,187: 87 times headroom in the budget).
+
 ### What load does to wall time and to CPU time
 
 The JVM at background priority (the efficiency cores), alone and beside 16 busy loops at normal priority:
@@ -251,7 +253,7 @@ Two lessons. Bounds that decide an outcome are counted, not timed; clocks are ba
 1. **The work budget is the only limit that fails a diagram.** Remove the 2-second failure (`MF3012`).
 2. **Make units track time before relying on them**, in this order:
    - fix the loops the audit found as bugs (each a fuzz regression fixture and a near-linear rewrite, as the design review's were), and charge Gantt's schedule, walks and axis to the `Control` instead of its own counters;
-   - charge every measure request by its text (for example 1 unit plus 1 per 16 UTF-16 units), so platform measuring is paid for;
+   - charge every measure request by its text (for example 1 unit plus 1 per 16 UTF-16 units), so platform measuring is paid for (done 2026-12-01: 1 per 8, section "Text measured");
    - charge parsing per token, not per statement, in the families that charge per statement;
    - re-weight Pele's crossing counts to their cost and give the optional phases (ordering sweeps, the planner's refits) a share of the budget after which they stop early with the best layout so far; the 480-edge diagram then draws;
    - check at least every few milliseconds of work (the coverage gate's gap bound).
@@ -323,3 +325,4 @@ python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   
 
 - 2026-12-01T01:24-08:00 — Written, with the measurements, before any change to the library.
 - 2026-12-01T02:35-08:00: accepted. The owner answered questions 1, 4, 5, 6 and 7 with the recommendations; the rest follow their recommendations.
+- 2026-12-01T02:40-08:00 — Measured text charged by its length, one unit per 8 UTF-16 units (`ChargedMeasurer`), with why 8 and what it did to the corpus's units (section "Text measured").

@@ -114,6 +114,28 @@ struct ControlTests {
         #expect(cut.workUsed > cut.workBudget)
     }
 
+    @Test func measuredTextIsChargedByItsLength() throws {
+        // One unit per 8 UTF-16 units of each request's text, as cut to the 2,000-unit label limit.
+        func units(_ label: String) throws -> Int {
+            guard let m = merfolk.parse("flowchart TD\n  A[\"\(label)\"]\n").model else { throw Failure() }
+            let control = Control()
+            #expect(merfolk.scene(m, TestTextMeasurer(), control: control).scene != nil)
+            return control.workUsed
+        }
+        let one = try units("a")
+        #expect(try units("abcdefg") == one)
+        #expect(try units("abcdefgh") == one + 1)
+        #expect(try units(String(repeating: "x", count: 800)) == one + 100)
+        #expect(try units(String(repeating: "x", count: 3_000)) == one + 250)
+        #expect(ChargedMeasurer.textUnits([TextRequest(String(repeating: "x", count: 8), size: 16), TextRequest(String(repeating: "x", count: 17), size: 16)]) == 3)
+        // A budget the request fits but its text does not stops the render.
+        guard let m = merfolk.parse("flowchart TD\n  A[\"\(String(repeating: "x", count: 800))\"]\n").model else { throw Failure() }
+        let cut = Control(workBudget: one + 99)
+        let result = merfolk.scene(m, TestTextMeasurer(), control: cut)
+        #expect(result.scene == nil)
+        #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
+    }
+
     @Test func onceStoppedAlwaysStopped() {
         let control = Control(workBudget: 1)
         #expect(control.charge(1))

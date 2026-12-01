@@ -114,15 +114,20 @@ enum Families {
         return out.diagnostics
     }
 
-    /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt charts.
+    /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt
+    /// charts. Every family measures through `ChargedMeasurer`, so measured text is charged to
+    /// `control`; a render `control` stopped has no scene, whichever check saw it.
     static func scene(
         _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
         policy: LayoutPolicy, prior: AdaptationDecision?, now: Double? = nil
     ) -> SceneResult {
+        let charged = ChargedMeasurer(measurer, control)
         for f in all {
-            if let result = f.sceneOf(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior, now: now) {
-                return result
+            guard let result = f.sceneOf(model, charged, theme, control, viewport: viewport, policy: policy, prior: prior, now: now) else {
+                continue
             }
+            if result.scene != nil && control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+            return result
         }
         return notDrawnYet("Diagrams of no family")
     }

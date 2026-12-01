@@ -163,7 +163,7 @@ struct SankeySceneTests {
     }
 
     /// The star's units, the same in Kotlin.
-    private static let wholeStarUnits = 1_519_030
+    private static let wholeStarUnits = 1_519_031
 
     @Test func valuesThatAreNotNumbersStillDraw() throws {
         // Every value 0, NaN or infinite: d3's arithmetic gives no numbers; merfolk lays them out as 0.

@@ -175,6 +175,6 @@ class SankeySceneTest {
 
     private companion object {
         /** The star's units, the same in Swift. */
-        const val WHOLE_STAR_UNITS = 1_519_030L
+        const val WHOLE_STAR_UNITS = 1_519_031L
     }
 }

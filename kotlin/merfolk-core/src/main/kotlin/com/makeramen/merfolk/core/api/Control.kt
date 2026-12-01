@@ -12,6 +12,8 @@ package com.makeramen.merfolk.core
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;
+//  - measured text, in every family: one unit per 8 UTF-16 units of each request's text, charged as
+//    the batch reaches the host's measurer (ChargedMeasurer);
 //  - layout: nodes + edges for cycle breaking and ranking; the layer graph's size; each ordering
 //    sweep pair the layer graph's size, and each crossing count the square of each rank pair's
 //    segment count; each coordinate pass the layer graph's size; nodes + edges for routing;

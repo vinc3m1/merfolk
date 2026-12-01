@@ -110,6 +110,29 @@ class ControlTest {
     }
 
     @Test
+    fun measuredTextIsChargedByItsLength() {
+        // One unit per 8 UTF-16 units of each request's text, as cut to the 2,000-unit label limit.
+        fun units(label: String): Long {
+            val m = merfolk.parse("flowchart TD\n  A[\"$label\"]\n").model ?: error("no model")
+            val control = Control()
+            assertNotNull(merfolk.scene(m, TestTextMeasurer(), control = control).scene)
+            return control.workUsed
+        }
+        val one = units("a")
+        assertEquals(one, units("abcdefg"))
+        assertEquals(one + 1, units("abcdefgh"))
+        assertEquals(one + 100, units("x".repeat(800)))
+        assertEquals(one + 250, units("x".repeat(3_000)))
+        assertEquals(3L, ChargedMeasurer.textUnits(listOf(TextRequest("x".repeat(8), 16.0), TextRequest("x".repeat(17), 16.0))))
+        // A budget the request fits but its text does not stops the render.
+        val m = merfolk.parse("flowchart TD\n  A[\"${"x".repeat(800)}\"]\n").model ?: error("no model")
+        val cut = Control(workBudget = one + 99)
+        val result = merfolk.scene(m, TestTextMeasurer(), control = cut)
+        assertNull(result.scene)
+        assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), result.diagnostics.map { it.code })
+    }
+
+    @Test
     fun onceStoppedAlwaysStopped() {
         val control = Control(workBudget = 1)
         assertTrue(control.charge(1))

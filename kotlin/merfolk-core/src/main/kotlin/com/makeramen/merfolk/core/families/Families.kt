@@ -120,7 +120,11 @@ internal object Families {
         return out.diagnostics
     }
 
-    /** The scene for [model]: [Merfolk.scene]'s work, by family. [now] is the host's clock, for Gantt charts. */
+    /**
+     * The scene for [model]: [Merfolk.scene]'s work, by family. [now] is the host's clock, for Gantt
+     * charts. Every family measures through [ChargedMeasurer], so measured text is charged to
+     * [control]; a render [control] stopped has no scene, whichever check saw it.
+     */
     fun scene(
         model: DiagramModel,
         measurer: TextMeasurer,
@@ -131,9 +135,11 @@ internal object Families {
         prior: AdaptationDecision?,
         now: Double? = null,
     ): SceneResult {
+        val charged = ChargedMeasurer(measurer, control)
         for (f in ALL) {
-            val result = f.sceneOf(model, measurer, theme, control, viewport, policy, prior, now)
-            if (result != null) return result
+            val result = f.sceneOf(model, charged, theme, control, viewport, policy, prior, now) ?: continue
+            if (result.scene != null && control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+            return result
         }
         return notDrawnYet("Diagrams of no family")
     }

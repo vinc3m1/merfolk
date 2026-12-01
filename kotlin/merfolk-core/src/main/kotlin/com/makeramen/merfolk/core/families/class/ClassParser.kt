@@ -36,7 +36,18 @@ internal class ClassParser(private val ctx: ParseContext) {
     private class ClassEntry(val id: String, val type: String, val range: SourceRange) {
         var label = id
         var labelSet = false
-        var cssClasses = "default"
+        private val css = StringBuilder("default")
+        private var cssText: String? = "default"
+
+        /** `cssClasses`: built up with [addCssClass], made a string when read. */
+        val cssClasses: String
+            get() = cssText ?: css.toString().also { cssText = it }
+
+        /** `cssClasses += ' ' + name`, without copying what is there already. */
+        fun addCssClass(name: String) {
+            css.append(' ').append(name)
+            cssText = null
+        }
         val members = ArrayList<ClassMemberModel>()
         val methods = ArrayList<ClassMemberModel>()
         val annotations = ArrayList<String>()
@@ -116,8 +127,19 @@ internal class ClassParser(private val ctx: ParseContext) {
         val t = la
         if (t != null) return t
         val n = lexer.next()
+        lexed++
         la = n
         return n
+    }
+
+    // Tokens lexed, and how many of them the work budget has been charged for.
+    private var lexed = 0L
+    private var charged = 0L
+
+    /** One unit per token lexed since the last charge, plus one for the loop step; stops when the budget says so. */
+    private fun chargeStep() {
+        if (!ctx.charge(lexed - charged + 1)) throw ClassStop()
+        charged = lexed
     }
 
     private fun take(): ClassToken {
@@ -334,7 +356,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         // After a bad header line (its span still open), a line break is due.
         frames.add(Frame(null, 0, topConditions, if (pendingStart >= 0) Phase.AFTER_ITEM else Phase.EXPECT_ITEM))
         while (true) {
-            if (!ctx.charge(1)) throw ClassStop()
+            chargeStep()
             val frame = frames[frames.size - 1]
             val t = peek()
             val top = frame.namespace == null
@@ -705,7 +727,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         bodyOpenedAt = open.start
         val members = ArrayList<ClassToken>()
         while (peek().type == ClassTok.MEMBER) {
-            if (!ctx.charge(1)) throw ClassStop()
+            chargeStep()
             members.add(take())
         }
         val t = peek()
@@ -1005,15 +1027,47 @@ internal class ClassParser(private val ctx: ParseContext) {
     /** setCssClass's and setLink's id rule: an id starting with a digit is looked up as `classId-` + id. */
     private fun domIdRule(id: String): String = if (id.isNotEmpty() && CharClasses.isDigit(id[0])) "classId-$id" else id
 
+    /**
+     * setCssClass: ` ` and [className] appended to each class's `cssClasses`. The ids are one token and
+     * may repeat: one unit per id, and one per UTF-16 unit appended, charged before it is.
+     */
     private fun setCssClass(ids: String, className: String) {
         for (raw in splitCommas(ids)) {
-            val c = classOf(splitName(domIdRule(raw))) ?: continue
-            c.cssClasses = c.cssClasses + " " + className
+            val c = classOf(splitName(domIdRule(raw)))
+            if (!ctx.charge(if (c == null) 1L else 2L + className.length)) throw ClassStop()
+            c?.addCssClass(className)
         }
     }
 
+    /**
+     * defineClass: for each id, the style class's declarations, and the split declarations for every
+     * class whose `cssClasses` holds the id (as text: `includes`). The classes an id matches do not
+     * change within the statement, so a repeated id is looked up once. Charged before the work: one
+     * unit per id and per declaration it stores, one per class looked at plus one per 16 UTF-16 units
+     * of its `cssClasses` searched, and one per declaration copied to a class.
+     */
     private fun defineClass(ids: List<String>, style: List<String>) {
+        val textStyles = ArrayList<String>()
+        for (s in style) {
+            if (s.contains("color")) textStyles.add(s.replaceFirst("fill", "bgFill"))
+        }
+        val split = ArrayList<String>()
+        for (s in style) split.addAll(splitCommas(s))
+        val matches = HashMap<String, List<ClassEntry>>() // lookup only, never iterated
         for (id in ids) {
+            var found = matches[id]
+            if (found == null) {
+                var scanned = 0L
+                for (c in classes) scanned += 1L + c.cssClasses.length / 16
+                if (!ctx.charge(scanned)) throw ClassStop()
+                val list = ArrayList<ClassEntry>()
+                for (c in classes) {
+                    if (c.cssClasses.contains(id)) list.add(c)
+                }
+                matches[id] = list
+                found = list
+            }
+            if (!ctx.charge(1L + style.size + textStyles.size + found.size.toLong() * split.size)) throw ClassStop()
             var k = styleClassIndex[id]
             if (k == null) {
                 k = styleClasses.size
@@ -1021,15 +1075,9 @@ internal class ClassParser(private val ctx: ParseContext) {
                 styleClasses.add(StyleClass(id))
             }
             val sc = styleClasses[k]
-            for (s in style) {
-                if (s.contains("color")) sc.textStyles.add(s.replaceFirst("fill", "bgFill"))
-                sc.styles.add(s)
-            }
-            for (c in classes) {
-                if (c.cssClasses.contains(id)) {
-                    for (s in style) c.styles.addAll(splitCommas(s))
-                }
-            }
+            sc.textStyles.addAll(textStyles)
+            sc.styles.addAll(style)
+            for (c in found) c.styles.addAll(split)
         }
     }
 

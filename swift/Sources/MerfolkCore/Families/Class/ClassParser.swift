@@ -48,7 +48,8 @@ final class ClassParser {
         let range: SourceRange
         var label: String
         var labelSet = false
-        var cssClasses = "default"
+        /// `cssClasses`: built up with `addCssClass`.
+        private(set) var cssClasses = "default"
         var members: [ClassMemberModel] = []
         var methods: [ClassMemberModel] = []
         var annotations: [String] = []
@@ -66,6 +67,12 @@ final class ClassParser {
             self.type = type
             self.range = range
             label = id
+        }
+
+        /// `cssClasses += ' ' + name`, appended in place: `a = a + b` would copy what is there already.
+        func addCssClass(_ name: String) {
+            cssClasses.append(" ")
+            cssClasses.append(name)
         }
     }
 
@@ -180,8 +187,19 @@ final class ClassParser {
     private func peek() -> ClassToken {
         if let t = la { return t }
         let n = lexer.next()
+        lexed += 1
         la = n
         return n
+    }
+
+    // Tokens lexed, and how many of them the work budget has been charged for.
+    private var lexed = 0
+    private var charged = 0
+
+    /// One unit per token lexed since the last charge, plus one for the loop step; stops when the budget says so.
+    private func chargeStep() throws(ClassParseError) {
+        if !ctx.charge(lexed - charged + 1) { throw .stop }
+        charged = lexed
     }
 
     private func take() throws(ClassParseError) -> ClassToken {
@@ -414,7 +432,7 @@ final class ClassParser {
         // After a bad header line (its span still open), a line break is due.
         var frames: [Frame] = [Frame(nil, 0, topConditions, pendingStart >= 0 ? .afterItem : .expectItem)]
         while true {
-            if !ctx.charge(1) { throw .stop }
+            try chargeStep()
             let frame = frames[frames.count - 1]
             let t = peek()
             let top = frame.namespace == nil
@@ -541,7 +559,7 @@ final class ClassParser {
             _ = try take()
             let ids = try expect(.str, "a quoted list of class ids after 'cssClass'")
             let name = try expect(.alpha, "a style class name")
-            setCssClass(str(ids), str(name))
+            try setCssClass(str(ids), str(name))
         case .classDef:
             openPending(t.start, .style)
             _ = try take()
@@ -551,7 +569,7 @@ final class ClassParser {
                 _ = try take()
                 ids.append(str(try expect(.alpha, "a style class name after ','")))
             }
-            defineClass(ids, try styles())
+            try defineClass(ids, try styles())
         case .directionTB, .directionBT, .directionRL, .directionLR:
             openPending(t.start, .direction)
             _ = try take()
@@ -736,10 +754,10 @@ final class ClassParser {
             _ = try take()
             if peek().type == .structStart {
                 let members = try body(true)
-                setCssClass(name.text, str(css))
+                try setCssClass(name.text, str(css))
                 try addMembers(name.text, members, name.start, name.end)
             } else {
-                setCssClass(name.text, str(css))
+                try setCssClass(name.text, str(css))
             }
         case .structStart:
             let members = try body(false)
@@ -770,7 +788,7 @@ final class ClassParser {
         bodyOpenedAt = open.start
         var members: [ClassToken] = []
         while peek().type == .member {
-            if !ctx.charge(1) { throw .stop }
+            try chargeStep()
             members.append(try take())
         }
         let t = peek()
@@ -805,7 +823,7 @@ final class ClassParser {
             let fn = try expect(.str, "a quoted callback name")
             var tooltip: String?
             if peek().type == .str { tooltip = str(try take()) }
-            setClickEvent(name.text, str(fn), nil)
+            try setClickEvent(name.text, str(fn), nil)
             if let tooltip { setTooltip(name.text, tooltip) }
         case .link:
             let url = try expect(.str, "a quoted link")
@@ -818,7 +836,7 @@ final class ClassParser {
                 if peek().type == .callbackArgs { args = Array(str(try take()).utf16) }
                 var tooltip: String?
                 if peek().type == .str { tooltip = str(try take()) }
-                setClickEvent(name.text, str(n), args)
+                try setClickEvent(name.text, str(n), args)
                 if let tooltip { setTooltip(name.text, tooltip) }
             } else if n.type == .href {
                 _ = try take()
@@ -836,7 +854,7 @@ final class ClassParser {
         var target: String?
         if peek().type == .str { tooltip = str(try take()) }
         if peek().type == .linkTarget { target = str(try take()) }
-        setLink(ids, ClassEntityText.decode(units(url)), target)
+        try setLink(ids, ClassEntityText.decode(units(url)), target)
         if let tooltip { setTooltip(ids, tooltip) }
     }
 
@@ -1067,29 +1085,54 @@ final class ClassParser {
 
     private func contains(_ s: String, _ part: String) -> Bool { MermaidSource.indexOf(Array(s.utf16), part, 0) >= 0 }
 
-    private func setCssClass(_ ids: String, _ className: String) {
+    /// setCssClass: ` ` and `className` appended to each class's `cssClasses`. The ids are one token and
+    /// may repeat: one unit per id, and one per UTF-16 unit appended, charged before it is.
+    private func setCssClass(_ ids: String, _ className: String) throws(ClassParseError) {
         for raw in split(ids, ",") {
-            guard let c = classOf(splitName(domIdRule(raw))) else { continue }
-            c.cssClasses = c.cssClasses + " " + className
+            let c = classOf(splitName(domIdRule(raw)))
+            if !ctx.charge(c == nil ? 1 : 2 + className.utf16.count) { throw .stop }
+            c?.addCssClass(className)
         }
     }
 
-    private func defineClass(_ ids: [String], _ style: [String]) {
+    /// defineClass: for each id, the style class's declarations, and the split declarations for every
+    /// class whose `cssClasses` holds the id (as text: `includes`). The classes an id matches do not
+    /// change within the statement, so a repeated id is looked up once. Charged before the work: one
+    /// unit per id and per declaration it stores, one per class looked at plus one per 16 UTF-16 units
+    /// of its `cssClasses` searched, and one per declaration copied to a class.
+    private func defineClass(_ ids: [String], _ style: [String]) throws(ClassParseError) {
+        var textStyles: [String] = []
+        for s in style {
+            if contains(s, "color") { textStyles.append(replaceFirst(s, "fill", "bgFill")) }
+        }
+        var split: [String] = []
+        for s in style { split.append(contentsOf: self.split(s, ",")) }
+        var matches: [[UInt16]: [ClassEntry]] = [:] // lookup only, never iterated
         for id in ids {
-            var k = styleClassIndex[Array(id.utf16)]
+            let key = Array(id.utf16)
+            let found: [ClassEntry]
+            if let known = matches[key] {
+                found = known
+            } else {
+                var scanned = 0
+                for c in classes { scanned += 1 + c.cssClasses.utf16.count / 16 }
+                if !ctx.charge(scanned) { throw .stop }
+                var list: [ClassEntry] = []
+                for c in classes where contains(c.cssClasses, id) { list.append(c) }
+                matches[key] = list
+                found = list
+            }
+            if !ctx.charge(1 + style.count + textStyles.count + found.count * split.count) { throw .stop }
+            var k = styleClassIndex[key]
             if k == nil {
                 k = styleClasses.count
-                styleClassIndex[Array(id.utf16)] = styleClasses.count
+                styleClassIndex[key] = styleClasses.count
                 styleClasses.append(StyleClass(id))
             }
             let sc = styleClasses[k ?? 0]
-            for s in style {
-                if contains(s, "color") { sc.textStyles.append(replaceFirst(s, "fill", "bgFill")) }
-                sc.styles.append(s)
-            }
-            for c in classes where contains(c.cssClasses, id) {
-                for s in style { c.styles.append(contentsOf: split(s, ",")) }
-            }
+            sc.textStyles.append(contentsOf: textStyles)
+            sc.styles.append(contentsOf: style)
+            for c in found { c.styles.append(contentsOf: split) }
         }
     }
 
@@ -1108,23 +1151,23 @@ final class ClassParser {
         }
     }
 
-    private func setLink(_ ids: String, _ link: [UInt16], _ target: String?) {
+    private func setLink(_ ids: String, _ link: [UInt16], _ target: String?) throws(ClassParseError) {
         for raw in split(ids, ",") {
             guard let c = classOf(splitName(domIdRule(raw))) else { continue }
             c.link = LinkUrl.format(link)
             c.linkTarget = target ?? "_blank"
         }
-        setCssClass(ids, "clickable")
+        try setCssClass(ids, "clickable")
     }
 
-    private func setClickEvent(_ ids: String, _ functionName: String, _ functionArgs: [UInt16]?) {
+    private func setClickEvent(_ ids: String, _ functionName: String, _ functionArgs: [UInt16]?) throws(ClassParseError) {
         for id in split(ids, ",") {
             guard let c = classOf(splitName(id)) else { continue }
             c.haveCallback = true
             c.callback = functionName
             c.callbackArgs = CallbackArgs.split(functionArgs, splitName(id))
         }
-        setCssClass(ids, "clickable")
+        try setCssClass(ids, "clickable")
     }
 
     private func setCssStyle(_ id: String, _ styles: [String]) {

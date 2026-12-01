@@ -242,9 +242,11 @@ enum ClassScene {
 
     /// Each CSS class's declarations: every classDef of that name's, split at commas.
     private static func classStyles(_ model: ClassModel) -> ClassStyleCache {
-        ClassStyleCache { name in
+        var byName: [[UInt16]: [FlowClassDef]] = [:] // lookup only, never iterated
+        for def in model.classDefs { byName[Array(def.id.utf16), default: []].append(def) }
+        return ClassStyleCache { name in
             var declarations: [String] = []
-            for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
+            for def in byName[Array(name.utf16)] ?? [] {
                 for s in def.styles { declarations.append(contentsOf: split(s, ",")) }
             }
             return declarations
@@ -851,7 +853,12 @@ enum ClassScene {
                 ]
             )
         }
-        if !control.charge(graph.nodes.count + graph.edges.count) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+        // The classes' styles read each class's CSS class text and declarations, and every classDef's
+        // declarations once: one unit per 16 UTF-16 units of that text and one per declaration.
+        var styleWork = 0
+        for c in model.classes { styleWork += c.cssClasses.utf16.count / 16 + c.styles.count }
+        for d in model.classDefs { styleWork += d.styles.count }
+        if !control.charge(graph.nodes.count + graph.edges.count + styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let measured = measure(model, graph, measurer, theme)
         if !control.charge(0) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let budget = viewport.budget(theme.metrics.fontSize)

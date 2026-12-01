@@ -226,14 +226,17 @@ internal object ClassScene {
     /** `<br>` and the two characters `\n` as line breaks, as Mermaid's labels draw them. */
     private fun lines(s: String): String = MermaidLexing.breakLines(s.replace("\\n", "\n"))
 
-    /** Each CSS class's declarations: every classDef of that name's, split at commas. */
-    private fun classStyles(model: ClassModel): ClassStyleCache = ClassStyleCache { name ->
-        val declarations = ArrayList<String>()
-        for (def in model.classDefs) {
-            if (def.id != name) continue
-            for (s in def.styles) for (part in s.split(',')) declarations.add(part)
+    /** Each CSS class's declarations: every classDef of that name's, split at commas (looked up by name). */
+    private fun classStyles(model: ClassModel): ClassStyleCache {
+        val byName = HashMap<String, ArrayList<FlowClassDef>>() // lookup only, never iterated
+        for (def in model.classDefs) byName.getOrPut(def.id) { ArrayList() }.add(def)
+        return ClassStyleCache { name ->
+            val declarations = ArrayList<String>()
+            for (def in byName[name].orEmpty()) {
+                for (s in def.styles) for (part in s.split(',')) declarations.add(part)
+            }
+            declarations
         }
-        declarations
     }
 
     /** A class's element style: its classDefs' declarations, by its CSS classes ([classes]), then its own. */
@@ -831,7 +834,12 @@ internal object ClassScene {
                 ),
             )
         }
-        if (!control.charge(graph.nodes.size.toLong() + graph.edges.size.toLong())) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        // The classes' styles read each class's CSS class text and declarations, and every classDef's
+        // declarations once: one unit per 16 UTF-16 units of that text and one per declaration.
+        var styleWork = 0L
+        for (c in model.classes) styleWork += c.cssClasses.length / 16 + c.styles.size
+        for (d in model.classDefs) styleWork += d.styles.size
+        if (!control.charge(graph.nodes.size.toLong() + graph.edges.size.toLong() + styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val measured = measure(model, graph, measurer, theme)
         if (!control.charge(0)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val budget = viewport.budget(theme.metrics.fontSize)

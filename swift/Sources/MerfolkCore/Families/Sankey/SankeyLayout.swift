@@ -293,8 +293,9 @@ final class SankeyLayout {
     private func relaxLeftToRight(_ alpha: Double, _ beta: Double) {
         if columns.count < 2 { return }
         for c in 1..<columns.count {
-            let column = columns[c]
-            for target in column {
+            // No copy of the column outlives the sort below, which writes it back (Kotlin sorts it in
+            // place): what comes after it reads columns[c] afresh.
+            for target in columns[c] {
                 var y = 0.0
                 var w = 0.0
                 for k in targetLinks[target] {
@@ -320,8 +321,9 @@ final class SankeyLayout {
     private func relaxRightToLeft(_ alpha: Double, _ beta: Double) {
         if columns.count < 2 { return }
         for c in stride(from: columns.count - 2, through: 0, by: -1) {
-            let column = columns[c]
-            for source in column {
+            // No copy of the column outlives the sort below, which writes it back (Kotlin sorts it in
+            // place): what comes after it reads columns[c] afresh.
+            for source in columns[c] {
                 var y = 0.0
                 var w = 0.0
                 for k in sourceLinks[source] {

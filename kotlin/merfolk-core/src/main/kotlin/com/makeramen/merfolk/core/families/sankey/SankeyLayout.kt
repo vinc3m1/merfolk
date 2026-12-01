@@ -265,8 +265,9 @@ internal class SankeyLayout(
     // Reposition each node based on its incoming (target) links.
     private fun relaxLeftToRight(alpha: Double, beta: Double) {
         for (c in 1 until columns.size) {
-            val column = columns[c]
-            for (target in column) {
+            // No copy of the column outlives the sort below (Swift's sort writes it back): what comes
+            // after it reads columns[c] afresh.
+            for (target in columns[c]) {
                 var y = 0.0
                 var w = 0.0
                 for (k in targetLinks[target]) {
@@ -282,8 +283,8 @@ internal class SankeyLayout(
                 reorderNodeLinks(target)
                 if (!charge()) return
             }
-            sortByBreadth(column)
-            resolveCollisions(column, beta)
+            sortByBreadth(columns[c])
+            resolveCollisions(columns[c], beta)
             if (!charge()) return
         }
     }
@@ -291,8 +292,9 @@ internal class SankeyLayout(
     // Reposition each node based on its outgoing (source) links.
     private fun relaxRightToLeft(alpha: Double, beta: Double) {
         for (c in columns.size - 2 downTo 0) {
-            val column = columns[c]
-            for (source in column) {
+            // No copy of the column outlives the sort below (Swift's sort writes it back): what comes
+            // after it reads columns[c] afresh.
+            for (source in columns[c]) {
                 var y = 0.0
                 var w = 0.0
                 for (k in sourceLinks[source]) {
@@ -308,8 +310,8 @@ internal class SankeyLayout(
                 reorderNodeLinks(source)
                 if (!charge()) return
             }
-            sortByBreadth(column)
-            resolveCollisions(column, beta)
+            sortByBreadth(columns[c])
+            resolveCollisions(columns[c], beta)
             if (!charge()) return
         }
     }

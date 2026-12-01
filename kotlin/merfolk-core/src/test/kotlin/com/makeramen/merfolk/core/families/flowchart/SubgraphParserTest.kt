@@ -231,8 +231,14 @@ class SubgraphParserTest {
         assertFalse(strict("graph TD\na --> b", Limits(maxSubgraphDepth = 0, maxSubgraphs = 0)).hasErrors)
     }
 
+    /**
+     * Deep and wide nesting that once took seconds to parse, each with the units its lenient and its
+     * strict parse charge, the same in Kotlin and Swift: work that grows too fast either charges more
+     * units (here) or takes more time per unit, which the performance gate's coverage check fails (these
+     * are its hostile inputs `subgraph nesting 0` to `8`, tools/perf/budget/inputs.py).
+     */
     @Test
-    fun deepNestingIsBoundedAndFast() {
+    fun deepNestingIsBoundedAndChargesItsUnits() {
         val inputs = listOf(
             "graph TD\n" + "subgraph a\n".repeat(4_500),
             "graph TD\n" + "subgraph a\n".repeat(60) + "x\n" + "end\n".repeat(60),
@@ -245,22 +251,34 @@ class SubgraphParserTest {
             "graph TD\nsubgraph p\n" + (0 until 900).joinToString("") { "subgraph c$it\nend\n" } + "end\n" +
                 (0 until 900).joinToString("") { "subgraph q$it\nc$it\nend\n" },
         )
+        val units = ArrayList<List<Long>>()
         for (input in inputs) {
             assertTrue(input.length <= Limits().maxSourceLength, "input starting ${input.take(30)} is too long")
-            var parsed: ParseResult? = null
-            val bound = cpuBound(2_000)
-            val ms = cpuMillis(bound) {
-                parsed = lenient(input)
-                strict(input)
-            }
-            val r = assertNotNull(parsed)
-            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(30)}, bound $bound")
+            val lenientControl = Control()
+            val r = Merfolk().parse(input, ParseMode.LENIENT, lenientControl)
+            val strictControl = Control()
+            Merfolk().parse(input, ParseMode.STRICT, strictControl)
+            units.add(listOf(lenientControl.workUsed, strictControl.workUsed))
             assertFalse(r.diagnostics.any { it.code == DiagnosticCode.INTERNAL_ERROR }, r.diagnostics.toString())
             val m = r.model as? FlowchartModel
             assertNotNull(m)
             checkClusters(m, Limits(), input)
         }
+        assertEquals(NESTING_UNITS, units, "lenient and strict parse units: " + units.joinToString { "listOf(${it[0]}L, ${it[1]}L)" })
     }
+
+    /** [deepNestingIsBoundedAndChargesItsUnits]'s units: each input's lenient parse's and strict parse's. */
+    private val NESTING_UNITS: List<List<Long>> = listOf(
+        listOf(324L, 324L),
+        listOf(427L, 427L),
+        listOf(15_007L, 4L),
+        listOf(21_004L, 21_004L),
+        listOf(7_009L, 7_009L),
+        listOf(24_004L, 4L),
+        listOf(652L, 652L),
+        listOf(324L, 324L),
+        listOf(7_309L, 7_309L),
+    )
 
     @Test
     fun strictModelEqualsLenientModelWhenThereAreNoErrors() {

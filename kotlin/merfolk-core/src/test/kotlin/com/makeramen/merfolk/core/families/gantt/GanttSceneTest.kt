@@ -1,25 +1,32 @@
 package com.makeramen.merfolk.core
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
-// Gantt charts that cost the most to schedule and draw. Same cases, in the same order, as
+// Gantt charts that cost the most to schedule and draw, each with the units its three stages charge as
+// the performance gate runs them, the same in Kotlin and Swift: work that grows too fast either charges
+// more units (here) or takes more time per unit, which the gate's coverage check fails (these are its
+// hostile inputs `gantt scene 0` to `5`, tools/perf/budget/inputs.py). Same cases, in the same order, as
 // swift/Tests/MerfolkCoreTests/Families/Gantt/GanttSceneTests.swift.
 class GanttSceneTest {
-    private fun render(source: String) {
+    /** The lenient parse, the scene as authored and the adaptive scene at 390 points: the units each charged. */
+    private fun render(source: String): List<Long> {
         val merfolk = Merfolk()
-        val model = assertNotNull(merfolk.parse(source).model, source.take(60))
-        for (width in listOf(Double.POSITIVE_INFINITY, 358.0)) {
-            assertNotNull(
-                merfolk.scene(model, TestTextMeasurer(), viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE).scene,
-                source.take(60),
-            )
-        }
+        val parse = Control()
+        val model = assertNotNull(merfolk.parse(source, control = parse).model, source.take(60))
+        val scene = Control()
+        assertNotNull(merfolk.scene(model, TestTextMeasurer(), control = scene).scene, source.take(60))
+        val adaptive = Control()
+        assertNotNull(
+            merfolk.scene(model, TestTextMeasurer(), control = adaptive, viewport = Viewport(WidthClass.of(390.0)), policy = LayoutPolicy.ADAPTIVE).scene,
+            source.take(60),
+        )
+        return listOf(parse.workUsed, scene.workUsed, adaptive.workUsed)
     }
 
     @Test
-    fun worstCaseInputsStayFast() {
+    fun worstCaseInputsChargeTheirUnits() {
         val manyDates = StringBuilder()
         var day = GanttDates.date(2014.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
         for (i in 0 until 4_000) {
@@ -42,12 +49,14 @@ class GanttSceneTest {
             "---\nconfig:\n  gantt:\n    displayMode: compact\n---\ngantt\n    dateFormat YYYY-MM-DD\n" +
                 (0 until 1_100).joinToString("") { "section S${it % 40}\nT$it :t$it, 2014-01-01, ${it % 7 + 1}d\n" },
         )
-        // Each takes under 60 ms here, both scenes.
-        for (input in inputs) {
-            val bound = cpuBound(500)
-            val ms = cpuMillis(bound) { render(input) }
-            println("gantt worst case: $ms ms for ${input.take(60).replace('\n', ' ')}")
-            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(60)}, bound $bound")
-        }
+        val expected = listOf(
+            listOf(27L, 40_121L, 40_373L),
+            listOf(27L, 40_132L, 40_384L),
+            listOf(122L, 411_972L, 412_086L),
+            listOf(27L, 40_111L, 40_393L),
+            listOf(9909L, 14_197L, 14_175L),
+            listOf(9909L, 13_353L, 13_075L),
+        )
+        assertEquals(expected, inputs.map(::render))
     }
 }

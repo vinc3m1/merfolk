@@ -39,20 +39,23 @@ class SequenceInputTest {
     }
 
     @Test
-    fun oneStatementWithManyKeysIsLinear() {
+    fun oneStatementWithManyKeys() {
+        // The parse and the scene charge their units, the same in Kotlin and Swift; their time per unit is
+        // the performance gate's coverage check's (its hostile inputs `sequence properties of one long
+        // string` and `of a wide list`, tools/perf/budget/inputs.py). The parse charges the statement, not
+        // its 25,000 keys: tools/perf/coverage-exceptions.tsv lists them.
         val m = Merfolk()
-        // Warm up, so the timing is the parse's and not the first run's.
-        m.parse("sequenceDiagram\nproperties A: \"xy\"\nproperties A: [1, 2]\n")
         val long = "sequenceDiagram\nproperties A: \"" + "x".repeat(49_000) + "\"\n"
         val wide = "sequenceDiagram\nproperties A: [" + "1,".repeat(24_900) + "1]\n"
         for (source in listOf(long, wide)) {
-            val start = System.nanoTime()
             val (strict, lenient) = parseBoth(source)
             val lm = assertNotNull(lenient.model as? SequenceModel)
             assertEquals(strict.model, lm)
-            assertNotNull(m.scene(lm, TestTextMeasurer()).scene)
-            val ms = (System.nanoTime() - start) / 1_000_000
-            assertTrue(ms < 1_000, "took $ms ms")
+            val parse = Control()
+            m.parse(source, control = parse)
+            val scene = Control()
+            assertNotNull(m.scene(lm, TestTextMeasurer(), control = scene).scene)
+            assertEquals(listOf(3L, 2L), listOf(parse.workUsed, scene.workUsed))
             assertTrue(lm.participants[0].properties.size > 24_000)
         }
         // Keys out of order still land in JavaScript's order.

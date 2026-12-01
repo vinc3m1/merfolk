@@ -363,8 +363,14 @@ class FlowParserTest {
         assertEquals(449, model(strict(chain.toString())).edges.size)
     }
 
+    /**
+     * Sources that once took seconds to parse, each with the units its lenient and its strict parse
+     * charge, the same in Kotlin and Swift: work that grows too fast either charges more units (here) or
+     * takes more time per unit, which the performance gate's coverage check fails (these are its hostile
+     * inputs `flowchart parse 0` to `19`, tools/perf/budget/inputs.py).
+     */
     @Test
-    fun worstCaseInputsStayFast() {
+    fun worstCaseInputsChargeTheirUnits() {
         val inputs = listOf(
             "graph TD\n" + "\n ".repeat(24_000),
             "graph TD\n" + "a@".repeat(24_000),
@@ -393,15 +399,35 @@ class FlowParserTest {
             "graph TD\n" + "A & B -->\n".repeat(4_900),
             "graph TD\nA e1@--> B\n" + "e1@{ animate: true }\n".repeat(2_000),
         )
-        for (input in inputs) {
-            val bound = cpuBound(2_000)
-            val ms = cpuMillis(bound) {
-                lenient(input)
-                strict(input)
-            }
-            assertTrue(ms < bound, "took $ms ms on input starting ${input.take(20)}, bound $bound")
+        val units = inputs.map { input ->
+            listOf(ParseMode.LENIENT, ParseMode.STRICT).map { mode -> Control().also { Merfolk().parse(input, mode, it) }.workUsed }
         }
+        assertEquals(WORST_CASE_UNITS, units, "lenient and strict parse units: " + units.joinToString { "listOf(${it[0]}L, ${it[1]}L)" })
     }
+
+    /** [worstCaseInputsChargeTheirUnits]'s units: each input's lenient parse's and strict parse's. */
+    private val WORST_CASE_UNITS: List<List<Long>> = listOf(
+        listOf(96_004L, 96_004L),
+        listOf(7L, 4L),
+        listOf(9_806L, 4L),
+        listOf(9L, 4L),
+        listOf(5L, 0L),
+        listOf(7L, 7L),
+        listOf(8L, 8L),
+        listOf(35_006L, 4L),
+        listOf(60_006L, 4L),
+        listOf(45_006L, 4L),
+        listOf(35_006L, 4L),
+        listOf(72_006L, 4L),
+        listOf(60_006L, 4L),
+        listOf(59_406L, 4L),
+        listOf(49_804L, 4L),
+        listOf(57_402L, 4L),
+        listOf(48_007L, 48_007L),
+        listOf(4L, 4L),
+        listOf(58_802L, 4L),
+        listOf(12_011L, 12_011L),
+    )
 
     @Test
     fun randomInputNeverThrowsOrHangs() {

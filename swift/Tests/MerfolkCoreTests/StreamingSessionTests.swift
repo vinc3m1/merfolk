@@ -6,6 +6,18 @@ import Testing
 //
 // Kotlin's assertSame on a request becomes a check on the request's UTF-16 text and finality, since
 // StreamRequest is a value type here.
+/// Counts a streaming session's parses, each charged to one Control.
+private final class ParseCounter: @unchecked Sendable {
+    // @unchecked: one test's, used on one thread.
+    var parses = 0
+    let control = Control()
+
+    func parse(_ source: String) -> ParseResult {
+        parses += 1
+        return Merfolk().parse(source, control: control)
+    }
+}
+
 struct StreamingSessionTests {
     private struct Failure: Error, CustomStringConvertible {
         let description: String
@@ -341,21 +353,25 @@ struct StreamingSessionTests {
 
     @Test func anOversizedStreamCostsTheLimitNotItsLength() throws {
         // A megabyte streamed a line at a time, past a 50,000-unit limit: every update past the limit
-        // holds the last render without parsing, copying or comparing the whole text (else this is quadratic).
-        let session = StreamingSession()
+        // holds the last render without parsing (else this is quadratic). The session's parses are counted
+        // with their units: the first update's alone, whatever the stream's length. Past the limit it
+        // reads nothing of the text but its length (the check before any other), so a count of what it
+        // copies or compares needs none.
+        let counter = ParseCounter()
+        let session = StreamingSession(merfolk: Merfolk()) { counter.parse($0) }
         let line = "%% " + String(repeating: "x", count: 96) + "\n"
         var text = "flowchart TD\nA --> B\n" + String(repeating: line, count: 499)
         let r = try render(session.update(text, isComplete: false))
         var held = true
-        let (ms, bound) = cpuTime(bound: 5_000) {
-            while text.utf8.count < 1_000_000 {
-                text += line
-                let step = session.update(text, isComplete: false)
-                if text.utf8.count > 50_000 && !isUnchanged(step) { held = false }
-            }
+        while text.utf8.count < 1_000_000 {
+            text += line
+            let step = session.update(text, isComplete: false)
+            if text.utf8.count > 50_000 && !isUnchanged(step) { held = false }
         }
-        #expect(ms < bound, "took \(ms) ms, bound \(bound)")
         #expect(held)
+        // The first update's two parses (its text, then its cut), and nothing after.
+        let counted: [Int] = [counter.parses, counter.control.workUsed]
+        #expect(counted == [2, 18])
         #expect(same(r, session.current))
         let final = try render(session.update(text, isComplete: true))
         #expect(final.diagnostics.map(\.code) == [.sourceTooLong])

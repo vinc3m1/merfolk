@@ -86,16 +86,15 @@ struct MermaidMarkdownTests {
         #expect(text.map(\.markdown) == ["x\r\ry\n"])
     }
 
-    @Test func aHostileMessageStaysLinear() {
+    @Test func aHostileMessageIsOneText() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
-        // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.
+        // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant:
+        // the splitter's time per UTF-16 unit of this message is the performance gate's coverage check's
+        // (its `markdown` entry, tools/perf/budget/inputs.py), so a quadratic splitter fails there.
         let message = String(repeating: "- ", count: 25_000) + "x\n" + String(repeating: "\n", count: 25_000)
             + String(repeating: "> ", count: 25_000) + "```mermaid\n"
         let parts = MermaidMarkdown.split(message, isComplete: false)
         #expect(parts.count == 1)
         if case .text = parts.first {} else { Issue.record("expected one text part") }
-        let (ms, bound) = cpuTime(bound: 1_000) { _ = MermaidMarkdown.split(message, isComplete: false) }
-        print("adversarial input: \(ms) ms for deeply nested Markdown containers")
-        #expect(ms < bound, "took \(ms) ms, bound \(bound)")
     }
 }

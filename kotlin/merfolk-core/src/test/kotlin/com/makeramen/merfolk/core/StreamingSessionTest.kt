@@ -341,20 +341,26 @@ class StreamingSessionTest {
     @Test
     fun anOversizedStreamCostsTheLimitNotItsLength() {
         // A megabyte streamed a line at a time, past a 50,000-unit limit: every update past the limit
-        // holds the last render without parsing or comparing the whole text (else this is quadratic).
-        val session = StreamingSession()
+        // holds the last render without parsing (else this is quadratic). The session's parses are counted
+        // with their units: the first update's alone, whatever the stream's length. Past the limit it
+        // reads nothing of the text but its length (the check before any other), so a count of what it
+        // compares needs none.
+        var parses = 0
+        val control = Control()
+        val session = StreamingSession(Merfolk()) { source ->
+            parses++
+            Merfolk().parse(source, control = control)
+        }
         val line = "%% " + "x".repeat(96) + "\n"
         val sb = StringBuilder("flowchart TD\nA --> B\n" + line.repeat(499))
         val r = render(session.update(sb.toString(), false))
-        val bound = cpuBound(2_000)
-        val ms = cpuMillis(bound) {
-            while (sb.length < 1_000_000) {
-                sb.append(line)
-                val step = session.update(sb.toString(), false)
-                if (sb.length > 50_000) assertSame(StreamStep.Unchanged, step)
-            }
+        while (sb.length < 1_000_000) {
+            sb.append(line)
+            val step = session.update(sb.toString(), false)
+            if (sb.length > 50_000) assertSame(StreamStep.Unchanged, step)
         }
-        assertTrue(ms < bound, "took $ms ms, bound $bound")
+        // The first update's two parses (its text, then its cut), and nothing after.
+        assertEquals(listOf(2L, 18L), listOf(parses.toLong(), control.workUsed))
         assertSame(r, session.current)
         val final = render(session.update(sb.toString(), true))
         assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })

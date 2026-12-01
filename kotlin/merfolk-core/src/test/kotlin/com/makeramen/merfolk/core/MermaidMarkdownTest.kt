@@ -73,16 +73,14 @@ class MermaidMarkdownTest {
     }
 
     @Test
-    fun aHostileMessageStaysLinear() {
+    fun aHostileMessageIsOneText() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
-        // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.
+        // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant:
+        // the splitter's time per UTF-16 unit of this message is the performance gate's coverage check's
+        // (its `markdown` entry, tools/perf/budget/inputs.py), so a quadratic splitter fails there.
         val message = "- ".repeat(25_000) + "x\n" + "\n".repeat(25_000) + "> ".repeat(25_000) + "```mermaid\n"
         val parts = MermaidMarkdown.split(message, false)
         assertEquals(1, parts.size)
         assertTrue(parts[0] is MarkdownPart.Text)
-        val bound = cpuBound(1_000)
-        val ms = cpuMillis(bound) { MermaidMarkdown.split(message, false) }
-        println("adversarial input: $ms ms for deeply nested Markdown containers")
-        assertTrue(ms < bound, "took $ms ms, bound $bound")
     }
 }

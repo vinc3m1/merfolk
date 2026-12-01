@@ -5,9 +5,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-// Inputs under the source length limit that once took seconds (the 2026-11-27 design review): each
-// is parsed in both modes and drawn as authored and fitted to a phone, in bounded time. Same cases,
-// in the same order, as swift/Tests/MerfolkCoreTests/AdversarialInputTests.swift.
+// Inputs under the source length limit that once took seconds (the 2026-11-27 design review and the
+// render-limits audit): each is parsed in both modes and drawn as authored and fitted to a phone, and
+// charges exactly the work units it did, the same in Kotlin and Swift. A case's time is the performance
+// gate's to check: each is an input of its coverage check (tools/perf/budget/inputs.py's hostile set,
+// the same strings), which fails a stage whose time per unit is far over the corpus's, on any machine,
+// so work that grows too fast either charges more units (here) or takes more time per unit (there).
+// docs/design/2026-12-01-render-limits.md, test plan. Same cases, in the same order, as
+// swift/Tests/MerfolkCoreTests/AdversarialInputTests.swift.
 class AdversarialInputTest {
     private fun md(body: String): String = "graph TD\nA[\"`$body`\"]"
 
@@ -23,14 +28,8 @@ class AdversarialInputTest {
             (if (default) "linkStyle default " + (0 until count).joinToString(",") { declaration } + "\n" else "") +
             "linkStyle " + (0 until edges).joinToString(",") + " " + (0 until count).joinToString(",") { declaration }
 
-    /**
-     * Each case, its source, and the most CPU time it may take in this test JVM, once its code is
-     * compiled (both parses and both scenes): about four times what it takes on an M5 Pro (3 to 57 ms,
-     * alone or in the whole suite), at least 100 ms, so a change that makes one several times slower
-     * fails; on a slower machine, as much more as [cpuBound] says. The 4,900-message sequence diagram costs its size, not its activations.
-     * [maxUnits], where set, bounds the work units the lenient parse and both scenes charge.
-     */
-    private class Case(val name: String, val source: String, val boundMs: Long = 100, val maxUnits: Long = Long.MAX_VALUE)
+    /** Each case and its source; [UNITS] has the units each charges. */
+    private class Case(val name: String, val source: String)
 
     /** One packet field of [bits] bits labelled [label], in rows of 4,096 bits 1,000 points apart: no row fits a phone. */
     private fun packet(bits: Int, label: String): String =
@@ -82,101 +81,99 @@ class AdversarialInputTest {
         // A label past the length limit is drawn cut.
         Case("a long plain label", "graph TD\nA[\"" + "x ".repeat(24_000) + "\"]"),
         // classDef with thousands of declarations on thousands of elements.
-        Case("flowchart classDef", classDefs("graph TD", { "n$it:::c\n" }, 1_900), 200),
+        Case("flowchart classDef", classDefs("graph TD", { "n$it:::c\n" }, 1_900)),
         // The class parser reads only colours in a classDef (no `stroke-width`).
-        Case("class diagram classDef", classDefs("classDiagram", { "class n$it:::c\n" }, 1_500, "fill:#fff"), 150),
-        Case("state classDef", classDefs("stateDiagram-v2", { "n$it\nclass n$it c\n" }, 1_200), 150),
-        Case("ER classDef", classDefs("erDiagram", { "n$it:::c\n" }, 1_900), 150),
-        Case("block classDef", classDefs("block-beta", { "n$it\nclass n$it c\n" }, 1_000), 150),
+        Case("class diagram classDef", classDefs("classDiagram", { "class n$it:::c\n" }, 1_500, "fill:#fff")),
+        Case("state classDef", classDefs("stateDiagram-v2", { "n$it\nclass n$it c\n" }, 1_200)),
+        Case("ER classDef", classDefs("erDiagram", { "n$it:::c\n" }, 1_900)),
+        Case("block classDef", classDefs("block-beta", { "n$it\nclass n$it c\n" }, 1_000)),
         Case("requirement classDef", classDefs("requirementDiagram", { "element n$it {\n}\nclass n$it c\n" }, 700)),
         // One linkStyle of thousands of declarations on hundreds of edges.
-        Case("linkStyle on many edges", linkStyles(490, "stroke:#000", 1_500), 150),
-        Case("linkStyle of widths on many edges", linkStyles(490, "stroke-width:1px", 1_000, default = true), 150),
+        Case("linkStyle on many edges", linkStyles(490, "stroke:#000", 1_500)),
+        Case("linkStyle of widths on many edges", linkStyles(490, "stroke-width:1px", 1_000, default = true)),
         // Journeys with thousands of actors.
-        Case("a task with thousands of actors", "journey\nsection S\nTask: 5: " + (0 until 7_000).joinToString(",") { "a$it" }, 150),
+        Case("a task with thousands of actors", "journey\nsection S\nTask: 5: " + (0 until 7_000).joinToString(",") { "a$it" }),
         Case("many tasks with many actors", "journey\nsection S\n" + (0 until 300).joinToString("") { "T$it: 5: " + (0 until 20).joinToString(",") { a -> "a$a$it" } + "\n" }),
         // Sequence diagrams with thousands of nested activations.
-        Case("nested activations", "sequenceDiagram\n" + "A->>+B: x\n".repeat(4_900), 200),
+        Case("nested activations", "sequenceDiagram\n" + "A->>+B: x\n".repeat(4_900)),
         Case("activations between messages", "sequenceDiagram\n" + "activate B\nA->>B: x\n".repeat(2_400)),
-        Case("activations ended in the middle", "sequenceDiagram\nA->>B: x\n" + "activate A\nactivate B\n".repeat(1_100) + "A->>B: y\n" + "deactivate A\n".repeat(1_100), 150),
-        Case("activations and deactivations", "sequenceDiagram\n" + "A->>+B: x\nB-->>-A: y\n".repeat(2_300), 150),
+        Case("activations ended in the middle", "sequenceDiagram\nA->>B: x\n" + "activate A\nactivate B\n".repeat(1_100) + "A->>B: y\n" + "deactivate A\n".repeat(1_100)),
+        Case("activations and deactivations", "sequenceDiagram\n" + "A->>+B: x\nB-->>-A: y\n".repeat(2_300)),
         // Work the work budget did not see (the render-limits audit, tools/perf/budget/uncharged/, and the
         // perf gate's Regressions): each must draw within its units as well as its time.
         // A packet's rows split again for a phone: each piece measured the field's whole label (821
         // million units of text for 1 unit each, 17 s), and 8 million one-bit pieces ran out of memory.
-        Case("packet pieces split again for a phone", packet(4_096 * 100, "x".repeat(2_000)), 150, 200_000),
-        Case("packet pieces of a label of many lines", packet(4_096 * 6, "x\n".repeat(1_000)), 150, 200_000),
-        Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 150, 200_000),
+        Case("packet pieces split again for a phone", packet(4_096 * 100, "x".repeat(2_000))),
+        Case("packet pieces of a label of many lines", packet(4_096 * 6, "x\n".repeat(1_000))),
+        Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x")),
         // A journey actor's name cut a character at a time, each prefix measured: quadratic in zero-width marks.
-        Case("a journey legend cut a character at a time", legendHead + "a".repeat(50) + "\u0301".repeat(50_000 - legendHead.length - 60) + "\n", 150, 50_000),
+        Case("a journey legend cut a character at a time", legendHead + "a".repeat(50) + "\u0301".repeat(50_000 - legendHead.length - 60) + "\n"),
         // A message names its participants: a scan of all of them for each.
-        Case("participants named by thousands of messages", participantLookups(), 150, 200_000),
+        Case("participants named by thousands of messages", participantLookups()),
         // Each item of a themeVariables list is its own variable: a whole theme derivation for each.
-        Case("thousands of theme variables in one list", "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n", 200, 50_000),
+        Case("thousands of theme variables in one list", "%%{init: {\"themeVariables\": {\"pie1\": [" + (0 until 12_000).joinToString(",") { "\"!\"" } + "]}}}%%\npie\n\"a\" : 1\n"),
         // Statements whose items expand: an id list that is one token naming an id thousands of times,
         // or ids × items stored. Smaller than the audit's where Mermaid's model is ids × items itself.
         // A click's link sanitised (up to 33 decoding rounds) once per id.
-        Case("a click naming one node thousands of times with a long link", "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + "%2541".repeat(5_000) + "\"\n", 100, 20_000),
+        Case("a click naming one node thousands of times with a long link", "flowchart TD\nA\nclick " + list("A", 12_000) + " href \"https://a.example/" + "%2541".repeat(5_000) + "\"\n"),
         // `classDef a,a,…` stores ids × declarations, as Mermaid does: charged per declaration stored and resolved.
-        Case("a classDef naming one class many times", "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n", 100, 400_000),
+        Case("a classDef naming one class many times", "flowchart TD\nclassDef " + list("a", 300) + " " + list("x:1", 300) + "\nA:::a\n"),
         // A class's cssClasses copied at each id it was appended to.
-        Case("a cssClass naming one class many times", "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + "x".repeat(1_000) + "\n", 100, 1_500_000),
+        Case("a cssClass naming one class many times", "classDiagram\nclass a\ncssClass \"" + list("a", 1_000) + "\" " + "x".repeat(1_000) + "\n"),
         // Every class's cssClasses searched for an id once per repetition of the id.
         Case(
             "a classDef against long class lists",
             "classDiagram\n" + (0 until 300).joinToString("") { "class c$it\n" } + "cssClass \"" + (0 until 300).joinToString(",") { "c$it" } + "\" " +
                 "x".repeat(4_000) + "\nclassDef " + list("y", 2_000) + " fill:#f00\n",
-            100, 2_000_000,
         ),
         // A fresh list of every style for each id.
-        Case("a state style of many ids and styles", "stateDiagram-v2\nstyle a" + ",".repeat(24_900) + " x" + ",".repeat(24_900) + "x\n", 100, 75_000),
+        Case("a state style of many ids and styles", "stateDiagram-v2\nstyle a" + ",".repeat(24_900) + " x" + ",".repeat(24_900) + "x\n"),
         // The lexer's look-ahead rules scanned the line from every `state` keyword on it.
-        Case("many state keywords on one line", "stateDiagram-v2\n" + "state a ".repeat(6_200) + "\n", 100, 40_000),
+        Case("many state keywords on one line", "stateDiagram-v2\n" + "state a ".repeat(6_200) + "\n"),
         // A state's classes joined at every visit.
-        Case("a state with thousands of classes visited thousands of times", "stateDiagram-v2\nclass " + list("a", 3_000) + " " + "c".repeat(500) + "\n" + "a\n".repeat(3_000), 100, 2_000_000),
+        Case("a state with thousands of classes visited thousands of times", "stateDiagram-v2\nclass " + list("a", 3_000) + " " + "c".repeat(500) + "\n" + "a\n".repeat(3_000)),
         // A state's descriptions copied at every visit.
-        Case("a state described thousands of times", "stateDiagram-v2\n" + "a:x\n".repeat(6_000), 100, 60_000),
+        Case("a state described thousands of times", "stateDiagram-v2\n" + "a:x\n".repeat(6_000)),
         // ER `class` stores ids × names, as Mermaid does: charged per name stored and merged.
-        Case("an ER class naming one entity many times", "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n", 100, 400_000),
+        Case("an ER class naming one entity many times", "erDiagram\na\nclass " + list("a", 300) + " " + list("x", 300) + "\n"),
         // `classes.includes(id)` a scan of ids × names for each classDef id.
         Case(
             "a requirement classDef against long class lists",
             "requirementDiagram\nelement a {\n}\nclass " + list("a", 400) + " " + list("x", 400) + "\nclassDef " + list("y", 200) + " fill:#f00\n",
-            100, 250_000,
         ),
         // Each classDef looked its name up among those before it.
-        Case("thousands of quadrant classDefs", "quadrantChart\n" + (0 until 2_000).joinToString("") { "classDef c$it radius:1\n" }, 100, 5_000),
+        Case("thousands of quadrant classDefs", "quadrantChart\n" + (0 until 2_000).joinToString("") { "classDef c$it radius:1\n" }),
         // Gantt charts (the audit's, and the probe's charts at the limits): the schedule, its excluded-day
         // walks, the axis and the measuring charged as they go, dates read once and in linear time. The
         // axis cases are smaller than the audit's (ganttAxisWorkStopsAtTheBudget has those).
         // A date format of unclosed brackets: a scan to `]` from every `[`, at every date read.
-        Case("a Gantt date format of unclosed brackets", "gantt\ndateFormat " + "[".repeat(48_000) + "\nsection s\na :2020-01-01, 1d\n", 100, 9_000),
+        Case("a Gantt date format of unclosed brackets", "gantt\ndateFormat " + "[".repeat(48_000) + "\nsection s\na :2020-01-01, 1d\n"),
         // A 45,000-digit date read for a word token, in each of the tolerant schedule's eleven passes.
-        Case("a Gantt date of 45,000 digits", "gantt\ndateFormat MMMM\nsection s\na :" + "1".repeat(45_000) + ", 1d\n", 100, 400_000),
+        Case("a Gantt date of 45,000 digits", "gantt\ndateFormat MMMM\nsection s\na :" + "1".repeat(45_000) + ", 1d\n"),
         // Each day walked formatted with a long format: excluded days, then the drawn ranges of included ones.
         Case(
             "Gantt days excluded with a long format",
-            "gantt\ndateFormat " + "[".repeat(2_000) + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n", 100, 11_000,
+            "gantt\ndateFormat " + "[".repeat(2_000) + "\nexcludes weekends\nsection s\na :2020-01-01, 1200d\n",
         ),
         Case(
             "Gantt days included with a long format",
-            "gantt\ndateFormat " + "[".repeat(3_000) + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n", 100, 7_000,
+            "gantt\ndateFormat " + "[".repeat(3_000) + "\nincludes 2099-01-01\nsection s\na :2020-01-01, 1800d\n",
         ),
         // Week ticks 99,999 weeks apart over JavaScript's whole date range.
-        Case("Gantt week ticks far apart", "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n", 100, 3_500),
+        Case("Gantt week ticks far apart", "gantt\ndateFormat x\ntickInterval 99999week\nsection s\na :0, 8640000000000000\n"),
         // A click naming one task 12,000 times with long callback arguments, split for each id.
         Case(
             "a Gantt click naming one task thousands of times",
-            "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + list("a", 12_000) + " call f(" + "x".repeat(25_000) + ")\n", 100, 18_000,
+            "gantt\ndateFormat YYYY-MM-DD\nsection s\na :a, 2020-01-01, 1d\nclick " + list("a", 12_000) + " call f(" + "x".repeat(25_000) + ")\n",
         ),
         // Axis labels of 91 `%c`, and of 2,000 `%c` (each label written only to its cut).
         Case(
             "Gantt axis labels of 2,000 units",
-            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n", 150, 800_000,
+            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 0516-09-01\n",
         ),
         Case(
             "Gantt axis labels written from 2,000 directives",
-            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n", 150, 800_000,
+            "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(2_000) + "\ntickInterval 1day\nsection s\na :2000-01-01, 199d\n",
         ),
         // The probe's: 2,000 chained tasks (cut to the source limit, so the last is not a date and the
         // tolerant schedule takes eleven passes), and 150 four-year tasks without weekends, about 307,000
@@ -184,59 +181,122 @@ class AdversarialInputTest {
         Case(
             "2,000 chained Gantt tasks",
             ("gantt\ndateFormat YYYY-MM-DD\nsection A\n" + (0 until 2_000).joinToString("") { if (it == 0) "t0 :t0, 2020-01-01, 1d\n" else "t$it :t$it, after t${it - 1}, 1d\n" }).take(50_000),
-            150, 300_000,
         ),
         Case(
             "150 four-year Gantt tasks without weekends",
-            "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nsection A\n" + (0 until 150).joinToString("") { "t$it :t$it, 2000-01-03, 1460d\n" }, 150, 900_000,
+            "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nsection A\n" + (0 until 150).joinToString("") { "t$it :t$it, 2000-01-03, 1460d\n" },
         ),
     )
 
     /**
-     * Both parses and both scenes of [source], and the units the lenient parse and the scenes charge.
+     * [source] parsed in strict mode, then its three stages as the performance gate runs them (the
+     * lenient parse, the scene as authored, the adaptive scene at 390 points): the units each charged.
      * Each parse must report no error, so a case that stops parsing (and so stops reaching the code it
      * is for) fails instead of passing quickly.
      */
-    private fun run(source: String): Long {
+    private fun run(source: String): List<Long> {
         val merfolk = Merfolk()
-        var lenient: ParseResult? = null
-        var units = 0L
-        for (mode in listOf(ParseMode.STRICT, ParseMode.LENIENT)) {
-            val control = Control()
-            val parsed = merfolk.parse(source, mode, control)
-            assertTrue(parsed.diagnostics.none { it.severity == Severity.ERROR }, parsed.diagnostics.toString())
-            lenient = parsed
-            units = control.workUsed
-        }
-        val model = assertNotNull(lenient?.model)
-        for (width in listOf(Double.POSITIVE_INFINITY, 358.0)) {
-            val control = Control()
-            val result = merfolk.scene(model, TestTextMeasurer(), control = control, viewport = Viewport(WidthClass.of(width)), policy = LayoutPolicy.ADAPTIVE)
-            assertNotNull(result.scene, result.diagnostics.toString())
-            units += control.workUsed
-        }
-        return units
+        val strict = merfolk.parse(source, ParseMode.STRICT)
+        assertTrue(strict.diagnostics.none { it.severity == Severity.ERROR }, strict.diagnostics.toString())
+        val parse = Control()
+        val lenient = merfolk.parse(source, ParseMode.LENIENT, parse)
+        assertTrue(lenient.diagnostics.none { it.severity == Severity.ERROR }, lenient.diagnostics.toString())
+        val model = assertNotNull(lenient.model)
+        val scene = Control()
+        val asAuthored = merfolk.scene(model, TestTextMeasurer(), control = scene)
+        assertNotNull(asAuthored.scene, asAuthored.diagnostics.toString())
+        val adaptive = Control()
+        val fitted = merfolk.scene(model, TestTextMeasurer(), control = adaptive, viewport = Viewport(WidthClass.of(390.0)), policy = LayoutPolicy.ADAPTIVE)
+        assertNotNull(fitted.scene, fitted.diagnostics.toString())
+        return listOf(parse.workUsed, scene.workUsed, adaptive.workUsed)
     }
 
+    /**
+     * The units each case's stages charge: the parse, the scene and the adaptive scene, as `hostile/<name>` in
+     * tools/perf/work-units.tsv (the last two cases as `gantt 2000 chained tasks` and `gantt 150 four-year
+     * tasks without weekends`).
+     */
+    private val UNITS: Map<String, List<Long>> = mapOf(
+        "emphasis that never closes" to listOf(2010L, 254L, 254L),
+        "single emphasis" to listOf(2010L, 254L, 254L),
+        "underscores" to listOf(2010L, 254L, 254L),
+        "nested emphasis" to listOf(11L, 254L, 256L),
+        "HTML comments never closed" to listOf(2010L, 254L, 254L),
+        "processing instructions" to listOf(2010L, 254L, 256L),
+        "strikethrough never closed" to listOf(2010L, 254L, 254L),
+        "links never closed" to listOf(2010L, 254L, 256L),
+        "a link title of escaped quotes" to listOf(10L, 131L, 131L),
+        "code spans in link labels" to listOf(10L, 256L, 256L),
+        "escapes" to listOf(2010L, 129L, 131L),
+        "URL trailing punctuation" to listOf(2010L, 254L, 256L),
+        "an address domain" to listOf(2010L, 254L, 254L),
+        "autolink addresses" to listOf(2010L, 254L, 256L),
+        "address characters" to listOf(11L, 254L, 256L),
+        "many long Markdown labels" to listOf(40124L, 377L, 842L),
+        "a state label read as Markdown" to listOf(10L, 256L, 256L),
+        "a requirement text read as Markdown" to listOf(15L, 257L, 513L),
+        "a long plain label" to listOf(10L, 254L, 254L),
+        "flowchart classDef" to listOf(17910L, 15323L, 39369L),
+        "class diagram classDef" to listOf(16411L, 12411L, 12411L),
+        "state classDef" to listOf(16810L, 13793L, 13793L),
+        "ER classDef" to listOf(22208L, 17223L, 17223L),
+        "block classDef" to listOf(2002L, 5003L, 35013L),
+        "requirement classDef" to listOf(999608L, 986529L, 992358L),
+        "linkStyle on many edges" to listOf(10937L, 10697L, 29151L),
+        "linkStyle of widths on many edges" to listOf(13442L, 10697L, 29151L),
+        "a task with thousands of actors" to listOf(6L, 21003L, 21003L),
+        "many tasks with many actors" to listOf(604L, 17791L, 24692L),
+        "nested activations" to listOf(4902L, 14704L, 14704L),
+        "activations between messages" to listOf(4802L, 7204L, 7204L),
+        "activations ended in the middle" to listOf(3304L, 608858L, 1819958L),
+        "activations and deactivations" to listOf(4602L, 13804L, 13804L),
+        "packet pieces split again for a phone" to listOf(104L, 556L, 51456L),
+        "packet pieces of a label of many lines" to listOf(10L, 6274L, 12304L),
+        "a packet of 2,000 rows split again for a phone" to listOf(2004L, 6006L, 64006L),
+        "a journey legend cut a character at a time" to listOf(8L, 2840L, 3096L),
+        "participants named by thousands of messages" to listOf(4166L, 12328L, 12328L),
+        "thousands of theme variables in one list" to listOf(3L, 5L, 5L),
+        "a click naming one node thousands of times with a long link" to listOf(12013L, 4L, 4L),
+        "a classDef naming one class many times" to listOf(92112L, 90004L, 90004L),
+        "a cssClass naming one class many times" to listOf(1002014L, 62567L, 62567L),
+        "a classDef against long class lists" to listOf(1285414L, 79482L, 79482L),
+        "a state style of many ids and styles" to listOf(49812L, 0L, 0L),
+        "many state keywords on one line" to listOf(24804L, 0L, 0L),
+        "a state with thousands of classes visited thousands of times" to listOf(1518011L, 3006L, 3006L),
+        "a state described thousands of times" to listOf(30005L, 6005L, 6005L),
+        "an ER class naming one entity many times" to listOf(91510L, 90004L, 90004L),
+        "a requirement classDef against long class lists" to listOf(162819L, 6L, 6L),
+        "thousands of quadrant classDefs" to listOf(2002L, 8L, 8L),
+        "a Gantt date format of unclosed brackets" to listOf(18L, 3114L, 3092L),
+        "a Gantt date of 45,000 digits" to listOf(18L, 135045L, 135045L),
+        "Gantt days excluded with a long format" to listOf(22L, 3707L, 3927L),
+        "Gantt days included with a long format" to listOf(22L, 2220L, 2220L),
+        "Gantt week ticks far apart" to listOf(22L, 1100L, 1100L),
+        "a Gantt click naming one task thousands of times" to listOf(12024L, 116L, 94L),
+        "Gantt axis labels of 2,000 units" to listOf(26L, 262407L, 262407L),
+        "Gantt axis labels written from 2,000 directives" to listOf(26L, 260846L, 260846L),
+        "2,000 chained Gantt tasks" to listOf(8898L, 99399L, 99399L),
+        "150 four-year Gantt tasks without weekends" to listOf(767L, 310655L, 310854L),
+    )
+
     @Test
-    fun adversarialInputsStayFast() {
+    fun adversarialInputsChargeTheirUnits() {
+        val wrong = ArrayList<String>()
         for (case in cases) {
             assertTrue(case.source.length <= 50_000, "${case.name}: ${case.source.length} units")
-            // A first run outside the timing, so a case is not charged for loading and compiling code.
             val units = run(case.source)
-            val bound = cpuBound(case.boundMs)
-            val ms = cpuMillis(bound) { run(case.source) }
-            println("adversarial input: $ms ms, $units units for ${case.name}")
-            assertTrue(ms < bound, "took $ms ms on ${case.name}, bound $bound")
-            assertTrue(units <= case.maxUnits, "${case.name} used $units units, bound ${case.maxUnits}")
+            if (units != UNITS[case.name]) wrong.add("\"${case.name}\" to listOf(${units.joinToString { "${it}L" }}),")
         }
+        assertTrue(wrong.isEmpty(), "work units differ from UNITS:\n" + wrong.joinToString("\n"))
     }
 
     /**
      * The audit's two Gantt axis inputs at their full size (the cases above are smaller): 20,000 ticks of
      * 2,000-unit labels, and 10,000 written from 2,000 `%c` each. Seconds of CPU time for 32 units before
      * their ticks, labels and measuring were charged; under a budget of [AXIS_BUDGET] a stage, each scene
-     * now stops at it with `MF3004`, at the first check past it, in bounded CPU time.
+     * now stops at it with `MF3004`, at the first check past it, having charged [AXIS_UNITS] in all. At
+     * the views' budget they draw: the performance gate's `audit` inputs, whose time per unit its
+     * coverage check bounds.
      */
     private val axisCases: List<Pair<String, String>> = listOf(
         "gantt-axis-20000-long-ticks" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 2500-01-01\n",
@@ -262,20 +322,24 @@ class AdversarialInputTest {
 
     @Test
     fun ganttAxisWorkStopsAtTheBudget() {
-        for ((name, source) in axisCases) {
+        val units = axisCases.associate { (name, source) ->
             assertTrue(source.length <= 50_000, "$name: ${source.length} units")
-            val units = runToTheBudget(name, source)
-            // 15 to 50 ms each here; they took 3.5 and 15.7 seconds.
-            val bound = cpuBound(100)
-            val ms = cpuMillis(bound) { runToTheBudget(name, source) }
-            println("adversarial input: $ms ms, $units units for $name")
-            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
+            name to runToTheBudget(name, source)
         }
+        assertEquals(AXIS_UNITS, units)
     }
+
+    /** The units [runToTheBudget] charges for each of [axisCases]. */
+    private val AXIS_UNITS: Map<String, Long> = mapOf(
+        "gantt-axis-20000-long-ticks" to 400_448L,
+        "gantt-axis-format-expansion" to 400_090L,
+    )
 
     /**
      * Markdown texts past the label length limit, which the parsers cut before lexing: the lexer itself
-     * on all of each, so a lexer that went back to scanning ahead from every delimiter fails here.
+     * on all of each. The lexer charges a unit per UTF-16 unit of its text before it lexes; these texts
+     * are the performance gate's `lexer` coverage entries, whose time per unit its coverage check
+     * bounds, so a lexer that went back to scanning ahead from every delimiter fails there.
      */
     private val lexerCases: List<Pair<String, String>> = listOf(
         "emphasis that never closes" to "**a ".repeat(12_000),
@@ -301,13 +365,9 @@ class AdversarialInputTest {
         for ((name, text) in lexerCases) {
             assertTrue(text.length in 40_000..50_000, "$name: ${text.length} units")
             val out = StringBuilder()
-            MarkedInline.lex(text, out, ArrayList())
-            out.setLength(0)
-            // 1 to 20 ms each here; quadratic scanning takes seconds.
-            val bound = cpuBound(100)
-            val ms = cpuMillis(bound) { MarkedInline.lex(text, out, ArrayList()) }
-            println("adversarial lexer input: $ms ms for $name")
-            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
+            val control = Control()
+            MarkedInline.lex(text, out, ArrayList(), control)
+            assertEquals(text.length.toLong(), control.workUsed, name)
             assertTrue(out.isNotEmpty(), name)
         }
     }
@@ -315,7 +375,10 @@ class AdversarialInputTest {
     /**
      * Sources with thousands of diagnostics, each of which validate gives a hint and a source line: on
      * many lines, on one long line (each hint and excerpt reads only near its diagnostic), and code
-     * fences, which the lint matches against the parse's diagnostics and nodes.
+     * fences, which the lint matches against the parse's diagnostics and nodes. Each finds the same
+     * diagnostics and writes the same texts in both languages ([VALIDATE_SIZES]); validate and its two
+     * texts on each are the performance gate's `validate` coverage entries, charged the source's length,
+     * so reading the whole line or every diagnostic for each, which was quadratic, fails there.
      */
     private val validateCases: List<Pair<String, String>> = listOf(
         "many unquoted labels" to "flowchart TD\n" + "A[foo (bar)] --> B\n".repeat(2_600),
@@ -327,24 +390,27 @@ class AdversarialInputTest {
         "many code fences the parse rejects" to "sequenceDiagram\n" + "```\n".repeat(12_000),
     )
 
+    /** Each of [validateCases]: its diagnostics, and the UTF-16 units of its prompt text and of its JSON. */
+    private val VALIDATE_SIZES: Map<String, List<Int>> = mapOf(
+        "many unquoted labels" to listOf(2_600, 438_761, 1_143_725),
+        "one long line of icons" to listOf(2_000, 772_441, 1_010_559),
+        "many smart quotes" to listOf(2_700, 609_661, 1_352_489),
+        "many sequence messages with pipe labels" to listOf(4_900, 1_143_357, 2_492_485),
+        "many sequence messages cut by a semicolon" to listOf(4_000, 1_124_789, 2_213_866),
+        "many code fences drawn as a node" to listOf(12_000, 2_534_804, 5_974_182),
+        "many code fences the parse rejects" to listOf(12_000, 1_586_763, 5_170_178),
+    )
+
     @Test
-    fun validateStaysFastOnThousandsOfDiagnostics() {
+    fun validateFindsThousandsOfDiagnosticsAndWritesThem() {
+        val sizes = LinkedHashMap<String, List<Int>>()
         for ((name, source) in validateCases) {
             assertTrue(source.length <= 50_000, "$name: ${source.length} units")
             val v = Merfolk().validate(source)
             assertTrue(v.diagnostics.size >= 2_000, "$name: ${v.diagnostics.size} diagnostics")
-            v.toPromptText()
-            v.toJson()
-            // 25 to 75 ms each on an M5 Pro; reading the whole line or every diagnostic for each was quadratic.
-            val bound = cpuBound(300)
-            val ms = cpuMillis(bound) {
-                val again = Merfolk().validate(source)
-                again.toPromptText()
-                again.toJson()
-            }
-            println("adversarial validate input: $ms ms for $name")
-            assertTrue(ms < bound, "took $ms ms on $name, bound $bound")
+            sizes[name] = listOf(v.diagnostics.size, v.toPromptText().length, v.toJson().length)
         }
+        assertEquals(VALIDATE_SIZES, sizes)
     }
 
     private fun b36(n: Int): String = n.toString(36)
@@ -370,9 +436,10 @@ class AdversarialInputTest {
      * not see"; tools/perf/budget/uncharged/, the same sources but where named): loops that took up to
      * seconds while charging a few units. Each is now near-linear and charges its work: [units] are
      * the parse's, the scene's as authored and the third stage's (the adaptive scene at 390 points, or
-     * the [transcript]), the same in Kotlin and Swift. [boundMs] as for [cases].
+     * the [transcript]), the same in Kotlin and Swift. Their time per unit is the performance gate's
+     * coverage check's (its `hostile` inputs, under these names).
      */
-    private class Charged(val name: String, val source: String, val units: List<Long>, val boundMs: Long = 100, val transcript: Boolean = false)
+    private class Charged(val name: String, val source: String, val units: List<Long>, val transcript: Boolean = false)
 
     private val charged: List<Charged> by lazy {
         listOf(
@@ -400,7 +467,7 @@ class AdversarialInputTest {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + "p".repeat(23_800) + "'\n    suffix: '" + "s".repeat(23_800) + "'\n---\nsankey-beta\n" +
                     (0 until 100).joinToString("") { "a$it,b$it,1\n" },
-                listOf(100L, 55_420L, 109_632L), 200,
+                listOf(100L, 55_420L, 109_632L),
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
             Charged("architecture groups sliding along a row", architectureGroupSlide(), listOf(6237L, 64_629L, 126_999L)),
@@ -463,15 +530,10 @@ class AdversarialInputTest {
     }
 
     @Test
-    fun workTheBudgetDidNotSeeIsChargedAndStaysFast() {
+    fun workTheBudgetDidNotSeeIsCharged() {
         for (c in charged) {
             assertTrue(c.source.length <= 50_000, "${c.name}: ${c.source.length} units")
-            val units = chargedRun(c)
-            val bound = cpuBound(c.boundMs)
-            val ms = cpuMillis(bound) { chargedRun(c) }
-            println("adversarial charged input: $ms ms, units $units for ${c.name}")
-            assertEquals(c.units, units, c.name)
-            assertTrue(ms < bound, "took $ms ms on ${c.name}, bound $bound")
+            assertEquals(c.units, chargedRun(c), c.name)
         }
     }
 
@@ -537,6 +599,9 @@ class AdversarialInputTest {
 
     @Test
     fun anOversizedSourceIsRejectedReadingOnlyTheLimit() {
+        // A smoke timing, the one CPU-time bound left in this file: no work is charged before the
+        // length check, so units cannot tell reading 50,000 units from reading 20 million. The bound is
+        // generous (0 to 2 ms here): a scan of the whole text is over it.
         val huge = "graph TD\n" + "x".repeat(20_000_000)
         val bound = cpuBound(100)
         val ms = cpuMillis(bound) {

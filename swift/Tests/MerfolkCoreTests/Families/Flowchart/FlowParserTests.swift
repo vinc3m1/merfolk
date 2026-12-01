@@ -323,7 +323,11 @@ struct FlowParserTests {
         #expect(try model(strict(chain)).edges.count == 449)
     }
 
-    @Test func worstCaseInputsStayFast() {
+    /// Sources that once took seconds to parse, each with the units its lenient and its strict parse
+    /// charge, the same in Kotlin and Swift: work that grows too fast either charges more units (here) or
+    /// takes more time per unit, which the performance gate's coverage check fails (these are its hostile
+    /// inputs `flowchart parse 0` to `19`, tools/perf/budget/inputs.py).
+    @Test func worstCaseInputsChargeTheirUnits() {
         let inputs = [
             "graph TD\n" + String(repeating: "\n ", count: 24_000),
             "graph TD\n" + String(repeating: "a@", count: 24_000),
@@ -352,14 +356,39 @@ struct FlowParserTests {
             "graph TD\n" + String(repeating: "A & B -->\n", count: 4_900),
             "graph TD\nA e1@--> B\n" + String(repeating: "e1@{ animate: true }\n", count: 2_000),
         ]
-        for input in inputs {
-            let (ms, bound) = cpuTime(bound: 2000) {
-                _ = lenient(input)
-                _ = strict(input)
+        let units = inputs.map { input in
+            [ParseMode.lenient, .strict].map { mode in
+                let control = Control()
+                _ = Merfolk().parse(input, mode: mode, control: control)
+                return control.workUsed
             }
-            #expect(ms < bound, "took \(ms) ms on input starting \((String(input.utf16.prefix(20)) ?? "").replacingNewlines()), bound \(bound)")
         }
+        #expect(units == Self.worstCaseUnits, "lenient and strict parse units: \(units)")
     }
+
+    /// `worstCaseInputsChargeTheirUnits`'s units: each input's lenient parse's and strict parse's.
+    private static let worstCaseUnits: [[Int]] = [
+        [96_004, 96_004],
+        [7, 4],
+        [9_806, 4],
+        [9, 4],
+        [5, 0],
+        [7, 7],
+        [8, 8],
+        [35_006, 4],
+        [60_006, 4],
+        [45_006, 4],
+        [35_006, 4],
+        [72_006, 4],
+        [60_006, 4],
+        [59_406, 4],
+        [49_804, 4],
+        [57_402, 4],
+        [48_007, 48_007],
+        [4, 4],
+        [58_802, 4],
+        [12_011, 12_011],
+    ]
 
     @Test func randomInputNeverTrapsOrHangs() {
         // The same pieces, seed and generator as the Kotlin test, so both test the same 20,000 inputs. The

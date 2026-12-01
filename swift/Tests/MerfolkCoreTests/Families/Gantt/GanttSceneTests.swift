@@ -2,18 +2,25 @@ import Testing
 @_spi(Preview) @testable import MerfolkCore
 
 // Same cases, in the same order, as kotlin/merfolk-core/src/test/.../families/gantt/GanttSceneTest.kt.
-// Gantt charts that cost the most to schedule and draw.
+// Gantt charts that cost the most to schedule and draw, each with the units its three stages charge as
+// the performance gate runs them, the same in Kotlin and Swift: work that grows too fast either charges
+// more units (here) or takes more time per unit, which the gate's coverage check fails (these are its
+// hostile inputs `gantt scene 0` to `5`, tools/perf/budget/inputs.py).
 struct GanttSceneTests {
-    private func render(_ source: String) -> Bool {
+    /// The lenient parse, the scene as authored and the adaptive scene at 390 points: the units each
+    /// charged, or nil for no scene.
+    private func render(_ source: String) -> [Int]? {
         let merfolk = Merfolk()
-        guard let model = merfolk.parse(source).model else { return false }
-        for width in [Double.infinity, 358.0] {
-            if merfolk.scene(model, TestTextMeasurer(), viewport: Viewport(WidthClass.of(width)), policy: .adaptive).scene == nil { return false }
-        }
-        return true
+        let parse = Control()
+        guard let model = merfolk.parse(source, control: parse).model else { return nil }
+        let scene = Control()
+        if merfolk.scene(model, TestTextMeasurer(), control: scene).scene == nil { return nil }
+        let adaptive = Control()
+        if merfolk.scene(model, TestTextMeasurer(), control: adaptive, viewport: Viewport(WidthClass.of(390)), policy: .adaptive).scene == nil { return nil }
+        return [parse.workUsed, scene.workUsed, adaptive.workUsed]
     }
 
-    @Test func worstCaseInputsStayFast() {
+    @Test func worstCaseInputsChargeTheirUnits() {
         var manyDates: [String] = []
         var day = GanttDates.date(2014.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
         for _ in 0..<4_000 {
@@ -35,14 +42,14 @@ struct GanttSceneTests {
             "---\nconfig:\n  gantt:\n    displayMode: compact\n---\ngantt\n    dateFormat YYYY-MM-DD\n" +
                 (0..<1_100).map { "section S\($0 % 40)\nT\($0) :t\($0), 2014-01-01, \($0 % 7 + 1)d\n" }.joined(),
         ]
-        // A debug build: the slowest takes about 0.9 s here (a release build: under 60 ms a scene).
-        for input in inputs {
-            var drawn = true
-            let (ms, bound) = cpuTime(bound: 5000) { drawn = render(input) }
-            let start = (String(input.utf16.prefix(60)) ?? "").split(separator: "\n", omittingEmptySubsequences: false).joined(separator: " ")
-            print("gantt worst case: \(ms) ms for \(start)")
-            #expect(drawn, "no scene for input starting \(start)")
-            #expect(ms < bound, "took \(ms) ms on input starting \(start), bound \(bound)")
-        }
+        let expected: [[Int]?] = [
+            [27, 40_121, 40_373],
+            [27, 40_132, 40_384],
+            [122, 411_972, 412_086],
+            [27, 40_111, 40_393],
+            [9909, 14_197, 14_175],
+            [9909, 13_353, 13_075],
+        ]
+        #expect(inputs.map(render) == expected)
     }
 }

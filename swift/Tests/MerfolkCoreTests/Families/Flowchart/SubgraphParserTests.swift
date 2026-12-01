@@ -226,7 +226,11 @@ struct SubgraphParserTests {
         #expect(!strict("graph TD\na --> b", try Limits(maxSubgraphDepth: 0, maxSubgraphs: 0)).hasErrors)
     }
 
-    @Test func deepNestingIsBoundedAndFast() throws {
+    /// Deep and wide nesting that once took seconds to parse, each with the units its lenient and its
+    /// strict parse charge, the same in Kotlin and Swift: work that grows too fast either charges more
+    /// units (here) or takes more time per unit, which the performance gate's coverage check fails (these
+    /// are its hostile inputs `subgraph nesting 0` to `8`, tools/perf/budget/inputs.py).
+    @Test func deepNestingIsBoundedAndChargesItsUnits() throws {
         let inputs = [
             "graph TD\n" + String(repeating: "subgraph a\n", count: 4_500),
             "graph TD\n" + String(repeating: "subgraph a\n", count: 60) + "x\n" + String(repeating: "end\n", count: 60),
@@ -240,21 +244,34 @@ struct SubgraphParserTests {
             "graph TD\nsubgraph p\n" + (0..<900).map { "subgraph c\($0)\nend\n" }.joined() + "end\n"
                 + (0..<900).map { "subgraph q\($0)\nc\($0)\nend\n" }.joined(),
         ]
+        var units: [[Int]] = []
         for input in inputs {
             let shown = String(input.prefix(30))
             #expect(input.utf16.count <= Limits().maxSourceLength, "input starting \(shown) is too long")
-            var r: ParseResult?
-            let (ms, bound) = cpuTime(bound: 2000) {
-                r = lenient(input)
-                _ = strict(input)
-            }
-            #expect(ms < bound, "took \(ms) ms on input starting \(shown), bound \(bound)")
-            guard let r else { continue }
+            let lenientControl = Control()
+            let r = Merfolk().parse(input, mode: .lenient, control: lenientControl)
+            let strictControl = Control()
+            _ = Merfolk().parse(input, mode: .strict, control: strictControl)
+            units.append([lenientControl.workUsed, strictControl.workUsed])
             #expect(!r.diagnostics.contains { $0.code == .internalError }, "\(r.diagnostics)")
             let m = try model(r)
             checkClusters(m, Limits(), input)
         }
+        #expect(units == Self.nestingUnits, "lenient and strict parse units: \(units)")
     }
+
+    /// `deepNestingIsBoundedAndChargesItsUnits`'s units: each input's lenient parse's and strict parse's.
+    private static let nestingUnits: [[Int]] = [
+        [324, 324],
+        [427, 427],
+        [15_007, 4],
+        [21_004, 21_004],
+        [7_009, 7_009],
+        [24_004, 4],
+        [652, 652],
+        [324, 324],
+        [7_309, 7_309],
+    ]
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {
         let source = "graph LR\nx --> A\nsubgraph A [Alpha]\ndirection TB\na1 --> a2\nsubgraph B\nb\nend\nend\nA --> B"

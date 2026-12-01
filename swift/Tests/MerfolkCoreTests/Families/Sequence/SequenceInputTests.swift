@@ -67,21 +67,24 @@ struct SequenceInputTests {
         #expect(deep.tooDeep && deep.value == nil)
     }
 
-    @Test func oneStatementWithManyKeysIsLinear() throws {
+    @Test func oneStatementWithManyKeys() throws {
+        // The parse and the scene charge their units, the same in Kotlin and Swift; their time per unit is
+        // the performance gate's coverage check's (its hostile inputs `sequence properties of one long
+        // string` and `of a wide list`, tools/perf/budget/inputs.py). The parse charges the statement, not
+        // its 25,000 keys: tools/perf/coverage-exceptions.tsv lists them.
         let m = Merfolk()
-        // Warm up, so the timing is the parse's and not the first run's.
-        _ = m.parse("sequenceDiagram\nproperties A: \"xy\"\nproperties A: [1, 2]\n")
         let long = "sequenceDiagram\nproperties A: \"" + String(repeating: "x", count: 49000) + "\"\n"
         let wide = "sequenceDiagram\nproperties A: [" + String(repeating: "1,", count: 24900) + "1]\n"
         for source in [long, wide] {
-            let start = DispatchTime.now().uptimeNanoseconds
             let (strict, lenient) = parseBoth(source)
             guard let lm = sequence(lenient) else { throw Failure(description: "no model") }
             #expect(sequence(strict) == lm)
-            #expect(m.scene(.sequence(lm), TestTextMeasurer()).scene != nil)
-            let ms = (DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
-            // Debug builds are slower than Kotlin's JIT; quadratic work took over a minute here.
-            #expect(ms < 10000, "took \(ms) ms")
+            let parse = Control()
+            _ = m.parse(source, control: parse)
+            let scene = Control()
+            #expect(m.scene(.sequence(lm), TestTextMeasurer(), control: scene).scene != nil)
+            let units: [Int] = [parse.workUsed, scene.workUsed]
+            #expect(units == [3, 2])
             #expect(lm.participants[0].properties.count > 24000)
         }
         // Keys out of order still land in JavaScript's order.

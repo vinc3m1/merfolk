@@ -60,7 +60,8 @@ public enum MarkdownPart: Hashable, Sendable {
     public struct Diagram: Hashable, Sendable, CustomStringConvertible {
         /// The fence's body, for a view's `setSource`: the lines between the opening and the closing fence,
         /// each with its line break, without the fence's indentation or the markers of the list items and
-        /// block quotes it is in. While the message streams, its last line may not have ended.
+        /// block quotes it is in. An empty line after one that ends with a lone `\r` ends with `\r` too, so the
+        /// two are not read as one `\r\n`. While the message streams, its last line may not have ended.
         public let source: String
         /// True when the fence has closed (a closing fence, or the end of the list item or block quote it is
         /// in) or the whole message is complete. Pass it as the view's `isComplete`: a diagram that has closed
@@ -441,7 +442,21 @@ struct MarkdownFences {
             from = to
             i += 1
         }
-        textOut.append(contentsOf: text[from..<next])
+        Self.appendLine(&textOut, text, from, next)
+    }
+
+    /// Writes the message's line from `from` to `next` (its end, line break included) to `out`. When `out` ends
+    /// with a lone `\r` and the piece is an empty line's `\n` (its indentation or markers were taken off), the
+    /// two would read as one `\r\n`, which merges two lines: the `\n` is written as `\r`, so the lines stay one
+    /// to one with the message's. Static, with the text passed in: `out` may be `textOut`, and a method on `self`
+    /// would copy it for every line.
+    private static func appendLine(_ out: inout [UInt16], _ text: [UInt16], _ from: Int, _ next: Int) {
+        if from < next && text[from] == 0x0A && out.last == 0x0D {
+            out.append(0x0D)
+            out.append(contentsOf: text[(from + 1)..<next])
+        } else {
+            out.append(contentsOf: text[from..<next])
+        }
     }
 
     /// Ends the text part at the given place, where the next one starts: a part unless it is only white space.
@@ -473,7 +488,7 @@ struct MarkdownFences {
         diagram.map.append(contentStart)
         diagram.map.append(lineNo)
         diagram.map.append(contentStart - lineStart + 1)
-        diagram.body.append(contentsOf: text[contentStart..<next])
+        Self.appendLine(&diagram.body, text, contentStart, next)
         if next > end {
             diagram.afterOffset = next
             diagram.afterLine = lineNo + 1

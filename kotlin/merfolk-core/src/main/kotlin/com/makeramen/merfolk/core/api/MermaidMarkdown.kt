@@ -60,7 +60,8 @@ public sealed class MarkdownPart {
         /**
          * The fence's body, for a view's `setSource`: the lines between the opening and the closing fence,
          * each with its line break, without the fence's indentation or the markers of the list items and
-         * block quotes it is in. While the message streams, its last line may not have ended.
+         * block quotes it is in. An empty line after one that ends with a lone `\r` ends with `\r` too, so the
+         * two are not read as one `\r\n`. While the message streams, its last line may not have ended.
          */
         public val source: String,
         /**
@@ -427,7 +428,22 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             if (containers[i].kind == ContainerKind.QUOTE) textOut.append(text, from, to)
             from = to
         }
-        textOut.append(text, from, next)
+        appendLine(textOut, from, next)
+    }
+
+    /**
+     * Writes the message's line from [from] to [next] (its end, line break included) to [out]. When [out] ends
+     * with a lone `\r` and the piece is an empty line's `\n` (its indentation or markers were taken off), the
+     * two would read as one `\r\n`, which merges two lines: the `\n` is written as `\r`, so the lines stay one
+     * to one with the message's.
+     */
+    private fun appendLine(out: StringBuilder, from: Int, next: Int) {
+        if (from < next && text[from] == '\n' && out.isNotEmpty() && out[out.length - 1] == '\r') {
+            out.append('\r')
+            out.append(text, from + 1, next)
+        } else {
+            out.append(text, from, next)
+        }
     }
 
     /** Ends the text part at the given place, where the next one starts: a part unless it is only white space. */
@@ -461,7 +477,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         diagram.map.add(contentStart)
         diagram.map.add(lineNo)
         diagram.map.add(contentStart - lineStart + 1)
-        diagram.body.append(text, contentStart, next)
+        appendLine(diagram.body, contentStart, next)
         if (next > end) {
             diagram.afterOffset = next
             diagram.afterLine = lineNo + 1

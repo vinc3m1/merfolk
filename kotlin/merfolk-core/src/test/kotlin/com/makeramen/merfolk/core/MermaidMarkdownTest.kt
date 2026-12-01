@@ -61,6 +61,18 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun aLoneCarriageReturnBeforeAnEmptyLineKeepsBothLines() {
+        // `A\r`, then ` \n`, empty once the fence's indentation is off: `A\r\n` would be one line break. The empty
+        // line's `\n` is written `\r`, so the source has the message's three lines, and each maps onto its own.
+        val diagram = MermaidMarkdown.split("   ```mermaid\nA\r \njs").filterIsInstance<MarkdownPart.Diagram>().single()
+        assertEquals("A\r\rjs", diagram.source)
+        assertEquals(SourceRange(17, 18, 3, 2, 4, 1), diagram.messageRange(SourceRange(2, 3, 2, 1, 3, 1)))
+        // The text after a diagram in a list item, which loses the item's indentation, keeps its blank line too.
+        val text = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  x\r  \n  y\n").filterIsInstance<MarkdownPart.Text>()
+        assertEquals(listOf("x\r\ry\n"), text.map { it.markdown })
+    }
+
+    @Test
     fun aHostileMessageStaysLinear() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.

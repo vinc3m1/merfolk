@@ -101,6 +101,19 @@ internal object MarkdownStage {
         }
     }
 
+    /**
+     * Whether a source line is the message's text at its place, unit for unit, except that a line break may be
+     * written as another one: an empty line after one that ends with a lone `\r` ends with `\r` in the source.
+     */
+    private fun sameLine(inMessage: String, inSource: String): Boolean {
+        for (i in inSource.indices) {
+            val s = inSource[i]
+            val m = inMessage[i]
+            if (s != m && !((s == '\r' || s == '\n') && (m == '\r' || m == '\n'))) return false
+        }
+        return true
+    }
+
     /** The parts are in order, inside the message and apart; ranges agree with offsets; indexes count from 0; each body line maps onto the same text. */
     private fun checkParts(message: String, parts: List<MarkdownPart>) {
         val at = positions(message)
@@ -123,7 +136,7 @@ internal object MarkdownStage {
                 if (k + 1 >= points.size) break
                 val b = points[k + 1]
                 val m = r0.start
-                if (m + (b - a) > message.length || message.substring(m, m + (b - a)) != part.source.substring(a, b)) {
+                if (m + (b - a) > message.length || !sameLine(message.substring(m, m + (b - a)), part.source.substring(a, b))) {
                     throw IllegalStateException("diagram ${part.index}: source line at $a does not map onto the same text in the message")
                 }
             }

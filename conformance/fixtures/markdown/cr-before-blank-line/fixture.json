@@ -1,0 +1,8 @@
+{
+  "description": "A line ending in a lone carriage return, then a line that is empty once its indentation or markers are taken off (a fence's indentation, a list item's, a block quote's `>`): the empty line's line feed is written as a carriage return, so the two are not read as one CRLF and the diagram's source lines stay one to one with the message's; the text after a diagram in a list item keeps its blank line the same way.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

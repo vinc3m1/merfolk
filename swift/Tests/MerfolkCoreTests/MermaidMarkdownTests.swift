@@ -72,6 +72,20 @@ struct MermaidMarkdownTests {
         #expect(texts(nested).map(\.markdown) == ["1. a\n", "More.\n\n", "Back in a.\n", "2. c\n"])
     }
 
+    @Test func aLoneCarriageReturnBeforeAnEmptyLineKeepsBothLines() throws {
+        // `A\r`, then ` \n`, empty once the fence's indentation is off: `A\r\n` would be one line break. The empty
+        // line's `\n` is written `\r`, so the source has the message's three lines, and each maps onto its own.
+        let found = diagrams(MermaidMarkdown.split("   ```mermaid\nA\r \njs"))
+        #expect(found.count == 1)
+        let diagram = try #require(found.first)
+        #expect(diagram.source == "A\r\rjs")
+        let r = diagram.messageRange(SourceRange(start: 2, end: 3, startLine: 2, startColumn: 1, endLine: 3, endColumn: 1))
+        #expect(r == SourceRange(start: 17, end: 18, startLine: 3, startColumn: 2, endLine: 4, endColumn: 1))
+        // The text after a diagram in a list item, which loses the item's indentation, keeps its blank line too.
+        let text = texts(MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  x\r  \n  y\n"))
+        #expect(text.map(\.markdown) == ["x\r\ry\n"])
+    }
+
     @Test func aHostileMessageStaysLinear() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant.

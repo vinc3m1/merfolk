@@ -2,7 +2,7 @@
 
 - **Date**: 2026-11-30T07:02-08:00
 - **Status**: accepted; written before the code
-- **Revised**: 2026-12-01T01:56-08:00 (setext heading underlines end their paragraph; the text after a diagram in a list item ends where a line leaves the item; found by the [second pass over implicit state machines](../research/2026-12-01-implicit-state-machines-second-pass.md))
+- **Revised**: 2026-12-01T01:56-08:00 (setext heading underlines end their paragraph; the text after a diagram in a list item ends where a line leaves the item; an empty line after a lone `\r` keeps its own line break; found by the [second pass over implicit state machines](../research/2026-12-01-implicit-state-machines-second-pass.md))
 - **Evidence**: section 6 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (the splitter is a copy-paste helper with a confirmed bug) and section 5 (diagnostics carry ranges a host wants to show in the message)
 
 ## The problem
@@ -46,7 +46,7 @@ The task suggested `key` and a `bodyOffset` with the body's first line. `index` 
 
 Fenced code blocks as [CommonMark 0.31](https://spec.commonmark.org/0.31.2/#fenced-code-blocks) has them, in the containers CommonMark nests them in, read line by line in one pass (linear in the message's length).
 
-**Lines.** A line ends at `\n`, `\r\n` or a lone `\r`, as in CommonMark and in merfolk's own ranges. A tab moves to the next multiple of 4 columns. Where CommonMark would take only part of a tab as indentation, the splitter takes the whole tab off a body line or a text line, so every body line is still a piece of its message line (whitespace in a Mermaid source does not matter).
+**Lines.** A line ends at `\n`, `\r\n` or a lone `\r`, as in CommonMark and in merfolk's own ranges. A tab moves to the next multiple of 4 columns. Where CommonMark would take only part of a tab as indentation, the splitter takes the whole tab off a body line or a text line, so every body line is still a piece of its message line (whitespace in a Mermaid source does not matter). A line that ends with a lone `\r`, followed by one that is empty once its indentation or markers are off, would end in `\r\n` in the body or the text, one line break for two lines: the empty line's `\n` is written as `\r` there, so the lines stay one to one with the message's (the only place a body line is not a piece of its message line).
 
 **Fences.**
 
@@ -90,7 +90,7 @@ With `isComplete` true nothing is held back, every fence is complete, and an unc
 
 ## Tests
 
-A new conformance stage, `markdown`, in a new shared folder `conformance/fixtures/markdown/` that every scoped run has: the input is `message.txt` (the message, bytes kept, CRLF included; `.gitattributes` keeps its line endings), the expected file `markdown.json` is `{"complete": [...], "streaming": [...]}`, the parts of `split(message, true)` and `split(message, false)`. Each text is `kind`, `markdown` and `range`; each diagram `kind`, `index`, `isComplete`, `source`, `range` and `map`, which is `messageRange` at the start of each of the source's lines and at its end (`source`, `offset`, `line`, `column`). The runners also check, not in the file: each source line maps onto the same text in the message; the parts are in order, inside the message and do not overlap; the indexes count from 0; and the four streaming promises above, for every prefix of the message that does not split a surrogate pair.
+A new conformance stage, `markdown`, in a new shared folder `conformance/fixtures/markdown/` that every scoped run has: the input is `message.txt` (the message, bytes kept, CRLF included; `.gitattributes` keeps its line endings), the expected file `markdown.json` is `{"complete": [...], "streaming": [...]}`, the parts of `split(message, true)` and `split(message, false)`. Each text is `kind`, `markdown` and `range`; each diagram `kind`, `index`, `isComplete`, `source`, `range` and `map`, which is `messageRange` at the start of each of the source's lines and at its end (`source`, `offset`, `line`, `column`). The runners also check, not in the file: each source line maps onto the same text in the message (a line break may be written as another, as above); the parts are in order, inside the message and do not overlap; the indexes count from 0; and the four streaming promises above, for every prefix of the message that does not split a surrogate pair.
 
 The fixtures cover plain backtick and tilde fences, a capital `Mermaid`, info strings with more words and ones that are not `mermaid`, a four-backtick outer fence holding a mermaid fence, a longer mermaid fence, indented fences and a 4-space line that is not one, list items (bullet, ordered, nested, a fence on the marker's line, text after the fence), block quotes (and a quote in a list item), fences ended by their container, unclosed fences while streaming and complete, a half-typed opening and closing fence, CRLF and a lone `\r`, two diagrams, an empty fence, tabs, and text with characters outside the Basic Multilingual Plane, whose offsets map back.
 

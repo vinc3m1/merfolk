@@ -31,6 +31,7 @@ internal object SequenceTranscript {
         val inner = width - 2.0 * PAD
         val ops = ArrayList<DrawOp>()
         val elements = ArrayList<SceneElement>()
+        val ids = SequenceIds(model)
         var order = 0
         var y = PAD
 
@@ -90,7 +91,7 @@ internal object SequenceTranscript {
                 }
                 e.kind.isMessage -> {
                     val prefix = if (numbered || conf.showSequenceNumbers) JsNumber.string(sequenceIndex) + ". " else ""
-                    val head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
+                    val head = prefix + ids.name(e.from) + " " + arrow(e.kind) + " " + ids.name(e.to)
                     val body = MermaidLexing.breakLines(e.text ?: "")
                     val text = if (body.isEmpty()) head else "$head: $body"
                     val r = TextRequest(text, size, avail, 400, listOf(TextSpan(0, head.length, TextStyle(BOLD))), breakWords = true)
@@ -103,13 +104,13 @@ internal object SequenceTranscript {
                     elements.add(
                         SceneElement(
                             id, ElementKind.EDGE, box, HitShape.Polyline(listOf(Point(left, mid), Point(left + avail, mid)), m.height / 2.0),
-                            box, (if (prefix.isEmpty()) "" else prefix) + SequenceScene.messageLabel(model, e, null), order++, null, e.range,
+                            box, (if (prefix.isEmpty()) "" else prefix) + SequenceScene.messageLabel(model, ids, e, null), order++, null, e.range,
                         ),
                     )
                     y += m.height + ROW_GAP
                 }
                 e.kind == SequenceEventKind.NOTE -> {
-                    val label = SequenceScene.noteLabel(model, e)
+                    val label = SequenceScene.noteLabel(ids, e)
                     val head = label.substringBefore(": ")
                     val r = TextRequest(
                         MermaidLexing.breakLines(label), size, max(avail - 2.0 * NOTE_PAD, 1.0), 400,
@@ -195,12 +196,6 @@ internal object SequenceTranscript {
         SequenceKinds.isBidirectional(k) -> "\u2194"
         SequenceKinds.isDotted(k) -> "\u21E2"
         else -> "\u2192"
-    }
-
-    private fun name(model: SequenceModel, id: String?): String {
-        if (id == null) return ""
-        val p = model.participant(id) ?: return id
-        return speakable(p.label)
     }
 
     private fun speakable(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))

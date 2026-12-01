@@ -75,6 +75,7 @@ enum SequenceScene {
         let conf = g.conf
         let ox = g.originX
         let oy = g.originY
+        let ids = SequenceIds(model)
         func sx(_ x: Double) -> Double { x - ox }
         func sy(_ y: Double) -> Double { y - oy }
         let shadow = tok(Tokens.shadowColor)
@@ -163,7 +164,7 @@ enum SequenceScene {
                 )))
             }
             items.append(Item(at: n.event, order: items.count, op: .group(DrawOp.Group(e.elementId ?? "", ops))))
-            elements.append(SceneElement(e.elementId ?? "", .node, r, .roundedRect(HitShape.RoundedRect(r, 0.0)), nil, noteLabel(model, e), 0, nil, e.range))
+            elements.append(SceneElement(e.elementId ?? "", .node, r, .roundedRect(HitShape.RoundedRect(r, 0.0)), nil, noteLabel(ids, e), 0, nil, e.range))
             orderKeys.append(n.event)
         }
         for act in g.activations {
@@ -256,10 +257,10 @@ enum SequenceScene {
             let e = model.events[m.event]
             var ops: [DrawOp] = []
             var points: [Point] = []
-            let labelBox = message(model, e, m, g, sx, sy, &ops, &points)
+            let labelBox = message(ids, e, m, g, sx, sy, &ops, &points)
             let bounds = boundsOf(points, labelBox)
             elements.append(SceneElement(
-                e.elementId ?? "", .edge, bounds, .polyline(HitShape.Polyline(points, 6.0)), labelBox, messageLabel(model, e, m), 0, nil, e.range
+                e.elementId ?? "", .edge, bounds, .polyline(HitShape.Polyline(points, 6.0)), labelBox, messageLabel(model, ids, e, m), 0, nil, e.range
             ))
             orderKeys.append(m.event)
             front.append(.group(DrawOp.Group(e.elementId ?? "", ops)))
@@ -520,7 +521,7 @@ enum SequenceScene {
 
     /// Draws one message into `ops` (line, heads, circles, number, text); returns its text box.
     private static func message(
-        _ model: SequenceModel, _ e: SequenceEvent, _ m: SeqMessageGeo, _ g: SequenceGeometry, _ sx: (Double) -> Double, _ sy: (Double) -> Double,
+        _ ids: SequenceIds, _ e: SequenceEvent, _ m: SeqMessageGeo, _ g: SequenceGeometry, _ sx: (Double) -> Double, _ sy: (Double) -> Double,
         _ ops: inout [DrawOp], _ points: inout [Point]
     ) -> Box? {
         let conf = g.conf
@@ -573,7 +574,7 @@ enum SequenceScene {
                 // The head at the start points back along the first segment.
                 ops.append(contentsOf: SceneMarkers.place(startHead, lineStartX, y, -1.0, 0.0, line: signalColor, background: bg, lineWidth: 1.5).ops)
             }
-            centralCircles(model, e, m, g, sx, y, numbered, &ops)
+            centralCircles(ids, e, m, g, sx, y, numbered, &ops)
         } else {
             var x1 = sx(m.startx)
             var x2 = sx(m.stopx)
@@ -602,7 +603,7 @@ enum SequenceScene {
             let line = [Point(x1, y), Point(x2, y)]
             points.append(contentsOf: line)
             ops.append(contentsOf: lineWithHeads(line, stroke, startHead, endHead, signalColor, bg))
-            centralCircles(model, e, m, g, sx, y, numbered, &ops)
+            centralCircles(ids, e, m, g, sx, y, numbered, &ops)
         }
         if numbered {
             let isSelf = m.startx == m.stopx
@@ -656,12 +657,12 @@ enum SequenceScene {
 
     /// drawCentralConnection: the circles at a central connection's ends.
     private static func centralCircles(
-        _ model: SequenceModel, _ e: SequenceEvent, _ m: SeqMessageGeo, _ g: SequenceGeometry, _ sx: (Double) -> Double, _ y: Double,
+        _ ids: SequenceIds, _ e: SequenceEvent, _ m: SeqMessageGeo, _ g: SequenceGeometry, _ sx: (Double) -> Double, _ y: Double,
         _ numbered: Bool, _ ops: inout [DrawOp]
     ) {
         guard let cc = e.centralConnection else { return }
-        let fi = indexOf(model, e.from)
-        let ti = indexOf(model, e.to)
+        let fi = ids.indexOf(e.from)
+        let ti = ids.indexOf(e.to)
         guard fi >= 0, fi < g.actors.count, ti >= 0, ti < g.actors.count else { return }
         let from = g.actors[fi]
         let to = g.actors[ti]
@@ -687,12 +688,6 @@ enum SequenceScene {
         let bg = tok(Tokens.background)
         if cc != .centralConnectionReverse { ops.append(.ellipse(DrawOp.Ellipse(sx(toCenter), y, 5.0, 5.0, bg, stroke))) }
         if cc != .centralConnection { ops.append(.ellipse(DrawOp.Ellipse(sx(fromCenter), y, 5.0, 5.0, bg, stroke))) }
-    }
-
-    private static func indexOf(_ model: SequenceModel, _ id: String?) -> Int {
-        guard let id else { return -1 }
-        for i in 0..<model.participants.count where model.participants[i].id.utf16.elementsEqual(id.utf16) { return i }
-        return -1
     }
 
     private static func endMarker(_ k: SequenceEventKind) -> MarkerKind? {
@@ -779,25 +774,19 @@ enum SequenceScene {
 
     // MARK: accessibility
 
-    private static func speakable(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
-
-    private static func name(_ model: SequenceModel, _ id: String?) -> String {
-        guard let id else { return "" }
-        guard let p = model.participant(id) else { return id }
-        return speakable(p.label)
-    }
+    static func speakable(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
 
     /// "Alice to Bob: Hello", with its number when numbered.
-    static func messageLabel(_ model: SequenceModel, _ e: SequenceEvent, _ m: SeqMessageGeo?) -> String {
+    static func messageLabel(_ model: SequenceModel, _ ids: SequenceIds, _ e: SequenceEvent, _ m: SeqMessageGeo?) -> String {
         let text = speakable(e.text ?? "")
-        let base = name(model, e.from) + " to " + name(model, e.to)
+        let base = ids.name(e.from) + " to " + ids.name(e.to)
         var prefix = ""
         if let m, m.sequenceVisible || model.config.showSequenceNumbers { prefix = JsNumber.string(m.sequenceIndex) + ". " }
         return prefix + (text.isEmpty ? base : base + ": " + text)
     }
 
     /// "Note over Alice and Bob: text".
-    static func noteLabel(_ model: SequenceModel, _ e: SequenceEvent) -> String {
+    static func noteLabel(_ ids: SequenceIds, _ e: SequenceEvent) -> String {
         let place: String
         switch e.placement {
         case .leftOf: place = "left of"
@@ -805,7 +794,7 @@ enum SequenceScene {
         default: place = "over"
         }
         let differ = !(e.from ?? "").utf16.elementsEqual((e.to ?? "").utf16)
-        let who = differ ? name(model, e.from) + " and " + name(model, e.to) : name(model, e.from)
+        let who = differ ? ids.name(e.from) + " and " + ids.name(e.to) : ids.name(e.from)
         let text = speakable(e.text ?? "")
         return "Note " + place + " " + who + (text.isEmpty ? "" : ": " + text)
     }
@@ -815,5 +804,38 @@ enum SequenceScene {
         let text = speakable(e.text ?? "")
         let kw = keyword(e.kind)
         return text.isEmpty || e.kind == .rectStart ? kw : kw + ": " + text
+    }
+}
+
+/// A sequence diagram's participants by id, made once per scene: every message and note names its
+/// participants, and a scan of them for each was quadratic in a diagram with thousands of both.
+final class SequenceIds {
+    private let model: SequenceModel
+    private var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var spoken: [String?]
+
+    init(_ model: SequenceModel) {
+        self.model = model
+        spoken = [String?](repeating: nil, count: model.participants.count)
+        for i in model.participants.indices {
+            let id = Array(model.participants[i].id.utf16)
+            if index[id] == nil { index[id] = i }
+        }
+    }
+
+    /// The index of the first participant with `id` (`SequenceModel.participant`'s), or -1.
+    func indexOf(_ id: String?) -> Int {
+        guard let id else { return -1 }
+        return index[Array(id.utf16)] ?? -1
+    }
+
+    /// `id` as a screen reader hears it: its participant's label on one line, else `id` itself; "" for none.
+    func name(_ id: String?) -> String {
+        guard let id else { return "" }
+        guard let i = index[Array(id.utf16)], i < spoken.count else { return id }
+        if let known = spoken[i] { return known }
+        let name = SequenceScene.speakable(model.participants[i].label)
+        spoken[i] = name
+        return name
     }
 }

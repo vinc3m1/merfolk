@@ -49,6 +49,25 @@ struct AdversarialInputTests {
         "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-\(bits - 1): \"\(label)\"\n"
     }
 
+    /// 2,000 participants named by 1,000 messages, then messages from the last to itself up to the source
+    /// limit (the audit's ids with a `p` before them, so none is a keyword such as `alt` that strict mode rejects).
+    private static func participantLookups() -> String {
+        let letters = (UInt8(ascii: "a")...UInt8(ascii: "z")).map { String(UnicodeScalar($0)) }
+        var ids: [String] = []
+        for a in letters { for b in letters { for c in letters where ids.count < 2_000 { ids.append("p" + a + b + c) } } }
+        var s = "sequenceDiagram\n"
+        for k in stride(from: 0, to: 2_000, by: 2) { s += ids[k] + "->" + ids[k + 1] + ":\n" }
+        let line = ids[1_999] + "->" + ids[1_999] + ":\n"
+        var length = s.utf16.count
+        var lines = 1_001
+        while length + line.utf16.count <= 50_000 - 10 && lines < 4_991 {
+            s += line
+            length += line.utf16.count
+            lines += 1
+        }
+        return s
+    }
+
     private static let legendHead = "journey\n  title T\n  section S\n    Task: 5: "
 
     private static let cases: [Case] = [
@@ -113,6 +132,8 @@ struct AdversarialInputTests {
             "a journey legend cut a character at a time",
             legendHead + rep("a", 50) + rep("\u{0301}", 50_000 - legendHead.utf16.count - 60) + "\n", 600, 50_000
         ),
+        // A message names its participants: a scan of all of them for each.
+        Case("participants named by thousands of messages", participantLookups(), 2_500, 200_000),
     ]
 
     /// Both parses and both scenes of `source`, or what went wrong, with the units the lenient parse and

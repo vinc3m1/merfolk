@@ -84,6 +84,7 @@ internal object SequenceScene {
         val conf = g.conf
         val ox = g.originX
         val oy = g.originY
+        val ids = SequenceIds(model)
         fun sx(x: Double): Double = x - ox
         fun sy(y: Double): Double = y - oy
         val shadow = tok(Tokens.SHADOW_COLOR)
@@ -176,7 +177,7 @@ internal object SequenceScene {
                 ops.add(SceneText.placed(req, m, r.x + conf.noteMargin, r.y + conf.noteMargin, r.width - 2.0 * conf.noteMargin, align, tok(NOTE_TEXT)))
             }
             items.add(Item(n.event, DrawOp.Group(e.elementId ?: "", ops)))
-            elements.add(SceneElement(e.elementId ?: "", ElementKind.NODE, r, HitShape.RoundedRect(r, 0.0), null, noteLabel(model, e), 0, null, e.range))
+            elements.add(SceneElement(e.elementId ?: "", ElementKind.NODE, r, HitShape.RoundedRect(r, 0.0), null, noteLabel(ids, e), 0, null, e.range))
             orderKeys.add(n.event)
         }
         for (act in g.activations) {
@@ -275,9 +276,9 @@ internal object SequenceScene {
             val e = model.events[m.event]
             val ops = ArrayList<DrawOp>()
             val points = ArrayList<Point>()
-            val labelBox = message(model, e, m, g, ::sx, ::sy, ops, points)
+            val labelBox = message(ids, e, m, g, ::sx, ::sy, ops, points)
             val bounds = boundsOf(points, labelBox)
-            elements.add(SceneElement(e.elementId ?: "", ElementKind.EDGE, bounds, HitShape.Polyline(points, 6.0), labelBox, messageLabel(model, e, m), 0, null, e.range))
+            elements.add(SceneElement(e.elementId ?: "", ElementKind.EDGE, bounds, HitShape.Polyline(points, 6.0), labelBox, messageLabel(model, ids, e, m), 0, null, e.range))
             orderKeys.add(m.event)
             layers.front.add(DrawOp.Group(e.elementId ?: "", ops))
         }
@@ -543,7 +544,7 @@ internal object SequenceScene {
 
     /** Draws one message into [ops] (line, heads, circles, number, text); returns its text box. */
     private fun message(
-        model: SequenceModel,
+        ids: SequenceIds,
         e: SequenceEvent,
         m: SeqMessageGeo,
         g: SequenceGeometry,
@@ -603,7 +604,7 @@ internal object SequenceScene {
                 // The head at the start points back along the first segment.
                 ops.addAll(SceneMarkers.place(startHead, lineStartX, y, -1.0, 0.0, signal, bg, 1.5).ops)
             }
-            centralCircles(model, e, m, g, sx, y, numbered, ops)
+            centralCircles(ids, e, m, g, sx, y, numbered, ops)
         } else {
             var x1 = sx(m.startx)
             var x2 = sx(m.stopx)
@@ -633,7 +634,7 @@ internal object SequenceScene {
             val line = listOf(Point(x1, y), Point(x2, y))
             points.addAll(line)
             ops.addAll(lineWithHeads(line, stroke, startHead, endHead, signal, bg))
-            centralCircles(model, e, m, g, sx, y, numbered, ops)
+            centralCircles(ids, e, m, g, sx, y, numbered, ops)
         }
         if (numbered) {
             val isSelf = m.startx == m.stopx
@@ -683,7 +684,7 @@ internal object SequenceScene {
 
     /** drawCentralConnection: the circles at a central connection's ends. */
     private fun centralCircles(
-        model: SequenceModel,
+        ids: SequenceIds,
         e: SequenceEvent,
         m: SeqMessageGeo,
         g: SequenceGeometry,
@@ -693,8 +694,8 @@ internal object SequenceScene {
         ops: MutableList<DrawOp>,
     ) {
         val cc = e.centralConnection ?: return
-        val from = g.actors.getOrNull(indexOf(model, e.from)) ?: return
-        val to = g.actors.getOrNull(indexOf(model, e.to)) ?: return
+        val from = g.actors.getOrNull(ids.indexOf(e.from)) ?: return
+        val to = g.actors.getOrNull(ids.indexOf(e.to)) ?: return
         var fromCenter = from.x + from.width / 2.0
         var toCenter = to.x + to.width / 2.0
         val toRight = fromCenter <= toCenter
@@ -714,12 +715,6 @@ internal object SequenceScene {
         val bg = tok(Tokens.BACKGROUND)
         if (cc != SequenceEventKind.CENTRAL_CONNECTION_REVERSE) ops.add(DrawOp.Ellipse(sx(toCenter), y, 5.0, 5.0, bg, stroke))
         if (cc != SequenceEventKind.CENTRAL_CONNECTION) ops.add(DrawOp.Ellipse(sx(fromCenter), y, 5.0, 5.0, bg, stroke))
-    }
-
-    private fun indexOf(model: SequenceModel, id: String?): Int {
-        if (id == null) return -1
-        for (i in model.participants.indices) if (model.participants[i].id == id) return i
-        return -1
     }
 
     private fun endMarker(k: SequenceEventKind): MarkerKind? = when (k) {
@@ -796,31 +791,25 @@ internal object SequenceScene {
 
     // ---- accessibility ----
 
-    private fun speakable(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
-
-    private fun name(model: SequenceModel, id: String?): String {
-        if (id == null) return ""
-        val p = model.participant(id) ?: return id
-        return speakable(p.label)
-    }
+    fun speakable(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
 
     /** "Alice to Bob: Hello", with its number when numbered. */
-    fun messageLabel(model: SequenceModel, e: SequenceEvent, m: SeqMessageGeo?): String {
+    fun messageLabel(model: SequenceModel, ids: SequenceIds, e: SequenceEvent, m: SeqMessageGeo?): String {
         val text = speakable(e.text ?: "")
-        val base = name(model, e.from) + " to " + name(model, e.to)
+        val base = ids.name(e.from) + " to " + ids.name(e.to)
         val numbered = m != null && (m.sequenceVisible || model.config.showSequenceNumbers)
         val prefix = if (numbered && m != null) JsNumber.string(m.sequenceIndex) + ". " else ""
         return prefix + if (text.isEmpty()) base else "$base: $text"
     }
 
     /** "Note over Alice and Bob: text". */
-    fun noteLabel(model: SequenceModel, e: SequenceEvent): String {
+    fun noteLabel(ids: SequenceIds, e: SequenceEvent): String {
         val where = when (e.placement) {
             SequenceNotePlacement.LEFT_OF -> "left of"
             SequenceNotePlacement.RIGHT_OF -> "right of"
             else -> "over"
         }
-        val who = if (e.from != e.to) name(model, e.from) + " and " + name(model, e.to) else name(model, e.from)
+        val who = if (e.from != e.to) ids.name(e.from) + " and " + ids.name(e.to) else ids.name(e.from)
         val text = speakable(e.text ?: "")
         return "Note $where $who" + if (text.isEmpty()) "" else ": $text"
     }
@@ -840,4 +829,30 @@ internal object SequenceScene {
 
 
     private fun sqrt(a: Double): Double = kotlin.math.sqrt(a)
+}
+
+/**
+ * A sequence diagram's participants by id, made once per scene: every message and note names its
+ * participants, and a scan of them for each was quadratic in a diagram with thousands of both.
+ */
+internal class SequenceIds(private val model: SequenceModel) {
+    private val index = HashMap<String, Int>() // lookup only, never iterated
+    private val spoken = arrayOfNulls<String>(model.participants.size)
+
+    init {
+        for (i in model.participants.indices) {
+            val id = model.participants[i].id
+            if (!index.containsKey(id)) index[id] = i
+        }
+    }
+
+    /** The index of the first participant with [id] ([SequenceModel.participant]'s), or -1. */
+    fun indexOf(id: String?): Int = if (id == null) -1 else index[id] ?: -1
+
+    /** [id] as a screen reader hears it: its participant's label on one line, else [id] itself; "" for none. */
+    fun name(id: String?): String {
+        if (id == null) return ""
+        val i = index[id] ?: return id
+        return spoken[i] ?: SequenceScene.speakable(model.participants[i].label).also { spoken[i] = it }
+    }
 }

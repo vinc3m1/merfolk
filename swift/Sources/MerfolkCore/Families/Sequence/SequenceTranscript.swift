@@ -37,6 +37,7 @@ enum SequenceTranscript {
         let inner = width - 2.0 * pad
         var ops: [DrawOp] = []
         var elements: [SceneElement] = []
+        let ids = SequenceIds(model)
         var order = 0
         var y = pad
 
@@ -94,7 +95,7 @@ enum SequenceTranscript {
                 numbered = e.autonumberVisible
             } else if e.kind.isMessage {
                 let prefix = numbered || conf.showSequenceNumbers ? JsNumber.string(sequenceIndex) + ". " : ""
-                let head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
+                let head = prefix + ids.name(e.from) + " " + arrow(e.kind) + " " + ids.name(e.to)
                 let body = MermaidLexing.breakLines(e.text ?? "")
                 let text = body.isEmpty ? head : head + ": " + body
                 let r = TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, head.utf16.count, TextStyle(weight: bold))], breakWords: true)
@@ -106,12 +107,12 @@ enum SequenceTranscript {
                 let mid = y + m.height / 2.0
                 elements.append(SceneElement(
                     id, .edge, box, .polyline(HitShape.Polyline([Point(left, mid), Point(left + avail, mid)], m.height / 2.0)), box,
-                    prefix + SequenceScene.messageLabel(model, e, nil), order, nil, e.range
+                    prefix + SequenceScene.messageLabel(model, ids, e, nil), order, nil, e.range
                 ))
                 order += 1
                 y += m.height + rowGap
             } else if e.kind == .note {
-                let label = SequenceScene.noteLabel(model, e)
+                let label = SequenceScene.noteLabel(ids, e)
                 let head = headOf(label)
                 let r = TextRequest(
                     MermaidLexing.breakLines(label), size: size, maxWidth: max(avail - 2.0 * notePad, 1.0), weight: 400,
@@ -204,12 +205,6 @@ enum SequenceTranscript {
         if SequenceKinds.isBidirectional(k) { return "\u{2194}" }
         if SequenceKinds.isDotted(k) { return "\u{21E2}" }
         return "\u{2192}"
-    }
-
-    private static func name(_ model: SequenceModel, _ id: String?) -> String {
-        guard let id else { return "" }
-        guard let p = model.participant(id) else { return id }
-        return speakable(p.label)
     }
 
     private static func speakable(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }

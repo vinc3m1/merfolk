@@ -33,6 +33,24 @@ class AdversarialInputTest {
     private fun packet(bits: Int, label: String): String =
         "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-${bits - 1}: \"$label\"\n"
 
+    /**
+     * 2,000 participants named by 1,000 messages, then messages from the last to itself up to the source
+     * limit (the audit's ids with a `p` before them, so none is a keyword such as `alt` that strict mode rejects).
+     */
+    private fun participantLookups(): String {
+        val ids = ArrayList<String>(2_000)
+        for (a in 'a'..'z') for (b in 'a'..'z') for (c in 'a'..'z') if (ids.size < 2_000) ids.add("p$a$b$c")
+        val sb = StringBuilder("sequenceDiagram\n")
+        for (k in 0 until 2_000 step 2) sb.append(ids[k]).append("->").append(ids[k + 1]).append(":\n")
+        val line = ids[1_999] + "->" + ids[1_999] + ":\n"
+        var lines = 1_001
+        while (sb.length + line.length <= 50_000 - 10 && lines < 4_991) {
+            sb.append(line)
+            lines++
+        }
+        return sb.toString()
+    }
+
     private val legendHead = "journey\n  title T\n  section S\n    Task: 5: "
 
     private val cases: List<Case> = listOf(
@@ -88,6 +106,8 @@ class AdversarialInputTest {
         Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 150, 200_000),
         // A journey actor's name cut a character at a time, each prefix measured: quadratic in zero-width marks.
         Case("a journey legend cut a character at a time", legendHead + "a".repeat(50) + "\u0301".repeat(50_000 - legendHead.length - 60) + "\n", 150, 50_000),
+        // A message names its participants: a scan of all of them for each.
+        Case("participants named by thousands of messages", participantLookups(), 150, 200_000),
     )
 
     /**

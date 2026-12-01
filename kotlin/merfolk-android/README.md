@@ -437,14 +437,16 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
   pinch range, [min(fit, base), max(`maxScale`, base)]; unless the gestures are `PAN_AND_ZOOM` the
-  range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit.
+  range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit,
+  and drops a zoom or a restore waiting for the diagram (below), on all four views (the View kept a
+  waiting restore until 2026-12-01).
 - **Before the diagram is laid out**, a zoom and a restore wait and are applied, without
   animation, once it is, with the outcome the same calls give on a laid-out view (decided
   2026-11-30): a restore replaces whatever waits, as it sets the scale and the centre both; a zoom
   replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre, as a zoom
   goes about the centre. So `restoring = saved` and then a zoom from a `LaunchedEffect` (or
   `.onAppear`) show the saved centre at the new zoom, attached or not. All four views keep it by
-  this one rule (Compose's state, the View's, iOS's `DeferredViewport`), and so do Compose's and
+  this one rule (Compose's state, the View's `Deferred`, iOS's `DeferredViewport`), and so do Compose's and
   SwiftUI's states with no view attached; a SwiftUI view that goes before its diagram came hands
   what waits in it to the next view of the same content. New content drops what is waiting (a
   source that does not continue the last, another given diagram), except a fresh view's first

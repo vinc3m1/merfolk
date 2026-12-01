@@ -267,9 +267,9 @@ public class MermaidView @JvmOverloads constructor(
             override fun contentChanged() {
                 // A fresh view's first content is not new content for a zoom restored before it.
                 if (loop.source.isEmpty() && loop.contentId == null && loop.givenDiagram == null) return
-                pendingRestore = null
                 // A finger still down was on the last content: the rest of its gesture does nothing.
                 loseGesture()
+                // Back to the initial fit, dropping what waits for a diagram.
                 resetZoom()
                 // Its first settle is reported even where it rests as the last content did (a reused row).
                 lastReported = null
@@ -285,15 +285,36 @@ public class MermaidView @JvmOverloads constructor(
         }
 
     /**
-     * A zoom and centre waiting for a diagram ([restoreViewport], or saved instance state), put back
-     * once one is laid out: from saved state only if it is the same content. With [pendingScale],
-     * the one rule all four views keep what waits by (Compose's `MermaidViewportState.Deferred`,
-     * iOS's `DeferredViewport`). The outcome is what the same calls give with the diagram on screen,
-     * where a zoom goes about the centre of the view: a restore replaces whatever waits (it sets the
-     * scale and the centre both); a zoom replaces a waiting zoom, and a waiting restore takes its
-     * scale and keeps its centre ([waiting]). A restore is then put back as any restore is.
+     * A restore ([restoreViewport], or saved instance state) and a zoom ([zoomTo]) asked before the
+     * diagram is laid out, and the one rule all four views keep them by (Compose's
+     * `MermaidViewportState.Deferred`, iOS's `DeferredViewport`). The outcome is what the same calls
+     * give with the diagram on screen, where a zoom goes about the centre of the view: a restore
+     * replaces whatever waits (it sets the scale and the centre both); a zoom replaces a waiting
+     * zoom, and a waiting restore takes its scale and keeps its centre. A restore is then put back
+     * as any restore is, from saved state only if it is the same content; [resetZoom] and new
+     * content drop both.
      */
-    private var pendingRestore: SavedZoom? = null
+    private class Deferred(val restore: SavedZoom?, val zoom: Double?) {
+        fun restoring(saved: SavedZoom) = Deferred(saved, null)
+
+        fun zooming(scale: Double) = Deferred(restore, scale)
+
+        /** [snapshot] at the scale of the zoom asked after it (finite and above 0, as the view clamps it). */
+        fun scaled(snapshot: MermaidViewportSnapshot): MermaidViewportSnapshot {
+            val z = zoom ?: return snapshot
+            return MermaidViewportSnapshot(z.coerceIn(Double.MIN_VALUE, Double.MAX_VALUE), snapshot.centerX, snapshot.centerY)
+        }
+
+        /** The restore at the scale of the zoom asked after it, or null with none (a zoom alone has no centre). */
+        val snapshot: MermaidViewportSnapshot? get() = restore?.let { scaled(it.snapshot) }
+
+        companion object {
+            val NONE = Deferred(null, null)
+        }
+    }
+
+    /** What waits for the diagram to be laid out. */
+    private var pending: Deferred = Deferred.NONE
 
     /**
      * The snapshot last put back and where it left the transform, until the next move (a gesture, a
@@ -510,10 +531,11 @@ public class MermaidView @JvmOverloads constructor(
         if (scale.isNaN()) return
         val v = syncViewport()
         if (v == null || contentWidth() <= 0 || contentHeight() <= 0) {
-            pendingScale = scale
+            pending = pending.zooming(scale)
             return
         }
-        pendingScale = null
+        // Laid out: a waiting restore was put back (or dropped) above, and this zoom goes on it.
+        pending = Deferred.NONE
         if (!zoom.zooms) return
         if (animated) {
             animateZoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)
@@ -527,10 +549,13 @@ public class MermaidView @JvmOverloads constructor(
         }
     }
 
-    /** Back to the initial fit, as before the first gesture: at once, or [animated] over 250 ms. */
+    /**
+     * Back to the initial fit, as before the first gesture: at once, or [animated] over 250 ms. A
+     * zoom or a restore waiting for the diagram goes too.
+     */
     @JvmOverloads
     public fun resetZoom(animated: Boolean = false) {
-        pendingScale = null
+        pending = Deferred.NONE
         stopMotion()
         val v = syncViewport()
         if (animated && v != null && v.isUserTransformed && contentWidth() > 0 && contentHeight() > 0) {
@@ -548,8 +573,6 @@ public class MermaidView @JvmOverloads constructor(
         settle()
     }
 
-    /** A [zoomTo] that waited for a diagram, applied once one is on screen. */
-    private var pendingScale: Double? = null
     private var lastReported: MermaidViewport? = null
     private var settleScheduled = false
 
@@ -568,7 +591,7 @@ public class MermaidView @JvmOverloads constructor(
 
     /** A diagram or a size arrived: apply a waiting [zoomTo], and report where the diagram rests. */
     private fun diagramPlaced() {
-        val waiting = pendingScale
+        val waiting = pending.zoom
         if (waiting != null && diagram != null && contentWidth() > 0 && contentHeight() > 0) zoomTo(waiting)
         settle()
     }
@@ -587,17 +610,19 @@ public class MermaidView @JvmOverloads constructor(
         // A new fit, or narrower gestures, went back to the initial fit: the restore is over too.
         if (!transform.isUserTransformed) restoredTo = null
         val sized = contentWidth() > 0 && contentHeight() > 0
-        val r = pendingRestore
+        val p = pending
+        val r = p.restore
         val again = restoredTo
         if (r != null && sized) {
-            pendingRestore = null
             // Only for the content it was saved with, however late the host set the source, and
             // only where a touch can move the diagram (the zoom is clamped to what the gestures allow).
-            // At the scale of a zoomTo asked after it, which it takes the place of.
+            // At the scale of a zoomTo asked after it, which it takes the place of. Another content's
+            // saved zoom is dropped, and a zoom asked after it waits on (diagramPlaced applies it).
             if (r.isFor(source, contentId)) {
-                val snapshot = waiting(r.snapshot)
-                pendingScale = null
-                if (zoom.pans) place(snapshot)
+                pending = Deferred.NONE
+                if (zoom.pans) place(p.scaled(r.snapshot))
+            } else {
+                pending = Deferred(null, p.zoom)
             }
         } else if (moved && again != null && sized && zoom.pans) {
             place(again.snapshot)
@@ -624,7 +649,7 @@ public class MermaidView @JvmOverloads constructor(
      */
     public val viewportSnapshot: MermaidViewportSnapshot?
         get() {
-            pendingRestore?.let { return waiting(it.snapshot) }
+            pending.snapshot?.let { return it }
             val v = syncViewport() ?: return null
             val s = v.scale
             if (!v.isUserTransformed || contentWidth() <= 0 || contentHeight() <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
@@ -643,8 +668,7 @@ public class MermaidView @JvmOverloads constructor(
     public fun restoreViewport(snapshot: MermaidViewportSnapshot) {
         if (!snapshot.isValid) return
         // It replaces a zoom waiting for a diagram, as it would with the diagram on screen.
-        pendingScale = null
-        pendingRestore = SavedZoom(snapshot, null)
+        pending = pending.restoring(SavedZoom(snapshot, null))
         stopMotion()
         if (syncViewport() == null) return
         invalidate()
@@ -652,19 +676,10 @@ public class MermaidView @JvmOverloads constructor(
         settle()
     }
 
-    /**
-     * A restore waiting for a diagram, at the scale of a [zoomTo] asked after it (finite and above 0, as
-     * the view clamps it). As Compose's `Deferred.snapshot` and iOS's `DeferredViewport.snapshot`.
-     */
-    private fun waiting(restore: MermaidViewportSnapshot): MermaidViewportSnapshot {
-        val z = pendingScale ?: return restore
-        return MermaidViewportSnapshot(z.coerceIn(Double.MIN_VALUE, Double.MAX_VALUE), restore.centerX, restore.centerY)
-    }
-
     /** The zoom and the diagram point at the centre of the view, for this content, or null at the initial fit (nothing to keep). */
     private fun savedZoom(): SavedZoom? {
         // One from saved state keeps its own content's fingerprint, until that content comes.
-        pendingRestore?.let { if (it.fingerprint != null) return SavedZoom(waiting(it.snapshot), it.fingerprint) }
+        pending.restore?.let { if (it.fingerprint != null) return SavedZoom(pending.scaled(it.snapshot), it.fingerprint) }
         val snapshot = viewportSnapshot ?: return null
         return SavedZoom.of(snapshot, source, contentId)
     }
@@ -699,8 +714,10 @@ public class MermaidView @JvmOverloads constructor(
         if (t.size != 3 || content.size != SavedZoom.FINGERPRINT_SIZE) return
         val snapshot = MermaidViewportSnapshot(t[0], t[1], t[2])
         if (!snapshot.isValid) return
-        // Checked against the content when it is put back (the host may set the source later).
-        pendingRestore = SavedZoom(snapshot, content)
+        // Checked against the content when it is put back (the host may set the source later). A zoom
+        // the host asked before it (in onCreate, before the state comes back) keeps its scale, as in
+        // Compose, where the saved state comes back first and a zoom from an effect goes on it.
+        pending = Deferred(SavedZoom(snapshot, content), pending.zoom)
         invalidate()
         touchHelper.invalidateRoot()
     }

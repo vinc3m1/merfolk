@@ -327,6 +327,33 @@ class ViewportSnapshotTest {
         assertEquals(snapshot, later.viewportSnapshot)
     }
 
+    /**
+     * A reset before the diagram is laid out drops whatever waits, the restore as well as a zoom, as
+     * iOS and Compose do: a viewer handed a row's zoom and reset before its first layout opens at the
+     * initial fit.
+     */
+    @Test
+    fun aResetBeforeTheDiagramDropsAWaitingRestore() {
+        val (d, snapshot, _) = zoomedRow()
+        val viewer = view()
+        viewer.restoreViewport(snapshot)
+        viewer.zoomTo(3.0)
+        viewer.resetZoom()
+        assertNull("nothing waits", viewer.viewportSnapshot)
+        viewer.setDiagram(d)
+        ready(viewer)
+        looper.idle()
+        assertFalse(viewer.isTransformed)
+        // A restore asked after the reset still waits, and is put back.
+        val again = view()
+        again.resetZoom()
+        again.restoreViewport(snapshot)
+        assertEquals(snapshot, again.viewportSnapshot)
+        again.setDiagram(d)
+        ready(again)
+        assertEquals(2.5, again.scale, 1e-9)
+    }
+
     /** A reused row whose new content rests where the last one did still reports where it rests. */
     @Test
     fun newContentReportsItsViewportEvenWhereTheLastRested() {

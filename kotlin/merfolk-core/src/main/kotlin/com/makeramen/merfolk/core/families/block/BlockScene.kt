@@ -354,7 +354,9 @@ internal object BlockScene {
             val w = if (laid.sized[i]) laid.width[i] else 0.0
             val h = if (laid.sized[i]) laid.height[i] else 0.0
             var at = BlockShapes.wrapWidth(node.type, w, h)
-            if (at >= l.width) at = Double.POSITIVE_INFINITY
+            // A shape's width less its sides can come out a rounding error under the label it was sized
+            // from (a cylinder's 263.4 − 24 is 239.39999…): within the wrapping code's slack it still fits.
+            if (at + LabelWrap.SLACK >= l.width) at = Double.POSITIVE_INFINITY
             if (at == wrapped.at[i]) continue
             wrapped.at[i] = at
             if (at == Double.POSITIVE_INFINITY) {

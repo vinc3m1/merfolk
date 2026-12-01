@@ -387,7 +387,9 @@ enum BlockScene {
             let w = laid.sized[i] ? laid.width[i] : 0.0
             let h = laid.sized[i] ? laid.height[i] : 0.0
             var at = BlockShapes.wrapWidth(node.type, w, h)
-            if at >= l.width { at = Double.infinity }
+            // A shape's width less its sides can come out a rounding error under the label it was sized
+            // from (a cylinder's 263.4 − 24 is 239.39999…): within the wrapping code's slack it still fits.
+            if at + LabelWrap.slack >= l.width { at = Double.infinity }
             if at == wrapped.at[i] { continue }
             wrapped.at[i] = at
             if at == Double.infinity {

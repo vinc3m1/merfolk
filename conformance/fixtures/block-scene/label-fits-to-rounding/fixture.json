@@ -1,0 +1,13 @@
+{
+  "description": "A cylinder sized from its label, whose width less its sides comes out a rounding error under the label (263.4 − 24 is 239.39999…, the label 239.4): within the wrapping code's slack (LabelWrap's 1 point) the label still fits, so it is drawn on one line, as Mermaid draws it; before, its last word wrapped onto a second line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

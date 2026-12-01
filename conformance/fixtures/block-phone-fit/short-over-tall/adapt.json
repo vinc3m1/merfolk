@@ -29,7 +29,7 @@
       "fitTextSize": 14.000,
       "fits": true,
       "layouts": 3,
-      "measureRounds": 2,
+      "measureRounds": 1,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0
@@ -1464,28 +1464,21 @@
             },
             {
               "box": {
-                "height": 35.000,
-                "width": 58.800,
-                "x": 68.700,
-                "y": 138.250
+                "height": 17.500,
+                "width": 88.200,
+                "x": 54.000,
+                "y": 147.000
               },
               "color": {
                 "token": "nodeTextColor"
               },
               "lines": [
                 {
-                  "baseline": 149.450,
-                  "end": 4,
-                  "start": 0,
-                  "width": 25.200,
-                  "x": 85.500
-                },
-                {
-                  "baseline": 166.950,
+                  "baseline": 158.200,
                   "end": 11,
-                  "start": 4,
-                  "width": 58.800,
-                  "x": 68.700
+                  "start": 0,
+                  "width": 88.200,
+                  "x": 54.000
                 }
               ],
               "op": "text",
@@ -2635,7 +2628,7 @@
       "fitTextSize": 11.715,
       "fits": true,
       "layouts": 3,
-      "measureRounds": 2,
+      "measureRounds": 1,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0
@@ -5234,7 +5227,7 @@
       "fitTextSize": 13.180,
       "fits": true,
       "layouts": 3,
-      "measureRounds": 2,
+      "measureRounds": 1,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0

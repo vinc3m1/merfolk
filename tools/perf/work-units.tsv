@@ -148,7 +148,7 @@ block/e2e-block-nightly-check-width-alignment-blocks-should-be-equal-in-width	4	
 block/e2e-block-nightly-check-width-alignment-c-should-be-as-wide-as-the-composite-block	6	28	45
 block/e2e-block-nightly-check-width-alignment-d-and-e-should-share-available-space	6	29	46
 block/e2e-block-pr-check-composite-block-with-a-set-width-f-and-g-should-split-the-available-spa	10	41	41
-block/e2e-block-pr-check-hexagon-shape-block-should-span-correctly	9	47	99
+block/e2e-block-pr-check-hexagon-shape-block-should-span-correctly	9	43	87
 block/e2e-block-pr-check-look-neo-with-the-neo-dark-theme	17	78	170
 block/e2e-block-pr-check-mixed-column-spans-should-not-shrink-column-widths-issue-7503	6	32	58
 block/e2e-block-pr-check-nested-blocks-spanning-columns-should-not-overlap-issue-5706	19	129	434

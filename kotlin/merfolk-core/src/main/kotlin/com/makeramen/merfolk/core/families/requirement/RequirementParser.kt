@@ -127,15 +127,15 @@ internal class RequirementParser(private val ctx: ParseContext) {
             val n = requirements[name] ?: continue
             reqs.add(
                 Requirement(
-                    n.name, "requirement:" + n.name, n.type, n.fields[0], n.fields[1], n.fields[2], n.fields[3], n.classes.toList(),
-                    n.styles.toList(), n.range,
+                    n.name, "requirement:" + n.name, n.type, n.fields[0], n.fields[1], n.fields[2], n.fields[3], n.classes,
+                    n.styles, n.range,
                 ),
             )
         }
         val els = ArrayList<RequirementElement>(elementNames.size)
         for (name in elementNames) {
             val n = elements[name] ?: continue
-            els.add(RequirementElement(n.name, "element:" + n.name, n.type, n.fields[0], n.classes.toList(), n.styles.toList(), n.range))
+            els.add(RequirementElement(n.name, "element:" + n.name, n.type, n.fields[0], n.classes, n.styles, n.range))
         }
         val defs = ArrayList<RequirementClassDef>(classIds.size)
         for (id in classIds) {
@@ -599,12 +599,22 @@ internal class RequirementParser(private val ctx: ParseContext) {
      */
     private fun setClass(ids: List<String>, names: List<String>) {
         var added = 0L
-        for (id in ids) if (node(id) != null) added += names.size
+        val named = HashMap<Node, Int>() // lookup only, never iterated; a Node is its own identity
+        for (id in ids) {
+            val n = node(id) ?: continue
+            added += names.size
+            named[n] = (named[n] ?: 0) + names.size
+        }
         if (ctx.rejected || !ctx.charge(added)) return
         for (id in ids) {
             val n = node(id)
             if (ctx.rejected || !ctx.charge(1)) return
             if (n == null) continue
+            // A node's class list is made the size the statement leaves it before the first name is
+            // added, so a node named thousands of times grows in one allocation (charged above), not in
+            // copies of millions between two checks.
+            val more = named.remove(n)
+            if (more != null) n.classes.ensureCapacity(n.classes.size + more)
             for (c in names) {
                 n.classes.add(c)
                 n.classSet.add(c)

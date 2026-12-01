@@ -634,12 +634,21 @@ final class RequirementParser {
     /// per id, a check as it adds them.
     private func setClass(_ ids: [String], _ names: [String]) {
         var added = 0
-        for id in ids where node(id) != nil { added += names.count }
+        var named: [ObjectIdentifier: Int] = [:] // lookup only, never iterated
+        for id in ids {
+            guard let n = node(id) else { continue }
+            added += names.count
+            named[ObjectIdentifier(n), default: 0] += names.count
+        }
         if ctx.rejected || !ctx.charge(added) { return }
         for id in ids {
             let n = node(id)
             if ctx.rejected || !ctx.charge(1) { return }
             guard let n else { continue }
+            // A node's class list is made the size the statement leaves it before the first name is
+            // added, so a node named thousands of times grows in one allocation (charged above), not in
+            // copies of millions between two checks.
+            if let more = named.removeValue(forKey: ObjectIdentifier(n)) { n.classes.reserveCapacity(n.classes.count + more) }
             for c in names {
                 n.classes.append(c)
                 let key = Array(c.utf16)

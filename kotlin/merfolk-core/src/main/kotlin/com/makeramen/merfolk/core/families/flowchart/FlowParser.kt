@@ -359,7 +359,8 @@ internal class FlowParser(
             )
         }
         val defs = ArrayList<FlowClassDef>(classDefIds.size)
-        for (i in classDefIds.indices) defs.add(FlowClassDef(classDefIds[i], ArrayList(classDefStyles[i]), ArrayList(classDefTextStyles[i])))
+        // The lists themselves, not copies: a class named thousands of times holds millions of declarations.
+        for (i in classDefIds.indices) defs.add(FlowClassDef(classDefIds[i], classDefStyles[i], classDefTextStyles[i]))
         return FlowchartModel(
             direction, list, edgeList, clusterList, defs, defaultEdgeStyles, defaultInterpolate, accTitle, accDescr, title, config,
         )
@@ -2133,7 +2134,11 @@ internal class FlowParser(
      *
      * The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
      * stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
-     * before they are stored. False once the work budget stops the parse.
+     * before they are stored, and a check every [CHECK_STORED] stored (and every [CHECK_TOKENS] declarations
+     * read, twice). A class's lists are made the size
+     * the statement leaves them before the first is added, so a class named thousands of times grows in
+     * one allocation (charged with the rest), not in copies of millions between two checks. False once
+     * the work budget stops the parse.
      */
     private fun addClassDef(st: StyleStatement): Boolean {
         val declarations = ArrayList<String>()
@@ -2154,6 +2159,11 @@ internal class FlowParser(
                 checkStyle(current.toString(), declarationStart, i)
                 current.setLength(0)
                 declarationStart = i + 1
+                // A check every CHECK_TOKENS declarations read, as a node list's tokens: a line of thousands.
+                if (declarations.size % CHECK_TOKENS == 0L && !control.charge(0)) {
+                    stopForControl()
+                    return false
+                }
             } else {
                 current.append(c)
             }
@@ -2163,7 +2173,11 @@ internal class FlowParser(
         checkStyle(current.toString(), declarationStart, to)
         // The text styles, made once for all the ids.
         val textStyles = ArrayList<String>()
-        for (d in declarations) {
+        for ((k, d) in declarations.withIndex()) {
+            if (k % CHECK_TOKENS == CHECK_TOKENS - 1 && !control.charge(0)) {
+                stopForControl()
+                return false
+            }
             if (d.contains("color")) textStyles.add(d.replaceFirst("fill", "bgFill"))
         }
         val ids = splitIds(st.target)
@@ -2171,6 +2185,9 @@ internal class FlowParser(
             stopForControl()
             return false
         }
+        val named = HashMap<String, Int>() // lookup only, never iterated
+        for (id in ids) named[id] = (named[id] ?: 0) + 1
+        var stored = 0L
         for (id in ids) {
             var k = classDefIndex[id]
             if (k == null) {
@@ -2180,8 +2197,21 @@ internal class FlowParser(
                 classDefStyles.add(ArrayList())
                 classDefTextStyles.add(ArrayList())
             }
+            val times = named.remove(id)
+            if (times != null) {
+                classDefStyles[k].ensureCapacity(classDefStyles[k].size + times * declarations.size)
+                classDefTextStyles[k].ensureCapacity(classDefTextStyles[k].size + times * textStyles.size)
+            }
             classDefStyles[k].addAll(declarations)
             classDefTextStyles[k].addAll(textStyles)
+            stored += declarations.size + textStyles.size
+            if (stored >= CHECK_STORED) {
+                stored = 0
+                if (!control.charge(0)) {
+                    stopForControl()
+                    return false
+                }
+            }
         }
         return true
     }
@@ -2571,6 +2601,9 @@ internal class FlowParser(
     companion object {
         /** Tokens lexed inside one node list between two checks ([checkLong]). */
         const val CHECK_TOKENS = 64L
+
+        /** Declarations a `classDef` stores between two checks. */
+        const val CHECK_STORED = 4096L
 
         /** Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
         fun cleanLabel(raw: String): String = MermaidLexing.breakLines(MermaidLexing.jsTrim(raw))

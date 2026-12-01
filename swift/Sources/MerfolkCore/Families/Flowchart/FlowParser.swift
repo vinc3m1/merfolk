@@ -2228,7 +2228,11 @@ final class FlowParser: ProblemSink {
     ///
     /// The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
     /// stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
-    /// before they are stored. False once the work budget stops the parse.
+    /// before they are stored, and a check every `checkStored` stored (and every `checkTokens` declarations
+    /// read, twice). A class's lists are made the size
+    /// the statement leaves them before the first is added, so a class named thousands of times grows in
+    /// one allocation (charged with the rest), not in copies of millions between two checks. False once
+    /// the work budget stops the parse.
     private func addClassDef(_ st: StyleStatement) -> Bool {
         var declarations: [[UInt16]] = []
         var current: [UInt16] = []
@@ -2248,6 +2252,11 @@ final class FlowParser: ProblemSink {
                 checkStyle(utf16String(current), declarationStart, i)
                 current.removeAll()
                 declarationStart = i + 1
+                // A check every checkTokens declarations read, as a node list's tokens: a line of thousands.
+                if declarations.count % Self.checkTokens == 0 && !control.charge(0) {
+                    stopForControl()
+                    return false
+                }
             } else {
                 current.append(c)
             }
@@ -2258,7 +2267,11 @@ final class FlowParser: ProblemSink {
         // The text styles, made once for all the ids.
         var styles: [String] = []
         var textStyles: [String] = []
-        for d in declarations {
+        for (k, d) in declarations.enumerated() {
+            if k % Self.checkTokens == Self.checkTokens - 1 && !control.charge(0) {
+                stopForControl()
+                return false
+            }
             if MermaidSource.indexOf(d, "color", 0) >= 0 { textStyles.append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
             styles.append(utf16String(d))
         }
@@ -2267,6 +2280,9 @@ final class FlowParser: ProblemSink {
             stopForControl()
             return false
         }
+        var named: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for id in ids { named[id, default: 0] += 1 }
+        var stored = 0
         for id in ids {
             let k: Int
             if let existing = classDefIndex[id] {
@@ -2282,8 +2298,20 @@ final class FlowParser: ProblemSink {
                 fault = true
                 return true
             }
+            if let times = named.removeValue(forKey: id) {
+                classDefStyles[k].reserveCapacity(classDefStyles[k].count + times * styles.count)
+                classDefTextStyles[k].reserveCapacity(classDefTextStyles[k].count + times * textStyles.count)
+            }
             classDefStyles[k].append(contentsOf: styles)
             classDefTextStyles[k].append(contentsOf: textStyles)
+            stored += styles.count + textStyles.count
+            if stored >= Self.checkStored {
+                stored = 0
+                if !control.charge(0) {
+                    stopForControl()
+                    return false
+                }
+            }
         }
         return true
     }
@@ -2725,6 +2753,9 @@ final class FlowParser: ProblemSink {
     /// Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
     /// Tokens lexed inside one node list between two checks (`checkLong`).
     static let checkTokens = 64
+
+    /// Declarations a `classDef` stores between two checks.
+    static let checkStored = 4096
 
     static func cleanLabel(_ raw: [UInt16]) -> String { MermaidLexing.breakLines(MermaidLexing.jsTrim(raw)) }
 }

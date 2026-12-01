@@ -196,9 +196,10 @@ final class ClassParser {
     private var lexed = 0
     private var charged = 0
 
-    /// One unit per token lexed since the last charge, plus one for the loop step; stops when the budget says so.
+    /// One unit per token lexed since the last charge, plus one for the loop step, and the text read
+    /// (`ParseContext.step`); stops when the budget says so.
     private func chargeStep() throws(ClassParseError) {
-        if !ctx.charge(lexed - charged + 1) { throw .stop }
+        if !ctx.step(enc.start(lexer.pos), lexed - charged + 1) { throw .stop }
         charged = lexed
     }
 

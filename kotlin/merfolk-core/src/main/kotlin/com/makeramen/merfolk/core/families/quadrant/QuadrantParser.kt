@@ -67,7 +67,7 @@ internal class QuadrantParser(private val ctx: ParseContext) {
             i = skip(i, i)
         }
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             if (type(i) == QuadrantTok.END) break
             var first = i
             while (type(first) == QuadrantTok.SPACE) first++

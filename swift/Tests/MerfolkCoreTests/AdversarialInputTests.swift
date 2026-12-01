@@ -236,66 +236,66 @@ struct AdversarialInputTests {
     /// in tools/perf/work-units.tsv (the last two cases as `gantt 2000 chained tasks` and `gantt 150
     /// four-year tasks without weekends`).
     private static let units: [String: [Int]] = [
-        "emphasis that never closes": [2010, 254, 254],
-        "single emphasis": [2010, 254, 254],
-        "underscores": [2010, 254, 254],
-        "nested emphasis": [11, 254, 256],
-        "HTML comments never closed": [2010, 254, 254],
-        "processing instructions": [2010, 254, 256],
-        "strikethrough never closed": [2010, 254, 254],
-        "links never closed": [2010, 254, 256],
-        "a link title of escaped quotes": [10, 131, 131],
-        "code spans in link labels": [10, 256, 256],
-        "escapes": [2010, 129, 131],
-        "URL trailing punctuation": [2010, 254, 256],
-        "an address domain": [2010, 254, 254],
-        "autolink addresses": [2010, 254, 256],
-        "address characters": [11, 254, 256],
-        "many long Markdown labels": [40124, 377, 842],
-        "a state label read as Markdown": [10, 256, 256],
-        "a requirement text read as Markdown": [15, 257, 513],
-        "a long plain label": [10, 254, 254],
-        "flowchart classDef": [17910, 15323, 39369],
-        "class diagram classDef": [16411, 12411, 12411],
-        "state classDef": [16810, 13793, 13793],
-        "ER classDef": [22208, 17223, 17223],
-        "block classDef": [2002, 5003, 35013],
-        "requirement classDef": [999608, 986529, 992358],
-        "linkStyle on many edges": [10937, 10697, 29151],
-        "linkStyle of widths on many edges": [13442, 10697, 29151],
-        "a task with thousands of actors": [6, 21003, 21003],
-        "many tasks with many actors": [604, 17791, 24692],
-        "nested activations": [4902, 14704, 14704],
-        "activations between messages": [4802, 7204, 7204],
-        "activations ended in the middle": [3304, 608858, 1819958],
-        "activations and deactivations": [4602, 13804, 13804],
-        "packet pieces split again for a phone": [104, 556, 51456],
-        "packet pieces of a label of many lines": [10, 6274, 12304],
-        "a packet of 2,000 rows split again for a phone": [2004, 6006, 64006],
-        "a journey legend cut a character at a time": [8, 2840, 3096],
-        "participants named by thousands of messages": [4166, 12328, 12328],
-        "thousands of theme variables in one list": [3, 5, 5],
-        "a click naming one node thousands of times with a long link": [12013, 4, 4],
-        "a classDef naming one class many times": [92112, 90004, 90004],
-        "a cssClass naming one class many times": [1002014, 62567, 62567],
-        "a classDef against long class lists": [1285414, 79482, 79482],
-        "a state style of many ids and styles": [49812, 0, 0],
-        "many state keywords on one line": [24804, 0, 0],
-        "a state with thousands of classes visited thousands of times": [1518011, 3006, 3006],
-        "a state described thousands of times": [30005, 6005, 6005],
-        "an ER class naming one entity many times": [91510, 90004, 90004],
-        "a requirement classDef against long class lists": [162819, 6, 6],
-        "thousands of quadrant classDefs": [2002, 8, 8],
-        "a Gantt date format of unclosed brackets": [18, 3114, 3092],
-        "a Gantt date of 45,000 digits": [18, 135045, 135045],
-        "Gantt days excluded with a long format": [22, 3707, 3927],
-        "Gantt days included with a long format": [22, 2220, 2220],
-        "Gantt week ticks far apart": [22, 1100, 1100],
-        "a Gantt click naming one task thousands of times": [12024, 116, 94],
-        "Gantt axis labels of 2,000 units": [26, 262407, 262407],
-        "Gantt axis labels written from 2,000 directives": [26, 260846, 260846],
-        "2,000 chained Gantt tasks": [8898, 99399, 99399],
-        "150 four-year Gantt tasks without weekends": [767, 310655, 310854],
+        "emphasis that never closes": [8012, 254, 254],
+        "single emphasis": [8012, 254, 254],
+        "underscores": [8012, 254, 254],
+        "nested emphasis": [5013, 254, 256],
+        "HTML comments never closed": [8012, 254, 254],
+        "processing instructions": [7012, 254, 256],
+        "strikethrough never closed": [7637, 254, 254],
+        "links never closed": [8012, 254, 256],
+        "a link title of escaped quotes": [5013, 131, 131],
+        "code spans in link labels": [5637, 256, 256],
+        "escapes": [7012, 129, 131],
+        "URL trailing punctuation": [7012, 254, 256],
+        "an address domain": [7637, 254, 254],
+        "autolink addresses": [7637, 254, 256],
+        "address characters": [5638, 254, 256],
+        "many long Markdown labels": [46149, 377, 842],
+        "a state label read as Markdown": [6012, 256, 256],
+        "a requirement text read as Markdown": [6021, 257, 513],
+        "a long plain label": [6011, 254, 254],
+        "flowchart classDef": [23123, 15323, 39369],
+        "class diagram classDef": [21025, 12411, 12411],
+        "state classDef": [22511, 13793, 13793],
+        "ER classDef": [27422, 17223, 17223],
+        "block classDef": [7202, 5003, 35013],
+        "requirement classDef": [1005184, 986529, 992358],
+        "linkStyle on many edges": [14128, 10697, 29151],
+        "linkStyle of widths on many edges": [18635, 10697, 29151],
+        "a task with thousands of actors": [5120, 21003, 21003],
+        "many tasks with many actors": [5530, 17791, 24692],
+        "nested activations": [11029, 14704, 14704],
+        "activations between messages": [10804, 7204, 7204],
+        "activations ended in the middle": [8120, 608858, 1819958],
+        "activations and deactivations": [10641, 13804, 13804],
+        "packet pieces split again for a phone": [356, 556, 51456],
+        "packet pieces of a label of many lines": [262, 6274, 12304],
+        "a packet of 2,000 rows split again for a phone": [2006, 6006, 64006],
+        "a journey legend cut a character at a time": [6257, 2840, 3096],
+        "participants named by thousands of messages": [10414, 12328, 12328],
+        "thousands of theme variables in one list": [4, 5, 5],
+        "a click naming one node thousands of times with a long link": [18144, 4, 4],
+        "a classDef naming one class many times": [92340, 90004, 90004],
+        "a cssClass naming one class many times": [1002393, 62567, 62567],
+        "a classDef against long class lists": [1286992, 79482, 79482],
+        "a state style of many ids and styles": [56040, 0, 0],
+        "many state keywords on one line": [31006, 0, 0],
+        "a state with thousands of classes visited thousands of times": [1519576, 3006, 3006],
+        "a state described thousands of times": [33007, 6005, 6005],
+        "an ER class naming one entity many times": [91662, 90004, 90004],
+        "a requirement classDef against long class lists": [163076, 6, 6],
+        "thousands of quadrant classDefs": [7865, 8, 8],
+        "a Gantt date format of unclosed brackets": [6023, 3114, 3092],
+        "a Gantt date of 45,000 digits": [5648, 135045, 135045],
+        "Gantt days excluded with a long format": [280, 3707, 3927],
+        "Gantt days included with a long format": [405, 2220, 2220],
+        "Gantt week ticks far apart": [31, 1100, 1100],
+        "a Gantt click naming one task thousands of times": [18158, 116, 94],
+        "Gantt axis labels of 2,000 units": [61, 262407, 262407],
+        "Gantt axis labels written from 2,000 directives": [537, 260846, 260846],
+        "2,000 chained Gantt tasks": [15148, 99399, 99399],
+        "150 four-year Gantt tasks without weekends": [1309, 310655, 310854],
     ]
 
     @Test func adversarialInputsChargeTheirUnits() {
@@ -357,8 +357,8 @@ struct AdversarialInputTests {
 
     /// The units `runToTheBudget` charges for each of `axisCases`.
     private static let axisUnits: [String: Int] = [
-        "gantt-axis-20000-long-ticks": 400_448,
-        "gantt-axis-format-expansion": 400_090,
+        "gantt-axis-20000-long-ticks": 400_483,
+        "gantt-axis-format-expansion": 400_601,
     ]
 
     /// Markdown texts past the label length limit, which the parsers cut before lexing: the lexer itself
@@ -491,22 +491,22 @@ struct AdversarialInputTests {
         let radarCurves = "curve " + (0..<1_999).map { "c\($0){1}" }.joined(separator: ",") + "\n"
         return [
             // Mermaid's encodeEntities, before every family: from every `:` a scan to the line's last `;`.
-            Charged("a pie title of colons", "pie title style classDef" + rep(":", 49_900) + ";\n\"a\" : 1\n", [4, 255, 255]),
-            Charged("a style line of colons", "flowchart TD\nA\nstyle A classDef" + rep(":", 49_900) + ";\n", [16_650, 4, 4]),
+            Charged("a pie title of colons", "pie title style classDef" + rep(":", 49_900) + ";\n\"a\" : 1\n", [6245, 255, 255]),
+            Charged("a style line of colons", "flowchart TD\nA\nstyle A classDef" + rep(":", 49_900) + ";\n", [22_891, 4, 4]),
             // A ticket of `$`` patterns, each the base URL's 24,000-unit prefix again: cut at 50,000 units,
             // made and sanitised once for the cards that share it.
             Charged(
                 "kanban ticket patterns",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + rep("a", 24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n"
                     + (0..<38).map { "    c\($0)[C]@{ ticket: \"" + rep("$`", 300) + "\" }\n" }.joined(),
-                [82, 52_891, 52_891]
+                [3056, 52_891, 52_891]
             ),
             // A long base URL of nested entities (33 rounds of decoding) on 1,980 cards with one ticket.
             Charged(
                 "kanban cards sharing a long link",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + rep("#38;", 40) + rep("a", 20_000) + "'\n---\nkanban\ntodo\n"
                     + rep(" a@{ticket: x}\n", 1_980),
-                [3966, 22_156, 22_156]
+                [7680, 22_156, 22_156]
             ),
             // Sankey's prefix and suffix on every node's label and every node's and link's spoken text;
             // 100 links, not the audit's 500, so the test measurer's 2,000-unit labels do not dominate.
@@ -514,47 +514,47 @@ struct AdversarialInputTests {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + rep("p", 23_800) + "'\n    suffix: '" + rep("s", 23_800) + "'\n---\nsankey-beta\n"
                     + (0..<100).map { "a\($0),b\($0),1\n" }.joined(),
-                [100, 55_420, 109_632]
+                [224, 55_420, 109_632]
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
-            Charged("architecture groups sliding along a row", architectureGroupSlide(), [6237, 64_629, 126_999]),
+            Charged("architecture groups sliding along a row", architectureGroupSlide(), [11_374, 64_629, 126_999]),
             // A git graph string scan from every `"` of `"\"\…` to the end.
-            Charged("git graph quotes never closed", "gitGraph\n" + rep("\"\\", (50_000 - 20 - 9) / 2), [4, 2, 2]),
+            Charged("git graph quotes never closed", "gitGraph\n" + rep("\"\\", (50_000 - 20 - 9) / 2), [6251, 2, 2]),
             // js-yaml's duplicated-key check on a flow map of 4,500 keys (the audit's are theme variables,
             // each also checked by deriving the whole theme; these are a key merfolk ignores).
             Charged(
                 "a YAML flow map of many keys",
                 "---\nconfig:\n  extra: {" + (0..<4_500).map { "v\($0): 1" }.joined(separator: ", ") + "}\n---\npie\n\"a\" : 1\n",
-                [3, 5, 5]
+                [4, 5, 5]
             ),
             // One curve's 11,500 entries searched for each of 2,000 axes, all named `a`.
             Charged(
                 "radar entries by name",
                 radarHead + rep("z 1,", (50_000 - 10 - radarHead.utf16.count - 5) / 4) + "a 1}\n",
-                [13_498, 6016, 6016]
+                [19_746, 6016, 6016]
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(
                 "radar axis label in every curve",
                 "radar-beta\naxis a[\"" + rep("x", 50_000 - 10 - 11 - radarCurves.utf16.count - 20) + "\"]\n" + radarCurves,
-                [7, 2272, 2272]
+                [6254, 2272, 2272]
             ),
             // A mindmap blank line before a token: a search for `%%` to the end of the text, each time.
-            Charged("mindmap blank lines", "mindmap\nroot\n" + rep(":::%\n:::\n \n", (50_000 - 13) / 11), [9094, 2, 2]),
+            Charged("mindmap blank lines", "mindmap\nroot\n" + rep(":::%\n:::\n \n", (50_000 - 13) / 11), [15_343, 2, 2]),
             // A 33,500-unit category in every one of 1,990 bars' spoken text.
-            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990), [3985, 2257, 2257]),
+            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + rep("a", 33_500) + "]\n" + rep("bar [1]\n", 1_990), [10_165, 2257, 2257]),
             // The transcript's block end: a search of every element for its own.
             Charged(
                 "sequence transcript of many blocks",
                 "sequenceDiagram\nA->B:x\nalt\n" + rep("else\n", (50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + rep("loop\nend\n", 999),
-                [10_198, 10_201, 10_199], transcript: true
+                [16_447, 10_201, 10_199], transcript: true
             ),
             // An early activation ended after 1,135 later ones, 520 times: each later one moves, and each move
             // is charged (the audit's input is twice the size each way, 2,365,154 units for its scene).
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + rep("activate a\n", 520) + rep("activate b\n", 1_135) + rep("deactivate a\n", 520),
-                [2179, 592_379, 1_772_779]
+                [5305, 592_379, 1_772_779]
             ),
         ]
     }()

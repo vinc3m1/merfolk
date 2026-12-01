@@ -282,8 +282,8 @@ final class StateParser {
 
     private func statements() {
         while !ctx.isStopped {
-            // One unit per token lexed since the last step, plus one for the step.
-            if !ctx.charge(lexed - charged + 1) { return }
+            // One unit per token lexed since the last step, plus one for the step, and the text read.
+            if !ctx.step(lexer.position, lexed - charged + 1) { return }
             charged = lexed
             let t = peek()
             switch t.type {

@@ -77,7 +77,7 @@ internal class C4Parser(private val ctx: ParseContext) {
             i = skip(i, i)
         }
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             val ty = type(i)
             if (ty == C4Tok.END) {
                 if (ctx.mode == ParseMode.STRICT) problem(i, "Expected the end of the input")

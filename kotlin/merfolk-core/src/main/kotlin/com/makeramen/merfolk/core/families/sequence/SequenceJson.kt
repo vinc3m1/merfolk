@@ -11,6 +11,9 @@ internal object JsJson {
      */
     const val MAX_DEPTH: Int = 64
 
+    /** Values read between two checks ([parse]'s `check`): a list of thousands of them is one statement. */
+    const val CHECK_VALUES: Int = 64
+
     /** What [parse] read: [value], or null where JSON.parse throws or when [tooDeep] (nested past [MAX_DEPTH]). */
     class Parsed(val value: JsValue?, val tooDeep: Boolean)
 
@@ -18,14 +21,19 @@ internal object JsJson {
         var key: String? = null
     }
 
-    fun parse(s: String): Parsed {
+    /**
+     * Reads [s]. [check] is called after every [CHECK_VALUES] values read: when it returns false (the
+     * parse's Control said stop), reading stops and the value is null.
+     */
+    fun parse(s: String, check: (() -> Boolean)? = null): Parsed {
         var tooDeep = false
-        val value = read(s) { tooDeep = true }
+        val value = read(s, check) { tooDeep = true }
         return Parsed(if (tooDeep) null else value, tooDeep)
     }
 
-    private fun read(s: String, deep: () -> Unit): JsValue? {
+    private fun read(s: String, check: (() -> Boolean)?, deep: () -> Unit): JsValue? {
         var i = 0
+        var values = 0
         val stack = ArrayList<Open>()
         // True right after a `,`: a container may not close here.
         var afterComma = false
@@ -105,6 +113,7 @@ internal object JsJson {
             }
             // A value is complete: put it in its container, then close every container that ends.
             var v: JsValue = value ?: return null
+            if (++values % CHECK_VALUES == 0 && check != null && !check()) return null
             while (true) {
                 if (stack.isEmpty()) {
                     i = skip(s, i)

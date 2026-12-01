@@ -79,7 +79,7 @@ final class SankeyParser {
         if ctx.stopped { return ctx.result(nil) }
         var i = header()
         while i >= 0 && i < p.count && !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(pm(i)) { break }
             i = record(i)
         }
         if ctx.rejected { return ctx.result(nil) }

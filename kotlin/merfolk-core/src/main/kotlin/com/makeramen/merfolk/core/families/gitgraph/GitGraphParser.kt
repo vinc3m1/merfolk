@@ -151,7 +151,7 @@ internal class GitGraphParser(private val ctx: ParseContext) {
         while (kind(i) == GitTok.NEWLINE) i++
         i = header(i)
         while (true) {
-            if (!ctx.charge(1)) return false
+            if (!ctx.step(start(i))) return false
             when (val k = kind(i)) {
                 GitTok.EOF -> return true
                 GitTok.NEWLINE -> i++

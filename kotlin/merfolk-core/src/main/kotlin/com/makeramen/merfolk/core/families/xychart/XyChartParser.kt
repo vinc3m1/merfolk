@@ -57,7 +57,7 @@ internal class XyChartParser(private val ctx: ParseContext) {
         }
         var i = header()
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             val ty = type(i)
             if (ty == XyChartTok.END) break
             if (XyChartTok.isEol(ty)) {

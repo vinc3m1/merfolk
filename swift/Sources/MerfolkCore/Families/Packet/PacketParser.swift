@@ -60,7 +60,7 @@ final class PacketParser {
         while kind == PacketParser.newline { advance() }
         header()
         while !ctx.stopped && !faulted {
-            if !ctx.charge(1) { break }
+            if !ctx.step(tokStart) { break }
             switch kind {
             case PacketParser.newline: advance()
             case PacketParser.eof: return finish(reader, section)

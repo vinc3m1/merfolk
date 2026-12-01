@@ -50,12 +50,12 @@ class GanttSceneTest {
                 (0 until 1_100).joinToString("") { "section S${it % 40}\nT$it :t$it, 2014-01-01, ${it % 7 + 1}d\n" },
         )
         val expected = listOf(
-            listOf(27L, 40_121L, 40_373L),
-            listOf(27L, 40_132L, 40_384L),
-            listOf(122L, 411_972L, 412_086L),
-            listOf(27L, 40_111L, 40_393L),
-            listOf(9909L, 14_197L, 14_175L),
-            listOf(9909L, 13_353L, 13_075L),
+            listOf(43L, 40_121L, 40_373L),
+            listOf(46L, 40_132L, 40_384L),
+            listOf(202L, 411_972L, 412_086L),
+            listOf(5542L, 40_111L, 40_393L),
+            listOf(15_409L, 14_197L, 14_175L),
+            listOf(15_238L, 13_353L, 13_075L),
         )
         assertEquals(expected, inputs.map(::render))
     }

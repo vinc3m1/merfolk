@@ -150,7 +150,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
 
     private fun statements() {
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) return
+            if (!ctx.step(lexer.pos)) return
             val t = peek()
             stmtStart = t.start
             lastEnd = t.start
@@ -687,12 +687,14 @@ internal class SequenceParser(private val ctx: ParseContext) {
                 actor.links.set(label, JsValue.Str(link))
             }
             SeqTok.LINKS -> {
-                val parsed = JsJson.parse(menuText(value, true))
+                val parsed = JsJson.parse(menuText(value, true)) { ctx.charge(1) }
+                if (ctx.stopped) return
                 if (parsed.tooDeep) reportDeepJson(kw)
                 parsed.value?.let { insert(actor.links, it) }
             }
             SeqTok.PROPERTIES -> {
-                val parsed = JsJson.parse(menuText(value, false))
+                val parsed = JsJson.parse(menuText(value, false)) { ctx.charge(1) }
+                if (ctx.stopped) return
                 if (parsed.tooDeep) reportDeepJson(kw)
                 parsed.value?.let { insert(actor.properties, it) }
             }

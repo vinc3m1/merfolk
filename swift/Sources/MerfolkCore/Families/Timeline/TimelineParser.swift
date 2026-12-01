@@ -280,7 +280,7 @@ final class TimelineParser {
         tokens = lexer.tokenize()
         var i = header()
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let t = type(i)
             if t == TimelineTok.end {
                 if !endReported { problem(i, "Expected more text after \(describeBefore(i))") }

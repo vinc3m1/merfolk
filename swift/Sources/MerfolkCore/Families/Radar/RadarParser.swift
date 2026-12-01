@@ -99,7 +99,7 @@ final class RadarParser {
         while kind == RadarParser.newline { advance() }
         header()
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(enc.start(tokStart)) { break }
             if kind == RadarParser.eof { break }
             switch kind {
             case RadarParser.newline: advance()

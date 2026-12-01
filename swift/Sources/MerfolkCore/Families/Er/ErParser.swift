@@ -136,7 +136,7 @@ final class ErParser {
         // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
         var charged = 0
         while !ctx.stopped {
-            if !ctx.charge(max(0, i - charged) + 1) { break }
+            if !ctx.step(start(i), max(0, i - charged) + 1) { break }
             charged = max(charged, i)
             let t = type(i)
             if t == ErTok.newline {

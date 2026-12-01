@@ -36,7 +36,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
         tokens = OutlineLexer(text).tokenize()
         var i = header()
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             val t = type(i)
             if (t == OutlineTok.END) {
                 if (tokens.endState != OutlineLexer.INITIAL) problem(i, "")

@@ -360,7 +360,7 @@ class StreamingSessionTest {
             if (sb.length > 50_000) assertSame(StreamStep.Unchanged, step)
         }
         // The first update's two parses (its text, then its cut), and nothing after.
-        assertEquals(listOf(2L, 18L), listOf(parses.toLong(), control.workUsed))
+        assertEquals(listOf(2L, 22L), listOf(parses.toLong(), control.workUsed))
         assertSame(r, session.current)
         val final = render(session.update(sb.toString(), true))
         assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })

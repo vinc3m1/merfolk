@@ -136,9 +136,12 @@ internal class ClassParser(private val ctx: ParseContext) {
     private var lexed = 0L
     private var charged = 0L
 
-    /** One unit per token lexed since the last charge, plus one for the loop step; stops when the budget says so. */
+    /**
+     * One unit per token lexed since the last charge, plus one for the loop step, and the text read
+     * ([ParseContext.step]); stops when the budget says so.
+     */
     private fun chargeStep() {
-        if (!ctx.charge(lexed - charged + 1)) throw ClassStop()
+        if (!ctx.step(enc.start(lexer.pos), lexed - charged + 1)) throw ClassStop()
         charged = lexed
     }
 

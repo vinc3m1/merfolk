@@ -196,7 +196,7 @@ final class SequenceParser {
 
     private func statements() {
         while !ctx.stopped {
-            if !ctx.charge(1) { return }
+            if !ctx.step(lexer.pos) { return }
             if ctx.faulted { return }
             let t = peek()
             stmtStart = t.start
@@ -746,11 +746,13 @@ final class SequenceParser {
             let link = MermaidLexing.jsTrim(SequenceParser.jsSlice(s, sep + 1, s.count))
             actor.links.set(label, .str(link))
         case .links:
-            let parsed = JsJson.parse(menuText(value, true))
+            let parsed = JsJson.parse(menuText(value, true)) { self.ctx.charge(1) }
+            if ctx.stopped { return }
             if parsed.tooDeep { reportDeepJson(kw) }
             if let v = parsed.value { SequenceParser.insert(&actor.links, v) }
         case .properties:
-            let parsed = JsJson.parse(menuText(value, false))
+            let parsed = JsJson.parse(menuText(value, false)) { self.ctx.charge(1) }
+            if ctx.stopped { return }
             if parsed.tooDeep { reportDeepJson(kw) }
             if let v = parsed.value { SequenceParser.insert(&actor.properties, v) }
         default:

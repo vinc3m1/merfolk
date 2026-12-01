@@ -7,6 +7,9 @@ enum JsJson {
     /// but freeing or comparing a value walks its nesting, so a deeper value is not kept at all.
     static let maxDepth = 64
 
+    /// Values read between two checks (`parse`'s `check`): a list of thousands of them is one statement.
+    static let checkValues = 64
+
     /// What `parse` read: `value`, or nil where JSON.parse throws or when `tooDeep` (nested past `maxDepth`).
     struct Parsed {
         let value: JsValue?
@@ -24,14 +27,17 @@ enum JsJson {
         }
     }
 
-    static func parse(_ s: [UInt16]) -> Parsed {
+    /// Reads `s`. `check` is called after every `checkValues` values read: when it returns false (the
+    /// parse's Control said stop), reading stops and the value is nil.
+    static func parse(_ s: [UInt16], _ check: (() -> Bool)? = nil) -> Parsed {
         var tooDeep = false
-        let value = read(s, &tooDeep)
+        let value = read(s, &tooDeep, check)
         return Parsed(value: tooDeep ? nil : value, tooDeep: tooDeep)
     }
 
-    private static func read(_ s: [UInt16], _ deep: inout Bool) -> JsValue? {
+    private static func read(_ s: [UInt16], _ deep: inout Bool, _ check: (() -> Bool)?) -> JsValue? {
         var i = 0
+        var values = 0
         var stack: [Open] = []
         // True right after a `,`: a container may not close here.
         var afterComma = false
@@ -107,6 +113,8 @@ enum JsJson {
             }
             // A value is complete: put it in its container, then close every container that ends.
             guard var v = value else { return nil }
+            values += 1
+            if values % checkValues == 0, let check, !check() { return nil }
             while true {
                 guard let open = stack.last else {
                     i = skip(s, i)

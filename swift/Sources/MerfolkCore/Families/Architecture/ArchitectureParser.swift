@@ -109,7 +109,7 @@ final class ArchitectureParser {
         while kind == ArchitectureParser.newline { advance() }
         header()
         while !ctx.stopped && !faulted {
-            if !ctx.charge(1) { break }
+            if !ctx.step(tokStart) { break }
             switch kind {
             case ArchitectureParser.newline: advance()
             case ArchitectureParser.eof: return finish(reader, section)

@@ -130,7 +130,7 @@ internal class BlockParser(private val ctx: ParseContext) {
             recover(tok.start, tok.start)
         }
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(tok))) break
             val frame = frames[frames.size - 1]
             val type = tok.type
             if (type == BlockTok.EOF || type == BlockTok.END_INPUT) {

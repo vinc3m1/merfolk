@@ -371,7 +371,7 @@ struct StreamingSessionTests {
         #expect(held)
         // The first update's two parses (its text, then its cut), and nothing after.
         let counted: [Int] = [counter.parses, counter.control.workUsed]
-        #expect(counted == [2, 18])
+        #expect(counted == [2, 22])
         #expect(same(r, session.current))
         let final = try render(session.update(text, isComplete: true))
         #expect(final.diagnostics.map(\.code) == [.sourceTooLong])

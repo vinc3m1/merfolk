@@ -100,7 +100,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
         // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
         var charged = 0
         while (!ctx.stopped) {
-            if (!ctx.charge(maxOf(0, i - charged) + 1L)) break
+            if (!ctx.step(start(i), maxOf(0, i - charged) + 1L)) break
             charged = maxOf(charged, i)
             val k = type(i)
             if (k == ReqTok.NEWLINE) {

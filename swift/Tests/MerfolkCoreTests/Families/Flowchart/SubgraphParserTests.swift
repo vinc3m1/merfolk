@@ -262,15 +262,15 @@ struct SubgraphParserTests {
 
     /// `deepNestingIsBoundedAndChargesItsUnits`'s units: each input's lenient parse's and strict parse's.
     private static let nestingUnits: [[Int]] = [
-        [324, 324],
-        [427, 427],
-        [15_007, 4],
-        [21_004, 21_004],
-        [7_009, 7_009],
-        [24_004, 4],
-        [652, 652],
-        [324, 324],
-        [7_309, 7_309],
+        [414, 414],
+        [541, 541],
+        [19_883, 6],
+        [26_630, 26_630],
+        [9387, 9387],
+        [30_005, 5],
+        [821, 821],
+        [429, 429],
+        [9583, 9583],
     ]
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {

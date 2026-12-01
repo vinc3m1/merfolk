@@ -204,7 +204,7 @@ final class GitGraphParser {
         while kind(i) == GitTok.newline { i += 1 }
         i = header(i)
         while true {
-            if !ctx.charge(1) { return false }
+            if !ctx.step(start(i)) { return false }
             if ctx.faulted { return false }
             let k = kind(i)
             switch k {

@@ -47,7 +47,7 @@ final class KanbanParser {
         tokens = lexer.tokenize()
         var i = header()
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let t = type(i)
             if t == OutlineTok.end {
                 if tokens.endState != OutlineLexer.initial { problem(i, "") }

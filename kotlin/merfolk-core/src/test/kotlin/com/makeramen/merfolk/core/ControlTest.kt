@@ -133,6 +133,24 @@ class ControlTest {
     }
 
     @Test
+    fun parsingIsChargedByTheTextItReads() {
+        // One unit per 8 UTF-16 units of the text, a line at a time as a statement step reaches it, in
+        // every family, on top of its tokens and statements: a title 8,000 units longer costs 1,000 more.
+        fun units(source: String): Long {
+            val control = Control()
+            assertNotNull(merfolk.parse(source, control = control).model)
+            return control.workUsed
+        }
+        val short = units("pie title T\n\"a\" : 1\n")
+        assertEquals(short + 1_000, units("pie title T" + "x".repeat(8_000) + "\n\"a\" : 1\n"))
+        assertEquals(units("flowchart TD\n  A -->|y| B\n") + 1_000, units("flowchart TD\n  A -->|y" + "x".repeat(8_000) + "| B\n"))
+        // A line is charged once, through its line break, when a step first reaches it; the units add
+        // up to the text's length over 8 however the steps fall.
+        val text = TextCharge("ab\ncdefgh\nijklmnopqrstuvw")
+        assertEquals(listOf(0L, 0L, 1L, 0L, 2L), listOf(text.through(1), text.through(2), text.through(5), text.through(9), text.through(100)))
+    }
+
+    @Test
     fun onceStoppedAlwaysStopped() {
         val control = Control(workBudget = 1)
         assertTrue(control.charge(1))

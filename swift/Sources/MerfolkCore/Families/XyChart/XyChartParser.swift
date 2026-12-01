@@ -62,7 +62,7 @@ final class XyChartParser {
         }
         var i = header()
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let ty = type(i)
             if ty == XyChartTok.end { break }
             if XyChartTok.isEol(ty) {

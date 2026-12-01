@@ -136,6 +136,23 @@ struct ControlTests {
         #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded])
     }
 
+    @Test func parsingIsChargedByTheTextItReads() {
+        // One unit per 8 UTF-16 units of the text, a line at a time as a statement step reaches it, in
+        // every family, on top of its tokens and statements: a title 8,000 units longer costs 1,000 more.
+        func units(_ source: String) -> Int {
+            let control = Control()
+            #expect(merfolk.parse(source, control: control).model != nil)
+            return control.workUsed
+        }
+        let short = units("pie title T\n\"a\" : 1\n")
+        #expect(units("pie title T" + String(repeating: "x", count: 8_000) + "\n\"a\" : 1\n") == short + 1_000)
+        #expect(units("flowchart TD\n  A -->|y" + String(repeating: "x", count: 8_000) + "| B\n") == units("flowchart TD\n  A -->|y| B\n") + 1_000)
+        // A line is charged once, through its line break, when a step first reaches it; the units add
+        // up to the text's length over 8 however the steps fall.
+        var text = TextCharge(Array("ab\ncdefgh\nijklmnopqrstuvw".utf16))
+        #expect([text.through(1), text.through(2), text.through(5), text.through(9), text.through(100)] == [0, 0, 1, 0, 2])
+    }
+
     @Test func onceStoppedAlwaysStopped() {
         let control = Control(workBudget: 1)
         #expect(control.charge(1))

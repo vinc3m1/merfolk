@@ -90,7 +90,7 @@ internal class RadarParser(private val ctx: ParseContext) {
         while (kind == NEWLINE) advance()
         header()
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(enc.start(tokStart))) break
             when (kind) {
                 NEWLINE -> advance()
                 EOF -> break

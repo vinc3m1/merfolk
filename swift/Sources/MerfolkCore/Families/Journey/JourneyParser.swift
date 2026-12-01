@@ -291,7 +291,7 @@ final class JourneyParser {
             i = skip(0, 0)
         }
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let ty = type(i)
             if ty == JourneyTok.newline {
                 i += 1

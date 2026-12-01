@@ -26,6 +26,8 @@ final class GanttParser {
     private var todayMarker = ""
     private var includes: [[UInt16]] = []
     private var excludes: [[UInt16]] = []
+    private var includeSet = Set<[UInt16]>() // lookup only, never iterated
+    private var excludeSet = Set<[UInt16]>() // lookup only, never iterated
     private var inclusiveEndDates = false
     private var topAxisStatement = false
     private var weekday = "sunday"
@@ -118,7 +120,7 @@ final class GanttParser {
             i = skip(0, 0)
         }
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let t = type(i)
             if t == GanttTok.nl {
                 i += 1
@@ -321,10 +323,10 @@ final class GanttParser {
             tickInterval = after(raw, 13)
             return setting(i)
         case GanttTok.excludes:
-            mergeTokens(&excludes, after(raw, 9))
+            mergeTokens(&excludes, &excludeSet, after(raw, 9))
             return setting(i)
         case GanttTok.includes:
-            mergeTokens(&includes, after(raw, 9))
+            mergeTokens(&includes, &includeSet, after(raw, 9))
             return setting(i)
         case GanttTok.todayMarker:
             todayMarker = after(raw, 12)
@@ -387,8 +389,9 @@ final class GanttParser {
         return i + 1
     }
 
-    /// ganttDb's `mergeTokens`: lower case, split at white space and commas, empty ones dropped, no repeats.
-    private func mergeTokens(_ into: inout [[UInt16]], _ txt: String) {
+    /// ganttDb's `mergeTokens`: lower case, split at white space and commas, empty ones dropped, no
+    /// repeats (`seen` holds `into`'s tokens, so a list of thousands is not compared with every earlier one).
+    private func mergeTokens(_ into: inout [[UInt16]], _ seen: inout Set<[UInt16]>, _ txt: String) {
         // parity: only compared with ASCII words, which no case mapping difference reaches.
         let lower = Array(txt.lowercased().utf16)
         var k = 0
@@ -398,7 +401,7 @@ final class GanttParser {
             while k < lower.count && !CharClasses.isJsSpace(lower[k]) && lower[k] != ch(",") { k += 1 }
             if k > s {
                 let token = Array(lower[s..<k])
-                if !into.contains(token) { into.append(token) }
+                if seen.insert(token).inserted { into.append(token) }
             }
         }
     }

@@ -70,7 +70,7 @@ final class PieParser {
         while kind == PieParser.newline { advance() }
         header()
         while !ctx.stopped && !faulted {
-            if !ctx.charge(1) { break }
+            if !ctx.step(tokStart) { break }
             switch kind {
             case PieParser.newline: advance()
             case PieParser.eof: return finish(reader, section)

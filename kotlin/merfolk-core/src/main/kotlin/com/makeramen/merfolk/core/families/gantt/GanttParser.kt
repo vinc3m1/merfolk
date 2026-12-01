@@ -27,6 +27,8 @@ internal class GanttParser(private val ctx: ParseContext) {
     private var todayMarker = ""
     private val includes = ArrayList<String>()
     private val excludes = ArrayList<String>()
+    private val includeSet = HashSet<String>() // lookup only, never iterated
+    private val excludeSet = HashSet<String>() // lookup only, never iterated
     private var inclusiveEndDates = false
     private var topAxisStatement = false
     private var weekday = "sunday"
@@ -100,7 +102,7 @@ internal class GanttParser(private val ctx: ParseContext) {
             i = skip(0, 0)
         }
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             val t = type(i)
             if (t == GanttTok.NL) {
                 i++
@@ -300,11 +302,11 @@ internal class GanttParser(private val ctx: ParseContext) {
                 return setting(i)
             }
             GanttTok.EXCLUDES -> {
-                mergeTokens(excludes, raw.substring(9))
+                mergeTokens(excludes, excludeSet, raw.substring(9))
                 return setting(i)
             }
             GanttTok.INCLUDES -> {
-                mergeTokens(includes, raw.substring(9))
+                mergeTokens(includes, includeSet, raw.substring(9))
                 return setting(i)
             }
             GanttTok.TODAY_MARKER -> {
@@ -368,8 +370,11 @@ internal class GanttParser(private val ctx: ParseContext) {
         return i + 1
     }
 
-    /** ganttDb's `mergeTokens`: lower case, split at white space and commas, empty ones dropped, no repeats. */
-    private fun mergeTokens(into: ArrayList<String>, txt: String) {
+    /**
+     * ganttDb's `mergeTokens`: lower case, split at white space and commas, empty ones dropped, no
+     * repeats ([seen] holds [into]'s tokens, so a list of thousands is not compared with every earlier one).
+     */
+    private fun mergeTokens(into: ArrayList<String>, seen: HashSet<String>, txt: String) {
         val lower = txt.lowercase()
         var k = 0
         while (k < lower.length) {
@@ -378,7 +383,7 @@ internal class GanttParser(private val ctx: ParseContext) {
             while (k < lower.length && !CharClasses.isJsSpace(lower[k]) && lower[k] != ',') k++
             if (k > s) {
                 val token = lower.substring(s, k)
-                if (token !in into) into.add(token)
+                if (seen.add(token)) into.add(token)
             }
         }
     }

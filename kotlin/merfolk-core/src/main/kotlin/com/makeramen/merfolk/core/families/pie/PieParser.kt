@@ -59,7 +59,7 @@ internal class PieParser(private val ctx: ParseContext) {
         while (kind == NEWLINE) advance()
         header()
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(tokStart)) break
             when (kind) {
                 NEWLINE -> advance()
                 EOF -> break

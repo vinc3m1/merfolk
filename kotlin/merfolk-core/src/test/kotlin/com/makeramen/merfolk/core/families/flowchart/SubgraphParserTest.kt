@@ -269,15 +269,15 @@ class SubgraphParserTest {
 
     /** [deepNestingIsBoundedAndChargesItsUnits]'s units: each input's lenient parse's and strict parse's. */
     private val NESTING_UNITS: List<List<Long>> = listOf(
-        listOf(324L, 324L),
-        listOf(427L, 427L),
-        listOf(15_007L, 4L),
-        listOf(21_004L, 21_004L),
-        listOf(7_009L, 7_009L),
-        listOf(24_004L, 4L),
-        listOf(652L, 652L),
-        listOf(324L, 324L),
-        listOf(7_309L, 7_309L),
+        listOf(414L, 414L),
+        listOf(541L, 541L),
+        listOf(19_883L, 6L),
+        listOf(26_630L, 26_630L),
+        listOf(9387L, 9387L),
+        listOf(30_005L, 5L),
+        listOf(821L, 821L),
+        listOf(429L, 429L),
+        listOf(9583L, 9583L),
     )
 
     @Test

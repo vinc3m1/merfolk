@@ -174,6 +174,7 @@ internal class FlowParser(
     private var text = ""
     private var lexer = FlowLexer("\n")
     private var virtualNewline = 0
+    private var textCharge = TextCharge("")
     private var peeked: Token? = null
 
     /** Tokens lexed so far, and how many of them [control] has been charged for. */
@@ -271,12 +272,14 @@ internal class FlowParser(
         text = s.text
         virtualNewline = s.virtualNewline
         lexer = FlowLexer(text, mode == ParseMode.STRICT)
+        textCharge = TextCharge(text)
 
         readConfig(s)
         if (!stopped) parseHeader()
         while (!stopped) {
-            // One check per statement loop step: the tokens lexed since the last check, plus one.
-            if (!control.charge(lexed - charged + 1)) {
+            // One check per statement loop step: the tokens lexed since the last check, plus one, and
+            // the text read (ParseContext.step).
+            if (!control.charge(lexed - charged + 1 + textCharge.through(lexer.position))) {
                 stopForControl()
                 break
             }
@@ -290,6 +293,8 @@ internal class FlowParser(
             parseStatement()
         }
         if (!stopped) reportUnclosedBlocks()
+        // The text no step reached first (ParseContext.result).
+        if (!stopped && !control.charge(textCharge.through(text.length))) stopForControl()
 
         var model: DiagramModel? = null
         if (!rejected) model = buildModel()
@@ -854,7 +859,23 @@ internal class FlowParser(
             if (space.type != Tok.SPACE) return failUnexpected(space, "a space after '&' in a node list")
             consume()
             refs.add(parseNode(false) ?: return false)
+            if (!checkLong()) return false
         }
+        return true
+    }
+
+    /**
+     * A check inside a node list (thousands of nodes joined by `&` are one statement, with no link to
+     * check at) once [CHECK_TOKENS] tokens have been lexed since the last charge: charges them, as the
+     * next statement step would. False, with the parse stopped, when [control] says stop.
+     */
+    private fun checkLong(): Boolean {
+        if (lexed - charged < CHECK_TOKENS) return true
+        if (!control.charge(lexed - charged)) {
+            stopForControl()
+            return false
+        }
+        charged = lexed
         return true
     }
 
@@ -2541,6 +2562,9 @@ internal class FlowParser(
     }
 
     companion object {
+        /** Tokens lexed inside one node list between two checks ([checkLong]). */
+        const val CHECK_TOKENS = 64L
+
         /** Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
         fun cleanLabel(raw: String): String = MermaidLexing.breakLines(MermaidLexing.jsTrim(raw))
     }

@@ -217,66 +217,66 @@ class AdversarialInputTest {
      * tasks without weekends`).
      */
     private val UNITS: Map<String, List<Long>> = mapOf(
-        "emphasis that never closes" to listOf(2010L, 254L, 254L),
-        "single emphasis" to listOf(2010L, 254L, 254L),
-        "underscores" to listOf(2010L, 254L, 254L),
-        "nested emphasis" to listOf(11L, 254L, 256L),
-        "HTML comments never closed" to listOf(2010L, 254L, 254L),
-        "processing instructions" to listOf(2010L, 254L, 256L),
-        "strikethrough never closed" to listOf(2010L, 254L, 254L),
-        "links never closed" to listOf(2010L, 254L, 256L),
-        "a link title of escaped quotes" to listOf(10L, 131L, 131L),
-        "code spans in link labels" to listOf(10L, 256L, 256L),
-        "escapes" to listOf(2010L, 129L, 131L),
-        "URL trailing punctuation" to listOf(2010L, 254L, 256L),
-        "an address domain" to listOf(2010L, 254L, 254L),
-        "autolink addresses" to listOf(2010L, 254L, 256L),
-        "address characters" to listOf(11L, 254L, 256L),
-        "many long Markdown labels" to listOf(40124L, 377L, 842L),
-        "a state label read as Markdown" to listOf(10L, 256L, 256L),
-        "a requirement text read as Markdown" to listOf(15L, 257L, 513L),
-        "a long plain label" to listOf(10L, 254L, 254L),
-        "flowchart classDef" to listOf(17910L, 15323L, 39369L),
-        "class diagram classDef" to listOf(16411L, 12411L, 12411L),
-        "state classDef" to listOf(16810L, 13793L, 13793L),
-        "ER classDef" to listOf(22208L, 17223L, 17223L),
-        "block classDef" to listOf(2002L, 5003L, 35013L),
-        "requirement classDef" to listOf(999608L, 986529L, 992358L),
-        "linkStyle on many edges" to listOf(10937L, 10697L, 29151L),
-        "linkStyle of widths on many edges" to listOf(13442L, 10697L, 29151L),
-        "a task with thousands of actors" to listOf(6L, 21003L, 21003L),
-        "many tasks with many actors" to listOf(604L, 17791L, 24692L),
-        "nested activations" to listOf(4902L, 14704L, 14704L),
-        "activations between messages" to listOf(4802L, 7204L, 7204L),
-        "activations ended in the middle" to listOf(3304L, 608858L, 1819958L),
-        "activations and deactivations" to listOf(4602L, 13804L, 13804L),
-        "packet pieces split again for a phone" to listOf(104L, 556L, 51456L),
-        "packet pieces of a label of many lines" to listOf(10L, 6274L, 12304L),
-        "a packet of 2,000 rows split again for a phone" to listOf(2004L, 6006L, 64006L),
-        "a journey legend cut a character at a time" to listOf(8L, 2840L, 3096L),
-        "participants named by thousands of messages" to listOf(4166L, 12328L, 12328L),
-        "thousands of theme variables in one list" to listOf(3L, 5L, 5L),
-        "a click naming one node thousands of times with a long link" to listOf(12013L, 4L, 4L),
-        "a classDef naming one class many times" to listOf(92112L, 90004L, 90004L),
-        "a cssClass naming one class many times" to listOf(1002014L, 62567L, 62567L),
-        "a classDef against long class lists" to listOf(1285414L, 79482L, 79482L),
-        "a state style of many ids and styles" to listOf(49812L, 0L, 0L),
-        "many state keywords on one line" to listOf(24804L, 0L, 0L),
-        "a state with thousands of classes visited thousands of times" to listOf(1518011L, 3006L, 3006L),
-        "a state described thousands of times" to listOf(30005L, 6005L, 6005L),
-        "an ER class naming one entity many times" to listOf(91510L, 90004L, 90004L),
-        "a requirement classDef against long class lists" to listOf(162819L, 6L, 6L),
-        "thousands of quadrant classDefs" to listOf(2002L, 8L, 8L),
-        "a Gantt date format of unclosed brackets" to listOf(18L, 3114L, 3092L),
-        "a Gantt date of 45,000 digits" to listOf(18L, 135045L, 135045L),
-        "Gantt days excluded with a long format" to listOf(22L, 3707L, 3927L),
-        "Gantt days included with a long format" to listOf(22L, 2220L, 2220L),
-        "Gantt week ticks far apart" to listOf(22L, 1100L, 1100L),
-        "a Gantt click naming one task thousands of times" to listOf(12024L, 116L, 94L),
-        "Gantt axis labels of 2,000 units" to listOf(26L, 262407L, 262407L),
-        "Gantt axis labels written from 2,000 directives" to listOf(26L, 260846L, 260846L),
-        "2,000 chained Gantt tasks" to listOf(8898L, 99399L, 99399L),
-        "150 four-year Gantt tasks without weekends" to listOf(767L, 310655L, 310854L),
+        "emphasis that never closes" to listOf(8012L, 254L, 254L),
+        "single emphasis" to listOf(8012L, 254L, 254L),
+        "underscores" to listOf(8012L, 254L, 254L),
+        "nested emphasis" to listOf(5013L, 254L, 256L),
+        "HTML comments never closed" to listOf(8012L, 254L, 254L),
+        "processing instructions" to listOf(7012L, 254L, 256L),
+        "strikethrough never closed" to listOf(7637L, 254L, 254L),
+        "links never closed" to listOf(8012L, 254L, 256L),
+        "a link title of escaped quotes" to listOf(5013L, 131L, 131L),
+        "code spans in link labels" to listOf(5637L, 256L, 256L),
+        "escapes" to listOf(7012L, 129L, 131L),
+        "URL trailing punctuation" to listOf(7012L, 254L, 256L),
+        "an address domain" to listOf(7637L, 254L, 254L),
+        "autolink addresses" to listOf(7637L, 254L, 256L),
+        "address characters" to listOf(5638L, 254L, 256L),
+        "many long Markdown labels" to listOf(46149L, 377L, 842L),
+        "a state label read as Markdown" to listOf(6012L, 256L, 256L),
+        "a requirement text read as Markdown" to listOf(6021L, 257L, 513L),
+        "a long plain label" to listOf(6011L, 254L, 254L),
+        "flowchart classDef" to listOf(23123L, 15323L, 39369L),
+        "class diagram classDef" to listOf(21025L, 12411L, 12411L),
+        "state classDef" to listOf(22511L, 13793L, 13793L),
+        "ER classDef" to listOf(27422L, 17223L, 17223L),
+        "block classDef" to listOf(7202L, 5003L, 35013L),
+        "requirement classDef" to listOf(1005184L, 986529L, 992358L),
+        "linkStyle on many edges" to listOf(14128L, 10697L, 29151L),
+        "linkStyle of widths on many edges" to listOf(18635L, 10697L, 29151L),
+        "a task with thousands of actors" to listOf(5120L, 21003L, 21003L),
+        "many tasks with many actors" to listOf(5530L, 17791L, 24692L),
+        "nested activations" to listOf(11029L, 14704L, 14704L),
+        "activations between messages" to listOf(10804L, 7204L, 7204L),
+        "activations ended in the middle" to listOf(8120L, 608858L, 1819958L),
+        "activations and deactivations" to listOf(10641L, 13804L, 13804L),
+        "packet pieces split again for a phone" to listOf(356L, 556L, 51456L),
+        "packet pieces of a label of many lines" to listOf(262L, 6274L, 12304L),
+        "a packet of 2,000 rows split again for a phone" to listOf(2006L, 6006L, 64006L),
+        "a journey legend cut a character at a time" to listOf(6257L, 2840L, 3096L),
+        "participants named by thousands of messages" to listOf(10414L, 12328L, 12328L),
+        "thousands of theme variables in one list" to listOf(4L, 5L, 5L),
+        "a click naming one node thousands of times with a long link" to listOf(18144L, 4L, 4L),
+        "a classDef naming one class many times" to listOf(92340L, 90004L, 90004L),
+        "a cssClass naming one class many times" to listOf(1002393L, 62567L, 62567L),
+        "a classDef against long class lists" to listOf(1286992L, 79482L, 79482L),
+        "a state style of many ids and styles" to listOf(56040L, 0L, 0L),
+        "many state keywords on one line" to listOf(31006L, 0L, 0L),
+        "a state with thousands of classes visited thousands of times" to listOf(1519576L, 3006L, 3006L),
+        "a state described thousands of times" to listOf(33007L, 6005L, 6005L),
+        "an ER class naming one entity many times" to listOf(91662L, 90004L, 90004L),
+        "a requirement classDef against long class lists" to listOf(163076L, 6L, 6L),
+        "thousands of quadrant classDefs" to listOf(7865L, 8L, 8L),
+        "a Gantt date format of unclosed brackets" to listOf(6023L, 3114L, 3092L),
+        "a Gantt date of 45,000 digits" to listOf(5648L, 135045L, 135045L),
+        "Gantt days excluded with a long format" to listOf(280L, 3707L, 3927L),
+        "Gantt days included with a long format" to listOf(405L, 2220L, 2220L),
+        "Gantt week ticks far apart" to listOf(31L, 1100L, 1100L),
+        "a Gantt click naming one task thousands of times" to listOf(18158L, 116L, 94L),
+        "Gantt axis labels of 2,000 units" to listOf(61L, 262407L, 262407L),
+        "Gantt axis labels written from 2,000 directives" to listOf(537L, 260846L, 260846L),
+        "2,000 chained Gantt tasks" to listOf(15148L, 99399L, 99399L),
+        "150 four-year Gantt tasks without weekends" to listOf(1309L, 310655L, 310854L),
     )
 
     @Test
@@ -331,8 +331,8 @@ class AdversarialInputTest {
 
     /** The units [runToTheBudget] charges for each of [axisCases]. */
     private val AXIS_UNITS: Map<String, Long> = mapOf(
-        "gantt-axis-20000-long-ticks" to 400_448L,
-        "gantt-axis-format-expansion" to 400_090L,
+        "gantt-axis-20000-long-ticks" to 400_483L,
+        "gantt-axis-format-expansion" to 400_601L,
     )
 
     /**
@@ -444,22 +444,22 @@ class AdversarialInputTest {
     private val charged: List<Charged> by lazy {
         listOf(
             // Mermaid's encodeEntities, before every family: from every `:` a scan to the line's last `;`.
-            Charged("a pie title of colons", "pie title style classDef" + ":".repeat(49_900) + ";\n\"a\" : 1\n", listOf(4L, 255L, 255L)),
-            Charged("a style line of colons", "flowchart TD\nA\nstyle A classDef" + ":".repeat(49_900) + ";\n", listOf(16_650L, 4L, 4L)),
+            Charged("a pie title of colons", "pie title style classDef" + ":".repeat(49_900) + ";\n\"a\" : 1\n", listOf(6245L, 255L, 255L)),
+            Charged("a style line of colons", "flowchart TD\nA\nstyle A classDef" + ":".repeat(49_900) + ";\n", listOf(22_891L, 4L, 4L)),
             // A ticket of `$`` patterns, each the base URL's 24,000-unit prefix again: cut at 50,000 units,
             // made and sanitised once for the cards that share it.
             Charged(
                 "kanban ticket patterns",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/" + "a".repeat(24_000) + "#TICKET#'\n---\nkanban\n  todo[Todo]\n" +
                     (0 until 38).joinToString("") { "    c$it[C]@{ ticket: \"" + "\$`".repeat(300) + "\" }\n" },
-                listOf(82L, 52_891L, 52_891L),
+                listOf(3056L, 52_891L, 52_891L),
             ),
             // A long base URL of nested entities (33 rounds of decoding) on 1,980 cards with one ticket.
             Charged(
                 "kanban cards sharing a long link",
                 "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://e.x/&" + "#38;".repeat(40) + "a".repeat(20_000) + "'\n---\nkanban\ntodo\n" +
                     " a@{ticket: x}\n".repeat(1_980),
-                listOf(3966L, 22_156L, 22_156L),
+                listOf(7680L, 22_156L, 22_156L),
             ),
             // Sankey's prefix and suffix on every node's label and every node's and link's spoken text;
             // 100 links, not the audit's 500, so the test measurer's 2,000-unit labels do not dominate.
@@ -467,18 +467,18 @@ class AdversarialInputTest {
                 "sankey prefix and suffix",
                 "---\nconfig:\n  sankey:\n    prefix: '" + "p".repeat(23_800) + "'\n    suffix: '" + "s".repeat(23_800) + "'\n---\nsankey-beta\n" +
                     (0 until 100).joinToString("") { "a$it,b$it,1\n" },
-                listOf(100L, 55_420L, 109_632L),
+                listOf(224L, 55_420L, 109_632L),
             ),
             // Groups wider than 64 cells sliding along a row of 1,150 services.
-            Charged("architecture groups sliding along a row", architectureGroupSlide(), listOf(6237L, 64_629L, 126_999L)),
+            Charged("architecture groups sliding along a row", architectureGroupSlide(), listOf(11_374L, 64_629L, 126_999L)),
             // A git graph string scan from every `"` of `"\"\…` to the end.
-            Charged("git graph quotes never closed", "gitGraph\n" + "\"\\".repeat((50_000 - 20 - 9) / 2), listOf(4L, 2L, 2L)),
+            Charged("git graph quotes never closed", "gitGraph\n" + "\"\\".repeat((50_000 - 20 - 9) / 2), listOf(6251L, 2L, 2L)),
             // js-yaml's duplicated-key check on a flow map of 4,500 keys (the audit's are theme variables,
             // each also checked by deriving the whole theme; these are a key merfolk ignores).
             Charged(
                 "a YAML flow map of many keys",
                 "---\nconfig:\n  extra: {" + (0 until 4_500).joinToString(", ") { "v$it: 1" } + "}\n---\npie\n\"a\" : 1\n",
-                listOf(3L, 5L, 5L),
+                listOf(4L, 5L, 5L),
             ),
             // One curve's 11,500 entries searched for each of 2,000 axes, all named `a`.
             Charged(
@@ -486,7 +486,7 @@ class AdversarialInputTest {
                 ("radar-beta\nticks 0\naxis " + (0 until 2_000).joinToString(",") { "a" } + "\ncurve c{").let { head ->
                     head + "z 1,".repeat((50_000 - 10 - head.length - 5) / 4) + "a 1}\n"
                 },
-                listOf(13_498L, 6016L, 6016L),
+                listOf(19_746L, 6016L, 6016L),
             ),
             // A 38,000-unit axis label in every one of 1,999 curves' spoken text.
             Charged(
@@ -494,24 +494,24 @@ class AdversarialInputTest {
                 ("curve " + (0 until 1_999).joinToString(",") { "c$it{1}" } + "\n").let { curves ->
                     "radar-beta\naxis a[\"" + "x".repeat(50_000 - 10 - 11 - curves.length - 20) + "\"]\n" + curves
                 },
-                listOf(7L, 2272L, 2272L),
+                listOf(6254L, 2272L, 2272L),
             ),
             // A mindmap blank line before a token: a search for `%%` to the end of the text, each time.
-            Charged("mindmap blank lines", "mindmap\nroot\n" + ":::%\n:::\n \n".repeat((50_000 - 13) / 11), listOf(9094L, 2L, 2L)),
+            Charged("mindmap blank lines", "mindmap\nroot\n" + ":::%\n:::\n \n".repeat((50_000 - 13) / 11), listOf(15_343L, 2L, 2L)),
             // A 33,500-unit category in every one of 1,990 bars' spoken text.
-            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + "a".repeat(33_500) + "]\n" + "bar [1]\n".repeat(1_990), listOf(3985L, 2257L, 2257L)),
+            Charged("xy chart category in every bar", "xychart-beta\nx-axis [" + "a".repeat(33_500) + "]\n" + "bar [1]\n".repeat(1_990), listOf(10_165L, 2257L, 2257L)),
             // The transcript's block end: a search of every element for its own.
             Charged(
                 "sequence transcript of many blocks",
                 "sequenceDiagram\nA->B:x\nalt\n" + "else\n".repeat((50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + "loop\nend\n".repeat(999),
-                listOf(10_198L, 10_201L, 10_199L), transcript = true,
+                listOf(16_447L, 10_201L, 10_199L), transcript = true,
             ),
             // An early activation ended after 1,135 later ones, 520 times: each later one moves, and each move
             // is charged (the audit's input is twice the size each way, 2,365,154 units for its scene).
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n".repeat(520) + "activate b\n".repeat(1_135) + "deactivate a\n".repeat(520),
-                listOf(2179L, 592_379L, 1_772_779L),
+                listOf(5305L, 592_379L, 1_772_779L),
             ),
         )
     }

@@ -50,9 +50,9 @@ class OptionalWorkTest {
         assertEquals(emptyList(), codes(unbounded))
         assertEquals(TWO_RANKS_UNITS, full.workUsed)
 
-        // 12,500 units: enough for the parse and the layout's mandatory work, not for all of its crossing
+        // 13,321 units: enough for the parse and the layout's mandatory work, not for all of its crossing
         // reduction.
-        val control = Control(12_500)
+        val control = Control(13_321)
         val cut = render(TWO_RANKS, control)
         assertNotNull(cut.scene)
         assertNull(control.stopReason)
@@ -62,7 +62,7 @@ class OptionalWorkTest {
         assertEquals(TWO_RANKS_CUT_UNITS, control.workUsed)
         // The order found before the share ran out: not the whole reduction's, the same every time.
         assertNotEquals(json(unbounded), json(cut))
-        assertEquals(json(cut), json(render(TWO_RANKS, Control(12_500))))
+        assertEquals(json(cut), json(render(TWO_RANKS, Control(13_321))))
 
         // Too small for the mandatory work as well: the budget's error alone.
         val over = render(TWO_RANKS, Control(5_000))
@@ -80,7 +80,7 @@ class OptionalWorkTest {
         assertEquals(emptyList(), codes(free))
 
         // The first layout and one refit fit the share; the wrapped and flipped rungs do not.
-        val control = Control(350)
+        val control = Control(379)
         val capped = render(LEFT_TO_RIGHT, control, phone, LayoutPolicy.ADAPTIVE)
         val report = assertNotNull(capped.scene).report
         assertEquals(2, report.layouts)
@@ -89,7 +89,7 @@ class OptionalWorkTest {
         assertEquals(LEFT_TO_RIGHT_CUT_UNITS, control.workUsed)
 
         // Less: no refit at all, the diagram as authored.
-        val authored = render(LEFT_TO_RIGHT, Control(200), phone, LayoutPolicy.ADAPTIVE)
+        val authored = render(LEFT_TO_RIGHT, Control(229), phone, LayoutPolicy.ADAPTIVE)
         assertEquals(1, assertNotNull(authored.scene).report.layouts)
         assertEquals(emptyList(), authored.scene!!.report.adaptations)
         assertEquals(listOf("MF3013"), codes(authored))
@@ -143,9 +143,9 @@ class OptionalWorkTest {
             "  B --> G[Plan the release] --> F\n"
 
         // The same in Swift (OptionalWorkTests.swift).
-        const val THREE_RANKS_VIEW_UNITS: Long = 47_990L
-        const val TWO_RANKS_UNITS: Long = 15_724L
-        const val TWO_RANKS_CUT_UNITS: Long = 12_408L
-        const val LEFT_TO_RIGHT_CUT_UNITS: Long = 265L
+        const val THREE_RANKS_VIEW_UNITS: Long = 48_516L
+        const val TWO_RANKS_UNITS: Long = 16_545L
+        const val TWO_RANKS_CUT_UNITS: Long = 13_229L
+        const val LEFT_TO_RIGHT_CUT_UNITS: Long = 294L
     }
 }

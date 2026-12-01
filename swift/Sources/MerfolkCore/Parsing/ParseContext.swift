@@ -57,6 +57,45 @@ enum SourceConfig {
     }
 }
 
+/// Charges a parse for the text it reads (docs/design/2026-12-01-render-limits.md, "Parsing charged by
+/// the text read"): one unit per `units` UTF-16 units of `text`, a line at a time, as a statement loop
+/// step reaches the line, so a statement of thousands of units is paid for by its length, before it is
+/// read, in every family. On top of the units a family charges for its tokens and statements.
+///
+/// Why 8: reading a long statement, as the hostile set's single statements of 40,000 to 50,000 UTF-16
+/// units do (a plain label, a Markdown label, a list, a string never closed), takes 20 to 100 ns a
+/// UTF-16 unit on the reference JVM (whole parse stages, so upper bounds), and Gantt's list of dates
+/// about 400; the corpus's median unit takes about 470 ns there, so 8 units of text cost a third to
+/// two thirds of a median unit, and up to seven for the dates. The same divisor as measured text
+/// (`ChargedMeasurer`); a smaller one errs toward charging reading too much.
+struct TextCharge {
+    /// UTF-16 units of text a unit.
+    static let units = 8
+
+    private let text: [UInt16]
+
+    /// `text` before here has been charged: always a line's start, or `text`'s end.
+    private var charged = 0
+
+    init(_ text: [UInt16]) {
+        self.text = text
+    }
+
+    /// The units for the text from where the last charge ended through the end of `at`'s line, its line
+    /// break included; 0 when that line has been charged. Each UTF-16 unit is read here at most once,
+    /// and the units of a parse add up to `end / units` for the text charged through `end`, however
+    /// its steps fall.
+    mutating func through(_ at: Int) -> Int {
+        if at < charged { return 0 }
+        var end = min(at, text.count)
+        while end < text.count && text[end] != ch("\n") { end += 1 }
+        if end < text.count { end += 1 }
+        let result = end / Self.units - charged / Self.units
+        charged = end
+        return result
+    }
+}
+
 /// One parse of one source, shared by the family parsers (the flowchart parser predates it and keeps
 /// its own copy of the same rules): the preprocessed text (`src`, Mermaid's preprocessing for every
 /// family), the diagnostics and statement spans so far, the strict and lenient rules for problems, the
@@ -70,7 +109,8 @@ enum SourceConfig {
 /// - A `Limits` value is never exceeded: the statement that would go over it is not applied, and
 ///   `overLimit` reports the typed `MF3xxx` error, which stops the parse in both modes (strict mode
 ///   also drops the model).
-/// - Charge `control` once per statement loop step (`charge`); when it says stop, return `result`.
+/// - Charge `control` once per statement loop step (`step`, at the step's place in `text`, which also
+///   charges the text read); when it says stop, return `result`.
 /// - Each statement gets one `addStatement` span, from its first token through its separator, so the
 ///   streaming session can cut at statement boundaries.
 /// - Read the text with `char` (checked: an index out of range sets `fault`, which `Families.parse`
@@ -108,6 +148,7 @@ class ParseContext: ProblemSink {
         self.detected = detected
         text = src.text
         virtualNewline = src.virtualNewline
+        textCharge = TextCharge(src.text)
     }
 
     var isStopped: Bool { stopped }
@@ -180,6 +221,14 @@ class ParseContext: ProblemSink {
         return false
     }
 
+    private var textCharge: TextCharge
+
+    /// One statement loop step at `at`, an index in `text`: `charge`s `units` (one for the step, and the
+    /// tokens lexed since the last step where a family counts them) and the text from where the last
+    /// step's charge ended through the end of `at`'s line (`TextCharge`), so a long line is paid for
+    /// before it is read.
+    func step(_ at: Int, _ units: Int = 1) -> Bool { charge(units + textCharge.through(at)) }
+
     /// A statement span: `start` to `end` in `text`, `complete` when the source holds its separator.
     func addStatement(_ start: Int, _ end: Int, _ kind: StatementKind, _ complete: Bool) {
         statements.append(StatementSpan(range: range(start, end), kind: kind, complete: complete))
@@ -212,9 +261,11 @@ class ParseContext: ProblemSink {
     @discardableResult
     func readConfig(_ section: ConfigSection) -> ConfigReader? { SourceConfig.read(source, src, section, self) }
 
-    /// The result: `model` unless the parse was rejected.
+    /// The result: `model` unless the parse was rejected. A parse that ran to its end is charged for
+    /// the text no `step` reached first (a family that reads a block or its last lines in one step).
     func result(_ model: DiagramModel?) -> ParseResult {
-        ParseResult(model: rejected ? nil : model, diagnostics: diagnostics, statements: statements, held: held || Self.endsHeld(source))
+        if !stopped { _ = charge(textCharge.through(text.count)) }
+        return ParseResult(model: rejected ? nil : model, diagnostics: diagnostics, statements: statements, held: held || Self.endsHeld(source))
     }
 
     /// `MF1001` for a family merfolk does not draw yet, naming it, over the first line: an error in

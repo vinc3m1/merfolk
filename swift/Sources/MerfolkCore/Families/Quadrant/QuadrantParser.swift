@@ -69,7 +69,7 @@ final class QuadrantParser {
             i = skip(i, i)
         }
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             if type(i) == QuadrantTok.end { break }
             var first = i
             while type(first) == QuadrantTok.space { first += 1 }

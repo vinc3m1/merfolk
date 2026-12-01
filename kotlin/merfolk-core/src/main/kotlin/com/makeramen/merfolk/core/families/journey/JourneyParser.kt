@@ -287,7 +287,7 @@ internal class JourneyParser(private val ctx: ParseContext) {
             i = skip(0, 0)
         }
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(start(i))) break
             val ty = type(i)
             if (ty == JourneyTok.NEWLINE) {
                 i++

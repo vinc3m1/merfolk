@@ -149,7 +149,7 @@ final class BlockParser {
             recover(tok.start, tok.start)
         }
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(tok)) { break }
             guard let frame = frames.last else { break }
             let type = tok.type
             if type == BlockTok.eof || type == BlockTok.endInput {

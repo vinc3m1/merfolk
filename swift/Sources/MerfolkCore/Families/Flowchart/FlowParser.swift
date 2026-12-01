@@ -240,6 +240,7 @@ final class FlowParser: ProblemSink {
     private var text: [UInt16] = []
     private var lexer = FlowLexer(Array("\n".utf16))
     private var virtualNewline = 0
+    private var textCharge = TextCharge([])
     private var peeked: Token?
 
     /// Tokens lexed so far, and how many of them `control` has been charged for.
@@ -369,12 +370,14 @@ final class FlowParser: ProblemSink {
         text = s.text
         virtualNewline = s.virtualNewline
         lexer = FlowLexer(text, strict: mode == .strict)
+        textCharge = TextCharge(text)
 
         readConfig(s)
         if !stopped { parseHeader() }
         while !stopped && !faulted {
-            // One check per statement loop step: the tokens lexed since the last check, plus one.
-            if !control.charge(lexed - charged + 1) {
+            // One check per statement loop step: the tokens lexed since the last check, plus one, and
+            // the text read (ParseContext.step).
+            if !control.charge(lexed - charged + 1 + textCharge.through(lexer.position)) {
                 stopForControl()
                 break
             }
@@ -388,6 +391,8 @@ final class FlowParser: ProblemSink {
             parseStatement()
         }
         if !stopped { reportUnclosedBlocks() }
+        // The text no step reached first (ParseContext.result).
+        if !stopped && !control.charge(textCharge.through(text.count)) { stopForControl() }
 
         var model: DiagramModel?
         if !rejected { model = .flowchart(buildModel()) }
@@ -980,7 +985,21 @@ final class FlowParser: ProblemSink {
             consume()
             guard let next = parseNode(false) else { return false }
             refs.append(next)
+            if !checkLong() { return false }
         }
+        return true
+    }
+
+    /// A check inside a node list (thousands of nodes joined by `&` are one statement, with no link to
+    /// check at) once `checkTokens` tokens have been lexed since the last charge: charges them, as the
+    /// next statement step would. False, with the parse stopped, when `control` says stop.
+    private func checkLong() -> Bool {
+        if lexed - charged < Self.checkTokens { return true }
+        if !control.charge(lexed - charged) {
+            stopForControl()
+            return false
+        }
+        charged = lexed
         return true
     }
 
@@ -2697,5 +2716,8 @@ final class FlowParser: ProblemSink {
     }
 
     /// Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
+    /// Tokens lexed inside one node list between two checks (`checkLong`).
+    static let checkTokens = 64
+
     static func cleanLabel(_ raw: [UInt16]) -> String { MermaidLexing.breakLines(MermaidLexing.jsTrim(raw)) }
 }

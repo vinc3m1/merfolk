@@ -41,9 +41,9 @@ struct OptionalWorkTests {
         #expect(codes(unbounded) == [])
         #expect(full.workUsed == Self.twoRanksUnits)
 
-        // 12,500 units: enough for the parse and the layout's mandatory work, not for all of its crossing
+        // 13,321 units: enough for the parse and the layout's mandatory work, not for all of its crossing
         // reduction.
-        let control = Control(workBudget: 12_500)
+        let control = Control(workBudget: 13_321)
         let cut = try render(Self.twoRanks, control)
         #expect(cut.scene != nil)
         #expect(control.stopReason == nil)
@@ -53,7 +53,7 @@ struct OptionalWorkTests {
         #expect(control.workUsed == Self.twoRanksCutUnits)
         // The order found before the share ran out: not the whole reduction's, the same every time.
         #expect(try json(unbounded) != json(cut))
-        #expect(try json(cut) == json(render(Self.twoRanks, Control(workBudget: 12_500))))
+        #expect(try json(cut) == json(render(Self.twoRanks, Control(workBudget: 13_321))))
 
         // Too small for the mandatory work as well: the budget's error alone.
         let over = try render(Self.twoRanks, Control(workBudget: 5_000))
@@ -70,7 +70,7 @@ struct OptionalWorkTests {
         #expect(codes(free) == [])
 
         // The first layout and one refit fit the share; the wrapped and flipped rungs do not.
-        let control = Control(workBudget: 350)
+        let control = Control(workBudget: 379)
         let capped = try render(Self.leftToRight, control, phone, .adaptive)
         let report = try #require(capped.scene).report
         #expect(report.layouts == 2)
@@ -79,7 +79,7 @@ struct OptionalWorkTests {
         #expect(control.workUsed == Self.leftToRightCutUnits)
 
         // Less: no refit at all, the diagram as authored.
-        let authored = try render(Self.leftToRight, Control(workBudget: 200), phone, .adaptive)
+        let authored = try render(Self.leftToRight, Control(workBudget: 229), phone, .adaptive)
         #expect(try #require(authored.scene).report.layouts == 1)
         #expect(try #require(authored.scene).report.adaptations == [])
         #expect(codes(authored) == ["MF3013"])
@@ -136,8 +136,8 @@ struct OptionalWorkTests {
         + "  B --> G[Plan the release] --> F\n"
 
     // The same in Kotlin (OptionalWorkTest.kt).
-    static let threeRanksViewUnits = 47_990
-    static let twoRanksUnits = 15_724
-    static let twoRanksCutUnits = 12_408
-    static let leftToRightCutUnits = 265
+    static let threeRanksViewUnits = 48_516
+    static let twoRanksUnits = 16_545
+    static let twoRanksCutUnits = 13_229
+    static let leftToRightCutUnits = 294
 }

@@ -82,7 +82,7 @@ final class C4Parser {
             i = skip(i, i)
         }
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.step(start(i)) { break }
             let ty = type(i)
             if ty == C4Tok.end {
                 if ctx.mode == .strict { problem(i, "Expected the end of the input") }

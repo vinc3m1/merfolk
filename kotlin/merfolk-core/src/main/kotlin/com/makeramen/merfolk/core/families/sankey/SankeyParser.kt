@@ -76,7 +76,7 @@ internal class SankeyParser(private val ctx: ParseContext) {
         if (ctx.stopped) return ctx.result(null)
         var i = header()
         while (i >= 0 && i < p.length && !ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.step(pmap[i])) break
             i = record(i)
         }
         if (ctx.rejected) return ctx.result(null)

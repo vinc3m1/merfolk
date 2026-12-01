@@ -25,6 +25,20 @@
   - section 3 (guarded, untidy, or risky only if edited later);
   - an iOS viewer hidden under another pushed screen when its presented stack is dismissed gets no UIKit callback, so `onClose` can't run there;
   - Android doesn't re-render the viewer on a font-scale change (an activity normally restarts then).
+- **Third pass** (2026-12-01T12:30-08:00): a review of the code the fixes above added, and three permanent checks built from the probes that found these bugs. Thirteen more bugs were found and fixed:
+  - Compose: four in viewport and taps, then five more found by the new random gesture test;
+  - SwiftUI: three in requests asked with new content, which now follow the representable's update rather than the view's layout; and a viewer stuck rendering;
+  - Markdown: a setext regression under link reference definitions, and lazy lines and tabs in text after a list diagram;
+  - Block: nested spans, groups shorter than their label, and empty groups;
+  - Flowchart: Pele's settle leaving a subgraph's links off its side;
+  - Sequence: the phone fit now wraps a note whose text is wider than its note. Mermaid draws that note narrow too, so output as authored is unchanged.
+
+  The permanent checks are:
+  - phone-fit geometry invariants for every family;
+  - the Markdown splitter's streaming properties, with Kotlin/Swift pinned;
+  - seeded random touch and content sequences for the Android View and Compose.
+
+  Each check fails when an earlier fix is reverted. Two older, as-authored findings at nightly scale are not fixed yet: a block edge ending 1.13 points off a circle's outline (block #441, offset 7), and a sequence message off the canvas (sequence #241, offset 11).
 - **Method**: five read-only audits. Reachable bugs were confirmed in four ways:
   - throwaway Robolectric tests outside the repo (Compose and the Android View);
   - a differential fuzz of the Markdown splitter: 700,000 inputs through both ports, and against commonmark.js 0.31;

@@ -226,6 +226,12 @@ internal object RequirementScene {
         if (items > PeleLayout.MAX_ITEMS) {
             return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.MAX_ITEMS))))
         }
+        // Each requirement's and element's declarations are read to find its style (a class on many
+        // elements copies its declarations to each): one unit per declaration.
+        var styleWork = 0L
+        for (r in model.requirements) styleWork += r.styles.size
+        for (e in model.elements) styleWork += e.styles.size
+        if (!control.charge(styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val boxes = boxes(model, theme.sources)
         var fallback = false
         var rounds = 0

@@ -45,6 +45,9 @@ final class RequirementParser {
         var classes: [String] = ["default"]
         var styles: [String] = []
 
+        /// `classes` as a set, for defineClass's `classes.includes(id)`.
+        var classSet: Set<[UInt16]> = [Array("default".utf16)]
+
         init(_ name: String, _ type: String, _ fields: [String], _ range: SourceRange) {
             self.name = name
             self.type = type
@@ -108,8 +111,11 @@ final class RequirementParser {
             if ctx.stopped { return finish(reader) }
             i = skip(i, at)
         }
+        // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
+        var charged = 0
         while !ctx.stopped {
-            if !ctx.charge(1) { break }
+            if !ctx.charge(max(0, i - charged) + 1) { break }
+            charged = max(charged, i)
             let k = type(i)
             if k == ReqTok.newline {
                 i += 1
@@ -606,7 +612,7 @@ final class RequirementParser {
     /// A node with no styles yet takes the array itself, sharing its storage, so the scene's
     /// StyleListCache knows the elements of one class at once (Kotlin copies; its lists hash cheaply).
     private func copy(_ node: Node, _ styles: [String]) {
-        if !ctx.charge(styles.count) { return }
+        if ctx.rejected || !ctx.charge(styles.count) { return }
         if node.styles.isEmpty {
             node.styles = styles
         } else {
@@ -622,21 +628,35 @@ final class RequirementParser {
         }
     }
 
-    /// RequirementDB.setClass: each class name added, and its styles when it is defined.
+    /// RequirementDB.setClass: each class name added, and its styles when it is defined. Ids may repeat,
+    /// and each adds every name again (ids × names, as Mermaid does): one unit per id and per name it
+    /// adds, charged before.
     private func setClass(_ ids: [String], _ names: [String]) {
         for id in ids {
-            guard let n = node(id) else { continue }
+            let n = node(id)
+            if ctx.rejected || !ctx.charge(1 + (n == nil ? 0 : names.count)) { return }
+            guard let n else { continue }
             for c in names {
                 n.classes.append(c)
-                guard let def = classes[Array(c.utf16)] else { continue }
+                let key = Array(c.utf16)
+                n.classSet.insert(key)
+                guard let def = classes[key] else { continue }
                 copy(n, def.styles)
             }
         }
     }
 
-    /// RequirementDB.defineClass: the class's styles, and a copy to every node that has it already.
+    /// RequirementDB.defineClass: the class's styles, and a copy to every node that has it already. The
+    /// nodes that have a class do not change within the statement, so a repeated id finds them once (one
+    /// unit per node looked at). One unit per id and per declaration it stores.
     private func defineClass(_ ids: [String], _ styles: [String]) {
+        var textStyles: [String] = []
+        for s in styles {
+            if RequirementParser.contains(s, "color") { textStyles.append(RequirementParser.replaceFirst(s, "fill", "bgFill")) }
+        }
+        var holders: [[UInt16]: [Node]] = [:] // lookup only, never iterated
         for id in ids {
+            if ctx.rejected || !ctx.charge(1 + styles.count + textStyles.count) { return }
             let key = Array(id.utf16)
             let def: ClassDef
             if let existing = classes[key] {
@@ -646,18 +666,26 @@ final class RequirementParser {
                 classes[key] = def
                 classIds.append(key)
             }
-            for s in styles {
-                if RequirementParser.contains(s, "color") { def.textStyles.append(RequirementParser.replaceFirst(s, "fill", "bgFill")) }
-                def.styles.append(s)
+            def.textStyles.append(contentsOf: textStyles)
+            def.styles.append(contentsOf: styles)
+            let found: [Node]
+            if let known = holders[key] {
+                found = known
+            } else {
+                if !ctx.charge(requirementNames.count + elementNames.count) { return }
+                var list: [Node] = []
+                for name in requirementNames {
+                    guard let n = requirements[name] else { continue }
+                    if n.classSet.contains(key) { list.append(n) }
+                }
+                for name in elementNames {
+                    guard let n = elements[name] else { continue }
+                    if n.classSet.contains(key) { list.append(n) }
+                }
+                holders[key] = list
+                found = list
             }
-            for name in requirementNames {
-                guard let n = requirements[name] else { continue }
-                if n.classes.contains(where: { Array($0.utf16) == key }) { copy(n, styles) }
-            }
-            for name in elementNames {
-                guard let n = elements[name] else { continue }
-                if n.classes.contains(where: { Array($0.utf16) == key }) { copy(n, styles) }
-            }
+            for n in found { copy(n, styles) }
         }
     }
 

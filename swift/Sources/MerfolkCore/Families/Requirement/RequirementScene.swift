@@ -238,6 +238,12 @@ enum RequirementScene {
         if items > PeleLayout.maxItems {
             return SceneResult(nil, [Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.maxItems))])
         }
+        // Each requirement's and element's declarations are read to find its style (a class on many
+        // elements copies its declarations to each): one unit per declaration.
+        var styleWork = 0
+        for r in model.requirements { styleWork += r.styles.count }
+        for e in model.elements { styleWork += e.styles.count }
+        if !control.charge(styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let boxes = boxes(model, theme.sources)
         var fallback = false
         var rounds = 0

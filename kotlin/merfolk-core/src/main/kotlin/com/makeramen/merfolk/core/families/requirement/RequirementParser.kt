@@ -46,6 +46,9 @@ internal class RequirementParser(private val ctx: ParseContext) {
     ) {
         val classes = arrayListOf("default")
         val styles = ArrayList<String>()
+
+        /** [classes] as a set, for defineClass's `classes.includes(id)`. */
+        val classSet = hashSetOf("default")
     }
 
     private class ClassDef(val id: String) {
@@ -94,8 +97,11 @@ internal class RequirementParser(private val ctx: ParseContext) {
             if (ctx.stopped) return finish(reader)
             i = skip(i, at)
         }
+        // Tokens the work budget has been charged for: one unit per token passed, plus one per loop step.
+        var charged = 0
         while (!ctx.stopped) {
-            if (!ctx.charge(1)) break
+            if (!ctx.charge(maxOf(0, i - charged) + 1L)) break
+            charged = maxOf(charged, i)
             val k = type(i)
             if (k == ReqTok.NEWLINE) {
                 i++
@@ -573,7 +579,7 @@ internal class RequirementParser(private val ctx: ParseContext) {
 
     /** Copies [styles] onto [node], charging the work budget (a class on many nodes copies many times). */
     private fun copy(node: Node, styles: List<String>) {
-        if (!ctx.charge(styles.size.toLong())) return
+        if (ctx.rejected || !ctx.charge(styles.size.toLong())) return
         node.styles.addAll(styles)
     }
 
@@ -585,39 +591,62 @@ internal class RequirementParser(private val ctx: ParseContext) {
         }
     }
 
-    /** RequirementDB.setClass: each class name added, and its styles when it is defined. */
+    /**
+     * RequirementDB.setClass: each class name added, and its styles when it is defined. Ids may repeat,
+     * and each adds every name again (ids × names, as Mermaid does): one unit per id and per name it
+     * adds, charged before.
+     */
     private fun setClass(ids: List<String>, names: List<String>) {
         for (id in ids) {
-            val n = node(id) ?: continue
+            val n = node(id)
+            if (ctx.rejected || !ctx.charge(1L + if (n == null) 0 else names.size)) return
+            if (n == null) continue
             for (c in names) {
                 n.classes.add(c)
+                n.classSet.add(c)
                 val def = classes[c] ?: continue
                 copy(n, def.styles)
             }
         }
     }
 
-    /** RequirementDB.defineClass: the class's styles, and a copy to every node that has it already. */
+    /**
+     * RequirementDB.defineClass: the class's styles, and a copy to every node that has it already. The
+     * nodes that have a class do not change within the statement, so a repeated id finds them once (one
+     * unit per node looked at). One unit per id and per declaration it stores.
+     */
     private fun defineClass(ids: List<String>, styles: List<String>) {
+        val textStyles = ArrayList<String>()
+        for (s in styles) {
+            if (s.contains("color")) textStyles.add(s.replaceFirst("fill", "bgFill"))
+        }
+        val holders = HashMap<String, List<Node>>() // lookup only, never iterated
         for (id in ids) {
+            if (ctx.rejected || !ctx.charge(1L + styles.size + textStyles.size)) return
             var def = classes[id]
             if (def == null) {
                 def = ClassDef(id)
                 classes[id] = def
                 classIds.add(id)
             }
-            for (s in styles) {
-                if (s.contains("color")) def.textStyles.add(s.replaceFirst("fill", "bgFill"))
-                def.styles.add(s)
+            def.textStyles.addAll(textStyles)
+            def.styles.addAll(styles)
+            var found = holders[id]
+            if (found == null) {
+                if (!ctx.charge(requirementNames.size.toLong() + elementNames.size)) return
+                val list = ArrayList<Node>()
+                for (name in requirementNames) {
+                    val n = requirements[name] ?: continue
+                    if (n.classSet.contains(id)) list.add(n)
+                }
+                for (name in elementNames) {
+                    val n = elements[name] ?: continue
+                    if (n.classSet.contains(id)) list.add(n)
+                }
+                holders[id] = list
+                found = list
             }
-            for (name in requirementNames) {
-                val n = requirements[name] ?: continue
-                if (n.classes.contains(id)) copy(n, styles)
-            }
-            for (name in elementNames) {
-                val n = elements[name] ?: continue
-                if (n.classes.contains(id)) copy(n, styles)
-            }
+            for (n in found) copy(n, styles)
         }
     }
 

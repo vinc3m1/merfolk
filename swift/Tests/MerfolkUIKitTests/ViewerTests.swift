@@ -230,6 +230,7 @@ struct ViewerTests {
     }
 
     @Test func asAuthoredLaysOutAgainForANewTextSizeAndKeepsTheLastLayoutMeanwhile() async throws {
+        guard #available(iOS 17.0, *) else { return } // trait overrides are iOS 17's; the package supports iOS 16
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let given = try #require(row.diagram)
         let (viewer, window, first) = try await authoredViewer(row)

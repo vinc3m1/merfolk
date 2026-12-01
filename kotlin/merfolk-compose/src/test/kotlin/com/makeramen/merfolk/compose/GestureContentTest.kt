@@ -15,12 +15,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.makeramen.merfolk.android.renderBlocking
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
 import com.makeramen.merfolk.core.MermaidZoom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,7 +48,7 @@ import java.util.concurrent.TimeUnit
  * which new content ends. A touch that began before the diagram composable came (a given
  * placeholder, a source in no cache, the other `Mermaid()` call site) does nothing on it, its moves,
  * a second finger or its lift, until every finger lifts. A tap waiting on a second press goes with its
- * composable.
+ * composable. New content and the state's calls stop a fling.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -489,5 +491,65 @@ class GestureContentTest {
         rootTouch { up(0) }
         compose.mainClock.advanceTimeBy(600)
         assertEquals("the tap went with its diagram", emptyList<String>(), heard)
+    }
+
+    // A fling stops at new content and at a call, as on `MermaidView`.
+
+    /** A quick sideways swipe on the wide diagram shown, then a few frames: the fling runs. */
+    private fun fling(viewport: MermaidViewportState) {
+        compose.mainClock.autoAdvance = false
+        rootTouch { swipe(Offset(600f, 150f), Offset(200f, 150f), durationMillis = 80) }
+        compose.mainClock.advanceTimeBy(32)
+        val flung = viewport.offset
+        compose.mainClock.advanceTimeBy(32)
+        assertNotEquals("the fling runs", flung, viewport.offset)
+    }
+
+    /** [call], then time for any fling to end: the transform stays as [call] left it. */
+    private fun assertStopsTheFling(viewport: MermaidViewportState, call: () -> Unit) {
+        fling(viewport)
+        call()
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeByFrame()
+        val scale = viewport.scale
+        val offset = viewport.offset
+        compose.mainClock.advanceTimeBy(3_000)
+        assertEquals(scale, viewport.scale, 0.0)
+        assertEquals("the fling stopped", offset, viewport.offset)
+    }
+
+    @Test
+    fun newContentStopsAFling() {
+        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        given()
+        val viewport = MermaidViewportState()
+        val states = ArrayList<MermaidState>()
+        val other = wide()
+        // Shown once, so it is ready from the caches on the frame it is given.
+        shownSource = other
+        showEither(viewport, states)
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val shown = (states.last() as MermaidState.Ready).diagram
+        compose.runOnIdle { shownSource = wide() }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { (states.lastOrNull() as? MermaidState.Ready)?.diagram.let { it != null && it !== shown } }
+        compose.waitForIdle()
+        val rest = viewport.offset
+        assertStopsTheFling(viewport) { shownSource = other }
+        assertFalse("the new diagram stays at its initial fit", viewport.isTransformed)
+        assertEquals(rest, viewport.offset)
+    }
+
+    @Test
+    fun restoreZoomToAndResetZoomStopAFling() {
+        val viewport = MermaidViewportState()
+        shownState = MermaidState.Ready(given())
+        showEither(viewport)
+        assertStopsTheFling(viewport) { viewport.restore(MermaidViewportSnapshot(2.0, 400.0, 60.0)) }
+        assertEquals(2.0, viewport.scale, 1e-9)
+        assertStopsTheFling(viewport) { viewport.zoomTo(1.5) }
+        assertEquals(1.5, viewport.scale, 1e-9)
+        assertStopsTheFling(viewport) { viewport.resetZoom() }
+        assertFalse(viewport.isTransformed)
     }
 }

@@ -418,9 +418,6 @@ class GestureSequenceTest {
         /** When [gen] last changed. */
         var genChangedAt = -1L
 
-        /** Until then a fling from the last drag may still run (a finger down stops it). */
-        var flingUntil = 0L
-
         init {
             // A fresh composition and viewport state for each run.
             visible = false
@@ -517,7 +514,6 @@ class GestureSequenceTest {
                 (prev.upAt >= 0 && t - prev.upAt > 5_000)
             val d = if (detached) null else shown
             presses += Press(at, gen, d, t, first, x, y)
-            flingUntil = 0
             x0 = x
             y0 = y
             fingers = 1
@@ -533,7 +529,6 @@ class GestureSequenceTest {
             if (fingers == 2) secondUp()
             touch { up(0) }
             fingers = 0
-            if (live && presses.last().moved) flingUntil = now + 5_000
             live = false
             presses.last().upAt = now
             presses.last().upX = x0
@@ -752,11 +747,6 @@ class GestureSequenceTest {
             detached = false
             hiddenAsked = null
             key = next
-            // Known bug, excluded (found by this test, 2026-12-01): a fling from a drag on the last
-            // content goes on on new content shown on the same composable, moving it from its initial
-            // fit, where the README says new content starts there; the View's new content stops it.
-            // Left out: what new content shows while a fling may still run is not checked.
-            if (now < flingUntil) expect = null
         }
 
         private fun newGen() {
@@ -784,9 +774,6 @@ class GestureSequenceTest {
             when {
                 detached -> hiddenAsked = waiting(hiddenAsked, step)
                 fingers > 0 && live -> expect = null // the gesture goes on after the call, and moves the diagram again
-                // A fling from the last drag may still be running: the README does not say a call stops
-                // it, and in Compose it goes on after one (the View's calls stop it). See show() for new content.
-                now < flingUntil -> expect = null
                 // With new content, or before its diagram is laid out: waits for it.
                 withContent || shown == null -> expect = waiting(expect, step)
                 else -> expect = when (step) {

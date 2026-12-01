@@ -39,7 +39,8 @@ public fun rememberMermaidViewportState(): MermaidViewportState =
  *
  * The rules are `MermaidView`'s (`kotlin/merfolk-android/README.md`, "Pan and zoom"): zoom and pan
  * are a view transform, so nothing here re-measures, re-lays out or rebuilds the scene. A new source
- * that does not continue the previous one resets the transform, as does [resetZoom].
+ * that does not continue the previous one resets the transform, as does [resetZoom]. New content and
+ * each call ([resetZoom], [zoomTo], [animateZoomTo], [restore]) stop a fling where it is.
  *
  * [scale], [offset], [minScale], [maxScale] and [isTransformed] are snapshot state: they change on
  * every frame of a gesture, so reading them in composition recomposes that often; read them in a
@@ -110,7 +111,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      */
     public fun restore(snapshot: MermaidViewportSnapshot) {
         if (!snapshot.isValid) return
-        stopZoomAnimation()
+        stopMotion()
         pending = pending.restoring(snapshot)
         ask(asked.restoring(snapshot))
         val zoom = lastZoom
@@ -128,7 +129,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
      */
     public fun zoomTo(scale: Double) {
         if (scale.isNaN()) return
-        stopZoomAnimation()
+        stopMotion()
         ask(asked.zooming(scale))
         if (!laidOut) {
             pending = pending.zooming(scale)
@@ -274,7 +275,7 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
     /** Back to the initial fit, with nothing waiting. */
     private fun reset() {
         pending = Deferred.NONE
-        stopZoomAnimation()
+        stopMotion()
         viewport.reset()
         changed()
     }
@@ -297,10 +298,26 @@ public class MermaidViewportState(restoring: MermaidViewportSnapshot? = null) {
         zoomJob = null
     }
 
+    /**
+     * Stops the fling of the `Mermaid()` that shows this state, where it is; set by that composable
+     * while it shows it.
+     */
+    internal var stopFling: (() -> Unit)? = null
+
+    /**
+     * Stops a zoom animation and a fling where they are, as `MermaidView`'s calls and new content
+     * do: what comes after them starts from rest (new content at its initial fit, a restore where it
+     * was put).
+     */
+    private fun stopMotion() {
+        stopZoomAnimation()
+        stopFling?.invoke()
+    }
+
     /** Animates the zoom to [target] (clamped) about ([focusX], [focusY]) in [scope]; null when it is there already. */
     internal fun launchZoomAnimation(scope: CoroutineScope, target: Double, focusX: Float, focusY: Float): Job? {
         if (target.isNaN()) return null
-        stopZoomAnimation()
+        stopMotion()
         val start = viewport.zoom
         val end = target.coerceIn(viewport.minZoom, viewport.maxZoom)
         if (abs(end - start) < 1e-9) return null

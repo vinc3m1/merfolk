@@ -72,7 +72,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
+import androidx.compose.foundation.gestures.stopScroll
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -493,6 +495,17 @@ private fun MermaidDiagramContent(
         val used = sync().panBy(0.0, delta.toDouble())[1].toFloat()
         if (used != 0f) holder.changed()
         used
+    }
+    // New content and the state's calls stop a fling where it is, as on `MermaidView`: at once, so no
+    // frame of it moves what comes next. A drag in progress (a higher priority) goes on.
+    DisposableEffect(holder, scope, horizontal, vertical) {
+        val stop = {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { horizontal.stopScroll() }
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { vertical.stopScroll() }
+            Unit
+        }
+        holder.stopFling = stop
+        onDispose { if (holder.stopFling === stop) holder.stopFling = null }
     }
 
     // One stop: the diagram's own node, merged, with no element children.

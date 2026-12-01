@@ -532,6 +532,9 @@ only two fingers pan ("Two fingers").
     at a vertical drag's edge; since Compose holds them back again after each move it uses, the
     release is posted to run after that move. In a `LazyColumn` there is no View parent to hold.
 - **Fling** after a drag the view owned, within the pan bounds; an edge hit absorbs into the edge effect.
+  A finger down, new content and a reset, zoom or restore from code stop it where it is, so new
+  content starts at its initial fit and a restore stays where it was put (in Compose the fling went
+  on over them until 2026-12-01).
 - **Pinch** (two fingers): zooms about the point between the fingers, and pans as they move together.
   Zooming starts with the first move, however close the fingers are (the View measures the span
   itself rather than waiting for `ScaleGestureDetector`'s ~27 mm minimum). Once a second finger is

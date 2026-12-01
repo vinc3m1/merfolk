@@ -137,7 +137,7 @@ view.onLongPress = { event in print("held", event.element?.id ?? "empty space") 
 view.onStateChange = { state in print(state) }
 ```
 
-`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. In a table, set `selfSizingInvalidation` to `.enabledIncludingConstraints` (iOS 16): when a diagram's height changes (it finished rendering, or a streamed diagram grew), the table sizes the row again by itself. Do not call `performBatchUpdates` from `onStateChange`: it is called inside `setSource`, so inside `cellForRowAt`, where UIKit reports an internal inconsistency and the table jumps. Pass the message's id as the content id: a reused cell given a different message drops the previous diagram at once (its accessibility elements and tap targets too) and shows the new one's placeholder, and keeps nothing of it behind an error, while the updates of one streaming message keep their diagram:
+`MermaidUIView` sizes itself with `intrinsicContentSize` (the diagram's height for its current width), so it works with Auto Layout and self-sizing table and collection view cells. In a table, set `selfSizingInvalidation` to `.enabledIncludingConstraints` (iOS 16): when a diagram's height changes (it finished rendering, or a streamed diagram grew), the table sizes the row again by itself. Do not call `performBatchUpdates` from `onStateChange`: it is called inside `setSource`, so inside `cellForRowAt`, where UIKit reports an internal inconsistency and the table jumps. Pin the view's bottom at most to the content view's bottom margin, not equal to it: a plain table's self-sizing row also holds its separator (1 point on iOS 26.2) below the height the content asks for, and the content view spans the whole row, so a view pinned to the bottom grows by that point and is taller than its diagram (178 points around a diagram 176.8 tall on a 2x iPad, 177.7 on a 3x iPhone). Pass the message's id as the content id: a reused cell given a different message drops the previous diagram at once (its accessibility elements and tap targets too) and shows the new one's placeholder, and keeps nothing of it behind an error, while the updates of one streaming message keep their diagram:
 
 ```swift
 tableView.rowHeight = UITableView.automaticDimension
@@ -167,7 +167,8 @@ final class DiagramCell: UITableViewCell {
             view.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
             view.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             view.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-            view.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+            // At most: the row also holds the table's separator, which would stretch the view.
+            view.bottomAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.bottomAnchor),
         ])
     }
 }

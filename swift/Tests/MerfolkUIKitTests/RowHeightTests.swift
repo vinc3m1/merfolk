@@ -286,6 +286,87 @@ struct RowHeightTests {
         window.isHidden = true
     }
 
+    /// docs/ios.md's table cell (the demo's `DiagramCell`): a `MermaidUIView` pinned to the content
+    /// view's margins, its bottom at most the bottom margin.
+    final class RecipeCell: UITableViewCell {
+        let diagram = MermaidUIView()
+
+        override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+            super.init(style: style, reuseIdentifier: reuseIdentifier)
+            diagram.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview(diagram)
+            NSLayoutConstraint.activate([
+                diagram.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+                diagram.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+                diagram.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
+                diagram.bottomAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.bottomAnchor),
+            ])
+        }
+
+        required init?(coder: NSCoder) { nil }
+    }
+
+    final class RecipeRows: NSObject, UITableViewDataSource {
+        let diagrams: [MermaidDiagram]
+
+        init(_ diagrams: [MermaidDiagram]) { self.diagrams = diagrams }
+
+        func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { diagrams.count }
+
+        func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+            let cell = tableView.dequeueReusableCell(withIdentifier: "diagram", for: indexPath)
+            MainActor.assumeIsolated { (cell as? RecipeCell)?.diagram.setDiagram(diagrams[indexPath.row], contentID: indexPath.row) }
+            return cell
+        }
+    }
+
+    /// The table recipe's rows are as tall as their diagrams, to within a pixel, on a 2x screen (an
+    /// iPad's) and a 3x one: the window's display scale is overridden, so this runs on any simulator. A
+    /// plain table's self-sizing row also holds its separator (1 point on iOS 26.2) below the height the
+    /// content asks for, and its content view spans the whole row, so a diagram pinned to the bottom
+    /// margin grew by that point: the wide sample's view was 178 points tall around its diagram's
+    /// 176.8 at 2x (177.7 at 3x, which the demo's 1-point check let through). Its bottom is now at most
+    /// the margin's, and the separator's point stays below it.
+    @Test(arguments: [2.0, 3.0])
+    func theTableRecipesRowsAreAsTallAsTheirDiagrams(_ displayScale: CGFloat) async throws {
+        var diagrams: [MermaidDiagram] = []
+        for source in [ZoomViewTests.wide, chain(4)] {
+            let (view, window) = try await ZoomViewTests().ready(source)
+            diagrams.append(try #require(view.diagram))
+            window.isHidden = true
+        }
+        let rows = RecipeRows(diagrams + diagrams)
+        let table = UITableView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), style: .plain)
+        table.rowHeight = UITableView.automaticDimension
+        table.estimatedRowHeight = 200
+        table.selfSizingInvalidation = .enabledIncludingConstraints
+        table.register(RecipeCell.self, forCellReuseIdentifier: "diagram")
+        table.dataSource = rows
+        let window = UIWindow(frame: table.frame)
+        defer { window.isHidden = true }
+        window.traitOverrides.displayScale = displayScale
+        let root = UIViewController()
+        window.rootViewController = root
+        root.view.addSubview(table)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        table.layoutIfNeeded()
+        let pixel = 1 / displayScale
+        var checked = 0
+        for case let cell as RecipeCell in table.visibleCells {
+            let view = cell.diagram
+            #expect(cell.traitCollection.displayScale == displayScale)
+            let drawn = view.intrinsicContentSize.height
+            #expect(abs(view.bounds.height - drawn) <= pixel + 0.001, "\(displayScale)x: the view is \(view.bounds.height) tall, its diagram \(drawn)")
+            // Within its cell, below the top margin.
+            let frame = view.convert(view.bounds, to: cell.contentView)
+            #expect(abs(frame.minY - cell.contentView.layoutMargins.top) <= pixel + 0.001)
+            #expect(frame.maxY <= cell.contentView.bounds.height - cell.contentView.layoutMargins.bottom + 0.001)
+            checked += 1
+        }
+        #expect(checked >= 3, "rows checked: \(checked)")
+    }
+
     /// What the first frame of a row costs the main thread for its placeholder's height, as Android's
     /// `TextEstimateDeviceTest`: the best of five runs of 200 calls, after a warm-up, printed. The guess
     /// reads at most 8,192 code units whatever the source. The time is the main thread's CPU time, as the

@@ -330,7 +330,9 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
             HostRowCheck.zoom({ [weak table] in table?.cellForRow(at: path) }, id: HostRow.all[i].id, to: scale)
         }
         let hosting = hosting
-        check = HostRowCheck(list: table, model: list, bottomMargin: { hosting ? HostingCell.margin : $0.layoutMargins.bottom }) { [weak table] in
+        // Below a `DiagramCell`'s diagram: the bottom margin, and the separator's point, which the table
+        // adds to the row below what the content asks for (iOS 26).
+        check = HostRowCheck(list: table, model: list, bottomMargin: { hosting ? HostingCell.margin : $0.layoutMargins.bottom + 1 }) { [weak table] in
             guard let table else { return [] }
             return (table.indexPathsForVisibleRows ?? []).compactMap { path in table.cellForRow(at: path).map { (path.row, $0) } }
         }
@@ -398,7 +400,8 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
                 view.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
                 view.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
                 view.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-                view.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
+                // At most: the row also holds the table's separator, which would stretch the view.
+                view.bottomAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.bottomAnchor),
             ])
         }
     }
@@ -444,8 +447,8 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
 /// view and the nodes its diagram has; the rows still waiting for a diagram or an error; how many checks
 /// so far found a cell showing another row's diagram or content id (a reused cell's stale diagram); and
 /// what is wrong now with the rows on screen that are not waiting: a Mermaid view not as tall as its
-/// diagram (its intrinsic height at its width), or one that reaches past its cell or leaves more room
-/// below it than the host's margin. Only reads: it lays nothing out.
+/// diagram (its intrinsic height at its width, to a pixel), or one that reaches past its cell or leaves
+/// more room below it than the host's margin. Only reads: it lays nothing out.
 @MainActor
 final class HostRowCheck {
     private weak var list: UIScrollView?
@@ -492,7 +495,9 @@ final class HostRowCheck {
             let content = (cell as? UITableViewCell)?.contentView ?? (cell as? UICollectionViewCell)?.contentView ?? cell
             let inCell = view.convert(view.bounds, to: content)
             let drawn = view.intrinsicContentSize.height
-            if abs(view.bounds.height - drawn) > 1 { wrong.append("row \(index) is \(Self.point(view.bounds.height)) tall, its diagram \(Self.point(drawn))") }
+            // To a pixel: the frame's edges are rounded to pixels, the diagram's height is not.
+            let pixel = 1 / max(1, view.traitCollection.displayScale)
+            if abs(view.bounds.height - drawn) > pixel + 0.01 { wrong.append("row \(index) is \(Self.point(view.bounds.height)) tall, its diagram \(Self.point(drawn))") }
             if inCell.maxY > content.bounds.height + 1 {
                 wrong.append("row \(index) reaches \(Self.point(inCell.maxY - content.bounds.height)) past its cell")
             } else if content.bounds.height - inCell.maxY > bottomMargin(content) + 1 {

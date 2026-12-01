@@ -341,11 +341,7 @@ final class MerfolkDemoTwoFingerUITests: XCTestCase {
         }
         let rows = try HostRows(last.0)
         XCTAssertTrue(rows.pending.isEmpty, "\(host), \(step): rows still waiting: \(last.0)")
-        // Not on iPad: there the table's wide rows were a point taller than their diagrams (178 and 177 pt
-        // on an iPad Pro 11-inch, iOS 26.2), which the host tests, run on iPhones, do not cover.
-        if UIDevice.current.userInterfaceIdiom != .pad {
-            XCTAssertEqual(rows.wrong, "none", "\(host), \(step): \(last.0)")
-        }
+        XCTAssertEqual(rows.wrong, "none", "\(host), \(step): \(last.0)")
         if rowStays { XCTAssertNotNil(rows.frames[wide], "\(host), \(step): row \(wide) left the list: \(last.0)") }
         // Before row 7 has reported a viewport (never panned or zoomed), it is at its initial fit.
         let spot = try XCTUnwrap(Spot(last.1) ?? (last.1.hasPrefix("row 7 not") ? Spot("scale 0 · x 0 · y 0") : nil), "\(host), \(step): \(last.1)")

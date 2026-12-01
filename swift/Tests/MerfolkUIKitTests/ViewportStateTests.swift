@@ -620,6 +620,40 @@ struct ViewportStateTests {
         window2.isHidden = true
     }
 
+    /// The state is attached while its view has no diagram; the diagram comes, then new content with
+    /// none, before the view reports: the state ends at nil, as the view does. The state used to read
+    /// the view's viewport itself on a later turn after attaching, behind the view's back: the view,
+    /// whose last report was nil, then never reported that the diagram went, and the state kept it
+    /// (in the full suite, the test below, when the diagram came between the two).
+    @Test func theStateEndsWhereItsViewDoesWhenADiagramComesAndGoesBeforeAReport() async throws {
+        // The wide sample's parse and scene in caches of the test's own, so the view shows it on the spot.
+        let caches = TestSupport.ownCaches()
+        let warm = MermaidUIView()
+        warm.renderCaches = caches
+        warm.options.adaptation = .asAuthored
+        warm.setSource(Self.wide)
+        let warmWindow = support.host(warm)
+        #expect(await support.waitUntil { warm.diagram != nil })
+        warmWindow.isHidden = true
+
+        let view = MermaidUIView()
+        view.renderCaches = caches
+        view.options.adaptation = .asAuthored
+        let window = support.host(view)
+        defer { window.isHidden = true }
+        let state = MermaidViewportState()
+        state.attach(view)
+        // Queued behind whatever attaching queued, and ahead of the view's report of the diagram below.
+        Task { @MainActor in view.setSource("flowchart LR\n  A -->", contentID: "m3") }
+        view.setSource(Self.wide, contentID: "m2")
+        #expect(view.diagram != nil, "from the caches, on the spot")
+        #expect(await support.waitUntil {
+            if case .failed = view.state { return state.viewport == nil }
+            return false
+        }, "\(String(describing: state.viewport))")
+        #expect(view.viewport == nil)
+    }
+
     /// A list reuses the view for another message whose diagram rests where the last one did: that
     /// message's state still learns where it rests. And a source with no diagram to show publishes nil.
     @Test func eachContentPublishesItsViewportAndNoDiagramPublishesNil() async throws {

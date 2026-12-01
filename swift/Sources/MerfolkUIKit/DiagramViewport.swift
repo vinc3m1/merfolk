@@ -139,6 +139,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// New content: the next settle is reported even where it rests as the last one did (a reused
     /// row whose new diagram is the size of its last), so the owner hears of the new content.
     private var reportOwed = false
+    /// A new listener (a SwiftUI viewport state attached): the next report goes out whatever was
+    /// reported last, nil too, so it hears where the diagram rests from the one place that reports.
+    private var listenerOwed = false
     /// A viewport report is scheduled for the next turn of the main run loop.
     private var reportScheduled = false
 
@@ -469,18 +472,28 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// turn of the main run loop: never from inside layout or a SwiftUI view update. Settles in one
     /// turn report once.
     private func settle() {
-        guard !reportScheduled, owesReport(viewport) else { return }
+        guard !reportScheduled, listenerOwed || owesReport(viewport) else { return }
         reportScheduled = true
         Task { @MainActor [weak self] in self?.report() }
+    }
+
+    /// A new listener: it hears where the diagram rests now (nil if nowhere), on the next turn, by the
+    /// same report as every change. Read by the listener itself, apart from the reports, a viewport the
+    /// view then lost without reporting it again (its last report was nil) would stay with it.
+    func reportToNewListener() {
+        listenerOwed = true
+        settle()
     }
 
     private func report() {
         reportScheduled = false
         let v = viewport
-        guard owesReport(v) else { return }
+        let changed = owesReport(v)
+        guard changed || listenerOwed else { return }
+        listenerOwed = false
         if v != nil { reportOwed = false }
         lastReported = v
-        owner.viewportDidSettle(v)
+        owner.viewportDidSettle(v, changed: changed)
     }
 
     /// A change, or new content's first diagram (owed until there is one: a nil before it does not

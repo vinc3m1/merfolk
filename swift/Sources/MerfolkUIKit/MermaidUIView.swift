@@ -188,13 +188,20 @@ public final class MermaidUIView: UIView {
     public var onViewportChange: ((MermaidViewport) -> Void)?
 
     /// Also called on every settle, after ``onViewportChange``, and with nil when the diagram goes:
-    /// the SwiftUI view's viewport state.
+    /// the SwiftUI view's viewport state. Its only source of the viewport, so it never holds one the
+    /// view has not reported (see ``reportViewportToNewListener()``).
     package var onViewportSettle: ((MermaidViewport?) -> Void)?
 
     /// Called at the start of each layout pass: the SwiftUI view's viewport state, which ends there
     /// what it was asked since the representable's last update (a SwiftUI update pending when it was
     /// asked runs before this view's layout).
     package var onLayout: (() -> Void)?
+
+    /// A new ``onViewportSettle`` listener: it is called on the next turn with where the diagram rests
+    /// now, or nil, even if that is what the view reported last (``onViewportChange`` is not).
+    package func reportViewportToNewListener() {
+        diagramTransform.reportToNewListener()
+    }
 
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { diagramTransform.viewport }
@@ -987,9 +994,10 @@ public final class MermaidUIView: UIView {
         return true
     }
 
-    /// The diagram settled at a new scale or scroll position, or went (nil).
-    func viewportDidSettle(_ viewport: MermaidViewport?) {
-        if let viewport {
+    /// The diagram settled at a new scale or scroll position, or went (nil). Not `changed`: told again
+    /// for a new ``onViewportSettle`` listener only.
+    func viewportDidSettle(_ viewport: MermaidViewport?, changed: Bool) {
+        if changed, let viewport {
             if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
             onViewportChange?(viewport)
         }

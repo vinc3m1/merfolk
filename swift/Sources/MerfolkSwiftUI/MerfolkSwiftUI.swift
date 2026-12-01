@@ -742,11 +742,9 @@ public final class MermaidViewportState: ObservableObject {
         if let scale = all.zoom { view.zoom(to: scale, animated: false) }
         asked = DeferredViewport()
         detached = nil
-        // A view another state had already reported to: say where it rests now, on a later turn.
-        Task { @MainActor [weak self, weak view] in
-            guard let self, let view, self.view === view else { return }
-            if self.viewport != view.viewport { self.viewport = view.viewport }
-        }
+        // A view another state had already reported to: it says where it rests now, on a later turn,
+        // by its reports, so that it knows what this state holds and tells it when that changes.
+        view.reportViewportToNewListener()
     }
 
     /// The view is going away: keep its zoom, or what still waits in it, for the next one.

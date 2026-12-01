@@ -1,0 +1,13 @@
+{
+  "description": "A block spanning six columns, cut to the one column its row has, beside an unlabelled group with nothing in it (which Mermaid rejects; merfolk's lenient mode draws it, as a stream does before the group's first block arrives). Reflowed, a width spread over a span less the gaps between its columns, charged for the five gaps its row does not have, left the grid's column no width; the empty group, laid out 0 wide, took its siblings' height as Mermaid's sizing does for a block with no width, after its group's rows were added up, and sat 41.5 points below its group at 390 points. A span is now charged only for the gaps between the columns it fills.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

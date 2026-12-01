@@ -1,0 +1,13 @@
+{
+  "description": "A block whose width is exactly the gaps between the eight columns it spans, so reflowed the grid's columns have no width, and an unlabelled group with nothing in it (which Mermaid rejects; merfolk's lenient mode draws it, as a stream does before the group's first block arrives) in one of them, 0 wide. Mermaid's sizing gives a block with no width its siblings' size when it is sized again; the group took their height after its group's rows were added up and sat 41.5 points below its group at 240 points. Reflowed, a block its group has sized keeps the height its row was counted with.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

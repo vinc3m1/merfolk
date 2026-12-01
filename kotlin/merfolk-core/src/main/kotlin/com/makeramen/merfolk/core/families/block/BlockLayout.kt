@@ -175,9 +175,12 @@ internal object BlockLayout {
                     if (passes > MAX_PASSES || !control.charge(1)) return false
                     // `if (!block?.size?.width)`: no size, or a width of 0 (or NaN).
                     if (!sized[b] || !(w[b] != 0.0 && w[b] == w[b])) {
+                        // Reflowed, a block its parent sized keeps the height its row was counted with: an empty group
+                        // in columns of no width, taking its siblings' height after its parent's rows were added up,
+                        // would sit below its parent (merfolk's).
+                        if (!compact || !sized[b]) h[b] = f.siblingHeight
                         sized[b] = true
                         w[b] = f.siblingWidth
-                        h[b] = f.siblingHeight
                         x[b] = 0.0
                         y[b] = 0.0
                     }
@@ -215,12 +218,14 @@ internal object BlockLayout {
                         var normalized = width / span[c]
                         if (compact) {
                             // Reflowed, a composite's width is its grid's, which cannot wrap: it is spread over the columns it
-                            // fills, so a composite cut at the end of its row still holds its grid (merfolk's). A block across
-                            // n columns has the n − 1 gaps between them too, so a width is spread as the block is sized below:
-                            // sized again (Mermaid sizes each block twice), a block spanning columns keeps its width, where
-                            // Mermaid's arithmetic grows it by the gaps after its parent's columns are set.
+                            // fills, so a composite cut at the end of its row still holds its grid (merfolk's); a block over its
+                            // span, as in Mermaid, its label wrapping where its row cuts the span short. Across the n columns it
+                            // fills a block has the n − 1 gaps between them too, so its width less those is spread, as the block
+                            // is sized below: sized again (Mermaid sizes each block twice), a block spanning columns keeps its
+                            // width, where Mermaid's arithmetic grows it by the gaps after its parent's columns are set; and a
+                            // span its row cuts short is not charged for gaps it does not reach.
                             val across = if (model.nodes[c].children.isNotEmpty()) fills[k] else span[c]
-                            normalized = (width - p * (across - 1.0)) / across
+                            normalized = (width - p * (fills[k] - 1.0)) / across
                             // merfolk's reflow: a block drawn wider than its cell is that wide across the columns it fills.
                             if (leastWidth != null) {
                                 val need = (leastWidth[c] - p * (fills[k] - 1.0)) / fills[k]

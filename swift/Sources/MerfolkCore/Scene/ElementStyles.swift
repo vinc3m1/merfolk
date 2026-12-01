@@ -227,23 +227,31 @@ package enum ElementStyles {
         var weight: Int?
         var italic: Bool?
         var size: Double?
-        for declaration in declarations {
-            let d = Array(declaration.utf16)
-            let at = MermaidSource.indexOf(d, ch(":"), 0)
-            if at <= 0 { continue }
-            let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(d[0..<at]))))
-            guard let value = cleanValue(Array(d[(at + 1)...])) else { continue }
-            switch property {
-            case "fill": if let p = paint(value) { fill = p }
-            case "stroke": if let p = paint(value) { stroke = p }
-            case "stroke-width": if let w = length(value) { strokeWidth = w }
-            case "stroke-dasharray": if let a = dashArray(value) { dash = a }
-            case "color": if let c = self.color(value) { color = c }
-            case "font-weight": if let w = fontWeight(value) { weight = w }
-            case "font-style": if let s = fontStyle(value) { italic = s }
-            case "font-size": if let s = fontSize(value) { size = s }
-            default: break
+        // A declaration reads the same wherever it is, and a long list repeats them (a class named
+        // many times, `classDef a,a,…`): there, each distinct one is read once.
+        var read: [[UInt16]: ResolvedStyle]? = declarations.count > reread ? [:] : nil // lookup only, never iterated
+        for d in declarations {
+            let one: ResolvedStyle
+            if read == nil {
+                one = declaration(d)
+            } else {
+                let key = Array(d.utf16)
+                if let known = read?[key] {
+                    one = known
+                } else {
+                    one = declaration(d)
+                    read?[key] = one
+                }
             }
+            if one.isEmpty { continue }
+            if let p = one.fill { fill = p }
+            if let p = one.stroke { stroke = p }
+            if let w = one.strokeWidth { strokeWidth = w }
+            if let a = one.strokeDash { dash = a }
+            if let c = one.color { color = c }
+            if let w = one.fontWeight { weight = w }
+            if let s = one.italic { italic = s }
+            if let s = one.fontSize { size = s }
         }
         if fill == nil && stroke == nil && strokeWidth == nil && dash == nil && color == nil && weight == nil && italic == nil && size == nil {
             return .none
@@ -252,6 +260,31 @@ package enum ElementStyles {
             fill: fill, stroke: stroke, strokeWidth: strokeWidth, strokeDash: dash, color: color, fontWeight: weight, italic: italic,
             fontSize: size
         )
+    }
+
+    /// Lists longer than this read each distinct declaration once (`resolve`).
+    private static let reread = 16
+
+    /// The one property `declaration` sets, or none: a declaration merfolk cannot read sets nothing.
+    private static func declaration(_ declaration: String) -> ResolvedStyle {
+        let d = Array(declaration.utf16)
+        let at = MermaidSource.indexOf(d, ch(":"), 0)
+        if at <= 0 { return .none }
+        let property = utf16String(asciiLower(MermaidLexing.jsTrim(Array(d[0..<at]))))
+        guard let value = cleanValue(Array(d[(at + 1)...])) else { return .none }
+        var one: ResolvedStyle?
+        switch property {
+        case "fill": if let p = paint(value) { one = ResolvedStyle(fill: p) }
+        case "stroke": if let p = paint(value) { one = ResolvedStyle(stroke: p) }
+        case "stroke-width": if let w = length(value) { one = ResolvedStyle(strokeWidth: w) }
+        case "stroke-dasharray": if let a = dashArray(value) { one = ResolvedStyle(strokeDash: a) }
+        case "color": if let c = self.color(value) { one = ResolvedStyle(color: c) }
+        case "font-weight": if let w = fontWeight(value) { one = ResolvedStyle(fontWeight: w) }
+        case "font-style": if let s = fontStyle(value) { one = ResolvedStyle(italic: s) }
+        case "font-size": if let s = fontSize(value) { one = ResolvedStyle(fontSize: s) }
+        default: break
+        }
+        return one ?? .none
     }
 
     /// Why merfolk cannot draw the declaration `declaration` (one it reads, with a value it cannot), or

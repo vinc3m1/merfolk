@@ -185,21 +185,20 @@ public object ElementStyles {
         var weight: Int? = null
         var italic: Boolean? = null
         var size: Double? = null
+        // A declaration reads the same wherever it is, and a long list repeats them (a class named
+        // many times, `classDef a,a,…`): there, each distinct one is read once.
+        val read = if (declarations.size > REREAD) HashMap<String, ResolvedStyle>() else null // lookup only, never iterated
         for (d in declarations) {
-            val at = d.indexOf(':')
-            if (at <= 0) continue
-            val property = MermaidLexing.jsTrim(d.substring(0, at)).asciiLower()
-            val value = cleanValue(d.substring(at + 1)) ?: continue
-            when (property) {
-                "fill" -> paint(value)?.let { fill = it }
-                "stroke" -> paint(value)?.let { stroke = it }
-                "stroke-width" -> length(value)?.let { strokeWidth = it }
-                "stroke-dasharray" -> dashArray(value)?.let { dash = it }
-                "color" -> color(value)?.let { color = it }
-                "font-weight" -> fontWeight(value)?.let { weight = it }
-                "font-style" -> fontStyle(value)?.let { italic = it }
-                "font-size" -> fontSize(value)?.let { size = it }
-            }
+            val one = if (read == null) declaration(d) else read.getOrPut(d) { declaration(d) }
+            if (one.isEmpty) continue
+            one.fill?.let { fill = it }
+            one.stroke?.let { stroke = it }
+            one.strokeWidth?.let { strokeWidth = it }
+            one.strokeDash?.let { dash = it }
+            one.color?.let { color = it }
+            one.fontWeight?.let { weight = it }
+            one.italic?.let { italic = it }
+            one.fontSize?.let { size = it }
         }
         if (fill == null && stroke == null && strokeWidth == null && dash == null && color == null && weight == null &&
             italic == null && size == null
@@ -207,6 +206,29 @@ public object ElementStyles {
             return ResolvedStyle.NONE
         }
         return ResolvedStyle(fill, stroke, strokeWidth, dash, color, weight, italic, size)
+    }
+
+    /** Lists longer than this read each distinct declaration once ([resolve]). */
+    private const val REREAD = 16
+
+    /** The one property [d] sets, or none: a declaration merfolk cannot read sets nothing. */
+    private fun declaration(d: String): ResolvedStyle {
+        val at = d.indexOf(':')
+        if (at <= 0) return ResolvedStyle.NONE
+        val property = MermaidLexing.jsTrim(d.substring(0, at)).asciiLower()
+        val value = cleanValue(d.substring(at + 1)) ?: return ResolvedStyle.NONE
+        val one = when (property) {
+            "fill" -> paint(value)?.let { ResolvedStyle(fill = it) }
+            "stroke" -> paint(value)?.let { ResolvedStyle(stroke = it) }
+            "stroke-width" -> length(value)?.let { ResolvedStyle(strokeWidth = it) }
+            "stroke-dasharray" -> dashArray(value)?.let { ResolvedStyle(strokeDash = it) }
+            "color" -> color(value)?.let { ResolvedStyle(color = it) }
+            "font-weight" -> fontWeight(value)?.let { ResolvedStyle(fontWeight = it) }
+            "font-style" -> fontStyle(value)?.let { ResolvedStyle(italic = it) }
+            "font-size" -> fontSize(value)?.let { ResolvedStyle(fontSize = it) }
+            else -> null
+        }
+        return one ?: ResolvedStyle.NONE
     }
 
     /**

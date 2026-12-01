@@ -215,27 +215,65 @@ internal object JourneyScene {
             if (measure.one(TextRequest(test, size)).width > MAX_LABEL_WIDTH) {
                 if (current.isNotEmpty()) lines.add(current)
                 current = word
-                if (measure.one(TextRequest(word, size)).width > MAX_LABEL_WIDTH) {
-                    var broken = ""
-                    var k = 0
-                    while (k < word.length) {
-                        val step = if (Character.isHighSurrogate(word[k]) && k + 1 < word.length && Character.isLowSurrogate(word[k + 1])) 2 else 1
-                        val ch = word.substring(k, k + step)
-                        broken += ch
-                        if (measure.one(TextRequest("$broken-", size)).width > MAX_LABEL_WIDTH) {
-                            lines.add(broken.substring(0, broken.length - ch.length) + "-")
-                            broken = ch
-                        }
-                        k += step
-                    }
-                    current = broken
-                }
+                if (measure.one(TextRequest(word, size)).width > MAX_LABEL_WIDTH) current = breakWord(word, measure, size, lines)
             } else {
                 current = test
             }
         }
         if (current.isNotEmpty()) lines.add(current)
         return lines
+    }
+
+    /**
+     * drawActorLegend's cut of a [word] wider than 360, a character (scalar) at a time: a line ends
+     * before the character that makes it, with `-` after it, wider than 360, and the next starts with
+     * that character. Adds the full lines to [lines] and returns the last, unfinished one.
+     *
+     * Mermaid measures each longer prefix in turn, which is quadratic in a line of zero-width marks;
+     * here each line's end is found by doubling the prefix until it is too wide, then halving the
+     * step, so a line of n characters takes about 2 log2 n measurements. The same lines, since a
+     * longer prefix is never narrower.
+     */
+    private fun breakWord(word: String, measure: Measure, size: Double, lines: MutableList<String>): String {
+        // The UTF-16 offset where each character starts, and the end.
+        val bounds = IntArray(word.length + 1)
+        var n = 0
+        var k = 0
+        while (k < word.length) {
+            bounds[n++] = k
+            k += if (Character.isHighSurrogate(word[k]) && k + 1 < word.length && Character.isLowSurrogate(word[k + 1])) 2 else 1
+        }
+        bounds[n] = word.length
+        // Whether characters [start, end] with `-` after them are wider than 360.
+        fun over(start: Int, end: Int): Boolean = measure.one(TextRequest(word.substring(bounds[start], bounds[end + 1]) + "-", size)).width > MAX_LABEL_WIDTH
+        var start = 0
+        // Mermaid tries the first character on its own; after a cut, the line already holds one.
+        var from = 0
+        while (true) {
+            // The first end at or after [from] that is too wide, or n for none.
+            var cut = n
+            var fits = from - 1
+            var step = 1
+            var end = from
+            while (end < n) {
+                if (over(start, end)) {
+                    cut = end
+                    break
+                }
+                fits = end
+                end = if (end + step < n) end + step else if (end < n - 1) n - 1 else n
+                step *= 2
+            }
+            while (cut - fits > 1) {
+                val mid = fits + (cut - fits) / 2
+                if (over(start, mid)) cut = mid else fits = mid
+            }
+            if (cut == n) break
+            lines.add(word.substring(bounds[start], bounds[cut]) + "-")
+            start = cut
+            from = cut + 1
+        }
+        return word.substring(bounds[start], bounds[n])
     }
 
     private fun authored(model: JourneyModel, measure: Measure, fontSize: Double, control: Control): Built? {

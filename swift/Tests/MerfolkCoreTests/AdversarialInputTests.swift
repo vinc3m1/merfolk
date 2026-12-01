@@ -49,6 +49,8 @@ struct AdversarialInputTests {
         "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-\(bits - 1): \"\(label)\"\n"
     }
 
+    private static let legendHead = "journey\n  title T\n  section S\n    Task: 5: "
+
     private static let cases: [Case] = [
         // Markdown labels: marked's rules scan ahead from every start on text that never closes. Cut to
         // the label length limit before they are lexed; the lexer alone on the whole text is
@@ -106,6 +108,11 @@ struct AdversarialInputTests {
         Case("packet pieces split again for a phone", packet(4_096 * 100, rep("x", 2_000)), 600, 200_000),
         Case("packet pieces of a label of many lines", packet(4_096 * 6, rep("x\n", 1_000)), 600, 200_000),
         Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 600, 200_000),
+        // A journey actor's name cut a character at a time, each prefix measured: quadratic in zero-width marks.
+        Case(
+            "a journey legend cut a character at a time",
+            legendHead + rep("a", 50) + rep("\u{0301}", 50_000 - legendHead.utf16.count - 60) + "\n", 600, 50_000
+        ),
     ]
 
     /// Both parses and both scenes of `source`, or what went wrong, with the units the lenient parse and

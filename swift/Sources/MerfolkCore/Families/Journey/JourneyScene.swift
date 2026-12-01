@@ -233,19 +233,7 @@ enum JourneyScene {
                 if !current.isEmpty { lines.append(utf16String(current)) }
                 current = word
                 if try measure.one(TextRequest(utf16String(word), size: size)).width > maxLabelWidth {
-                    var broken: [UInt16] = []
-                    var k = 0
-                    while k < word.count {
-                        let step = UTF16.isLeadSurrogate(word[k]) && k + 1 < word.count && UTF16.isTrailSurrogate(word[k + 1]) ? 2 : 1
-                        let c = Array(word[k..<(k + step)])
-                        broken += c
-                        if try measure.one(TextRequest(utf16String(broken + [ch("-")]), size: size)).width > maxLabelWidth {
-                            lines.append(utf16String(Array(broken[0..<(broken.count - c.count)]) + [ch("-")]))
-                            broken = c
-                        }
-                        k += step
-                    }
-                    current = broken
+                    current = try breakWord(word, measure, size, &lines)
                 }
             } else {
                 current = test
@@ -253,6 +241,59 @@ enum JourneyScene {
         }
         if !current.isEmpty { lines.append(utf16String(current)) }
         return lines
+    }
+
+    /// drawActorLegend's cut of a `word` wider than 360, a character (scalar) at a time: a line ends
+    /// before the character that makes it, with `-` after it, wider than 360, and the next starts with
+    /// that character. Adds the full lines to `lines` and returns the last, unfinished one.
+    ///
+    /// Mermaid measures each longer prefix in turn, which is quadratic in a line of zero-width marks;
+    /// here each line's end is found by doubling the prefix until it is too wide, then halving the
+    /// step, so a line of n characters takes about 2 log2 n measurements. The same lines, since a
+    /// longer prefix is never narrower.
+    private static func breakWord(_ word: [UInt16], _ measure: Measure, _ size: Double, _ lines: inout [String]) throws -> [UInt16] {
+        // The UTF-16 offset where each character starts, and the end.
+        var bounds: [Int] = []
+        bounds.reserveCapacity(word.count + 1)
+        var k = 0
+        while k < word.count {
+            bounds.append(k)
+            k += UTF16.isLeadSurrogate(word[k]) && k + 1 < word.count && UTF16.isTrailSurrogate(word[k + 1]) ? 2 : 1
+        }
+        let n = bounds.count
+        bounds.append(word.count)
+        // Whether characters [start, end] with `-` after them are wider than 360.
+        func over(_ start: Int, _ end: Int) throws -> Bool {
+            try measure.one(TextRequest(utf16String(Array(word[bounds[start]..<bounds[end + 1]]) + [ch("-")]), size: size)).width > maxLabelWidth
+        }
+        var start = 0
+        // Mermaid tries the first character on its own; after a cut, the line already holds one.
+        var from = 0
+        while true {
+            // The first end at or after `from` that is too wide, or n for none.
+            var cut = n
+            var fits = from - 1
+            var step = 1
+            var end = from
+            while end < n {
+                if try over(start, end) {
+                    cut = end
+                    break
+                }
+                fits = end
+                end = end + step < n ? end + step : end < n - 1 ? n - 1 : n
+                step *= 2
+            }
+            while cut - fits > 1 {
+                let mid = fits + (cut - fits) / 2
+                if try over(start, mid) { cut = mid } else { fits = mid }
+            }
+            if cut == n { break }
+            lines.append(utf16String(Array(word[bounds[start]..<bounds[cut]]) + [ch("-")]))
+            start = cut
+            from = cut + 1
+        }
+        return Array(word[bounds[start]..<bounds[n]])
     }
 
     private static func authored(_ model: JourneyModel, _ measure: Measure, _ fontSize: Double, _ control: Control) throws -> Built? {

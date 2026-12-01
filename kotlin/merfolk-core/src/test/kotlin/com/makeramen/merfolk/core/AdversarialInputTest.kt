@@ -33,6 +33,8 @@ class AdversarialInputTest {
     private fun packet(bits: Int, label: String): String =
         "---\nconfig:\n  packet:\n    bitsPerRow: 4096\n    bitWidth: 1000\n---\npacket\n0-${bits - 1}: \"$label\"\n"
 
+    private val legendHead = "journey\n  title T\n  section S\n    Task: 5: "
+
     private val cases: List<Case> = listOf(
         // Markdown labels: marked's rules scan ahead from every start on text that never closes. Cut to
         // the label length limit before they are lexed; the lexer alone on the whole text is
@@ -84,6 +86,8 @@ class AdversarialInputTest {
         Case("packet pieces split again for a phone", packet(4_096 * 100, "x".repeat(2_000)), 150, 200_000),
         Case("packet pieces of a label of many lines", packet(4_096 * 6, "x\n".repeat(1_000)), 150, 200_000),
         Case("a packet of 2,000 rows split again for a phone", packet(4_096 * 2_000, "x"), 150, 200_000),
+        // A journey actor's name cut a character at a time, each prefix measured: quadratic in zero-width marks.
+        Case("a journey legend cut a character at a time", legendHead + "a".repeat(50) + "\u0301".repeat(50_000 - legendHead.length - 60) + "\n", 150, 50_000),
     )
 
     /**

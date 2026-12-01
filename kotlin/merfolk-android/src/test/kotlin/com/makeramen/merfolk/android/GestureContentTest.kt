@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.EdgeEffect
 import android.widget.FrameLayout
 import com.makeramen.merfolk.core.MermaidAdaptation
+import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidState
 import java.time.Duration
@@ -203,6 +204,51 @@ class GestureContentTest {
         assertFalse("no zoom or pan on the next diagram", view.isTransformed)
         assertEquals(scale, view.scale, 0.0)
         assertEquals(rest, view.diagramFit()!!.offsetX, 0f)
+    }
+
+    private fun tap(view: MermaidView, x: Float, y: Float) {
+        send(view, MotionEvent.ACTION_DOWN, x to y)
+        send(view, MotionEvent.ACTION_UP, x to y)
+    }
+
+    /**
+     * A tap waits out the double-tap timeout after its finger lifts, in the gesture detector: new
+     * content in that window (another given diagram, or a source ready from the caches on the same
+     * frame) drops it, as it does a gesture still down, so the new diagram never hears a tap on the last.
+     */
+    @Test
+    fun aTapWaitingOutTheDoubleTapTimeoutGoesWithItsContent() {
+        val view = view(wide())
+        val a = view.diagram!!
+        val next = wide()
+        view.setSource(next)
+        idleUntil("the next diagram") { view.state is MermaidState.Ready && view.diagram !== a }
+        val b = view.diagram!!
+        view.setDiagram(a)
+        looper.idle()
+        // Every tap on the diagram, on an element or not, clicks the view.
+        val heard = ArrayList<MermaidDiagram?>()
+        view.setOnClickListener { heard.add(view.diagram) }
+        val x = 300f
+        val y = view.height / 2f
+        tap(view, x, y)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals("a tap is heard once the double-tap timeout passes", listOf<MermaidDiagram?>(a), heard)
+        // Another given diagram inside the window.
+        tap(view, x, y)
+        view.setDiagram(b)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals("the tap on the last diagram went with it", listOf<MermaidDiagram?>(a), heard)
+        // A source ready from the caches inside the window.
+        tap(view, x, y)
+        view.setSource(next)
+        assertTrue("from the caches: ${view.state}", view.state is MermaidState.Ready)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals("the tap on the last diagram went with it", listOf<MermaidDiagram?>(a), heard)
+        // The next tap is the new diagram's.
+        tap(view, x, y)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals(listOf(a, view.diagram), heard)
     }
 
     @Test

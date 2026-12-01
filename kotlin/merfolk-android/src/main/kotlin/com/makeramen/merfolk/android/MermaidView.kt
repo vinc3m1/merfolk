@@ -1039,9 +1039,11 @@ public class MermaidView @JvmOverloads constructor(
     // Touch: taps, double tap, pinch, drag and fling. Every one of them only moves the transform.
 
     /**
-     * The touch gesture in progress, from the first finger down to the last finger up, as one value:
-     * a finger down starts one ([Gesture.Pending]) and [endGesture] ends one; the rest move it from
-     * one case to the next. Taps and double taps come from the gesture detector beside it.
+     * The touch gesture in progress, from the first finger down to the last finger up, and a tap
+     * waiting out the double-tap timeout after it, as one value: a finger down starts one
+     * ([Gesture.Pending]) and [endGesture] ends one; the rest move it from one case to the next. Taps
+     * and double taps come from the gesture detector beside it, which holds a waiting tap
+     * ([Gesture.TapWaiting]) until it is confirmed.
      */
     private sealed class Gesture {
         /** No finger down (or one that went down before there was a diagram). */
@@ -1085,6 +1087,14 @@ public class MermaidView @JvmOverloads constructor(
          */
         data object Lost : Gesture()
 
+        /**
+         * The finger lifted from a tap, with the double tap on: the gesture detector confirms it once
+         * the double-tap timeout passes with no second finger down ([Gestures.onSingleTapConfirmed]).
+         * A finger down in that time decides it there (a double tap, or no tap); new content drops it
+         * ([loseGesture]), so the next diagram never hears a tap on the last.
+         */
+        data object TapWaiting : Gesture()
+
         /** The finger this gesture follows, or none. */
         val pointer: Int
             get() = when (this) {
@@ -1093,7 +1103,7 @@ public class MermaidView @JvmOverloads constructor(
                 is Parent -> pointerId
                 is Pinch -> pointerId
                 is DoubleTap -> pointerId
-                Idle, Lost -> MotionEvent.INVALID_POINTER_ID
+                Idle, Lost, TapWaiting -> MotionEvent.INVALID_POINTER_ID
             }
     }
 
@@ -1114,7 +1124,8 @@ public class MermaidView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN) {
-            // A new gesture: whatever was left of the last one is over.
+            // A new gesture: whatever was left of the last one is over (a waiting tap is the gesture
+            // detector's to decide, with this finger).
             gesture = Gesture.Idle
         } else if (gesture === Gesture.Lost) {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
@@ -1148,7 +1159,7 @@ public class MermaidView @JvmOverloads constructor(
         if (zooms) scaleDetector.onTouchEvent(event)
         tapDetector.onTouchEvent(event)
         if (!pans) {
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = Gesture.Idle
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) gesture = lifted()
             return true
         }
         when (action) {
@@ -1170,7 +1181,7 @@ public class MermaidView @JvmOverloads constructor(
                     val vy = tracker.getYVelocity(g.pointerId)
                     if (abs(vx) > minFlingVelocity || abs(vy) > minFlingVelocity) fling(v, vx, vy)
                 }
-                endGesture()
+                endGesture(lifted())
             }
             MotionEvent.ACTION_CANCEL -> endGesture()
         }
@@ -1383,18 +1394,31 @@ public class MermaidView @JvmOverloads constructor(
         settle()
     }
 
+    /** What the gesture is once the last finger lifts: a tap still waiting, or none. */
+    private fun lifted(): Gesture = if (gesture === Gesture.TapWaiting) Gesture.TapWaiting else Gesture.Idle
+
     /**
-     * New content, or none, with a finger down, or a long press: what is left of the gesture does
-     * nothing (it was on another diagram, or it was a long press), the detectors forget it so no tap or
-     * zoom comes of it, and a stretched edge springs back. The next finger down starts afresh.
+     * New content, or none, with a finger down or a tap waiting, or a long press: what is left of the
+     * gesture does nothing (it was on another diagram, or it was a long press), the detectors forget
+     * it so no tap or zoom comes of it, and a stretched edge springs back. The next finger down starts
+     * afresh.
      */
     private fun loseGesture() {
-        if (gesture === Gesture.Idle || gesture === Gesture.Lost) return
+        val lifted = when (gesture) {
+            Gesture.Idle, Gesture.Lost -> return
+            // No finger down: nothing more of this touch to ignore.
+            Gesture.TapWaiting -> true
+            else -> false
+        }
         val now = SystemClock.uptimeMillis()
         val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         scaleDetector.onTouchEvent(cancel)
         tapDetector.onTouchEvent(cancel)
         cancel.recycle()
+        if (lifted) {
+            gesture = Gesture.Idle
+            return
+        }
         velocityTracker?.clear()
         endGesture(Gesture.Lost)
     }
@@ -1569,12 +1593,16 @@ public class MermaidView @JvmOverloads constructor(
         override fun onDown(e: MotionEvent): Boolean = true
 
         override fun onSingleTapUp(e: MotionEvent): Boolean {
-            // With no double-tap zoom there is no second tap to wait for.
-            if (!zoom.doubleTapZooms) tapAt(e.x, e.y)
+            // With no double-tap zoom there is no second tap to wait for; with it, the tap waits (its
+            // finger is lifting, inside the touch slop).
+            if (!zoom.doubleTapZooms) tapAt(e.x, e.y) else if (gesture is Gesture.Pending) gesture = Gesture.TapWaiting
             return true
         }
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            // Only the tap that waits: new content in the meantime dropped it.
+            if (gesture !== Gesture.TapWaiting) return true
+            gesture = Gesture.Idle
             if (zoom.doubleTapZooms) tapAt(e.x, e.y)
             return true
         }

@@ -359,7 +359,7 @@ struct PeleLayoutTests {
     }
 
     /// The same constant is in the Kotlin test.
-    private static let fixedGraphWork = 14_796
+    private static let fixedGraphWork = 610
 
     @Test func workUnitsMatchTheKotlinPort() {
         // A budget stops both ports at the same place only while they charge the same units.

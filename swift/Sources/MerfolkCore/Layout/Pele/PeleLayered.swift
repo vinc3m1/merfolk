@@ -1554,7 +1554,7 @@ private func settle(
     var count: [Int] = []
     while moved && pass < 6 {
         moved = false
-        try work.charge(ends + sides.count)
+        try work.charge(ends + sides.count, Weight.settle)
         for sd in sides {
             let v = sd.v
             let side = sd.side
@@ -1650,7 +1650,7 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
         da.append(EFD[e])
         db.append(ETD[f])
     }
-    try work.charge(EF.count + n)
+    try work.charge(EF.count + n, Weight.snap)
     func off(_ k: Int) -> Double { xs[b[k]] + db[k] - xs[a[k]] - da[k] }
     // The nodes in line with each other move as one.
     var block = [Int].filled(0, n)
@@ -1710,7 +1710,7 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
         for t in 0..<list.count where KIND[list[t]] != Kind.DUMMY { return false }
         return true
     }
-    try work.charge(near.count)
+    try work.charge(near.count, Weight.snap)
     for t in 0..<near.count {
         let k = near[t]
         let d = off(k)
@@ -1835,7 +1835,7 @@ private func assignTracks(
                 y += 1
             }
         }
-        try work.charge(list.count + pairs.count)
+        try work.charge(list.count + pairs.count, Weight.nearPairs)
         return pairs
     }
 
@@ -1912,7 +1912,7 @@ private func assignTracks(
             var placed = [Bool].filled(false, count)
             sequence = []
             sequence.reserveCapacity(count)
-            try work.charge(count * count)
+            try work.charge(count * count, Weight.lay)
             for _ in 0..<count {
                 var pick = -1
                 for i in 0..<count {
@@ -1962,7 +1962,7 @@ private func assignTracks(
             track[k] = t
             if t >= rows { rows = t + 1 }
         }
-        try work.charge(steps + count)
+        try work.charge(steps + count, Weight.lay)
         var first = [Int].filled(rows, count)
         var last = [Int].filled(-1, count)
         for i in 0..<count {
@@ -2042,13 +2042,14 @@ private func assignTracks(
             }
         }
         let pairs = try nearPairs(all)
-        try work.charge(pairs.count * (SAMPLES * SAMPLES))
+        try work.charge(pairs.count, Weight.pair)
         var p = 0
         while p < pairs.count {
             let a = all[pairs[p]]
             let b = all[pairs[p + 1]]
             p += 2
             if (level[a] && level[b]) || !clash(a, b) || (from[a] < to[a]) != (from[b] < to[b]) { continue }
+            try work.charge(1, Weight.near)
             if near(a, b, room[r], wide[a] == 1 || wide[b] == 1 ? LEVEL_CLEAR : LEVEL_TOUCH) {
                 if !level[a] {
                     level[a] = true
@@ -2320,7 +2321,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     let countUnits = n + EF.count
 
     func count() throws(Stopped) -> Int {
-        try work.charge(countUnits)
+        try work.charge(countUnits, Weight.count)
         var total = 0
         for r in 0..<maxRank {
             var southLen = layerStart[r + 2] - layerStart[r + 1]
@@ -2480,7 +2481,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     let sweepUnits = n + EF.count
 
     func sweep(_ down: Bool, _ biasRight: Bool) throws(Stopped) {
-        try work.charge(sweepUnits)
+        try work.charge(sweepUnits, Weight.sweep)
         let first = down ? predStart : succStart
         let list = down ? predE : succE
         let other = down ? EF : ET
@@ -2544,7 +2545,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     func outOfOrder() throws(Stopped) -> Int {
         var total = 0
         for r in 0...maxRank {
-            try work.charge((layerStart[r + 1] - layerStart[r]) * (layerStart[r + 1] - layerStart[r]))
+            try work.charge((layerStart[r + 1] - layerStart[r]) * (layerStart[r + 1] - layerStart[r]), Weight.outOfOrder)
             for i in layerStart[r]..<layerStart[r + 1] {
                 if g.order[i] >= real { continue }
                 for j in (i + 1)..<layerStart[r + 1] where g.order[j] < g.order[i] { total += 1 }
@@ -2603,7 +2604,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                     improved = true
                     i += 1
                 }
-                try work.charge(units)
+                try work.charge(units, Weight.transpose)
             }
             if !improved { break }
         }
@@ -2697,7 +2698,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
     let pos = g.pos
     let segments = EF.count
     let units = n + segments
-    try work.charge(units)
+    try work.charge(units, Weight.position)
     var gap = [Double].filled(0.0, n)
     for i in 0..<n { gap[i] = halfRoom(g, opt, i) }
 
@@ -2761,7 +2762,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
     var x = [Double].filled(0.0, n)
 
     for variant in 0..<4 {
-        try work.charge(units)
+        try work.charge(units, Weight.position)
         let up = variant < 2
         let right = (variant & 1) == 1
         let start = up ? predStart : succStart

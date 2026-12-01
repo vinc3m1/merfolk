@@ -255,7 +255,7 @@ package func styleOf(_ opt: LayeredOptions) -> Int { opt.tracks ? Style.STEPPED 
 package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ work: Work) throws(Stopped) -> Int {
     var size = 0
     for e in edges { if e.src != e.dst && e.route.count > 3 { size += (e.route.count / 3 - 1) * STEP_PIECES } }
-    try work.charge(size + edges.count)
+    try work.charge(size + edges.count, Weight.routeCrossings)
     var ax = [Double].filled(0.0, size)
     var ay = [Double].filled(0.0, size)
     var bx = [Double].filled(0.0, size)
@@ -507,7 +507,7 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
                 total += 1
             }
         }
-        try work.charge(compared + (bandEnd - bandStart[band]))
+        try work.charge(compared + (bandEnd - bandStart[band]), Weight.routeCrossings)
     }
     return total
 }

@@ -15,9 +15,9 @@
 //    round's requests before measuring them, with a check after;
 //  - measured text, in every family: one unit per 8 UTF-16 units of each request's text, charged as
 //    the batch reaches the host's measurer (ChargedMeasurer);
-//  - layout: nodes + edges for cycle breaking and ranking; the layer graph's size; each ordering
-//    sweep pair the layer graph's size, and each crossing count the square of each rank pair's
-//    segment count; each coordinate pass the layer graph's size; nodes + edges for routing;
+//  - layout: nodes + edges for cycle breaking and ranking, the layer graph's size and routing, one
+//    unit each; every other loop of Pele's layout by its steps, each weighed by what it costs, so a
+//    unit takes about the corpus's median time per unit (PeleLayout.swift, `Weight`);
 //  - scene: one unit per element; and one per class an element names and per declaration its style
 //    reads (a class diagram's class text: one per 16 UTF-16 units).
 //

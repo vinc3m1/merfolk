@@ -551,8 +551,8 @@ struct RenderPipelineTests {
     }
 
     @Test func theDefaultBudgetCoversTheLargestCorpusDiagramManyTimes() {
-        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 573,908 units.
-        #expect(RenderLimits.defaultWorkBudget >= 50 * 573_908)
+        // tools/perf/work-units.tsv: the most any harvested Mermaid diagram uses is 20,238 units.
+        #expect(RenderLimits.defaultWorkBudget >= 50 * 20_238)
         #expect(RenderLimits.standard.deadlineNanos == 2_000_000_000)
     }
 

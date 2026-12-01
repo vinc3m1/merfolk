@@ -10,14 +10,60 @@
 // the same place in Kotlin and Swift. Where each charge goes is marked `work.charge` in
 // PeleLayered.swift and PeleCompound.swift; in short, each pass over the layer graph (a crossing
 // count, a sweep, a coordinate variant, a settle pass) costs its size, and the pairwise loops
-// (transpose, tracks, crossing bands) cost the pairs they compare.
+// (transpose, tracks, crossing bands) cost the pairs they compare. A loop's steps are weighed by
+// what they cost (``Weight``), so that a unit of Pele's takes about as long as the corpus's median
+// unit; the passes that charge one unit an item (ranking, the layer graph, routing) already did.
 
 /// Stops a layout: thrown by ``Work/charge(_:)`` once the ``Control`` says stop, caught by ``PeleLayout/layout(_:_:_:_:_:)``.
 package struct Stopped: Error {}
 
+/// What one step of each of Pele's loops costs, in 256ths of a work unit: about its time on the JVM
+/// (1.3 ns a 256th, a unit being the corpus's median of about 330 ns), measured over the conformance
+/// corpus and the render-limits probe's inputs (docs/design/2026-12-01-render-limits.md, "Pele's
+/// units"). The passes not listed charge one whole unit an item, which takes about 330 ns too.
+package enum Weight {
+    /// A crossing count, per node and segment of the layer graph: about 9 ns.
+    package static let count = 7
+
+    /// An ordering sweep, per node and segment: about 9.5 ns.
+    package static let sweep = 7
+
+    /// A swap of neighbours tried (`transpose`), per unit of its pairs' degrees: about 2.7 ns.
+    package static let transpose = 2
+
+    /// Nodes out of their given order, per pair of places in a rank: under 1 ns.
+    package static let outOfOrder = 1
+
+    /// A coordinate pass, per node and segment: about 18 ns.
+    package static let position = 14
+
+    /// Settling ends along their sides, per end and side: about 63 ns.
+    package static let settle = 49
+
+    /// Snapping bends into line, per segment, node and near pair: about 18 ns.
+    package static let snap = 14
+
+    /// Finding the pieces of a gap that could meet, per piece and pair found: about 3.6 ns.
+    package static let nearPairs = 3
+
+    /// Giving the pieces of a gap their tracks, per step: about 12 ns.
+    package static let lay = 9
+
+    /// A pair of pieces checked for passing too near, per index of the pair (two a pair): about 2 ns.
+    package static let pair = 2
+
+    /// Two curves sampled and compared (`near`): about 0.8 µs.
+    package static let near = 640
+
+    /// Crossings between routes, per segment and pair compared: about 51 ns.
+    package static let routeCrossings = 40
+}
+
 /// Charges a ``Control`` for the layout's work and stops the layout when it says so.
 package final class Work {
     private let control: Control
+    // 256ths of a unit charged by weighed steps and not yet whole: carried to the next charge.
+    private var fine = 0
 
     package init(_ control: Control) {
         self.control = control
@@ -25,6 +71,15 @@ package final class Work {
 
     @inline(__always)
     package func charge(_ units: Int) throws(Stopped) {
+        if !control.charge(units) { throw Stopped() }
+    }
+
+    /// Charges `steps` steps of a loop whose step costs `weight` 256ths of a unit (``Weight``).
+    @inline(__always)
+    package func charge(_ steps: Int, _ weight: Int) throws(Stopped) {
+        fine += steps * weight
+        let units = fine >> 8
+        fine &= 255
         if !control.charge(units) { throw Stopped() }
     }
 }

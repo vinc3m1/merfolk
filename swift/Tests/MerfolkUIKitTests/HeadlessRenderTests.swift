@@ -222,8 +222,12 @@ struct HeadlessRenderTests {
         let slow = SlowMeasurer(4, "sync", holdAt: 10)
         defer { slow.release() }
         let cache = SceneCache(capacity: 8)
+        // The render's own thread notes when renderSync returns: the test's task, back on Swift's
+        // cooperative pool behind the suite's other tests, may hear of it seconds later (2.5 s on CI's
+        // three-CPU runner, run 46788120488), and that is no time of the render's.
         let render = Task.detached {
-            HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, cache: cache)
+            let result = HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, cache: cache)
+            return (result, DispatchTime.now().uptimeNanoseconds)
         }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         render.cancel()
@@ -232,9 +236,10 @@ struct HeadlessRenderTests {
         let rest = slow.rest(of: 302, after: atCancel)
         let start = DispatchTime.now().uptimeNanoseconds
         slow.release()
-        let result = await render.value
-        let took = Headless.milliseconds(since: start)
-        #expect(took < rest, "took \(took) ms to stop; the rest of the render takes at least \(rest) ms")
+        let (result, returned) = await render.value
+        let took = (returned - start) / 1_000_000
+        let heard = Headless.milliseconds(since: start)
+        #expect(took < rest, "took \(took) ms to stop (the test heard in \(heard) ms); the rest of the render takes at least \(rest) ms")
         // It stopped at its next check: no other measure of the 302.
         #expect(slow.calls == atCancel, "measured \(slow.calls) of 302, \(atCancel) when cancelled")
         #expect(Headless.isCancelled(result))

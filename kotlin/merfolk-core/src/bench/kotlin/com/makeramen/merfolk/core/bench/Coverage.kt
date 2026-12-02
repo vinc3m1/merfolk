@@ -45,7 +45,9 @@ import java.util.Locale
 //    read): a stage's CPU time is the least of all its runs;
 //  - a stage's longest stretch is the least, over its instrumented runs, of each run's longest;
 //  - an input with a stage over [CONFIRM_SHARE] of K or G is measured again, up to [CONFIRM_PAIRS] more
-//    pairs ([CONFIRM_PAIRS_HEAVY] for a heavy one), until none is;
+//    pairs ([CONFIRM_PAIRS_HEAVY] for a heavy one), until none is, with the calibration workload run
+//    beside each pair: it is judged by that calibration (at most [LOCAL_CAP] times the gate's least), so
+//    a runner or a JIT that is slower for a while, which slows both, is not taken for uncharged work;
 //  - what a stage returns (the model, the scene) is freed after its time is taken: keeping or freeing
 //    it is the host's work (a view keeps the scene it draws; on the JVM a collector frees it on its own
 //    threads), not the render's;
@@ -98,6 +100,12 @@ internal object Coverage {
     /** At most this many more pairs of runs to confirm a stage over [CONFIRM_SHARE] of K or G; of a heavy input, [CONFIRM_PAIRS_HEAVY]. */
     private const val CONFIRM_PAIRS = 4
     private const val CONFIRM_PAIRS_HEAVY = 2
+
+    /**
+     * An input measured again is judged with the calibration workload's least run beside its runs, at most
+     * this many times the gate's least: a machine or a JIT that is slower for a while slows both.
+     */
+    private const val LOCAL_CAP = 2.0
 
     /** A calibration run between every this many inputs. */
     private const val CALIBRATE_EVERY = 250
@@ -248,6 +256,9 @@ internal object Coverage {
     /** What the last [measure] did, for the report: how long each part took and how many inputs it measured again. */
     private var phases = ""
 
+    /** Each input's calibration beside the runs that measured it again (its least CPU time), or [Long.MAX_VALUE]. */
+    private var local = LongArray(0)
+
     /**
      * Each input's stages: units and checks (one instrumented run), and, with [timed], CPU time and
      * stretches (the warm-up, the pairs of runs and the confirmations above). [calibrations] gets the
@@ -256,6 +267,7 @@ internal object Coverage {
     fun measure(cases: List<Gate.Case>, timed: Boolean, calibrations: MutableList<Long>): List<Array<Stage>> {
         val result = ArrayList<Array<Stage>>(cases.size)
         val heavy = BooleanArray(cases.size)
+        local = LongArray(cases.size) { Long.MAX_VALUE }
         val t0 = System.nanoTime()
         if (timed) {
             for ((i, c) in cases.withIndex()) run(c, Array(3) { Stage() }, i % 2 == 0)
@@ -286,28 +298,42 @@ internal object Coverage {
         calibrate(calibrations)
         val t3 = System.nanoTime()
         phases = "warm-up ${fmt("%.1f", (t1 - t0) / 1e9)} s, ${PAIRS} pairs of runs ${fmt("%.1f", (t2 - t1) / 1e9)} s (${heavy.count { it }} heavy inputs: one), " +
-            "$confirmed inputs measured again ${fmt("%.1f", (t3 - t2) / 1e9)} s"
+            "$confirmed inputs measured again ${fmt("%.1f", (t3 - t2) / 1e9)} s" + beside(calibrations)
         return result
     }
 
     /**
      * Measures again, a pair of runs at a time, each input with a stage over [CONFIRM_SHARE] of K or G,
-     * until none is or [CONFIRM_PAIRS] more pairs ran. Returns how many inputs it measured again.
+     * until none is or [CONFIRM_PAIRS] more pairs ran, with three calibration runs before each pair (the
+     * input's [local] calibration). Returns how many inputs it measured again.
      */
     private fun confirm(cases: List<Gate.Case>, stages: List<Array<Stage>>, heavy: BooleanArray, calibrations: List<Long>): Int {
         val b = basis(cases, stages, calibrations)
         var count = 0
         for ((i, c) in cases.withIndex()) {
-            if (!over(b, c, stages[i], CONFIRM_SHARE)) continue
+            if (!over(b, c, stages[i], CONFIRM_SHARE, b.toRef)) continue
             count++
             var pairs = if (heavy[i]) CONFIRM_PAIRS_HEAVY else CONFIRM_PAIRS
-            while (pairs > 0 && over(b, c, stages[i], CONFIRM_SHARE)) {
+            while (pairs > 0 && over(b, c, stages[i], CONFIRM_SHARE, toRef(b, i))) {
+                repeat(3) {
+                    val c0 = cpuNow()
+                    sink += Gate.calibrationWork()
+                    local[i] = minOf(local[i], cpuNow() - c0)
+                }
                 run(c, stages[i], true)
                 run(c, stages[i], false)
                 pairs--
             }
         }
         return count
+    }
+
+    /** How much slower than the gate's least the calibration beside the inputs measured again ran, at most, for the report. */
+    private fun beside(calibrations: List<Long>): String {
+        var most = 0L
+        for (l in local) if (l != Long.MAX_VALUE && l > most) most = l
+        if (most == 0L) return ""
+        return " (the calibration beside them at most ${fmt("%.2f", most.toDouble() / calibrations.min())} times the least)"
     }
 
     /** Three runs of the calibration workload, each one's CPU time into [calibrations]. */
@@ -335,15 +361,26 @@ internal object Coverage {
         return Basis(calibration, toRef, MIN_STAGE_MS * 1e6 / toRef, median, perUnit.size)
     }
 
+    /**
+     * The factor from CPU time here to the reference machine's for input [i]: by its [local] calibration
+     * when it was measured again (never less than the gate's least, nor more than [LOCAL_CAP] times it),
+     * else by the gate's.
+     */
+    private fun toRef(b: Basis, i: Int): Double {
+        val l = local[i]
+        if (l == Long.MAX_VALUE) return b.toRef
+        return CALIBRATION_REF_NS / minOf(maxOf(l.toDouble(), b.calibration), LOCAL_CAP * b.calibration)
+    }
+
     /** [s]'s time per unit as a multiple of the corpus's median ([Double.POSITIVE_INFINITY] for a stage that charged nothing). */
     private fun ratio(b: Basis, s: Stage): Double = if (s.units > 0) s.cpu.toDouble() / s.units / b.median else Double.POSITIVE_INFINITY
 
-    /** Whether a stage of [c] is over [share] of K (a stage held to it) or of G (a render's stretch). */
-    private fun over(b: Basis, c: Gate.Case, stages: Array<Stage>, share: Double): Boolean {
+    /** Whether a stage of [c] is over [share] of K (a stage held to it) or of G (a render's stretch, at [toRef]). */
+    private fun over(b: Basis, c: Gate.Case, stages: Array<Stage>, share: Double, toRef: Double): Boolean {
         for (s in stages) {
             if (!s.ran) continue
             if (s.cpu >= b.minStage && ratio(b, s) > share * K) return true
-            if (c.kind == Kind.RENDER && s.gap * b.toRef / 1e6 > share * G_MS) return true
+            if (c.kind == Kind.RENDER && s.gap * toRef / 1e6 > share * G_MS) return true
         }
         return false
     }
@@ -390,9 +427,9 @@ internal object Coverage {
             for ((k, name) in c.kind.stages.withIndex()) {
                 val s = stages[i][k]
                 if (!s.ran) continue
-                val ms = s.cpu * b.toRef / 1e6
+                val ms = s.cpu * toRef(b, i) / 1e6
                 val ratio = ratio(b, s)
-                val gapMs = s.gap * b.toRef / 1e6
+                val gapMs = s.gap * toRef(b, i) / 1e6
                 rows.append(c.key).append('\t').append(name).append('\t').append(s.units).append('\t').append(s.checks)
                     .append('\t').append(s.cpu).append('\t').append(if (c.kind == Kind.RENDER) s.gap else 0).append('\t')
                     .append(fmt("%.3f", ms)).append('\t').append(fmt("%.2f", if (s.cpu >= b.minStage) ratio else 0.0)).append('\t')
@@ -422,7 +459,7 @@ internal object Coverage {
             val i = keys[e]
             if (i == null) {
                 failures.add("coverage: coverage-exceptions.tsv lists $e, which is not an input of the gate")
-            } else if (!over(b, cases[i], stages[i], LISTED_SHARE)) {
+            } else if (!over(b, cases[i], stages[i], LISTED_SHARE, toRef(b, i))) {
                 notes.add("coverage: listed, but every stage is under two thirds of K and G here: $e (take it off coverage-exceptions.tsv once both languages agree)")
             }
         }

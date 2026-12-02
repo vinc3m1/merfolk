@@ -31,7 +31,9 @@
 //    read): a stage's CPU time is the least of all its runs;
 //  - a stage's longest stretch is the least, over its instrumented runs, of each run's longest;
 //  - an input with a stage over `confirmShare` of k or gMs is measured again, up to `confirmPairs` more
-//    pairs (`confirmPairsHeavy` for a heavy one), until none is;
+//    pairs (`confirmPairsHeavy` for a heavy one), until none is, with the calibration workload run
+//    beside each pair: it is judged by that calibration (at most `localCap` times the gate's least), so
+//    a runner or a JIT that is slower for a while, which slows both, is not taken for uncharged work;
 //  - what a stage returns (the model, the scene) is freed after its time is taken: keeping or freeing
 //    it is the host's work (a view keeps the scene it draws; on the JVM a collector frees it on its own
 //    threads), not the render's;
@@ -77,6 +79,9 @@ enum Coverage {
     /// At most this many more pairs of runs to confirm a stage over `confirmShare` of k or gMs; of a heavy input, `confirmPairsHeavy`.
     static let confirmPairs = 4
     static let confirmPairsHeavy = 2
+    /// An input measured again is judged with the calibration workload's least run beside its runs, at most
+    /// this many times the gate's least: a machine or a JIT that is slower for a while slows both.
+    static let localCap = 2.0
     /// A calibration run between every this many inputs.
     static let calibrateEvery = 250
     /// A listed input whose stages are all under this share of k and gMs is named as one to take off the list.
@@ -236,6 +241,9 @@ enum Coverage {
     /// What the last `measure` did, for the report: how long each part took and how many inputs it measured again.
     nonisolated(unsafe) static var phases = ""
 
+    /// Each input's calibration beside the runs that measured it again (its least CPU time), or `UInt64.max`.
+    nonisolated(unsafe) static var local: [UInt64] = []
+
     /// Each input's stages: units and checks (one instrumented run), and, with `timed`, CPU time and
     /// stretches (the warm-up, the pairs of runs and the confirmations above). `calibrations` gets the
     /// calibration workload's CPU time of each of its runs.
@@ -243,6 +251,7 @@ enum Coverage {
         var result: [[Stage]] = []
         result.reserveCapacity(inputs.count)
         var heavy = [Bool](repeating: false, count: inputs.count)
+        local = [UInt64](repeating: .max, count: inputs.count)
         let t0 = now()
         if timed {
             for (i, c) in inputs.enumerated() { run(c, [Stage(), Stage(), Stage()], instrumented: i % 2 == 0) }
@@ -274,25 +283,40 @@ enum Coverage {
         let t3 = now()
         phases = "warm-up " + fmt("%.1f", Double(t1 - t0) / 1e9) + " s, \(pairs) pairs of runs " + fmt("%.1f", Double(t2 - t1) / 1e9)
             + " s (\(heavy.filter { $0 }.count) heavy inputs: one), \(confirmed) inputs measured again " + fmt("%.1f", Double(t3 - t2) / 1e9) + " s"
+            + beside(calibrations)
         return result
     }
 
     /// Measures again, a pair of runs at a time, each input with a stage over `confirmShare` of k or gMs,
-    /// until none is or `confirmPairs` more pairs ran. Returns how many inputs it measured again.
+    /// until none is or `confirmPairs` more pairs ran, with three calibration runs before each pair (the
+    /// input's `local` calibration). Returns how many inputs it measured again.
     static func confirm(_ inputs: [Gate.Input], _ stages: [[Stage]], _ heavy: [Bool], _ calibrations: [UInt64]) -> Int {
         let b = basis(inputs, stages, calibrations)
         var count = 0
         for (i, c) in inputs.enumerated() {
-            if !over(b, c, stages[i], confirmShare) { continue }
+            if !over(b, c, stages[i], confirmShare, b.toRef) { continue }
             count += 1
             var left = heavy[i] ? confirmPairsHeavy : confirmPairs
-            while left > 0 && over(b, c, stages[i], confirmShare) {
+            while left > 0 && over(b, c, stages[i], confirmShare, toRef(b, i)) {
+                for _ in 0..<3 {
+                    let c0 = cpuNow()
+                    sink &+= Gate.calibrationWork()
+                    local[i] = min(local[i], cpuNow() &- c0)
+                }
                 run(c, stages[i], instrumented: true)
                 run(c, stages[i], instrumented: false)
                 left -= 1
             }
         }
         return count
+    }
+
+    /// How much slower than the gate's least the calibration beside the inputs measured again ran, at most, for the report.
+    static func beside(_ calibrations: [UInt64]) -> String {
+        var most: UInt64 = 0
+        for l in local where l != .max && l > most { most = l }
+        if most == 0 { return "" }
+        return " (the calibration beside them at most " + fmt("%.2f", Double(most) / Double(calibrations.min() ?? 1)) + " times the least)"
     }
 
     /// Three runs of the calibration workload, each one's CPU time into `calibrations`.
@@ -325,14 +349,23 @@ enum Coverage {
         return Basis(calibration: calibration, toRef: toRef, minStage: minStageMs * 1e6 / toRef, median: median, medianStages: perUnit.count)
     }
 
+    /// The factor from CPU time here to the reference machine's for input `i`: by its `local` calibration
+    /// when it was measured again (never less than the gate's least, nor more than `localCap` times it),
+    /// else by the gate's.
+    static func toRef(_ b: Basis, _ i: Int) -> Double {
+        let l = i < local.count ? local[i] : .max
+        if l == .max { return b.toRef }
+        return calibrationRefNs / min(max(Double(l), b.calibration), localCap * b.calibration)
+    }
+
     /// `s`'s time per unit as a multiple of the corpus's median (infinity for a stage that charged nothing).
     static func ratio(_ b: Basis, _ s: Stage) -> Double { s.units > 0 ? Double(s.cpu) / Double(s.units) / b.median : Double.infinity }
 
-    /// Whether a stage of `c` is over `share` of k (a stage held to it) or of gMs (a render's stretch).
-    static func over(_ b: Basis, _ c: Gate.Input, _ stages: [Stage], _ share: Double) -> Bool {
+    /// Whether a stage of `c` is over `share` of k (a stage held to it) or of gMs (a render's stretch, at `toRef`).
+    static func over(_ b: Basis, _ c: Gate.Input, _ stages: [Stage], _ share: Double, _ toRef: Double) -> Bool {
         for s in stages where s.ran {
             if Double(s.cpu) >= b.minStage && ratio(b, s) > share * k { return true }
-            if c.kind == .render && Double(s.gap) * b.toRef / 1e6 > share * gMs { return true }
+            if c.kind == .render && Double(s.gap) * toRef / 1e6 > share * gMs { return true }
         }
         return false
     }
@@ -373,9 +406,9 @@ enum Coverage {
             for (j, name) in c.kind.stages.enumerated() {
                 let s = stages[i][j]
                 if !s.ran { continue }
-                let ms = Double(s.cpu) * b.toRef / 1e6
+                let ms = Double(s.cpu) * toRef(b, i) / 1e6
                 let ratio = ratio(b, s)
-                let gapMs = Double(s.gap) * b.toRef / 1e6
+                let gapMs = Double(s.gap) * toRef(b, i) / 1e6
                 let render = c.kind == .render
                 rows += "\(c.key)\t\(name)\t\(s.units)\t\(s.checks)\t\(s.cpu)\t\(render ? s.gap : 0)\t" + fmt("%.3f", ms) + "\t"
                     + fmt("%.2f", Double(s.cpu) >= b.minStage ? ratio : 0) + "\t" + fmt("%.3f", render ? gapMs : 0) + "\n"
@@ -402,7 +435,7 @@ enum Coverage {
         for (i, c) in inputs.enumerated() { keys[c.key] = i }
         for e in exceptions.sorted(by: { $0.utf16.lexicographicallyPrecedes($1.utf16) }) {
             if let i = keys[e] {
-                if !over(b, inputs[i], stages[i], listedShare) {
+                if !over(b, inputs[i], stages[i], listedShare, toRef(b, i)) {
                     notes.append("coverage: listed, but every stage is under two thirds of k and gMs here: \(e) (take it off coverage-exceptions.tsv once both languages agree)")
                 }
             } else {

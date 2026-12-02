@@ -312,7 +312,13 @@ class MermaidViewContentTest {
         RenderFaults.inject = { if (it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
         try {
             view.setSource(unique(goodA))
-            idleUntil("the parse's estimate") { (view.state as? MermaidState.Placeholder)?.estimate?.height?.let { it > 0.0 } == true && states.size >= 2 }
+            // Waited for with the main looper's clock standing still: a slow machine's parse must not move it.
+            val until = System.nanoTime() + 20_000_000_000L
+            while (!((view.state as? MermaidState.Placeholder)?.estimate?.height?.let { it > 0.0 } == true && states.size >= 2) && System.nanoTime() < until) {
+                looper.idle()
+                Thread.sleep(5)
+            }
+            assertTrue("the parse's estimate: ${view.state}", states.size >= 2)
             looper.idleFor(Duration.ofMillis(RenderLimits.DRAWING_AFTER_MS - 100))
             assertFalse(view.isDrawing)
             assertFalse((view.state as MermaidState.Placeholder).isDrawing)

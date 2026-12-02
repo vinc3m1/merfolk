@@ -1,0 +1,8 @@
+- ```mermaid
+  A-->B
+  ```
+  The code:
+
+  ~~~js
+  x = 1
+  

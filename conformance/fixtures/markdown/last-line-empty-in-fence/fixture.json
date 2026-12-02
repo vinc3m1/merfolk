@@ -1,0 +1,8 @@
+{
+  "description": "The message's last line has no line break and is only the list item's indentation: in CommonMark it is a line of the fence, empty once the indentation is off, so the diagram's source ends with a line break for it (graph TD, A-->B, then an empty line, as commonmark.js 0.31 reads it); written as nothing it would be lost. While the message streams the line is held back, as one that may still close the fence.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

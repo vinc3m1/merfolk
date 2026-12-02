@@ -131,6 +131,9 @@ internal object MarkdownStage {
                 if (k + 1 >= points.size) break
                 val b = points[k + 1]
                 val m = r0.start
+                // The message's last line, with no line break and empty once its markers and indentation are off,
+                // is a line break at the source's end.
+                if (m == message.length && b == part.source.length && b - a == 1 && (part.source[a] == '\n' || part.source[a] == '\r')) break
                 if (m + (b - a) > message.length || !sameLine(message.substring(m, m + (b - a)), part.source.substring(a, b), a > 0 && part.source[a - 1] == '\r')) {
                     throw IllegalStateException("diagram ${part.index}: source line at $a does not map onto the same text in the message")
                 }

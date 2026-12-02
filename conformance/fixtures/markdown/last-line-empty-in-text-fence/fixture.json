@@ -1,0 +1,8 @@
+{
+  "description": "The text after a diagram in a list item loses the item's indentation, and the message's last line, with no line break and only that indentation, is the last line of a code fence in the text: in CommonMark it is an empty line of the fence, so the text ends with a line break for it, and the code block reads x = 1 and an empty line, as commonmark.js 0.31 reads it in the message.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

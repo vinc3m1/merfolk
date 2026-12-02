@@ -121,6 +121,9 @@ enum MarkdownStage {
                 if k + 1 >= points.count { break }
                 let b = points[k + 1]
                 let m = r0.start
+                // The message's last line, with no line break and empty once its markers and indentation are off,
+                // is a line break at the source's end.
+                if m == message.count && b == source.count && b - a == 1 && (source[a] == 0x0A || source[a] == 0x0D) { break }
                 if m + (b - a) > message.count || !sameLine(message[m..<(m + (b - a))], source[a..<b], a > 0 && source[a - 1] == 0x0D) {
                     throw JsonError("diagram \(d.index): source line at \(a) does not map onto the same text in the message")
                 }

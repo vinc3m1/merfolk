@@ -1,0 +1,104 @@
+{
+  "complete": [
+    {
+      "kind": "text",
+      "markdown": "Steps:\n\n1. Draw it:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 5,
+          "offset": 37,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 6,
+          "offset": 49,
+          "source": 9
+        },
+        {
+          "column": 4,
+          "line": 7,
+          "offset": 58,
+          "source": 15
+        },
+        {
+          "column": 4,
+          "line": 7,
+          "offset": 58,
+          "source": 16
+        }
+      ],
+      "range": {
+        "end": 58,
+        "endColumn": 4,
+        "endLine": 7,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "graph TD\nA-->B\n\n"
+    }
+  ],
+  "streaming": [
+    {
+      "kind": "text",
+      "markdown": "Steps:\n\n1. Draw it:\n",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "index": 0,
+      "isComplete": false,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 4,
+          "line": 5,
+          "offset": 37,
+          "source": 0
+        },
+        {
+          "column": 4,
+          "line": 6,
+          "offset": 49,
+          "source": 9
+        },
+        {
+          "column": 1,
+          "line": 7,
+          "offset": 55,
+          "source": 15
+        }
+      ],
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "source": "graph TD\nA-->B\n"
+    }
+  ]
+}

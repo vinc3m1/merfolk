@@ -63,7 +63,9 @@ public sealed class MarkdownPart {
          * The fence's body, for a view's `setSource`: the lines between the opening and the closing fence,
          * each with its line break, without the fence's indentation or the markers of the list items and
          * block quotes it is in. An empty line after one that ends with a lone `\r` ends with `\r` too, so the
-         * two are not read as one `\r\n`. While the message streams, its last line may not have ended.
+         * two are not read as one `\r\n`. The message's last line, with no line break, that is empty once the
+         * indentation and markers are off is a line break, so it is not lost. While the message streams, its
+         * last line may not have ended.
          */
         public val source: String,
         /**
@@ -465,6 +467,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             appendLine(textOut, start, next)
             return
         }
+        val before = textOut.length
         outPos = start
         outColumn = 0
         for (i in 0 until k) {
@@ -475,6 +478,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         for (i in 0 until shield) textOut.append(' ')
         writeColumns(textColumn, true)
         appendLine(textOut, outPos, next)
+        if (textOut.length == before && next == lineEnd) appendBreak(textOut)
     }
 
     /**
@@ -538,6 +542,15 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         }
     }
 
+    /**
+     * Ends [out] with a line break for the message's last line, which has none and is empty once its indentation
+     * or markers are off: written as nothing it would be lost, where CommonMark still reads a line (a fence's last,
+     * empty, line). `\r` after a lone `\r`, as in [appendLine].
+     */
+    private fun appendBreak(out: StringBuilder) {
+        out.append(if (out.isNotEmpty() && out[out.length - 1] == '\r') '\r' else '\n')
+    }
+
     /** Ends the text part at the given place, where the next one starts: a part unless it is only white space. */
     private fun flushText(offset: Int, line: Int, column: Int) {
         var blank = true
@@ -570,6 +583,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         diagram.map.add(lineNo)
         diagram.map.add(contentStart - lineStart + 1)
         appendLine(diagram.body, contentStart, next)
+        if (contentStart == next) appendBreak(diagram.body)
         if (next > end) {
             diagram.afterOffset = next
             diagram.afterLine = lineNo + 1

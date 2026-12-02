@@ -135,6 +135,28 @@ struct MermaidMarkdownTests {
         #expect(text.map(\.markdown) == ["x\r\ry\n"])
     }
 
+    @Test func aLastLineEmptyOnceItsIndentationIsOffStaysALine() throws {
+        // The message's last line, with no line break, is a line of the fence in CommonMark, empty once the item's
+        // indentation, the quote's marker or the fence's indentation is off; written as nothing it would be lost,
+        // so it is a line break (commonmark.js 0.31 reads each body as `A\n\n`).
+        for message in ["1. ```mermaid\n   A\n   ", "> ```mermaid\n> A\n>", " ```mermaid\nA\n "] {
+            let found = diagrams(MermaidMarkdown.split(message))
+            #expect(found.count == 1)
+            let diagram = try #require(found.first)
+            #expect(diagram.source == "A\n\n", "\(message)")
+            // The empty line and the end of the source map to the end of the message.
+            #expect(diagram.messageOffset(2) == message.utf16.count, "\(message)")
+            #expect(diagram.messageOffset(3) == message.utf16.count, "\(message)")
+        }
+        // After a lone `\r` it is `\r`, so the two lines are not read as one `\r\n`.
+        #expect(diagrams(MermaidMarkdown.split(" ```mermaid\nA\r ")).map(\.source) == ["A\r\r"])
+        // While the message streams the line is held back, as a line that may still close the fence.
+        #expect(diagrams(MermaidMarkdown.split("1. ```mermaid\n   A\n   ", isComplete: false)).map(\.source) == ["A\n"])
+        // The text after a diagram in a list item, which loses the item's indentation, keeps it the same way.
+        let text = texts(MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n  x\n  "))
+        #expect(text.map(\.markdown) == ["~~~\nx\n\n"])
+    }
+
     @Test func aHostileMessageIsOneText() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant:

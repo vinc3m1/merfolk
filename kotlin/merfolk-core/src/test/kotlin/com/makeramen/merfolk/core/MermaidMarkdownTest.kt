@@ -124,6 +124,27 @@ class MermaidMarkdownTest {
     }
 
     @Test
+    fun aLastLineEmptyOnceItsIndentationIsOffStaysALine() {
+        // The message's last line, with no line break, is a line of the fence in CommonMark, empty once the item's
+        // indentation, the quote's marker or the fence's indentation is off; written as nothing it would be lost,
+        // so it is a line break (commonmark.js 0.31 reads each body as `A\n\n`).
+        for (message in listOf("1. ```mermaid\n   A\n   ", "> ```mermaid\n> A\n>", " ```mermaid\nA\n ")) {
+            val diagram = MermaidMarkdown.split(message).filterIsInstance<MarkdownPart.Diagram>().single()
+            assertEquals("A\n\n", diagram.source, message)
+            // The empty line and the end of the source map to the end of the message.
+            assertEquals(message.length, diagram.messageOffset(2), message)
+            assertEquals(message.length, diagram.messageOffset(3), message)
+        }
+        // After a lone `\r` it is `\r`, so the two lines are not read as one `\r\n`.
+        assertEquals("A\r\r", MermaidMarkdown.split(" ```mermaid\nA\r ").filterIsInstance<MarkdownPart.Diagram>().single().source)
+        // While the message streams the line is held back, as a line that may still close the fence.
+        assertEquals("A\n", MermaidMarkdown.split("1. ```mermaid\n   A\n   ", false).filterIsInstance<MarkdownPart.Diagram>().single().source)
+        // The text after a diagram in a list item, which loses the item's indentation, keeps it the same way.
+        val text = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n  x\n  ").filterIsInstance<MarkdownPart.Text>()
+        assertEquals(listOf("~~~\nx\n\n"), text.map { it.markdown })
+    }
+
+    @Test
     fun aHostileMessageIsOneText() {
         // 25,000 list items nested on one line, then 25,000 blank lines, each of which continues every open
         // item; then 25,000 nested quotes. At most 64 containers are open, so each line costs a constant:

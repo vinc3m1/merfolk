@@ -63,7 +63,9 @@ public enum MarkdownPart: Hashable, Sendable {
         /// The fence's body, for a view's `setSource`: the lines between the opening and the closing fence,
         /// each with its line break, without the fence's indentation or the markers of the list items and
         /// block quotes it is in. An empty line after one that ends with a lone `\r` ends with `\r` too, so the
-        /// two are not read as one `\r\n`. While the message streams, its last line may not have ended.
+        /// two are not read as one `\r\n`. The message's last line, with no line break, that is empty once the
+        /// indentation and markers are off is a line break, so it is not lost. While the message streams, its
+        /// last line may not have ended.
         public let source: String
         /// True when the fence has closed (a closing fence, or the end of the list item or block quote it is
         /// in) or the whole message is complete. Pass it as the view's `isComplete`: a diagram that has closed
@@ -478,6 +480,7 @@ struct MarkdownFences {
             Self.appendLine(&textOut, text, start, next)
             return
         }
+        let before = textOut.count
         outPos = start
         outColumn = 0
         i = 0
@@ -490,6 +493,7 @@ struct MarkdownFences {
         textOut.append(contentsOf: repeatElement(0x20, count: shield))
         writeColumns(textColumn, true)
         Self.appendLine(&textOut, text, outPos, next)
+        if textOut.count == before && next == lineEnd { Self.appendBreak(&textOut) }
     }
 
     /// Writes the line from the write cursor up to column `to`, each tab as the spaces it spans: the part of a tab
@@ -550,6 +554,13 @@ struct MarkdownFences {
         }
     }
 
+    /// Ends `out` with a line break for the message's last line, which has none and is empty once its indentation
+    /// or markers are off: written as nothing it would be lost, where CommonMark still reads a line (a fence's last,
+    /// empty, line). `\r` after a lone `\r`, as in `appendLine`.
+    private static func appendBreak(_ out: inout [UInt16]) {
+        out.append(out.last == 0x0D ? 0x0D : 0x0A)
+    }
+
     /// Ends the text part at the given place, where the next one starts: a part unless it is only white space.
     private mutating func flushText(_ offset: Int, _ line: Int, _ column: Int) {
         var blank = true
@@ -580,6 +591,7 @@ struct MarkdownFences {
         diagram.map.append(lineNo)
         diagram.map.append(contentStart - lineStart + 1)
         Self.appendLine(&diagram.body, text, contentStart, next)
+        if contentStart == next { Self.appendBreak(&diagram.body) }
         if next > end {
             diagram.afterOffset = next
             diagram.afterLine = lineNo + 1

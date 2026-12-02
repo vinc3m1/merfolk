@@ -118,7 +118,7 @@ SwiftUI and Compose also disagree about a zoom asked for on the state while no v
   - The render loop's `Parsing` and the running job are tied together only by call order.
   - Kotlin's dropped render calls `submit()` at its end, where Swift checks first.
 - **Views:**
-  - `DiagramViewport`'s setup and placement are five fields that encode two state machines.
+  - `DiagramViewport`'s setup and placement are five fields that encode two state machines (made explicit 2026-12-01T20:28-08:00: `Setup`, no diagram, no room or live, and `Placement`, the initial fit, calls applied again at each size, or moved; the waiting calls stay one `DeferredViewport`, empty while live).
   - `MermaidViewportState`'s attached and detached states are spread over four fields.
   - The SwiftUI representable must detach the old state before setting new content and attach the new state after.
   - The Compose viewport state's `laidOut` latch.

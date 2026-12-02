@@ -119,25 +119,86 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// deallocated (the scroll view stops scrolling as it is removed), when `owner` must not be read.
     private weak var liveOwner: MermaidUIView?
 
-    /// The diagram the views are set up for.
-    private(set) var shown: MermaidDiagram?
-    private(set) var levels: MermaidZoomLevels?
-
-    /// True once a gesture or an action moved the diagram. Until then every set-up re-places the
-    /// initial fit: the rest scale, centred on the first node. After it, the zoom and scroll
-    /// position are kept, clamped (but see ``replayed``). A new source, a new fit and
-    /// ``reset(animated:)`` clear it.
-    private(set) var isUserTransformed = false
+    /// What the views are set up for (``update()``): nothing, a diagram with no room, or a diagram
+    /// on screen at its zoom levels.
+    private(set) var setup = Setup.empty
+    /// Where the diagram is placed on each set-up: the initial fit, what calls from code asked
+    /// (applied again at each new size), or wherever a gesture or a call left it.
+    private(set) var placement = Placement.initialFit
     /// A restore and a zoom asked for before there was a diagram to apply them to: applied by the
-    /// next set-up that has one. A new source and a reset drop them.
+    /// next set-up that has one. A new source and a reset drop them. Empty whenever the setup is
+    /// live: a call asked then is applied at once.
     private(set) var pending = DeferredViewport()
-    /// What the calls since the initial fit asked (a restore, and a zoom from code after it, by the
-    /// rule of ``DeferredViewport``), until the next gesture: until then every set-up applies it again
-    /// at the new size, as the initial fit is put back before the first gesture. The view can still
-    /// change size after a call, as a list row does when its height follows the diagram it shows at
-    /// the placeholder's height, and the call then ends where it would have, asked at the final size:
-    /// a restore at its centre, a zoom alone from the initial fit there, about the centre of the view.
-    private var replayed = DeferredViewport()
+
+    /// The diagram the views are set up for: the live one, or with no room the last one set up.
+    var shown: MermaidDiagram? { setup.diagram }
+    /// The zoom levels while the diagram is on screen (``Setup/live(_:_:)``), else nil.
+    var levels: MermaidZoomLevels? { setup.levels }
+    /// True once a gesture or a call moved the diagram (``Placement``).
+    var isUserTransformed: Bool { placement.isTransformed }
+
+    /// What the views are set up for.
+    enum Setup {
+        /// No diagram: the views are a new one's (no transform, no content size), so the next
+        /// diagram, even one the size of the last, is set up afresh.
+        case empty
+        /// A diagram, but no room for now (a table sizes a cell to zero width or height for a moment).
+        /// The set-up for the diagram last set up, `shown` (nil if none was yet), stays, its content
+        /// size, zoom and scroll position with it, for when the room comes back. Zoom calls wait.
+        case noRoom(shown: MermaidDiagram?)
+        /// The diagram on screen, at its zoom levels for the room it has.
+        case live(MermaidDiagram, MermaidZoomLevels)
+
+        var diagram: MermaidDiagram? {
+            switch self {
+            case .empty: return nil
+            case .noRoom(let shown): return shown
+            case .live(let d, _): return d
+            }
+        }
+
+        var levels: MermaidZoomLevels? {
+            if case .live(_, let lv) = self { return lv }
+            return nil
+        }
+    }
+
+    /// Where each set-up places the diagram.
+    enum Placement: Equatable {
+        /// Nothing moved it: every set-up places the initial fit, the rest scale centred on the first
+        /// node. A new source, a new fit, narrower gestures and ``DiagramViewport/reset(animated:)`` come back here.
+        case initialFit
+        /// Calls from code since the initial fit (a restore, and a zoom after it, by the rule of
+        /// ``DeferredViewport``), until the next gesture: every set-up applies them again at the new
+        /// size, as the initial fit is put back before the first gesture. The view can still change
+        /// size after a call, as a list row does when its height follows the diagram it shows at the
+        /// placeholder's height, and the calls then end where they would have, asked at the final size.
+        /// `isTransformed` is false while they land on the initial fit.
+        case replayed(DeferredViewport, isTransformed: Bool)
+        /// A gesture (or a call on what a gesture left) moved it: every set-up keeps its zoom and
+        /// scroll position, clamped.
+        case moved
+
+        var isTransformed: Bool {
+            switch self {
+            case .initialFit: return false
+            case .replayed(_, let t): return t
+            case .moved: return true
+            }
+        }
+
+        /// What every set-up applies again: empty unless ``replayed(_:isTransformed:)``.
+        var calls: DeferredViewport {
+            if case .replayed(let calls, _) = self { return calls }
+            return DeferredViewport()
+        }
+
+        /// `calls` to apply again at each new size, on a diagram moved from its initial fit or not.
+        static func after(_ calls: DeferredViewport, isTransformed: Bool) -> Placement {
+            if !calls.isEmpty { return .replayed(calls, isTransformed: isTransformed) }
+            return isTransformed ? .moved : .initialFit
+        }
+    }
     private var configuring = false
     private var lastReported: MermaidViewport?
     /// New content: the next settle is reported even where it rests as the last one did (a reused
@@ -209,8 +270,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             // size of the last, is set up afresh, its content size with it.
             contentView.isHidden = true
             detailView.isHidden = true
-            shown = nil
-            levels = nil
+            setup = .empty
             configuring = true
             contentView.transform = .identity
             contentView.frame = .zero
@@ -227,7 +287,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             // position), so it is all there when the room comes back. Zoom calls wait until then.
             contentView.isHidden = true
             detailView.isHidden = true
-            levels = nil
+            setup = .noRoom(shown: setup.diagram)
             return
         }
         let zoom = owner.zoom
@@ -248,8 +308,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             contentView.frame = CGRect(origin: .zero, size: size)
             scrollView.contentSize = size
         }
-        shown = d
-        levels = lv
+        setup = .live(d, lv)
         contentView.isHidden = false
         if isNew { contentView.setNeedsDisplay() }
         scrollView.minimumZoomScale = minZ
@@ -399,7 +458,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// diagram, so it is dropped; without zoom the scale is clamped to the rest scale. As on Android,
     /// a snapshot that lands on the initial fit leaves the view untransformed.
     private func applyPending() {
-        guard !pending.isEmpty, levels != nil else { return }
+        guard !pending.isEmpty, case .live = setup else { return }
         let p = pending
         pending = DeferredViewport()
         guard owner.zoom.pans else { return }
@@ -413,13 +472,14 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         place(snapshot)
         var r = DeferredViewport()
         if isUserTransformed { r.restore(snapshot) }
-        replayed = r
+        placement = .after(r, isTransformed: isUserTransformed)
     }
 
-    /// Applies ``replayed`` again at the current size, as the same calls asked there: a restore at its
-    /// centre, then a zoom asked after it about the centre the restore left; or a zoom alone from the
-    /// initial fit, about the centre of the view.
+    /// Applies the calls ``Placement/replayed(_:isTransformed:)`` holds again at the current size, as
+    /// the same calls asked there: a restore at its centre, then a zoom asked after it about the centre
+    /// the restore left; or a zoom alone from the initial fit, about the centre of the view.
     private func replay() {
+        let replayed = placement.calls
         if let snapshot = replayed.restore {
             place(snapshot)
             if let scale = replayed.zoom {
@@ -448,7 +508,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// The diagram point at the centre of the view at the initial fit (the anchor, unless an edge
     /// stops it there).
     private var initialCentre: CGPoint {
-        guard let d = shown, let lv = levels, lv.rest > 0 else { return .zero }
+        guard case .live(let d, let lv) = setup, lv.rest > 0 else { return .zero }
         let bounds = scrollView.bounds.size
         let content = CGSize(width: d.size.width * lv.rest, height: d.size.height * lv.rest)
         let insets = DiagramFit.centeringInsets(content: content, bounds: bounds)
@@ -466,20 +526,19 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             anchor: snapshot.center, scale: target, content: scrollView.contentSize, insets: scrollView.contentInset, in: scrollView.bounds.size
         )
         configuring = false
-        isUserTransformed = !isAtInitialPlacement
+        // The calls being applied stay to be applied again; only whether they moved it changes.
+        placement = .after(placement.calls, isTransformed: !isAtInitialPlacement)
     }
 
     /// A gesture or a call moved the diagram: from now on its zoom and scroll position are kept.
     private func userMoved() {
-        isUserTransformed = true
-        replayed = DeferredViewport()
+        placement = .moved
     }
 
     /// Back to placing the initial fit on every set-up (a new fit, zoom turned off). With
     /// `dropPending`, a zoom or a snapshot waiting for a diagram goes too (a new source).
     func forgetTransform(dropPending: Bool) {
-        isUserTransformed = false
-        replayed = DeferredViewport()
+        placement = .initialFit
         if dropPending { pending = DeferredViewport() }
     }
 
@@ -495,22 +554,22 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     /// that, at the scale of a zoom asked after it).
     var snapshot: MermaidViewportSnapshot? {
         if let waiting = pending.snapshot { return waiting }
-        guard shown != nil, levels != nil, isUserTransformed else { return nil }
+        guard case .live = setup, isUserTransformed else { return nil }
         let centre = viewCentre
         return MermaidViewportSnapshot(scale: Double(scrollView.zoomScale), centerX: Double(centre.x), centerY: Double(centre.y))
     }
 
     // MARK: Where the diagram is
 
-    /// The diagram's placement in the owner's bounds now, or nil before it is set up.
-    var placement: DiagramFit? {
-        guard shown != nil, levels != nil else { return nil }
+    /// The diagram's placement in the owner's bounds now, or nil unless it is on screen.
+    var fit: DiagramFit? {
+        guard case .live = setup else { return nil }
         let origin = contentView.convert(CGPoint.zero, to: owner)
         return DiagramFit(scale: scrollView.zoomScale, offsetX: origin.x, offsetY: origin.y)
     }
 
     var viewport: MermaidViewport? {
-        guard let d = shown, let lv = levels else { return nil }
+        guard case .live(let d, let lv) = setup else { return nil }
         let visible = owner.convert(owner.bounds, to: contentView).intersection(CGRect(origin: .zero, size: d.size))
         let range = lv.range(for: owner.zoom.gestures)
         return MermaidViewport(
@@ -557,12 +616,13 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     /// Zooms to `scale` (clamped to the pinch range) about the view's centre. True when it zoomed.
     /// Before the views are set up for a diagram, it waits for them (``pending``). NaN does nothing.
-    /// A zoom `fromCode` (the host's, not a VoiceOver action) from the initial fit, or on what is
-    /// ``replayed``, is applied again at each new size until the next gesture.
+    /// A zoom `fromCode` (the host's, not a VoiceOver action) from the initial fit, or on calls applied
+    /// again (``Placement/replayed(_:isTransformed:)``), is applied again at each new size until the
+    /// next gesture.
     @discardableResult
     func setZoom(_ scale: CGFloat, animated: Bool, fromCode: Bool = false) -> Bool {
         guard !scale.isNaN else { return false }
-        guard levels != nil else {
+        guard case .live = setup else {
             pending.zoom(to: scale)
             return false
         }
@@ -570,12 +630,11 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         let target = min(max(scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
         guard abs(target - scrollView.zoomScale) > 0.0001 else { return false }
         var replay = DeferredViewport()
-        if fromCode && (!isUserTransformed || !replayed.isEmpty) {
-            replay = replayed
+        if fromCode && (!isUserTransformed || !placement.calls.isEmpty) {
+            replay = placement.calls
             replay.zoom(to: scale)
         }
-        userMoved()
-        replayed = replay
+        placement = .after(replay, isTransformed: true)
         let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
         zoom(to: target, keeping: owner.convert(centre, to: contentView), at: centre, animated: animated)
         return true
@@ -698,7 +757,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
         guard liveOwner != nil else { return false }
-        if recognizer === doubleTap { return owner.zoom.doubleTapZooms && levels != nil }
+        if recognizer === doubleTap { return owner.zoom.doubleTapZooms && setup.levels != nil }
         // Only on a diagram: never on a placeholder or an error.
         if recognizer === longPress { return owner.onLongPress != nil && owner.diagram != nil }
         return true
@@ -778,7 +837,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func restore(_ snapshot: MermaidViewportSnapshot) {
         guard snapshot.isValid else { return }
         pending.restore(snapshot)
-        if levels != nil {
+        if case .live = setup {
             stopMotion()
             applyPending()
             updateBacking()
@@ -794,7 +853,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 /// zoom replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre. The view
 /// applies them as those calls (`DiagramViewport.applyPending`): the restore, then the zoom about the
 /// centre the restore left, which an edge may have moved from the snapshot's. It then applies what
-/// was asked again at each new size until the next gesture, the same way (`DiagramViewport.replayed`):
+/// was asked again at each new size until the next gesture, the same way (`DiagramViewport.Placement.replayed`):
 /// a restore at its centre and a zoom after it about the centre it left, a zoom alone from the
 /// initial fit.
 package struct DeferredViewport: Equatable {

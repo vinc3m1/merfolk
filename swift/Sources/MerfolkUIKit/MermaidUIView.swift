@@ -490,7 +490,7 @@ public final class MermaidUIView: UIView {
     /// is ready. Maps view points to diagram points and back.
     package func diagramFit() -> DiagramFit? {
         guard let d = diagram else { return nil }
-        if let placed = diagramTransform.placement { return placed }
+        if let placed = diagramTransform.fit { return placed }
         return DiagramFit.of(width: d.width, height: d.height, in: bounds.size)
     }
 

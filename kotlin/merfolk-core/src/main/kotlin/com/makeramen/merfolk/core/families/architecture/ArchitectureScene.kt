@@ -1007,15 +1007,17 @@ internal object ArchitectureScene {
         var s = settings(model, false, false)
         var geo = geometry(model, grid, s, guessed(model, s, fontSize))
         val budget = viewport.budget(fontSize)
-        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && width(geo, s) > budget) {
+        // The scene's ladder and rule, with no earlier decision: a guess is never streamed nor turned before.
+        val flip = FlipPolicy.of(policy == LayoutPolicy.ADAPTIVE && ArchitectureFamily.canFlip(model), budget, false, null)
+        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && !flip.keeps(width(geo, s))) {
             s = settings(model, true, false)
             val sizes = guessed(model, s, fontSize)
             geo = geometry(model, grid, s, sizes)
-            if (width(geo, s) > budget && wide(grid)) {
+            if (flip.tries(width(geo, s)) && (wide(grid) || flip.priorFlipped)) {
                 val t = settings(model, true, true)
                 val turnedGrid = ArchitectureLayout.place(model, true, control) ?: return EstimatedSize.ZERO
                 val turned = geometry(model, turnedGrid, t, sizes)
-                if (width(turned, t) < width(geo, s)) {
+                if (flip.narrower(width(turned, t), width(geo, s))) {
                     s = t
                     geo = turned
                 }

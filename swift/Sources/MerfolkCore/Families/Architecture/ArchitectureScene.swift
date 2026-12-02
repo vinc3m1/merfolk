@@ -1024,15 +1024,17 @@ enum ArchitectureScene {
         var s = settings(model, false, false)
         var geo = geometry(model, grid, s, guessed(model, s, fontSize))
         let budget = viewport.budget(fontSize)
-        if policy == .adaptive && budget != Double.infinity && width(geo, s) > budget {
+        // The scene's ladder and rule, with no earlier decision: a guess is never streamed nor turned before.
+        let flip = FlipPolicy.of(canFlip: policy == .adaptive && ArchitectureFamily.canFlip(model), budget: budget, streaming: false, prior: nil)
+        if policy == .adaptive && budget != Double.infinity && !flip.keeps(width(geo, s)) {
             s = settings(model, true, false)
             let sz = guessed(model, s, fontSize)
             geo = geometry(model, grid, s, sz)
-            if width(geo, s) > budget && wide(grid) {
+            if flip.tries(width(geo, s)) && (wide(grid) || flip.priorFlipped) {
                 let t = settings(model, true, true)
                 guard let turnedGrid = ArchitectureLayout.place(model, true, control) else { return EstimatedSize.zero }
                 let turned = geometry(model, turnedGrid, t, sz)
-                if width(turned, t) < width(geo, s) {
+                if flip.narrower(width(turned, t), width(geo, s)) {
                     s = t
                     geo = turned
                 }

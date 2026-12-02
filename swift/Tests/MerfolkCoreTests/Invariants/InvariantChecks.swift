@@ -224,15 +224,12 @@ enum InvariantChecks {
     }
 
     /// Where `el` stands in hit testing's priority at (`x`, `y`), 0 first: a node; an element whose
-    /// label box holds the point; an edge; a cluster.
+    /// label box holds the point, as hit testing decides it (at a distance of 0 or less: a point an ulp
+    /// outside, as a line's middle can be at a label starting on the line, is not in it); an edge; a cluster.
     static func tier(_ el: SceneElement, _ x: Double, _ y: Double) -> Int {
         if el.kind == .node { return 0 }
-        if let label = el.labelBounds, inside(label, x, y) { return 1 }
+        if let label = el.labelBounds, HitTest.distance(.roundedRect(HitShape.RoundedRect(label, 0.0)), x, y) <= 0.0 { return 1 }
         return el.kind == .edge ? 2 : 3
-    }
-
-    static func inside(_ b: Box, _ x: Double, _ y: Double) -> Bool {
-        x >= b.x - eps && y >= b.y - eps && x <= b.x + b.width + eps && y <= b.y + b.height + eps
     }
 
     /// How far (`x`, `y`) is from `el` as hit testing measures it (negative inside).

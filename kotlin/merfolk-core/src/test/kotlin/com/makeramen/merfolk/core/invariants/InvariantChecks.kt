@@ -241,17 +241,15 @@ internal object InvariantChecks {
 
     /**
      * Where [el] stands in hit testing's priority at ([x], [y]), 0 first: a node; an element whose
-     * label box holds the point; an edge; a cluster.
+     * label box holds the point, as hit testing decides it (at a distance of 0 or less: a point an ulp
+     * outside, as a line's middle can be at a label starting on the line, is not in it); an edge; a cluster.
      */
     fun tier(el: SceneElement, x: Double, y: Double): Int {
         if (el.kind == ElementKind.NODE) return 0
         val label = el.labelBounds
-        if (label != null && inside(label, x, y)) return 1
+        if (label != null && HitTest.distance(HitShape.RoundedRect(label, 0.0), x, y) <= 0.0) return 1
         return if (el.kind == ElementKind.EDGE) 2 else 3
     }
-
-    fun inside(b: Box, x: Double, y: Double): Boolean =
-        x >= b.x - EPS && y >= b.y - EPS && x <= b.x + b.width + EPS && y <= b.y + b.height + EPS
 
     /** How far ([x], [y]) is from [el] as hit testing measures it (negative inside). */
     fun hitDistance(el: SceneElement, x: Double, y: Double): Double {

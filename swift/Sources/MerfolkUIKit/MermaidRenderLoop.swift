@@ -45,8 +45,8 @@ protocol MermaidRenderLoopHost: AnyObject {
 ///   ``MermaidStream``: the render in flight is dropped and the state is a placeholder at once, so nothing
 ///   of the previous content is shown, read out or tapped, even if the new source fails.
 /// - ``setDiagram(_:contentID:)`` shows a diagram the host already has: new content, ready at once, with
-///   no source to parse and nothing to lay out. A later ``setSource(_:isComplete:contentID:)`` or
-///   ``clear()`` is new content again.
+///   no source to parse and nothing to lay out, unless it is of the same stream as the given diagram shown.
+///   A later ``setSource(_:isComplete:contentID:)`` or ``clear()`` is new content again.
 ///
 /// Its state is two types: ``Pending``, the sources the stream has not finished with (none given,
 /// taken, waiting, parsing, out of time), and `Applied`, what is on screen as far as the layout goes
@@ -159,14 +159,29 @@ final class MermaidRenderLoop {
         return newContent
     }
 
+    /// True when `diagram`, given after `shown`, is the same content: the same object, or a diagram of
+    /// the same stream (its lineage, which the diagrams one source gives as it streams in share, as a
+    /// growing source is one content). A headless render's diagrams have no stream (lineage 0): each is
+    /// content of its own. As Compose's `ContentKey.Given`.
+    static func continues(_ diagram: MermaidDiagram, after shown: MermaidDiagram) -> Bool {
+        shown === diagram || (diagram.lineage != 0 && diagram.lineage == shown.lineage)
+    }
+
     /// Shows `diagram` as it was laid out (see ``MermaidUIView/setDiagram(_:contentID:)``): ready at once,
     /// with no parse, no render and no placeholder; ``source`` is "" and ``isComplete`` true. It is new
-    /// content unless this same diagram object, given with an equal `contentID`, is already shown: the
-    /// render in flight is dropped, and none starts until a ``setSource(_:isComplete:contentID:)``. True
-    /// when it is new content.
+    /// content unless it continues the given diagram shown (``continues(_:after:)``) with an equal
+    /// `contentID`: the render in flight is dropped, and none starts until a
+    /// ``setSource(_:isComplete:contentID:)``. The same diagram again changes nothing; another of the same
+    /// stream is shown as a source that grows is, keeping the zoom. True when it is new content.
     @discardableResult
     func setDiagram(_ diagram: MermaidDiagram, contentID: AnyHashable?) -> Bool {
-        if let shown = givenDiagram, shown === diagram, contentID == self.contentID { return false }
+        if let shown = givenDiagram, contentID == self.contentID, Self.continues(diagram, after: shown) {
+            if shown !== diagram {
+                applied = .given(diagram)
+                show(.ready(diagram))
+            }
+            return false
+        }
         dropContent()
         // Recorded before the host hears of it, since it may set other content from there.
         applied = .given(diagram)

@@ -451,10 +451,13 @@ public final class MermaidUIView: UIView {
     /// Afterwards ``source`` is "" and ``isComplete`` true, and a later
     /// ``setSource(_:isComplete:contentID:)`` or ``clear()`` replaces it.
     ///
-    /// A different diagram object, or a new `contentID`, is new content: the render in flight is dropped
+    /// A diagram of another stream, or a new `contentID`, is new content: the render in flight is dropped
     /// and the zoom goes back to the initial fit, unless a ``restoreViewport(_:)`` is waiting (a fresh
-    /// view's first content keeps it; call it after this one otherwise). The same diagram with the same
-    /// id again changes nothing.
+    /// view's first content keeps it; call it after this one otherwise). A diagram of the same stream as
+    /// the one shown (the diagrams a view gives as its source streams in) with the same id is the same
+    /// content, as a source that grows is: it keeps the zoom and a gesture under way. A headless
+    /// `MermaidDiagram.render`'s diagrams have no stream: each is new content. The same diagram with the
+    /// same id again changes nothing.
     ///
     /// Drawn as laid out: the ``style``'s colour scheme, colours and background apply, but its font and
     /// font size, the view's width and ``options``' adaptation do not, as they would need a new layout;
@@ -475,6 +478,12 @@ public final class MermaidUIView: UIView {
     /// of ``setSource(_:isComplete:contentID:)``. For the SwiftUI view's viewport state.
     package static func isNewContent(_ lastSource: String, _ lastID: AnyHashable?, _ source: String, _ contentID: AnyHashable?) -> Bool {
         MermaidRenderLoop.isNewContent(lastSource, lastID, source, contentID)
+    }
+
+    /// True when `diagram`, given after `shown`, is the same content by the rule of
+    /// ``setDiagram(_:contentID:)``: the same object or the same stream. For the SwiftUI view's viewport state.
+    package static func continues(_ diagram: MermaidDiagram, after shown: MermaidDiagram) -> Bool {
+        MermaidRenderLoop.continues(diagram, after: shown)
     }
 
     /// The diagram's placement in the view's bounds now, zoom and scroll included, or nil before one

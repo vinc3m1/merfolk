@@ -216,9 +216,11 @@ extension MermaidView where Placeholder == EmptyView, ErrorContent == EmptyView 
     /// render and no placeholder. The style's colour scheme, colours and background apply, but its font
     /// and font size, the proposed width and the adaptation do not, as they would need a new layout; give
     /// it the style the diagram was rendered with, since the readable fit reads its font size. Its text is
-    /// drawn from the diagram's own CoreText lines, so it draws exactly what the first view did. Another
-    /// diagram object, or a new `contentID`, is new content: the zoom goes back to the initial fit, unless
-    /// `viewport` has a restore waiting for it (`MermaidViewportState(restoring:)`).
+    /// drawn from the diagram's own CoreText lines, so it draws exactly what the first view did. A diagram
+    /// of another stream, or a new `contentID`, is new content: the zoom goes back to the initial fit,
+    /// unless `viewport` has a restore waiting for it (`MermaidViewportState(restoring:)`). The diagrams
+    /// one source gives as it streams in (a row's, read from `.onMermaidStateChange`) are one content, as
+    /// the growing source is: each keeps the zoom.
     public init(diagram: MermaidDiagram, contentID: AnyHashable? = nil, viewport: MermaidViewportState? = nil) {
         self.source = ""
         self.diagram = diagram
@@ -662,7 +664,7 @@ public final class MermaidViewportState: ObservableObject {
     }
 
     /// Which content a view showed, to tell new content by the render loop's rule (as
-    /// ``MermaidUIView`` does): another given diagram, or a source that does not continue the last.
+    /// ``MermaidUIView`` does): a given diagram of another stream, or a source that does not continue the last.
     private struct Content {
         let source: String
         let contentID: AnyHashable?
@@ -675,7 +677,14 @@ public final class MermaidViewportState: ObservableObject {
         }
 
         @MainActor func isNew(in view: MermaidUIView) -> Bool {
-            diagram !== view.givenDiagram || MermaidUIView.isNewContent(source, contentID, view.source, view.contentID)
+            let given = view.givenDiagram
+            let sameGiven: Bool
+            if let diagram, let given {
+                sameGiven = MermaidUIView.continues(given, after: diagram)
+            } else {
+                sameGiven = diagram == nil && given == nil
+            }
+            return !sameGiven || MermaidUIView.isNewContent(source, contentID, view.source, view.contentID)
         }
     }
 

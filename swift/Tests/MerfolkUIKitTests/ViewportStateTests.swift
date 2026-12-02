@@ -436,6 +436,104 @@ struct ViewportStateTests {
         #expect(viewer.renderCount == 0)
     }
 
+    /// Two diagrams of one stream, as a view gives them while its source streams in: the first
+    /// statements, then the whole source. Wider than a phone at its readable fit.
+    func streamedPair() async throws -> (MermaidDiagram, MermaidDiagram) {
+        let lines = Self.wide.split(separator: "\n", omittingEmptySubsequences: false)
+        let prefix = lines.prefix(3).joined(separator: "\n") + "\n"
+        let view = MermaidUIView()
+        view.options.adaptation = .asAuthored
+        view.setSource(prefix, isComplete: false)
+        let window = support.host(view)
+        defer { window.isHidden = true }
+        #expect(await support.waitUntil { view.diagram != nil })
+        let first = try #require(view.diagram)
+        view.setSource(Self.wide, isComplete: true)
+        #expect(await support.waitUntil { view.diagram.map { $0 !== first && !$0.isPartial } == true })
+        let second = try #require(view.diagram)
+        #expect(first.lineage != 0 && first.lineage == second.lineage, "one stream")
+        #expect(first.elements.count < second.elements.count)
+        return (first, second)
+    }
+
+    /// A given diagram of the stream the view shows (decided 2026-12-01): the same content, as the
+    /// growing source is, so the zoom stays; a diagram of another stream, or a headless render's, is new
+    /// content. Before, any other diagram object reset the zoom.
+    @Test func aGivenDiagramOfTheSameStreamKeepsTheZoom() async throws {
+        let (partial, whole) = try await streamedPair()
+        let viewer = MermaidUIView()
+        viewer.setDiagram(partial, contentID: "m1")
+        let window = support.host(viewer)
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        viewer.scrollView.setContentOffset(CGPoint(x: viewer.scrollView.contentOffset.x + 40, y: viewer.scrollView.contentOffset.y), animated: false)
+        viewer.setDiagram(whole, contentID: "m1")
+        #expect(viewer.diagram === whole)
+        window.layoutIfNeeded()
+        #expect(viewer.isTransformed, "the same stream keeps the zoom")
+        #expect(close(viewer.scale, 2))
+        // A new id is new content, whatever the stream.
+        viewer.setDiagram(partial, contentID: "m2")
+        #expect(!viewer.isTransformed)
+        window.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        // A headless render has no stream: new content, even of the same source.
+        let options = MermaidOptions(adaptation: .asAuthored)
+        let headless = try await MermaidDiagram.render(Self.wide, width: 390, options: options)
+        #expect(headless.lineage == 0)
+        viewer.setDiagram(headless, contentID: "m2")
+        #expect(!viewer.isTransformed)
+        window.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        let again = try await MermaidDiagram.render(Self.wide, width: 390, options: options)
+        viewer.setDiagram(again, contentID: "m2")
+        #expect(!viewer.isTransformed, "another headless render is other content")
+        // A source after the given diagrams is new content.
+        window.layoutIfNeeded()
+        viewer.setDiagram(whole, contentID: "m2")
+        window.layoutIfNeeded()
+        viewer.zoom(to: 2, animated: false)
+        #expect(viewer.isTransformed)
+        viewer.setSource(Self.wide, contentID: "m2")
+        #expect(!viewer.isTransformed)
+    }
+
+    @Test func theSwiftUIViewKeepsTheZoomForAGivenDiagramOfTheSameStream() async throws {
+        let (partial, whole) = try await streamedPair()
+        let state = MermaidViewportState()
+        let controller = UIHostingController(rootView: DiagramHost(diagram: partial, viewport: state))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var found: MermaidUIView?
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            found = ZoomViewTests().findMermaidViews(in: controller.view).first
+            return found?.viewport != nil
+        })
+        let view = try #require(found)
+        state.zoom(to: 2)
+        #expect(await support.waitUntil { state.isTransformed })
+        controller.rootView = DiagramHost(diagram: whole, viewport: state)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram === whole
+        })
+        #expect(close(view.scale, 2))
+        #expect(view.isTransformed)
+        #expect(await support.waitUntil { state.viewport.map { $0.isTransformed && close(CGFloat($0.scale), 2) } == true })
+        // A diagram of another stream starts at its fit.
+        let other = try await MermaidDiagram.render(Self.wide, width: 390, options: MermaidOptions(adaptation: .asAuthored))
+        controller.rootView = DiagramHost(diagram: other, viewport: state)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram === other && !state.isTransformed
+        })
+        #expect(!view.isTransformed)
+    }
+
     struct DiagramHost: View {
         let diagram: MermaidDiagram
         @ObservedObject var viewport: MermaidViewportState

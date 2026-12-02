@@ -139,14 +139,23 @@ internal object XyChartScene {
         fun measure() {
             if (measured.size == requests.size) return
             val batch = requests.subList(measured.size, requests.size)
-            val result = Planner.measureOnce(measurer, ArrayList(batch)) ?: throw MeasurerFailed()
+            val result = Planner.measureOnce(measurer, ArrayList(batch))
+            if (result == null || result.size != batch.size) throw MeasurerFailed()
             measured.addAll(result)
             rounds++
         }
 
-        fun request(text: String, size: Double): TextRequest = requests[index[key(text, size)] ?: 0]
+        // A text never asked for reads the first one, as both languages always have; one asked for and
+        // not measured yet (none is, today) reads as nothing.
+        fun request(text: String, size: Double): TextRequest {
+            val i = index[key(text, size)] ?: 0
+            return if (i < requests.size) requests[i] else TextRequest(text, size)
+        }
 
-        fun get(text: String, size: Double): TextMeasurement = measured[index[key(text, size)] ?: 0]
+        fun get(text: String, size: Double): TextMeasurement {
+            val i = index[key(text, size)] ?: 0
+            return if (i < measured.size) measured[i] else TextMeasurement(0.0, 0.0, emptyList(), false)
+        }
 
         /** Mermaid's getMaxDimension: the widest and the tallest of [texts] at [size]. */
         fun max(texts: List<String>, size: Double): DoubleArray {

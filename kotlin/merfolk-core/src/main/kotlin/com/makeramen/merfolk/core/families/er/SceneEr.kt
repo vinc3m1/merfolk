@@ -736,7 +736,7 @@ internal object SceneEr {
                 bounds.addAll(hit)
                 if (at >= 0) labelBox = Box(lx - (lw + LayoutFlowchart.LABEL_PATCH_X) / 2.0, ly - lh / 2.0, lw + LayoutFlowchart.LABEL_PATCH_X, lh)
                 drawnLine = true
-            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2 && routed.axes.size == routed.points.size) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (q in routed.points.indices) {
                     route[3 * q] = routed.points[q].x

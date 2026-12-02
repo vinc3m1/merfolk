@@ -87,6 +87,12 @@ private class Level(val id: Int, val dir: Dir) {
     val routes = HashMap<Int, DoubleArray>() // looked up only
     var x: Double = 0.0
     var y: Double = 0.0
+
+    /**
+     * `portOf[key]`. Every key looked up was set when the edges were sorted into levels, so the
+     * spare port (which goes nowhere) is never used; Swift has the same fallback.
+     */
+    fun port(key: Int): PortEdge = portOf[key] ?: PortEdge(-1, -1, false)
 }
 
 private const val MAX_PORTS = 40000
@@ -497,6 +503,9 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
         return level
     }
     val root = makeLevel(-1, rootDir)
+    // `levelOf[id]`. Every id looked up is a level made above (the root or a group), so the fallback
+    // to the root is never used; Swift has the same one.
+    fun levelAt(id: Int): Level = levelOf[id] ?: root
 
     val children = ArrayList<IntList>(n)
     for (i in 0 until n) children.add(IntList())
@@ -624,13 +633,13 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
             a = nodes[a].parent
             b = nodes[b].parent
         }
-        levelOf[nodes[a].parent]!!.edges.add(LevelEdge(ei, a, b))
+        levelAt(nodes[a].parent).edges.add(LevelEdge(ei, a, b))
         for (pass in 0 until 2) {
             val path = if (pass == 0) aPath else bPath
             val out = pass == 0
             for (t in 0 until path.size) {
                 val inner = path[t]
-                val level = levelOf[nodes[inner].parent]!!
+                val level = levelAt(nodes[inner].parent)
                 val port = PortEdge(ei, inner, out)
                 level.ports.add(port)
                 level.portOf[ei * 2 + (if (out) 0 else 1)] = port
@@ -665,7 +674,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
         fun held(item: Int, ei: Int, out: Boolean): Boolean = nodes[item].isGroup && endpointBelow(item, edges[ei], out)
         fun offset(item: Int, ei: Int, out: Boolean): Double {
             if (!sized || !nodes[item].isGroup || !endpointBelow(item, edges[ei], out)) return 0.0
-            val port = levelOf[item]!!.portOf[ei * 2 + (if (out) 0 else 1)]!!
+            val port = levelAt(item).port(ei * 2 + (if (out) 0 else 1))
             return if (vertical) port.px - nodes[item].w / 2 else port.py - nodes[item].h / 2
         }
         for (le in level.edges) {
@@ -834,7 +843,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
         for (level in order) {
             for (port in level.ports) {
                 if (nodes[port.inner].isGroup && endpointBelow(port.inner, edges[port.e], port.out)) {
-                    levelOf[port.inner]!!.portOf[port.e * 2 + (if (port.out) 0 else 1)]!!.side = port.side
+                    levelAt(port.inner).port(port.e * 2 + (if (port.out) 0 else 1)).side = port.side
                 }
             }
             if (level.edges.size == 0) continue
@@ -853,10 +862,10 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
                 val e = edges[le.e]
                 val aAbove = !unsized.ledges[i].reversed
                 if (nodes[le.a].isGroup && e.src != le.a) {
-                    levelOf[le.a]!!.portOf[le.e * 2]!!.side = if (aAbove) opposite(start) else start
+                    levelAt(le.a).port(le.e * 2).side = if (aAbove) opposite(start) else start
                 }
                 if (nodes[le.b].isGroup && e.dst != le.b) {
-                    levelOf[le.b]!!.portOf[le.e * 2 + 1]!!.side = if (aAbove) start else opposite(start)
+                    levelAt(le.b).port(le.e * 2 + 1).side = if (aAbove) start else opposite(start)
                 }
             }
         }
@@ -950,7 +959,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
                 var ix = item.x
                 var iy = item.y
                 if (item.isGroup && endpointBelow(port.inner, edges[port.e], port.out)) {
-                    val inner = levelOf[port.inner]!!.portOf[port.e * 2 + (if (port.out) 0 else 1)]!!
+                    val inner = levelAt(port.inner).port(port.e * 2 + (if (port.out) 0 else 1))
                     ix += inner.px - item.w / 2
                     iy += inner.py - item.h / 2
                 } else if (port.side == Side.TOP) {
@@ -996,7 +1005,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
                 node.x += ox
                 node.y += oy
                 if (node.isGroup) {
-                    val child = levelOf[item]!!
+                    val child = levelAt(item)
                     child.x = node.x - node.w / 2
                     child.y = node.y - node.h / 2
                 }
@@ -1027,19 +1036,19 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
                 val outward = ArrayList<Level>()
                 var item = e.src
                 while (nodes[item].parent != level.id) {
-                    outward.add(levelOf[nodes[item].parent]!!)
+                    outward.add(levelAt(nodes[item].parent))
                     item = nodes[item].parent
                 }
-                for (lv in outward) append(route, lv.portOf[le.e * 2]!!.route, lv.x, lv.y)
-                append(route, level.routes[le.e]!!, level.x, level.y)
+                for (lv in outward) append(route, lv.port(le.e * 2).route, lv.x, lv.y)
+                append(route, level.routes[le.e] ?: DoubleArray(0), level.x, level.y)
                 val inward = ArrayList<Level>()
                 item = e.dst
                 while (nodes[item].parent != level.id) {
-                    inward.add(levelOf[nodes[item].parent]!!)
+                    inward.add(levelAt(nodes[item].parent))
                     item = nodes[item].parent
                 }
                 for (i in inward.size - 1 downTo 0) {
-                    append(route, inward[i].portOf[le.e * 2 + 1]!!.route, inward[i].x, inward[i].y)
+                    append(route, inward[i].port(le.e * 2 + 1).route, inward[i].x, inward[i].y)
                 }
                 e.route = route.toArray()
                 if (e.labelW > 0) {

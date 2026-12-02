@@ -413,6 +413,7 @@ internal object ArchitectureScene {
                 i += 2
             }
             val at = if (flatLength >= lw + 8.0) flat else best
+            if (at < 0 || at + 3 >= points.size) continue
             var x = (points[at] + points[at + 2]) / 2.0
             var y = (points[at + 1] + points[at + 3]) / 2.0
             val upright = abs(points[at] - points[at + 2]) < 0.01

@@ -158,7 +158,7 @@ public object SceneBuilder {
             } else if (routed is PositionedEdge.Loop) {
                 val looped = loop(from, routed, layout, nn, theme, endTrim)
                 if (looped == null || startTrim <= 0.0) looped else trimLoopStart(looped, startTrim)
-            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2 && routed.axes.size == routed.points.size) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (k in routed.points.indices) {
                     route[3 * k] = routed.points[k].x
@@ -541,6 +541,7 @@ public object SceneBuilder {
         for (op in path.ops) {
             when (op) {
                 PathOp.MOVE, PathOp.LINE -> {
+                    if (a + 2 > path.args.size) return out
                     val x = path.args[a]
                     val y = path.args[a + 1]
                     a += 2
@@ -557,6 +558,7 @@ public object SceneBuilder {
                     val x: Double
                     val y: Double
                     if (op == PathOp.CUBIC) {
+                        if (a + 6 > path.args.size) return out
                         x1 = path.args[a]
                         y1 = path.args[a + 1]
                         x2 = path.args[a + 2]
@@ -565,6 +567,7 @@ public object SceneBuilder {
                         y = path.args[a + 5]
                         a += 6
                     } else {
+                        if (a + 4 > path.args.size) return out
                         val qx = path.args[a]
                         val qy = path.args[a + 1]
                         x = path.args[a + 2]
@@ -588,6 +591,8 @@ public object SceneBuilder {
                     atX = x
                     atY = y
                 }
+                // routePath and loopPath make no other command.
+                else -> return out
             }
         }
         return out

@@ -513,7 +513,8 @@ enum MindmapScene {
         // Links first, under the nodes.
         for k in 1..<max(n, 1) where k < n && k - 1 < laid.edges.count {
             let child = nodes[k]
-            let p = child.parent ?? 0
+            var p = child.parent ?? 0
+            if p < 0 || p >= k { p = 0 }
             let width = edgeWidth(nodes[p].level)
             let stroke = Stroke(.token(Tokens.nodeBorder), width, [])
             let commands = NodeShapes.shiftCommands(laid.edges[k - 1], ox, oy)

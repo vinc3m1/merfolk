@@ -306,6 +306,7 @@ internal object BlockScene {
             if (c <= 0.0) {
                 c = 0.0
                 for (k in node.children) {
+                    if (k < 0 || k >= model.nodes.size) continue
                     var s = model.nodes[k].widthInColumns ?: 1.0
                     if (s < 1.0) s = 1.0
                     c += s
@@ -673,6 +674,7 @@ internal object BlockScene {
             if (node.type != BlockType.COMPOSITE) continue
             val outer = boxOf[s.node] ?: continue
             for (c in node.children) {
+                if (c < 0 || c >= parent.size) continue
                 val b = boxOf[c] ?: continue
                 if (b.x >= outer.x && b.y >= outer.y && b.x + b.width <= outer.x + outer.width && b.y + b.height <= outer.y + outer.height) {
                     parent[c] = node.elementId

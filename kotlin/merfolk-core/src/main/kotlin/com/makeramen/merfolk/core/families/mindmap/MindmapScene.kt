@@ -179,6 +179,7 @@ internal object MindmapScene {
         val depth = IntArray(model.nodes.size)
         for (k in model.nodes.indices) {
             val p = model.nodes[k].parent ?: continue
+            if (p < 0 || p >= k) continue
             depth[k] = depth[p] + 1
         }
         return depth
@@ -286,7 +287,8 @@ internal object MindmapScene {
         val depth = IntArray(n)
         val childCount = IntArray(n)
         for (i in 1 until n) {
-            val p = nodes[i].parent ?: 0
+            var p = nodes[i].parent ?: 0
+            if (p < 0 || p >= i) p = 0
             parent[i] = p
             depth[i] = depth[p] + 1
             childCount[p]++
@@ -528,8 +530,10 @@ internal object MindmapScene {
 
         // Links first, under the nodes.
         for (k in 1 until n) {
+            if (k - 1 >= laid.edges.size) break
             val child = nodes[k]
-            val p = child.parent ?: 0
+            var p = child.parent ?: 0
+            if (p < 0 || p >= k) p = 0
             val width = edgeWidth(nodes[p].level)
             val stroke = Stroke(ColorRef.Token(Tokens.NODE_BORDER), width, emptyList())
             val commands = NodeShapes.shiftCommands(laid.edges[k - 1], ox, oy)

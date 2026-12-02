@@ -144,8 +144,8 @@ private final class Level {
         self.dir = dir
     }
 
-    /// Swift: `portOf[key]!` without a force unwrap. Every key looked up was set when the edges were
-    /// sorted into levels, so the spare port (which goes nowhere) is never used.
+    /// `portOf[key]`. Every key looked up was set when the edges were sorted into levels, so the
+    /// spare port (which goes nowhere) is never used; Kotlin has the same fallback.
     func port(_ key: Int) -> PortEdge { portOf[key] ?? PortEdge(-1, -1, false) }
 }
 
@@ -607,8 +607,8 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
         return level
     }
     let root = makeLevel(-1, rootDir)
-    // Swift: `levelOf[id]!` without a force unwrap. Every id looked up is a level made above (the root
-    // or a group), so the fallback to the root is never used.
+    // `levelOf[id]`. Every id looked up is a level made above (the root or a group), so the fallback
+    // to the root is never used; Kotlin has the same one.
     func levelAt(_ id: Int) -> Level { levelOf[id] ?? root }
 
     var children: [IntBox] = []

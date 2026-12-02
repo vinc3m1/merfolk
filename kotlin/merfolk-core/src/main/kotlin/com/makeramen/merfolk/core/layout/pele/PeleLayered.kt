@@ -775,7 +775,8 @@ internal fun layered(nodes: List<LNode>, edges: List<LEdge>, opt: LayeredOptions
     // Where a piece runs across its gap, or would on another track of its group: its tracks sit
     // in the middle of the gap, the first at the top.
     fun trackY(piece: Int, onTrack: Int): Double {
-        val p = pieces!!
+        // Called only where there are pieces; Swift has the same fallback.
+        val p = pieces ?: return 0.0
         val r = p.rank[piece]
         val top = bandBottom[r]
         val bottom = bandTop[below[r]]
@@ -1508,24 +1509,22 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
     fun off(k: Int): Double = xs[b[k]] + db[k] - xs[a[k]] - da[k]
     // The nodes in line with each other move as one.
     val block = IntArray(n)
-    val members = arrayOfNulls<IntList>(n)
+    val members = Array(n) { IntList(1) }
     for (i in 0 until n) {
         block[i] = i
-        val list = IntList(1)
-        list.add(i)
-        members[i] = list
+        members[i].add(i)
     }
     fun join(x: Int, y: Int) {
         var keep = block[x]
         var drop = block[y]
         if (keep == drop) return
-        if (members[keep]!!.size < members[drop]!!.size) {
+        if (members[keep].size < members[drop].size) {
             val t = keep
             keep = drop
             drop = t
         }
-        val dropped = members[drop]!!
-        val kept = members[keep]!!
+        val dropped = members[drop]
+        val kept = members[keep]
         for (i in 0 until dropped.size) {
             val v = dropped[i]
             block[v] = keep
@@ -1550,7 +1549,7 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
     fun gap(v: Int): Double = halfRoom(g, opt, v)
     // Whether every node of a block can move by `shift` and keep its room from those beside it.
     fun free(id: Int, shift: Double): Boolean {
-        val list = members[id]!!
+        val list = members[id]
         for (t in 0 until list.size) {
             val v = list[t]
             val s = layerStart[RANK[v]]
@@ -1562,7 +1561,7 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
         return true
     }
     fun allDummies(id: Int): Boolean {
-        val list = members[id]!!
+        val list = members[id]
         for (t in 0 until list.size) if (KIND[list[t]] != Kind.DUMMY) return false
         return true
     }
@@ -1578,13 +1577,13 @@ private fun snap(g: Graph, xs: DoubleArray, empty: IntArray?, opt: LayeredOption
         // The smaller of the two blocks moves, if it can; else the other.
         val upper = block[a[k]]
         val lower = block[b[k]]
-        val first = if (members[upper]!!.size <= members[lower]!!.size) upper else lower
+        val first = if (members[upper].size <= members[lower].size) upper else lower
         for (choice in 0 until 2) {
             val id = if (choice == 0) first else (if (first == upper) lower else upper)
             val shift = if (id == upper) d else -d
             if (abs(d) > SNAP && !allDummies(id)) continue
             if (!free(id, shift)) continue
-            val list = members[id]!!
+            val list = members[id]
             for (u in 0 until list.size) xs[list[u]] += shift
             join(a[k], b[k])
             break
@@ -1860,7 +1859,7 @@ private fun assignTracks(pieces: Pieces, trackCount: IntArray, curved: Boolean, 
     val beside = BooleanArray(total)
     for (ro in 0 until rankOrder.size) {
         val r = rankOrder[ro]
-        val all = byRank[r]!!
+        val all = byRank[r] ?: IntList()
         if (!curved) {
             trackCount[r] = lay(all)
             continue
@@ -2238,19 +2237,22 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     // Keep groups contiguous, ordering each by its mean key.
     val groups = groupParent?.size ?: 0
     val depth = IntArray(groups)
-    for (gr in 0 until groups) {
-        var p = gr
-        while (p >= 0) {
-            depth[gr]++
-            p = groupParent!![p]
+    if (groupParent != null) {
+        for (gr in 0 until groups) {
+            var p = gr
+            while (p >= 0) {
+                depth[gr]++
+                p = groupParent[p]
+            }
         }
     }
     val groupSum = DoubleArray(groups)
     val groupCount = IntArray(groups)
     val groupFirst = IntArray(groups)
     fun arrange(r: Int, key: DoubleArray) {
-        val grp = GRP!!
-        val parent = groupParent!!
+        // Called only with groups; Swift has the same fallback.
+        val grp = GRP ?: return
+        val parent = groupParent ?: return
         val s = layerStart[r]
         val e = layerStart[r + 1]
         for (i in s until e) {

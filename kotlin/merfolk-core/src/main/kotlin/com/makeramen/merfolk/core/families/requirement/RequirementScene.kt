@@ -389,7 +389,7 @@ internal object RequirementScene {
                 edx = eu.x
                 edy = eu.y
                 drawnLine = true
-            } else if (routed is PositionedEdge.Route && routed.points.size >= 2) {
+            } else if (routed is PositionedEdge.Route && routed.points.size >= 2 && routed.axes.size == routed.points.size) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (q in routed.points.indices) {
                     route[3 * q] = routed.points[q].x

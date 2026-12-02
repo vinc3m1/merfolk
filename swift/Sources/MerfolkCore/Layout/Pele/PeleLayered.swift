@@ -866,7 +866,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     // Where a piece runs across its gap, or would on another track of its group: its tracks sit
     // in the middle of the gap, the first at the top.
     func trackY(_ piece: Int, _ onTrack: Int) -> Double {
-        // Swift: called only where there are pieces; Kotlin's `pieces!!`.
+        // Called only where there are pieces; Kotlin has the same fallback.
         guard let p = pieces else { return 0.0 }
         let r = p.rank[piece]
         let top = bandBottom[r]
@@ -1661,7 +1661,7 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
     func off(_ k: Int) -> Double { xs[b[k]] + db[k] - xs[a[k]] - da[k] }
     // The nodes in line with each other move as one.
     var block = [Int].filled(0, n)
-    // Swift: Kotlin's nullable IntList array, every slot filled below; the lists live in `members` itself.
+    // Swift: the lists live in `members` itself.
     var members = [[Int]].filled([], n)
     for i in 0..<n {
         block[i] = i
@@ -2419,7 +2419,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     var groupCount = [Int].filled(0, groups)
     var groupFirst = [Int].filled(0, groups)
     func arrange(_ r: Int, _ key: [Double]) {
-        // Swift: called only with groups; Kotlin's `GRP!!` and `groupParent!!`.
+        // Called only with groups; Kotlin has the same fallback.
         guard let grp = GRP, let parent = groupParent else { return }
         let s = layerStart[r]
         let e = layerStart[r + 1]

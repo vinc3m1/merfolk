@@ -361,6 +361,9 @@ class GestureSequenceTest {
         var upY = 0f
         var moved = false
         var twoFingers = false
+
+        /** When its second finger went down, if one did. */
+        var twoFingersAt = -1L
         var cancelled = false
 
         /** New content (not a stream that grows) came while it could still be heard. */
@@ -462,11 +465,23 @@ class GestureSequenceTest {
                 // A tap reports where its finger lifted: a touch that had a second finger is a pinch to its end.
                 name != "onLongPress" && presses.any { q -> q.twoFingers && q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 } ->
                     problem("$what, where a touch that had a second finger lifted")
+                // The second press of a double tap that a second finger made a pinch takes the waiting
+                // tap with it, as on the View (a press held past the long-press timeout first is not
+                // the README's to say).
+                name != "onLongPress" && presses.zipWithNext().any { (q, r) -> secondPressPinched(q, r, x, y) } ->
+                    problem("$what, though the next press, the second of a double tap, had a second finger")
             }
             if (name == "onLongPress") p.longPresses++ else p.taps++
         }
 
         private val now: Long get() = compose.mainClock.currentTime
+
+        /** [r] went down as the second press of [q]'s double tap, on its content, and had a second finger before its long-press timeout; [q] lifted at ([x], [y]). */
+        private fun secondPressPinched(q: Press, r: Press, x: Double, y: Double): Boolean {
+            if (q.upAt < 0 || abs(q.upX - x) >= 1 || abs(q.upY - y) >= 1 || r.gen != q.gen || r.twoFingersAt < 0) return false
+            val gap = r.downAt - q.upAt
+            return gap in DOUBLE_TAP_MIN + 16..DOUBLE_TAP_TIMEOUT - 16 && r.twoFingersAt - r.downAt < LONG_PRESS_TIMEOUT - 16
+        }
 
         fun liftAll() {
             release()
@@ -572,6 +587,7 @@ class GestureSequenceTest {
                     y1 = step.y
                     fingers = 2
                     presses.last().twoFingers = true
+                    if (presses.last().twoFingersAt < 0) presses.last().twoFingersAt = now
                     touch { down(1, Offset(x1, y1)) }
                 }
                 SecondUp -> if (fingers == 2) secondUp()
@@ -850,6 +866,9 @@ class GestureSequenceTest {
         const val HEIGHT_DP = 300
         const val HEIGHT = 600f
         const val DOUBLE_TAP_TIMEOUT = 300L
+
+        /** The soonest a second press of a double tap goes down after the first lifts. */
+        const val DOUBLE_TAP_MIN = 40L
 
         /** A tap is confirmed by then (the double-tap timeout from its down, and some). */
         const val TAP_WINDOW = DOUBLE_TAP_TIMEOUT + 150L

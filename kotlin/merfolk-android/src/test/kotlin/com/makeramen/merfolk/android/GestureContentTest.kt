@@ -184,6 +184,30 @@ class GestureContentTest {
     }
 
     @Test
+    fun aSecondFingerOnTheSecondPressOfADoubleTapDropsTheFirstTap() {
+        // Not content: the View's rule that Compose's Mermaid() matches (merfolk-compose's MermaidPressTest).
+        val view = view(wide())
+        var taps = 0
+        view.onTap = { taps++ }
+        view.onBackgroundTap = { taps++ }
+        val y = view.height / 2f
+        send(view, MotionEvent.ACTION_DOWN, 300f to y)
+        send(view, MotionEvent.ACTION_UP, 300f to y)
+        looper.idleFor(Duration.ofMillis(84))
+        send(view, MotionEvent.ACTION_DOWN, 300f to y)
+        send(view, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 300f to y, 500f to y)
+        send(view, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 300f to y, 500f to y)
+        send(view, MotionEvent.ACTION_UP, 300f to y)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals("no tap for a double tap whose second press was a pinch", 0, taps)
+        // The next tap is a tap of its own.
+        send(view, MotionEvent.ACTION_DOWN, 300f to y)
+        send(view, MotionEvent.ACTION_UP, 300f to y)
+        looper.idleFor(Duration.ofMillis(600))
+        assertEquals(1, taps)
+    }
+
+    @Test
     fun theRestOfAPinchOnTheLastDiagramDoesNotZoomTheNextOne() {
         val view = view(wide())
         val y = view.height / 2f

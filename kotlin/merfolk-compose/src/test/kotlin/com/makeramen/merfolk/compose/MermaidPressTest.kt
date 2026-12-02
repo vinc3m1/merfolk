@@ -333,6 +333,32 @@ class MermaidPressTest {
     }
 
     @Test
+    fun aSecondFingerOnTheSecondPressOfADoubleTapDropsTheFirstTap() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput { click(empty) }
+        compose.mainClock.advanceTimeBy(100)
+        // The second press of a double tap, then a second finger: a pinch, and the tap waiting goes
+        // with it, as on MermaidView, whose GestureDetector never confirms it.
+        diagram().performTouchInput { down(0, empty) }
+        compose.mainClock.advanceTimeBy(50)
+        diagram().performTouchInput { down(1, empty + Offset(200f, 0f)) }
+        compose.mainClock.advanceTimeBy(50)
+        assertEquals(emptyList<String>(), heard)
+        diagram().performTouchInput {
+            up(1)
+            up(0)
+        }
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(emptyList<String>(), heard)
+        // A tap after it is a tap of its own.
+        diagram().performTouchInput { click(empty) }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf("background"), heard)
+    }
+
+    @Test
     fun aSecondFingerAfterTheFirstMovedInsideTheTouchSlopIsNoTap() {
         show(unique(small))
         val empty = emptySpace()

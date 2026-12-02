@@ -30,11 +30,11 @@ protocol MermaidRenderLoopHost: AnyObject {
 ///   same frame. Anything else is parsed by the next render, off the main thread; only the newest source
 ///   is parsed, and a complete one skipped ends its stream.
 /// - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
-///   one deadline (2 seconds) and work budget (``RenderLimits``). Past either, a complete source fails
-///   (`MF3012`, `MF3004`); a streaming one waits for more text, keeping what is on screen. The deadline
-///   counts the parse's and the layout's own time, not the waits for a thread or between them; a
-///   source that ran out of time is tried again on the next restart or attach, unless a newer source
-///   came first. The same source again is nothing new.
+///   one work budget (``RenderLimits``), the one limit that fails a diagram. Over it, a complete source
+///   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock does not
+///   fail a diagram: a backstop stops a render after 30 seconds of its threads' CPU time (`MF3014`, a
+///   bug), whose source is tried again on the next restart or attach, unless a newer source came first.
+///   The same source again is nothing new.
 /// - New content (a new content id, or with none a source that does not continue the last) starts a new
 ///   ``MermaidStream``: the render in flight is dropped and the state is a placeholder at once, so nothing
 ///   of the previous content is shown, read out or tapped, even if the new source fails.
@@ -66,7 +66,7 @@ final class MermaidRenderLoop {
     }
     /// Background renders started (a source shown from the caches starts none). For tests.
     private(set) var renderCount = 0
-    /// The render's deadline and work budget: ``RenderLimits/standard`` (the host's
+    /// The render's work budget and backstop: ``RenderLimits/standard`` (the host's
     /// ``MermaidConfiguration/workBudget``, read at each render) unless a test sets its own.
     var limits: RenderLimits?
     /// The parse and scene caches: the process's own unless a test gives the loop a pair of its own,
@@ -220,7 +220,7 @@ final class MermaidRenderLoop {
 
     /// Stops the render in flight (inside the core, at its next check), when the view leaves its window.
     /// A source it had taken and not finished goes back to wait for the next render, as does a source
-    /// whose parse ran out of time.
+    /// whose parse the backstop stopped.
     func cancel() {
         running?.task.cancel()
         running = nil
@@ -265,7 +265,7 @@ final class MermaidRenderLoop {
 
     /// The render in flight, number `id`, for `str` (the content it was started for): the parse of the
     /// newest source on the render queue, then the placeholder's estimate, then the layout on the render
-    /// queue, all under one deadline and work budget. After each wait, and after each state change the
+    /// queue, all under one work budget and backstop. After each wait, and after each state change the
     /// host hears of (it may set another source from there), it goes on only while it is current.
     private func render(_ str: MermaidStream, _ id: Int) async {
         // A task starts on a later turn of the main queue: one dropped before it started (a new
@@ -278,7 +278,8 @@ final class MermaidRenderLoop {
                 let step = try await MermaidRendering.updateStream(str, taken, rc)
                 await heldAtHop?(.parse)
                 guard isCurrent(id, str) else { return }
-                // Past the deadline or the budget: a complete source fails; a streaming one waits for more.
+                // Stopped by the backstop: a complete source fails; a streaming one waits for more. Over the
+                // budget, a complete source fails (its request says so); a streaming one waits for more.
                 var timedOut = false
                 switch step {
                 case .render(let r):
@@ -287,14 +288,14 @@ final class MermaidRenderLoop {
                     // A render cancelled after its stream took the source: the stream has the request.
                     if let newest = str.current, newest.sequence > (request?.sequence ?? 0) { newRequest(newest) }
                 case .stopped:
-                    timedOut = taken.isComplete && rc.expired
+                    timedOut = taken.isComplete && rc.backstopped
                 }
-                // Out of time (a busy device, not the diagram): tried again on the next restart or attach,
-                // unless a newer source came meanwhile.
+                // Stopped by the backstop (the device's time, not the diagram): tried again on the next
+                // restart or attach, unless a newer source came meanwhile.
                 pending = pending.parsed(timedOut: timedOut)
                 if timedOut {
                     applied = .parseFailure
-                    show(MermaidRendering.stopped([rc.deadlineDiagnostic()], current: state, lineage: str.lineage))
+                    show(MermaidRendering.stopped([rc.backstopDiagnostic(taken.source)], current: state, lineage: str.lineage))
                     guard isCurrent(id, str) else { return }
                 }
             }
@@ -308,8 +309,8 @@ final class MermaidRenderLoop {
                 guard isCurrent(id, str), let now = host else { return }
                 // A render for a width class the view has left is dropped; the newest one follows.
                 if m.fingerprint == now.renderMeasurer.fingerprint && !now.renderStyle.changesLayout(from: st) && target == now.renderTarget {
-                    // Out of time (a busy device, not the diagram): laid out again on the next restart or attach.
-                    apply(req, target, next, timedOut: rc.expired)
+                    // Stopped by the backstop (the device's time, not the diagram): laid out again on the next restart or attach.
+                    apply(req, target, next, timedOut: rc.backstopped)
                 }
             }
         } catch {

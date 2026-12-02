@@ -15,16 +15,17 @@ extension MermaidDiagram {
     /// their render pool (two lanes of merfolk's own, never a thread of Swift's cooperative pool), with
     /// their parse and scene caches, so a diagram already cached (one a view shows at the same width
     /// class, style and text size) returns at once with no parse or layout. Each render has the views'
-    /// limits: a 2-second deadline for its own work (`MF3012`; time waiting for a lane does not count)
-    /// and ``MermaidConfiguration/workBudget`` (`MF3004`). Concurrent calls for the same diagram render
-    /// it once: the later ones wait for the first and find it cached.
+    /// limits: ``MermaidConfiguration/workBudget`` (`MF3004`, the same on every device and what
+    /// `Merfolk.validate` checks) and the backstop for work the budget did not count, 30 seconds of the
+    /// render's own CPU time (`MF3014`, a bug; time waiting for a lane does not count). Concurrent calls
+    /// for the same diagram render it once: the later ones wait for the first and find it cached.
     ///
     /// Cancelling the calling task stops the work at the core's next check, or before it starts, and
     /// throws a ``MermaidFailure`` whose ``MermaidFailure/isCancelled`` is true (its diagnostic is
     /// `MF3005`); nothing of a cancelled render is cached.
     ///
     /// Throws a ``MermaidFailure`` when the source cannot be drawn (its diagnostics, such as `MF1001`,
-    /// `MF3004` or `MF3012`), has nothing to draw (no diagnostics), or the task was cancelled.
+    /// `MF3004` or `MF3014`), has nothing to draw (no diagnostics), or the task was cancelled.
     public static func render(
         _ source: String,
         width: Double = .infinity,
@@ -40,8 +41,8 @@ extension MermaidDiagram {
 
     /// ``render(_:width:style:options:contentSizeCategory:)`` on this thread, blocking it until the
     /// diagram is ready: for a caller already on a thread of its own (an `OperationQueue`, a
-    /// `DispatchQueue`), never on the main thread, where a large diagram can block it up to the
-    /// 2-second deadline (a debug build logs a warning there). Unavailable from async code: await
+    /// `DispatchQueue`), never on the main thread, where a large diagram can block it for seconds on a
+    /// slow phone (a debug build logs a warning there). Unavailable from async code: await
     /// ``render(_:width:style:options:contentSizeCategory:)`` instead. The same caches, limits and
     /// failures; called from inside a task, it stops when that task is cancelled. It does not wait
     /// for the render queue, so it is not shared with an identical render in progress.
@@ -136,8 +137,8 @@ extension MermaidDiagram {
 
 /// `MermaidDiagram.render` and `renderSync`: one complete source, with no view, on the views' render
 /// queue. The same caches as the views (a source whose parse and scene are cached, such as one on
-/// screen, is answered on the calling thread with no work), the same deadline (2 seconds of the
-/// render's own work) and ``MermaidConfiguration/workBudget``. Cancelled: the core stops at its next
+/// screen, is answered on the calling thread with no work), the same ``MermaidConfiguration/workBudget``
+/// and backstop (30 seconds of the render's own CPU time, `MF3014`). Cancelled: the core stops at its next
 /// check, nothing is cached, and the result is `.cancelled`. Mirrors merfolk-android's `HeadlessRender`.
 enum HeadlessRender {
     /// The queue ``MermaidDiagram/image(style:dark:scale:)`` draws on: concurrent, so images do not
@@ -314,7 +315,7 @@ enum HeadlessRender {
     /// was cut short).
     private static func parse(_ source: String, _ rc: RenderControl) -> ParseStep {
         let request = self.request(source) { RenderPipeline.parse($0, rc.control) }
-        if rc.control.stopReason == .cancelled { return .done(stopped(rc)) }
+        if rc.control.stopReason == .cancelled { return .done(stopped(rc, source)) }
         guard let request else { return .done(.empty(.zero)) }
         return .request(request)
     }
@@ -326,15 +327,16 @@ enum HeadlessRender {
     ) -> RenderResult {
         let key = MermaidRendering.key(request, measurer, style, target)
         let result = RenderPipeline.render(request, key, measurer, theme, rc.control, cache: cache)
-        if case .cancelled = result { return stopped(rc) }
+        if case .cancelled = result { return stopped(rc, request.source) }
         return result
     }
 
-    /// A render `rc` stopped: a failure at its deadline, else `.cancelled` (the host cancelled it).
-    private static func stopped(_ rc: RenderControl) -> RenderResult {
-        guard rc.expired else { return .cancelled }
+    /// A render of `source` that `rc` stopped: a failure when the backstop stopped it, else `.cancelled`
+    /// (the host cancelled it).
+    private static func stopped(_ rc: RenderControl, _ source: String) -> RenderResult {
+        guard rc.backstopped else { return .cancelled }
         MermaidDebug.counters.withLock { $0.stopped += 1 }
-        return .failed([rc.deadlineDiagnostic()])
+        return .failed([rc.backstopDiagnostic(source)])
     }
 
     /// The complete `source`'s request, parsed by `parse`; nil when there is nothing to draw.

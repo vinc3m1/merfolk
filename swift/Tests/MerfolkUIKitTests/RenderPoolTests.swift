@@ -120,7 +120,7 @@ struct RenderPoolTests {
         let pool = pool("cancelWaiting")
         let release = Headless.holdLanes(pool)
         let ran = OSAllocatedUnfairLock(initialState: false)
-        let rc = RenderControl(Headless.generous)
+        let rc = RenderControl(.standard)
         let waiting = Task { await RenderQueue.runUnlessCancelled(rc, pool: pool) { ran.withLock { $0 = true } } }
         try await Headless.waitFor("the work to wait for a lane") { pool.waitingCount == 1 }
         waiting.cancel()
@@ -149,7 +149,7 @@ struct RenderPoolTests {
         defer { letGo() }
         let cache = SceneCache(capacity: 8)
         let held = Task {
-            await HeadlessRender.render(Headless.sequence(), slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache, pool: pool)
+            await HeadlessRender.render(Headless.sequence(), slow, Headless.style, Headless.transcript, cache: cache, pool: pool)
         }
         try await Headless.waitFor("the slow render to hold a lane") { slow.isHeld }
         // If the fast render waited for the slow one, this would let the slow one go, much later; it is
@@ -160,7 +160,7 @@ struct RenderPoolTests {
         }
         let fast = SlowMeasurer(0, "fast")
         let result = await HeadlessRender.render(
-            Headless.sequence(5), fast, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache, pool: pool
+            Headless.sequence(5), fast, Headless.style, Headless.asAuthored, cache: cache, pool: pool
         )
         guard case .ready = result else {
             Issue.record("the fast render is not ready: \(result)")
@@ -184,11 +184,11 @@ struct RenderPoolTests {
         let source = Headless.sequence()
         let cache = SceneCache(capacity: 8)
         let first = Task {
-            await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache, pool: pool)
+            await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, cache: cache, pool: pool)
         }
         try await Headless.waitFor("the first render to hold a lane") { slow.isHeld }
         let second = Task {
-            await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache, pool: pool)
+            await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, cache: cache, pool: pool)
         }
         try await Task.sleep(nanoseconds: 20_000_000)
         // It waits for the first, not on the free lane: nothing measured but the first's five.

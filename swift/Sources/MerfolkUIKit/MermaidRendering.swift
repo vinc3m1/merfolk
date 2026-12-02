@@ -1,6 +1,6 @@
 // The render step shared by MermaidUIView and the SwiftUI MermaidView: the streaming session's parse,
-// measure, layout and scene on a render queue of their own, with core cancellation, a deadline and a
-// work budget; process-wide parse and scene caches; the state rule with content identity. Mirrors
+// measure, layout and scene on a render queue of their own, with core cancellation, a work budget and
+// a backstop; process-wide parse and scene caches; the state rule with content identity. Mirrors
 // merfolk-android's MermaidRenderer.kt.
 #if canImport(UIKit)
 import Foundation
@@ -20,7 +20,7 @@ public enum MermaidDebug {
         var lastRenderNanos: UInt64 = 0
         /// Parses run by the views' streams (not answered from the parse cache).
         var parses = 0
-        /// Renders stopped at their deadline or over their work budget.
+        /// Renders stopped over their work budget or by the backstop.
         var stopped = 0
         /// `MermaidDiagram.renderSync` calls made on the main thread.
         var mainThreadBlockingCalls = 0
@@ -241,7 +241,7 @@ package final class MermaidStream: @unchecked Sendable {
 
     /// As the public ``update(_:isComplete:)``, charging `control` for the parse. `afterComplete`: an
     /// update the caller skipped (a newer one came first) was complete, so this one starts a new
-    /// stream. A parse the control stopped (cancelled, past the deadline, or over the budget while
+    /// stream. A parse the control stopped (cancelled, by the backstop, or over the budget while
     /// streaming) leaves the session as new: the next update parses everything again.
     ///
     /// `cancelled`, read once the update holds the stream: true when its render was cancelled before
@@ -334,45 +334,81 @@ package final class MermaidStream: @unchecked Sendable {
     }
 }
 
-/// How long and how much one render of a view may take: the parse of what changed, then measure,
-/// layout and scene. Past either, the render stops (inside the core, at its next check) and the view
-/// shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is the host's
-/// ``MermaidConfiguration/workBudget``, by default ``defaultWorkBudget``, about 90 times the most any
-/// Mermaid corpus diagram uses; the deadline is time spent working on the render queue
-/// (``RenderControl/begin()`` to ``RenderControl/end()``), never time spent waiting for it. `clock` is
-/// the uptime in nanoseconds but in tests. Mirrors merfolk-android's `RenderLimits`.
+/// How much one render of a view may do: the parse of what changed, then measure, layout and scene.
+/// The work budget alone decides whether a diagram fails (`MF3004`, as `Merfolk.validate` says, the same
+/// on every device): the host's ``MermaidConfiguration/workBudget``, by default
+/// ``Control/defaultWorkBudget``. The clock only reports (docs/design/2026-12-01-render-limits.md):
+/// after `backstopNanos` of the render thread's CPU time a backstop stops work the budget did not see, a
+/// bug, with `MF3014`, whatever the budget, with none too. `cpuClock` is the thread's CPU time
+/// (``ThreadCPUTime``) but in tests. Mirrors merfolk-android's `RenderLimits`.
 struct RenderLimits: Sendable {
-    let deadlineNanos: UInt64
     let workBudget: Int
-    let clock: @Sendable () -> UInt64
+    let backstopNanos: UInt64
+    let cpuClock: @Sendable () -> UInt64
 
-    init(deadlineNanos: UInt64, workBudget: Int, clock: @escaping @Sendable () -> UInt64 = { DispatchTime.now().uptimeNanoseconds }) {
-        self.deadlineNanos = deadlineNanos
+    init(workBudget: Int, backstopNanos: UInt64 = RenderLimits.backstopSeconds * 1_000_000_000, cpuClock: @escaping @Sendable () -> UInt64 = ThreadCPUTime.now) {
         self.workBudget = workBudget
-        self.clock = clock
+        self.backstopNanos = backstopNanos
+        self.cpuClock = cpuClock
     }
 
-    static let deadlineMilliseconds: UInt64 = 2_000
-    static let defaultWorkBudget = 50_000_000
+    /// The backstop: a render stops after this much of its thread's CPU time (`MF3014`).
+    static let backstopSeconds: UInt64 = 30
 
-    /// The deadline, and ``MermaidConfiguration/workBudget`` as it is now (no limit when nil).
+    /// The backstop's clock is read at one check of the render's ``Control`` in this many.
+    static let cpuCheckInterval = 64
+
+    /// ``MermaidConfiguration/workBudget`` as it is now (no limit when nil), and the backstop.
     static var standard: RenderLimits {
-        RenderLimits(deadlineNanos: deadlineMilliseconds * 1_000_000, workBudget: MermaidConfiguration.workBudget ?? Control.unlimited)
+        RenderLimits(workBudget: MermaidConfiguration.workBudget ?? Control.unlimited)
+    }
+}
+
+/// The render thread's CPU time, in nanoseconds (`clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)`), 0
+/// where it cannot be read (the backstop then never stops a render). Reading it is a kernel call, so a
+/// render reads it at one check in ``RenderLimits/cpuCheckInterval`` (`RenderClockTests` logs what a
+/// read costs). Mirrors merfolk-android's `ThreadCpuTime`.
+enum ThreadCPUTime {
+    @Sendable static func now() -> UInt64 { clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
+}
+
+/// Where the views report a render the backstop stopped, as a bug: the unified log (subsystem
+/// `com.makeramen.merfolk`, category `render`), but in tests. Mirrors merfolk-android's `RenderLog`.
+enum RenderLog {
+    private static let log = Logger(subsystem: "com.makeramen.merfolk", category: "render")
+
+    /// Tests read the lines here instead.
+    static let sink = OSAllocatedUnfairLock<@Sendable (String) -> Void>(initialState: { line in log.warning("\(line, privacy: .public)") })
+
+    /// A render of `source` the backstop stopped after `seconds` of CPU time: work the budget did not see.
+    static func backstop(_ source: String, seconds: UInt64) {
+        // FNV-1a over the UTF-16 code units, as on Android.
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for unit in source.utf16 { hash = (hash ^ UInt64(unit)) &* 0x100_0000_01b3 }
+        let line =
+            "MF3014: a render was stopped after \(seconds) seconds of CPU time, work its budget did not count. This is a bug in "
+            + "merfolk: please report it with the diagram's source (\(source.utf16.count) UTF-16 units, FNV-1a \(String(hash, radix: 16)))."
+        let write = sink.withLock { $0 }
+        write(line)
     }
 }
 
 /// One render's ``Control``: cancelled by ``cancel()`` (the calling task's cancellation) or by its
-/// `isCancelled` check, or once its work has taken ``RenderLimits/deadlineNanos``, which sets
-/// ``expired``. Only time inside a phase counts (``begin()`` to ``end()``: the parse, then the layout,
-/// each on the render queue): the hop back to the main thread between them, and the wait behind other
-/// views' renders, do not. A check outside any phase starts one that runs to the end.
+/// `isCancelled` check, or by the backstop once its work has taken ``RenderLimits/backstopNanos`` of CPU
+/// time, which sets ``backstopped``. Only time inside a phase counts (``begin()`` to ``end()``: the
+/// parse, then the layout, each on one lane of the render queue, whose thread's CPU time is read): the
+/// hop back to the main thread between them, and the wait behind other views' renders, do not. A check
+/// outside any phase starts one that runs to the end. The clock is read at one check in
+/// ``RenderLimits/cpuCheckInterval``.
 final class RenderControl: Sendable {
     private struct Flags {
         var cancelled = false
-        var expired = false
-        /// Time spent in the phases that have ended, in nanoseconds.
+        var backstopped = false
+        /// The checks so far.
+        var checks = 0
+        /// CPU time spent in the phases that have ended, in nanoseconds.
         var spent: UInt64 = 0
-        /// When the phase in progress began; nil between phases.
+        /// The phase's thread's CPU time when the phase in progress began; nil between phases.
         var phaseStart: UInt64?
     }
 
@@ -385,18 +421,23 @@ final class RenderControl: Sendable {
     init(_ limits: RenderLimits = .standard, isCancelled: (@Sendable () -> Bool)? = nil) {
         self.limits = limits
         let flags = self.flags
-        let deadline = limits.deadlineNanos
-        let clock = limits.clock
+        let backstop = limits.backstopNanos
+        let clock = limits.cpuClock
         control = Control(workBudget: limits.workBudget) {
             if isCancelled?() == true { flags.withLock { $0.cancelled = true } }
-            let now = clock()
+            let reads = flags.withLock { f -> Bool in
+                f.checks += 1
+                return f.checks % RenderLimits.cpuCheckInterval == 0
+            }
+            let now: UInt64? = reads ? clock() : nil
             return flags.withLock { f in
                 if f.cancelled { return true }
+                guard let now else { return false }
                 let start = f.phaseStart ?? now
                 if f.phaseStart == nil { f.phaseStart = now }
-                let active = f.spent &+ (now >= start ? now - start : 0)
-                if active >= deadline {
-                    f.expired = true
+                let worked = f.spent &+ (now >= start ? now - start : 0)
+                if worked >= backstop {
+                    f.backstopped = true
                     return true
                 }
                 return false
@@ -404,15 +445,15 @@ final class RenderControl: Sendable {
         }
     }
 
-    /// A phase begins (on the render queue).
+    /// A phase begins, on the lane it runs on.
     func begin() {
-        let now = limits.clock()
+        let now = limits.cpuClock()
         flags.withLock { $0.phaseStart = now }
     }
 
-    /// The phase ends: its time is added to what the render has spent.
+    /// The phase ends, on the lane it ran on: its CPU time is added to what the render has spent.
     func end() {
-        let now = limits.clock()
+        let now = limits.cpuClock()
         flags.withLock { f in
             guard let start = f.phaseStart else { return }
             f.phaseStart = nil
@@ -425,16 +466,20 @@ final class RenderControl: Sendable {
         flags.withLock { $0.cancelled = true }
     }
 
-    /// True when the deadline, not the host, stopped the render.
-    var expired: Bool { flags.withLock { $0.expired && !$0.cancelled } }
+    /// True when the backstop, not the host, stopped the render.
+    var backstopped: Bool { flags.withLock { $0.backstopped && !$0.cancelled } }
 
     /// True once the host cancelled the render.
     var isCancelled: Bool { flags.withLock { $0.cancelled } }
 
-    /// The diagnostic for a render this control stopped at its deadline.
-    func deadlineDiagnostic() -> Diagnostic {
-        Diagnostic(
-            code: .deadlineExceeded, severity: .error, message: "Stopped after the render deadline of \(limits.deadlineNanos / 1_000_000) ms",
+    /// `MF3014` for a render of `source` the backstop stopped, never cached and tried again on the next
+    /// attach or restart; reported as a bug (``RenderLog``).
+    func backstopDiagnostic(_ source: String) -> Diagnostic {
+        let seconds = limits.backstopNanos / 1_000_000_000
+        RenderLog.backstop(source, seconds: seconds)
+        return Diagnostic(
+            code: .tookTooLong, severity: .error,
+            message: "This diagram took too long to draw on this device: it was stopped after \(seconds) seconds of work",
             range: SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
         )
     }
@@ -444,7 +489,7 @@ final class RenderControl: Sendable {
 /// merfolk's own (so long synchronous work never holds a thread of Swift's shared cooperative pool),
 /// fed first come, first served from one waiting list, ahead of ``MermaidPrefetch``'s, which use at most
 /// one lane (``RenderPriority``). Two lanes, so that one slow render (a huge or hostile diagram, which
-/// may run until its deadline) never holds up every other diagram in the app; not more, since a render
+/// may run until its budget or the backstop) never holds up every other diagram in the app; not more, since a render
 /// is CPU work on a phone with few fast cores, and the main thread needs one. Android renders on
 /// `Dispatchers.Default`, as many at once as it has cores.
 enum RenderQueue {
@@ -460,7 +505,7 @@ enum RenderQueue {
         await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<T, Never>) in
                 pool.async {
-                    // Only the time the work takes counts toward the deadline, not the wait for a lane.
+                    // Only the time the work takes counts toward the backstop, not the wait for a lane.
                     rc.begin()
                     let result = work()
                     rc.end()
@@ -1049,8 +1094,9 @@ package enum MermaidRendering {
 
     /// Measures, lays out and builds the scene on the render queue, then returns the state that
     /// follows `current`. Cancelling the calling task stops the core's work at its next check (the
-    /// core's `Control`), caches nothing, and throws `CancellationError`. A render that runs past its
-    /// deadline (2 seconds) or its work budget stops the same way and fails (`MF3012`, `MF3004`).
+    /// core's `Control`), caches nothing, and throws `CancellationError`. A render over its work budget
+    /// stops the same way and fails (`MF3004`), as does one the backstop stops after 30 seconds of CPU
+    /// time (`MF3014`, never kept).
     /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
     package static func render(
         _ request: MermaidRequest,
@@ -1065,7 +1111,7 @@ package enum MermaidRendering {
 
     /// `request` measured, laid out and drawn into a scene on the render queue. `rc` is the render's
     /// control when the caller made it (a view's, which also covered the parse); else one with
-    /// `limits`. Cancelled by the caller: throws. Past the deadline: a failure with `MF3012`.
+    /// `limits`. Cancelled by the caller: throws. Stopped by the backstop: a failure with `MF3014`.
     static func renderResult(
         _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
         _ prior: AdaptationDecision? = nil, stream: Int = 0, lineage: Int = 0, limits: RenderLimits = .standard, rc: RenderControl? = nil,
@@ -1079,9 +1125,9 @@ package enum MermaidRendering {
         }
         if Task.isCancelled { throw CancellationError() }
         if case .cancelled = result {
-            guard control.expired else { throw CancellationError() }
+            guard control.backstopped else { throw CancellationError() }
             MermaidDebug.counters.withLock { $0.stopped += 1 }
-            return .failed([control.deadlineDiagnostic()])
+            return .failed([control.backstopDiagnostic(request.source)])
         }
         return result
     }
@@ -1111,7 +1157,7 @@ package enum MermaidRendering {
         return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }
 
-    /// The failed state for a complete source that could not be parsed in time, after `current`.
+    /// The failed state for a complete source whose parse the backstop stopped, after `current`.
     static func stopped(_ diagnostics: [Diagnostic], current: MermaidState, lineage: Int) -> MermaidState {
         .failed(diagnostics: diagnostics, lastGood: lastGood(current, lineage))
     }

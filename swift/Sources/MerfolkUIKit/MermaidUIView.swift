@@ -13,7 +13,7 @@ import UIKit
 /// render is in flight at a time; when it finishes, the newest source is rendered and anything in
 /// between is skipped. A render is cancelled (inside the core, through its `Control`) when the view
 /// leaves its window or its font or text size changes, and restarts when the view is back in a window;
-/// one that runs past 2 seconds or its work budget fails (`MF3012`, `MF3004`). States are
+/// one over its work budget fails (`MF3004`), the same on every device. States are
 /// `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last good diagram of the
 /// same content, never another's (see ``setSource(_:isComplete:contentID:)``).
 ///
@@ -238,7 +238,7 @@ public final class MermaidUIView: UIView {
     /// Background renders started by this view (a source shown from the caches starts none). For tests.
     package var renderCount: Int { loop.renderCount }
 
-    /// The render's deadline and work budget, for tests.
+    /// The render's work budget and backstop, for tests.
     var renderLimits: RenderLimits {
         get { loop.limits ?? .standard }
         set { loop.limits = newValue }

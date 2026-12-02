@@ -1,5 +1,5 @@
 // MermaidDiagram.render and renderSync (HeadlessRender below them): cancellation, the caches,
-// identical requests at once, the deadline, and renderSync's main-thread warning. Each test has a
+// identical requests at once, the budget and the backstop, and renderSync's main-thread warning. Each test has a
 // scene cache of its own and counts its own measures, as tests run in parallel; the one that reads
 // the shared parse cache runs with ParseCacheTests, which empties it. Mirrors merfolk-android's
 // HeadlessRenderTest.kt and MermaidDiagramRenderTest.kt.
@@ -72,8 +72,6 @@ enum Headless {
     /// render's control: with ``SlowMeasurer``, slow by its length, and stopped at the next message.
     /// One measure for each participant (two) and each message.
     static let transcript = MermaidLayoutTarget.of(width: 360, adaptation: .transcript)
-    /// A deadline no slow test reaches: only cancellation stops them.
-    static let generous = RenderLimits(deadlineNanos: 60_000_000_000, workBudget: RenderLimits.defaultWorkBudget)
 
     /// A sequence diagram of `messages` messages that no other test (or run) has rendered.
     static func sequence(_ messages: Int = 300) -> String {
@@ -166,7 +164,7 @@ struct HeadlessRenderTests {
         let slow = SlowMeasurer(4, "cancelled", holdAt: 10)
         defer { slow.release() }
         let cache = SceneCache(capacity: 8)
-        let render = Task { await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache) }
+        let render = Task { await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, cache: cache) }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         render.cancel()
         let atCancel = slow.calls
@@ -192,7 +190,7 @@ struct HeadlessRenderTests {
         let cache = SceneCache(capacity: 8)
         let holder = Task {
             await HeadlessRender.render(
-                Headless.sequence(), slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache, pool: pool
+                Headless.sequence(), slow, Headless.style, Headless.transcript, cache: cache, pool: pool
             )
         }
         try await Headless.waitFor("the first render to hold a lane") { slow.isHeld }
@@ -200,7 +198,7 @@ struct HeadlessRenderTests {
         let queued = SlowMeasurer(0, "queued")
         let second = Task {
             await HeadlessRender.render(
-                Headless.sequence(10), queued, Headless.style, Headless.asAuthored, limits: Headless.generous, cache: cache, pool: pool
+                Headless.sequence(10), queued, Headless.style, Headless.asAuthored, cache: cache, pool: pool
             )
         }
         try await Task.sleep(nanoseconds: 20_000_000)
@@ -225,7 +223,7 @@ struct HeadlessRenderTests {
         defer { slow.release() }
         let cache = SceneCache(capacity: 8)
         let render = Task.detached {
-            HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, limits: Headless.generous, cache: cache)
+            HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, cache: cache)
         }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         render.cancel()
@@ -297,27 +295,40 @@ struct HeadlessRenderTests {
         #expect(diagrams.allSatisfy { $0.size == diagrams[0].size })
     }
 
-    @Test func aRenderPastItsDeadlineFailsWithMF3012AndCachesNothing() async throws {
-        let source = Headless.sequence(50)
-        let slow = SlowMeasurer(2, "deadline")
+    @Test func aRenderTheBackstopStopsFailsWithMF3014AndCachesNothing() async throws {
+        let source = Headless.sequence(100)
         let cache = SceneCache(capacity: 8)
-        let expired = RenderLimits(deadlineNanos: 30_000_000, workBudget: RenderLimits.defaultWorkBudget)
-        guard case .failed(let diagnostics) = await HeadlessRender.render(source, slow, Headless.style, Headless.transcript, limits: expired, cache: cache) else {
+        // A CPU clock 31 seconds on at every read: the backstop's first read stops the render.
+        let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        let stopped = RenderLimits(workBudget: Control.defaultWorkBudget) {
+            now.withLock { n in
+                defer { n += 31_000_000_000 }
+                return n
+            }
+        }
+        guard case .failed(let diagnostics) = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: stopped, cache: cache)
+        else {
             Issue.record("expected a failure")
             return
         }
-        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
-        #expect(HeadlessRender.cached(source, slow, Headless.style, Headless.transcript, cache: cache) == nil)
-        guard case .failed(let again) = HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, limits: expired, cache: cache) else {
+        #expect(diagnostics.map(\.code) == [.tookTooLong])
+        #expect(HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) == nil)
+        guard case .failed(let again) = HeadlessRender.renderSync(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: stopped, cache: cache)
+        else {
             Issue.record("expected a failure")
             return
         }
-        #expect(again.map(\.code) == [.deadlineExceeded])
+        #expect(again.map(\.code) == [.tookTooLong])
+        // Tried again, it draws: the backstop is the device's time, not the diagram's.
+        guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) else {
+            Issue.record("not ready")
+            return
+        }
     }
 
     @Test func aRenderOverItsWorkBudgetFailsWithMF3004() async throws {
         let source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n%% \(UUID().uuidString)\n"
-        let small = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: 20)
+        let small = RenderLimits(workBudget: 20)
         let cache = SceneCache(capacity: 8)
         guard case .failed(let diagnostics) = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: small, cache: cache)
         else {
@@ -368,9 +379,9 @@ extension ParseCacheTests {
             }
             measurer = UntouchableMeasurer()
             let timed = OSAllocatedUnfairLock(initialState: 0)
-            let watched = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
+            let watched = RenderLimits(workBudget: Control.defaultWorkBudget) {
                 timed.withLock { $0 += 1 }
-                return DispatchTime.now().uptimeNanoseconds
+                return ThreadCPUTime.now()
             }
             guard case .ready = await HeadlessRender.render(source, measurer, Headless.style, Headless.asAuthored, limits: watched, cache: cache) else {
                 Issue.record("not ready")

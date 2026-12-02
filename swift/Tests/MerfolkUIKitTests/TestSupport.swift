@@ -11,8 +11,8 @@ enum TestSupport {
     /// suite's tests at once, so a view's render waits behind the others' and behind the tests that
     /// hold the lanes on purpose: views became ready about 4 s into the suite on an M5 Pro and 8 to 11 s on
     /// GitHub's macOS runners, where 5 s waits failed half the view tests. A wait ends as soon as its
-    /// condition holds, so a long limit costs a passing test nothing; how fast a render must be is the
-    /// deadline, budget and cancellation tests' to check.
+    /// condition holds, so a long limit costs a passing test nothing; what stops a render is the budget,
+    /// backstop and cancellation tests' to check.
     static let patience: Double = 60
 
     static let measurer = CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US"))

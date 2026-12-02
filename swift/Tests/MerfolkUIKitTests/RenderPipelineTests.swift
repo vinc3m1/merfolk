@@ -520,33 +520,84 @@ struct RenderPipelineTests {
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: shown, lineage: b.lineage) == .placeholder(estimate: .zero))
     }
 
-    // The deadline and the work budget.
+    // The work budget, the backstop and the clocks (docs/design/2026-12-01-render-limits.md).
 
-    @Test func aRenderPastItsDeadlineFailsWithMF3012AndIsNeverCached() async throws {
-        let r = try request("flowchart TD\n  dl1 --> dl2\n%% \(UUID().uuidString)\n").core
-        let expired = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
-        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: expired)
+    /// A flowchart of `n` links: more checks of its Control than the backstop's one in 64.
+    func chain(_ n: Int, _ tag: String) -> String {
+        "flowchart TD\n" + (0..<n).map { "  \(tag)\($0) --> \(tag)\($0 + 1)\n" }.joined() + "%% \(UUID().uuidString)\n"
+    }
+
+    /// A CPU clock that reads `step` nanoseconds more at each read: every read is past the backstop.
+    func jumpingClock(_ step: UInt64 = 31_000_000_000) -> @Sendable () -> UInt64 {
+        let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        return {
+            now.withLock { n in
+                defer { n += step }
+                return n
+            }
+        }
+    }
+
+    @Test func theBackstopStopsARenderWithMF3014ReportsItAsABugAndCachesNothing() async throws {
+        let source = chain(40, "bs")
+        let r = try request(source).core
+        let limits = RenderLimits(workBudget: Control.defaultWorkBudget, cpuClock: jumpingClock())
+        let lines = OSAllocatedUnfairLock<[String]>(initialState: [])
+        let old = RenderLog.sink.withLock { $0 }
+        RenderLog.sink.withLock { $0 = { line in lines.withLock { $0.append(line) } } }
+        defer { RenderLog.sink.withLock { $0 = old } }
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: limits)
         guard case .failed(let diagnostics) = result else {
             Issue.record("not failed: \(result)")
             return
         }
-        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
-        #expect(diagnostics.first?.message == "Stopped after the render deadline of 0 ms")
+        #expect(diagnostics.map(\.code) == [.tookTooLong])
+        #expect(diagnostics.first?.message == "This diagram took too long to draw on this device: it was stopped after 30 seconds of work")
+        // Reported as a bug, naming the source by its length and hash, never its text. Other tests
+        // running meanwhile may report their own, so this one is found by its length.
+        let mine = lines.withLock { $0 }.filter { $0.contains("(\(source.utf16.count) UTF-16 units, FNV-1a ") }
+        #expect(mine.count == 1)
+        #expect(mine.first?.hasPrefix("MF3014: ") == true)
+        #expect(mine.first?.contains("This is a bug in merfolk") == true)
+        #expect(mine.first?.contains("bs1") == false)
+        // Nothing kept: the device's time, not the diagram's. With the real clock the same render draws.
         #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
-        // With time to spare, the same render is drawn.
         if case .ready = try await MermaidRendering.renderResult(r, measurer, MermaidStyle()) {} else { Issue.record("not ready") }
     }
 
+    @Test func theBackstopHoldsWithNoWorkBudgetAndReadsTheClockAtOneCheckIn64() {
+        let reads = OSAllocatedUnfairLock(initialState: 0)
+        let clock = jumpingClock()
+        let rc = RenderControl(
+            RenderLimits(workBudget: Control.unlimited) {
+                reads.withLock { $0 += 1 }
+                return clock()
+            })
+        rc.begin()
+        for _ in 1..<RenderLimits.cpuCheckInterval { #expect(rc.control.charge(1)) }
+        // The phase's start was the only read so far.
+        #expect(reads.withLock { $0 } == 1)
+        #expect(!rc.control.charge(1))
+        #expect(reads.withLock { $0 } == 2)
+        rc.end()
+        #expect(rc.backstopped)
+        #expect(rc.control.stopReason == .cancelled)
+        // The host's cancellation is not the backstop.
+        let cancelled = RenderControl(RenderLimits(workBudget: Control.unlimited, cpuClock: jumpingClock())) { true }
+        #expect(!cancelled.control.charge(1))
+        #expect(!cancelled.backstopped)
+    }
+
     @Test func aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() async throws {
-        let source = "flowchart TD\n" + (0..<30).map { "  wb\($0) --> wb\($0 + 1)" }.joined(separator: "\n") + "\n%% \(UUID().uuidString)\n"
-        let r = try request(source).core
-        let small = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: 50)
+        let r = try request(chain(30, "wb")).core
+        let small = RenderLimits(workBudget: 50)
         let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: small)
         guard case .failed(let diagnostics) = result else {
             Issue.record("not failed: \(result)")
             return
         }
         #expect(diagnostics.last?.code == .workBudgetExceeded)
+        #expect(diagnostics.last?.message == "This diagram is too complex to draw: it needs more than the work budget of 50 units")
         #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
     }
 
@@ -575,20 +626,24 @@ struct RenderPipelineTests {
             }
         }
         #expect(rows > 6_000, "\(rows) legitimate inputs in \(url.path)")
-        #expect(largest * 20 <= RenderLimits.defaultWorkBudget, "\(largestKey) uses \(largest) units, more than a twentieth of \(RenderLimits.defaultWorkBudget)")
-        #expect(RenderLimits.standard.deadlineNanos == 2_000_000_000)
+        #expect(largest * 20 <= Control.defaultWorkBudget, "\(largestKey) uses \(largest) units, more than a twentieth of \(Control.defaultWorkBudget)")
+        // The views', the configuration's and validate's budget is one constant; the clock only stops what it missed.
+        #expect(RenderLimits.standard.workBudget == Control.defaultWorkBudget)
+        #expect(RenderLimits.backstopSeconds == 30)
+        #expect(RenderLimits.standard.backstopNanos == 30_000_000_000)
+        #expect(RenderLimits.cpuCheckInterval == 64)
     }
 
-    @Test func aParseStoppedByTheDeadlineStartsTheStreamAgain() {
-        let source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n%% \(UUID().uuidString)\n"
+    @Test func aParseStoppedByTheBackstopStartsTheStreamAgain() {
+        let source = chain(80, "sp")
         let stream = MermaidStream()
-        let expired = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
+        let stopped = RenderControl(RenderLimits(workBudget: Control.defaultWorkBudget, cpuClock: jumpingClock()))
         // A complete source stopped mid-parse: nothing to show, nothing cached.
-        guard case .stopped = stream.update(source, isComplete: true, control: expired.control, afterComplete: false) else {
+        guard case .stopped = stream.update(source, isComplete: true, control: stopped.control, afterComplete: false) else {
             Issue.record("not stopped")
             return
         }
-        #expect(expired.expired)
+        #expect(stopped.backstopped)
         #expect(!RenderPipeline.hasParse(source))
         // The next update parses it all again and draws.
         guard case .render = stream.update(source, isComplete: true, control: Control(), afterComplete: false) else {
@@ -596,45 +651,47 @@ struct RenderPipelineTests {
             return
         }
         // Streaming, a stopped parse holds what is shown.
-        let partial = RenderControl(RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget))
-        guard case .stopped = MermaidStream().update("flowchart TD\n  sq1 --> sq2\n", isComplete: false, control: partial.control, afterComplete: false) else {
+        let partial = RenderControl(RenderLimits(workBudget: Control.defaultWorkBudget, cpuClock: jumpingClock()))
+        guard case .stopped = MermaidStream().update(chain(80, "sq"), isComplete: false, control: partial.control, afterComplete: false) else {
             Issue.record("not stopped while streaming")
             return
         }
     }
 
-    @Test func timeSpentWaitingForTheRenderQueueDoesNotCountTowardTheDeadline() async throws {
+    @Test func theBackstopCountsTheRenderThreadsCpuTimeNotWaitsForTheRenderQueue() async throws {
+        // A backstop of one second of CPU time: other views' renders hold every lane longer than that
+        // before the layout's turn, which uses no CPU time of this render's.
         let stream = MermaidStream()
-        let rc = RenderControl(RenderLimits(deadlineNanos: 1_000_000_000, workBudget: RenderLimits.defaultWorkBudget))
-        let update = MermaidRendering.SourceUpdate(source: "flowchart TD\n  dw1 --> dw2\n%% \(UUID().uuidString)\n", isComplete: true, afterComplete: false)
+        let rc = RenderControl(RenderLimits(workBudget: Control.defaultWorkBudget, backstopNanos: 1_000_000_000))
+        let update = MermaidRendering.SourceUpdate(source: chain(80, "dw"), isComplete: true, afterComplete: false)
         guard case .render(let r) = try await MermaidRendering.updateStream(stream, update, rc) else {
             Issue.record("no request")
             return
         }
-        // Other views' renders hold every lane for longer than the deadline before the layout's turn.
         for _ in 0..<RenderQueue.laneCount { RenderQueue.pool.async { Thread.sleep(forTimeInterval: 1.5) } }
         let result = try await MermaidRendering.renderResult(r.core, measurer, MermaidStyle(), rc: rc)
         guard case .ready = result else {
             Issue.record("not ready: \(result)")
             return
         }
-        #expect(!rc.expired)
+        #expect(!rc.backstopped)
     }
 
     @Test func onlyTheTimeInsideThePhasesCounts() {
         let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
-        let rc = RenderControl(RenderLimits(deadlineNanos: 100, workBudget: RenderLimits.defaultWorkBudget, clock: { now.withLock { $0 } }))
+        let rc = RenderControl(RenderLimits(workBudget: Control.defaultWorkBudget, backstopNanos: 100) { now.withLock { $0 } })
         rc.begin()
         now.withLock { $0 += 60 }
         rc.end()
         now.withLock { $0 += 1_000 }  // between the phases
         rc.begin()
         now.withLock { $0 += 30 }
-        #expect(rc.control.charge(1))
+        for _ in 0..<RenderLimits.cpuCheckInterval { #expect(rc.control.charge(1)) }
         now.withLock { $0 += 20 }
+        for _ in 1..<RenderLimits.cpuCheckInterval { #expect(rc.control.charge(1)) }
         #expect(!rc.control.charge(1))
         rc.end()
-        #expect(rc.expired)
+        #expect(rc.backstopped)
     }
 
     @Test func theMainThreadNeverWaitsForAStreamThatIsParsing() throws {
@@ -645,7 +702,7 @@ struct RenderPipelineTests {
         let release = DispatchSemaphore(value: 0)
         let signalled = OSAllocatedUnfairLock(initialState: false)
         // A render's parse that holds the stream (a cancelled one, until its next check).
-        let holding = Control(workBudget: RenderLimits.defaultWorkBudget) {
+        let holding = Control(workBudget: Control.defaultWorkBudget) {
             let first = signalled.withLock { s in
                 defer { s = true }
                 return !s
@@ -697,13 +754,13 @@ struct RenderPipelineTests {
         let newer = "flowchart TD\n  cn1 --> cn2\n%% \(UUID().uuidString)\n"
         // The older source was seen before: its parse is cached, so no check in a parse can stop it.
         #expect(MermaidStream().update(old, isComplete: true) != nil)
-        let fresh = RenderControl(Headless.generous)
+        let fresh = RenderControl(.standard)
         let shown = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: newer, isComplete: true, afterComplete: false), fresh)
         guard case .render(let r) = shown else {
             Issue.record("no request")
             return
         }
-        let cancelled = RenderControl(Headless.generous)
+        let cancelled = RenderControl(.standard)
         cancelled.cancel()
         let late = try await MermaidRendering.updateStream(stream, MermaidRendering.SourceUpdate(source: old, isComplete: true, afterComplete: false), cancelled)
         guard case .stopped = late else {

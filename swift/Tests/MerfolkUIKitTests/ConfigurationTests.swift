@@ -17,6 +17,7 @@ struct ConfigurationTests {
         #expect(MermaidConfiguration.cacheSize == 64)
         #expect(MermaidConfiguration.workBudget == 50_000_000)
         #expect(RenderLimits.standard.workBudget == 50_000_000)
+        #expect(MermaidConfiguration.workBudget == Control.defaultWorkBudget)
         let strings = MermaidConfiguration.strings
         #expect(strings.zoomIn == "Zoom in")
         #expect(strings.zoomOut == "Zoom out")

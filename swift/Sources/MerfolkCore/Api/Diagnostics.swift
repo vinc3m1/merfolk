@@ -126,9 +126,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// 1,999 and `…`. A warning, in both modes; the model keeps the whole text.
     public static let labelTooLong = DiagnosticCode("MF3011")
 
-    /// A view stopped a render that ran past its deadline (wall time, set by the view; the core never
-    /// reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
-    public static let deadlineExceeded = DiagnosticCode("MF3012")
+    /// A view stopped a render after 30 seconds of its thread's CPU time: work the ``Control/workBudget``
+    /// did not see, a bug in merfolk (the core never reads a clock; the views make this code). Nothing is
+    /// drawn and nothing is cached; the next attach or restart tries again.
+    public static let tookTooLong = DiagnosticCode("MF3014")
 
     /// Optional layout work (crossing reduction, the phone fit's later layouts) stopped at its share of
     /// the ``Control/workBudget``, and the diagram is drawn with the best layout found by then.
@@ -164,7 +165,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, notDrawn, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
-        deadlineExceeded, layoutCutShort,
+        layoutCutShort, tookTooLong,
         invalidThemeColor, invalidStyleValue, codeFence, nothingToDraw, nearWorkBudget, internalError,
     ] + Families.familyCodes
 

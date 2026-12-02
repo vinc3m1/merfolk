@@ -76,17 +76,27 @@ struct RenderLoopTests {
 
     func timedOut(_ view: MermaidUIView) async -> Bool {
         guard await waitUntil(TestSupport.patience, { isFailed(view.state) }), case .failed(let diagnostics, _) = view.state else { return false }
-        return diagnostics.map(\.code) == [.deadlineExceeded]
+        return diagnostics.map(\.code) == [.tookTooLong]
     }
 
     func ids(_ d: MermaidDiagram?) -> [String] { d?.elements.map(\.id) ?? [] }
 
     func unique(_ source: String) -> String { source + "\n%% \(UUID().uuidString)\n" }
 
-    let goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]"
+    /// Long enough that its parse and its layout each make more checks than the backstop's one in 64.
+    let goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]\n" + (0..<40).map { "  x\($0) --> x\($0 + 1)\n" }.joined()
     let other = "flowchart LR\n  P[Pear] --> Q[Quince]"
 
-    let noTime = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
+    /// A backstop whose CPU clock is 31 seconds on at every read: the first read at a check stops the render.
+    var noTime: RenderLimits {
+        let now = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        return RenderLimits(workBudget: Control.defaultWorkBudget) {
+            now.withLock { n in
+                defer { n += 31_000_000_000 }
+                return n
+            }
+        }
+    }
 
     @Test func aRenderDroppedAsItHopsBackFromItsLayoutChangesNothing() async throws {
         let view = MermaidUIView()
@@ -229,15 +239,15 @@ struct RenderLoopTests {
         #expect(await waitUntil { isReady(view) })
     }
 
-    /// A clock that jumps past the deadline at each check once `slow` is set: the layout runs out of time.
+    /// A CPU clock that jumps past the backstop at each read once `slow` is set: the layout runs out of time.
     func slowLayout(_ view: MermaidUIView, _ slow: OSAllocatedUnfairLock<Bool>) {
         let offset = OSAllocatedUnfairLock<UInt64>(initialState: 0)
-        view.renderLimits = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
+        view.renderLimits = RenderLimits(workBudget: Control.defaultWorkBudget) {
             let extra = offset.withLock { o in
-                if slow.withLock({ $0 }) { o += 3_000_000_000 }
+                if slow.withLock({ $0 }) { o += 31_000_000_000 }
                 return o
             }
-            return DispatchTime.now().uptimeNanoseconds + extra
+            return ThreadCPUTime.now() + extra
         }
     }
 

@@ -12,7 +12,7 @@ import os
 /// `MermaidConfiguration`.
 public enum MermaidConfiguration {
     private struct Settings: Sendable {
-        var workBudget: Int? = RenderLimits.defaultWorkBudget
+        var workBudget: Int? = Control.defaultWorkBudget
         var strings = MermaidStrings()
     }
 
@@ -42,10 +42,13 @@ public enum MermaidConfiguration {
     }
 
     /// The most work one render of a view may do (its parse, then measure, layout and scene), in the
-    /// core's work units (`Control.workBudget`), or nil for no limit. By default 50,000,000, about 90
-    /// times what the largest of the Mermaid corpus's diagrams uses. A complete source whose render goes
-    /// over fails with `MF3004` and caches nothing; a streaming one keeps what is on screen. Every render
-    /// also has a 2-second deadline (`MF3012`), whatever the budget. A negative value is taken as 0.
+    /// core's work units (`Control.workBudget`), or nil for no limit. By default
+    /// `Control.defaultWorkBudget` (50,000,000), the budget `Merfolk.validate` checks against, at least
+    /// twenty times what the largest of the Mermaid corpus's diagrams uses. It is the one limit that
+    /// fails a diagram, the same on every device: a complete source whose render goes over fails with
+    /// `MF3004`; a streaming one keeps what is on screen. A backstop of 30 seconds of the render thread's
+    /// CPU time (`MF3014`), whatever the budget, stops only work the budget did not count, a bug. A
+    /// negative value is taken as 0.
     public static var workBudget: Int? {
         get { settings.withLock { $0.workBudget } }
         set { settings.withLock { $0.workBudget = newValue.map { max(0, $0) } } }

@@ -1,6 +1,6 @@
 // MermaidUIView's render loop on the iOS Simulator: content identity (a reused cell never shows, reads out
 // or taps the previous diagram; an edit keeps its last good one), the parse off the main thread with a
-// cached first frame, the deadline, taps on pinned labels, culling, the bounded error message, no
+// cached first frame, the work budget and the backstop, taps on pinned labels, culling, the bounded error message, no
 // full-size backing stores for a very tall diagram, Dynamic Type through a trait override (and the iOS 16
 // trait rule), a layout out of time laid out again, the host's background colour, taps on a Gantt
 // chart's pinned column, and a given diagram (setDiagram and the SwiftUI MermaidView(diagram:): ready at
@@ -215,16 +215,34 @@ struct ContentIdentityTests {
         #expect(second.diagram?.elements.map(\.id) == first.diagram?.elements.map(\.id))
     }
 
-    @Test func aRenderPastItsDeadlineFailsWithMF3012() async throws {
+    /// A flowchart of `n` links: its parse and its layout each make more checks than the backstop's one in 64.
+    func chain(_ n: Int, _ tag: String) -> String { "flowchart TD\n" + (0..<n).map { "  \(tag)\($0) --> \(tag)\($0 + 1)\n" }.joined() }
+
+    /// A backstop whose CPU clock is 31 seconds on at every read once `slow` holds: the next read at a check stops the render.
+    func backstop(_ slow: @escaping @Sendable () -> Bool = { true }) -> RenderLimits {
+        let offset = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+        return RenderLimits(workBudget: Control.defaultWorkBudget) {
+            let extra = offset.withLock { o in
+                if slow() { o += 31_000_000_000 }
+                return o
+            }
+            return ThreadCPUTime.now() + extra
+        }
+    }
+
+    @Test func aRenderTheBackstopStopsFailsWithMF3014AndIsTriedAgainOnARestart() async throws {
         let view = MermaidUIView()
         let window = host(view)
         defer { window.isHidden = true }
-        view.renderLimits = RenderLimits(deadlineNanos: 0, workBudget: RenderLimits.defaultWorkBudget)
-        view.setSource(unique(goodA))
+        view.renderLimits = backstop()
+        let source = unique(chain(80, "bk"))
+        view.setSource(source)
         #expect(await waitUntil { isFailed(view) })
         guard case .failed(let diagnostics, _) = view.state else { return }
-        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
-        #expect(view.state.message?.hasPrefix("MF3012: Stopped after the render deadline of 0 ms") == true)
+        #expect(diagnostics.map(\.code) == [.tookTooLong])
+        #expect(view.state.message?.hasPrefix("MF3014: This diagram took too long to draw on this device") == true)
+        // Never cached: the device's time, not the diagram's.
+        #expect(!RenderPipeline.hasParse(source))
         // With time again, a restart (a new text size) draws it.
         view.renderLimits = .standard
         view.contentSizeCategoryOverride = .extraLarge
@@ -396,24 +414,17 @@ struct ContentIdentityTests {
         let view = MermaidUIView()
         let window = host(view)
         defer { window.isHidden = true }
-        // The device is slow once the parse is done: the layout's own time passes the deadline.
+        // The device is slow once the parse is done: the layout's own CPU time passes the backstop.
         let slow = OSAllocatedUnfairLock(initialState: false)
-        let offset = OSAllocatedUnfairLock<UInt64>(initialState: 0)
-        view.renderLimits = RenderLimits(deadlineNanos: RenderLimits.standard.deadlineNanos, workBudget: RenderLimits.defaultWorkBudget) {
-            let extra = offset.withLock { o in
-                if slow.withLock({ $0 }) { o += 3_000_000_000 }
-                return o
-            }
-            return DispatchTime.now().uptimeNanoseconds + extra
-        }
+        view.renderLimits = backstop { slow.withLock { $0 } }
         // The placeholder with the parse's estimate shows between the parse and the layout.
         view.onStateChange = { state in
             if case .placeholder = state { slow.withLock { $0 = true } }
         }
-        view.setSource(unique(goodA))
+        view.setSource(unique(chain(80, "lo")))
         #expect(await waitUntil { isFailed(view) })
         guard case .failed(let diagnostics, _) = view.state else { return }
-        #expect(diagnostics.map(\.code) == [.deadlineExceeded])
+        #expect(diagnostics.map(\.code) == [.tookTooLong])
         // Back in a window (a cell scrolled back) with time to spare: laid out again, and drawn.
         slow.withLock { $0 = false }
         view.onStateChange = nil

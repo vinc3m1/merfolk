@@ -551,12 +551,13 @@ struct MarkdownFences {
     }
 
     /// How many columns further in a lazy line, which matched only the first `matched` containers, is written in the
-    /// text after a diagram: 4, or 0 when it needs none. Where only list items that held the diagram are missing, the
-    /// line is in every container of its paragraph there once those items' indentation is gone, if it is indented
-    /// enough for the items opened since; with less than 4 columns left it may then start a block, which a lazy line
-    /// never does: a setext underline, or, when the line is indented 4 or more in the message (which kept it from
-    /// starting one there), a fence, a heading, a thematic break, a block quote or a list item. 4 columns more keep it
-    /// the paragraph's text. A missing block quote's `>` keeps it lazy there.
+    /// text after a diagram, or 0 when it needs none. Where only list items are missing, once the indentation of those
+    /// that held the diagram is gone the line continues as many of the items opened since as it is indented for; with
+    /// less than 4 columns left it may then start a block, which a lazy line never does: a setext underline (when it
+    /// is in every container of its paragraph), or, when the line is indented 4 or more in the message (which kept it
+    /// from starting one there), a fence, a heading, a thematic break, a block quote or a list item. 4 columns more,
+    /// and the widths of the items it falls short of, put it in every container with 4 left: the paragraph's text. A
+    /// missing block quote's `>` keeps it lazy there.
     private func shieldColumns(_ matched: Int) -> Int {
         if matched >= stripDepth { return 0 }
         var width = 0
@@ -567,11 +568,20 @@ struct MarkdownFences {
             i += 1
         }
         let ind = indent()
-        if ind < width || ind - width >= 4 { return 0 }
+        // The columns left after the items it continues, which it takes in order.
+        var rest = ind
+        i = stripDepth
+        while i < depth {
+            if rest < containers[i].width { break }
+            rest -= containers[i].width
+            i += 1
+        }
+        if rest >= 4 { return 0 }
+        let all = ind - rest == width
         let f = firstNonSpace()
-        let opens = setextUnderline(f)
+        let opens = (all && setextUnderline(f))
             || (ind >= 4 && (fenceRun(f) > 0 || atxHeading(f) || thematicBreak(f) || text[f] == 0x3E || listMarkerEnd(f) >= 0))
-        return opens ? 4 : 0
+        return opens ? 4 + width - (ind - rest) : 0
     }
 
     /// Writes the message's line from `from` to `next` (its end, line break included) to `out`. When `out` ends

@@ -29,6 +29,15 @@ And:
 >   Quoted text
 >===
 
+Partly:
+
+1.   ```mermaid
+     C3
+     ```
+     * x
+        - y
+    ``` z
+
 Tabs:
 
 1. ```mermaid

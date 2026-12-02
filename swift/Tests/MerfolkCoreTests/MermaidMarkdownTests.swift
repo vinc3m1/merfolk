@@ -112,6 +112,10 @@ struct MermaidMarkdownTests {
         // Indented 4, a lazy line starts no block in the message; past that item's 3 columns it would open a fence.
         let fenced = MermaidMarkdown.split("10.  ```mermaid\n     A\n     ```\n     -  Nested\n    ```js\n")
         #expect(texts(fenced).map(\.markdown) == ["-  Nested\n        ```js\n"])
+        // A lazy line indented enough for some of those items but not all continues those in the text, and with 2
+        // columns left would open a fence: it is written 4 columns further in, and 3 more for the item it falls short of.
+        let partly = MermaidMarkdown.split("1.   ```mermaid\n     A\n     ```\n     * x\n        - y\n    ``` z\n")
+        #expect(texts(partly).map(\.markdown) == ["* x\n   - y\n           ``` z\n"])
         // A tab after the item's indentation spans other columns once that is gone: it is written as the spaces it
         // spans in the message, after a nested marker (the tab after `-` at column 2 is one column) and before a
         // code block's text (all of the tab that runs past its 4 columns, as CommonMark makes the rest spaces).

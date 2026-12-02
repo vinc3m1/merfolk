@@ -173,6 +173,15 @@ class SankeySceneTest {
         }
     }
 
+    @Test
+    fun aLayoutHasNoColumnsUntilItRuns() {
+        // Read before `run`, the columns are none in both languages (not an exception in one).
+        val layout = SankeyLayout(2, intArrayOf(0), intArrayOf(1), doubleArrayOf(1.0), SankeyAlignment.JUSTIFY, 10.0, 10.0, 0.0, 0.0, 100.0, 100.0)
+        assertEquals(0, layout.columns.size)
+        assertTrue(layout.run())
+        assertEquals(listOf(listOf(0), listOf(1)), layout.columns.map { it.toList() })
+    }
+
     private companion object {
         /** The star's units, the same in Swift. */
         const val WHOLE_STAR_UNITS = 1_519_031L

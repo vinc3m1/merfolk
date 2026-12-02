@@ -63,8 +63,8 @@ internal class SankeyLayout(
     val linkY0 = DoubleArray(m)
     val linkY1 = DoubleArray(m)
 
-    /** The columns, by layer: node indices in d3's order after the last sort. */
-    lateinit var columns: Array<IntArray>
+    /** The columns, by layer: node indices in d3's order after the last sort. None before [run]. */
+    var columns: Array<IntArray> = emptyArray()
         private set
 
     private var py = dy

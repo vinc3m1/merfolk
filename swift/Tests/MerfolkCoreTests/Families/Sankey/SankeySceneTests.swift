@@ -173,4 +173,12 @@ struct SankeySceneTests {
             #expect(!s.elements.isEmpty, "\(source)")
         }
     }
+
+    @Test func aLayoutHasNoColumnsUntilItRuns() {
+        // Read before `run`, the columns are none in both languages (not an exception in one).
+        let layout = SankeyLayout(2, [0], [1], [1.0], .justify, 10.0, 10.0, 0.0, 0.0, 100.0, 100.0)
+        #expect(layout.columns.count == 0)
+        #expect(layout.run())
+        #expect(layout.columns == [[0], [1]])
+    }
 }

@@ -56,7 +56,7 @@ final class SankeyLayout {
     private(set) var linkY0: [Double]
     private(set) var linkY1: [Double]
 
-    /// The columns, by layer: node indices in d3's order after the last sort.
+    /// The columns, by layer: node indices in d3's order after the last sort. None before `run`.
     private(set) var columns: [[Int]] = []
 
     private var py: Double

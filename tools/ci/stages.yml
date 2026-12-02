@@ -292,7 +292,8 @@ rules:
     paths: ["tools/perf/**", "tools/size/**", "tools/coverage/**", "tools/mutation/**"]
     jobs: []
 
-  # Tools for people that CI does not run: the layout bake-off (research), the render-case manager.
+  # Tools for people that CI does not run: the layout bake-off (research), the render-case manager,
+  # the Baseline Profile's generator (it needs an emulator with root).
   - name: tools CI does not run
-    paths: ["tools/layout-bakeoff/**", "tools/render-cases.sh"]
+    paths: ["tools/layout-bakeoff/**", "tools/render-cases.sh", "tools/baseline-profile/**"]
     jobs: []

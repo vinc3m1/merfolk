@@ -4,7 +4,17 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// -Pmerfolk.baselineProfile (tools/baseline-profile/baseline-profile.sh): the release build is signed
+// with the debug key, so it installs, and is the instrumented tests' target. A debuggable app runs none
+// of the code compiled from a profile, and ART records a profile a build can use only from an app that
+// is neither debuggable nor minified, which the release build is.
+val baselineProfileBuild = providers.gradleProperty("merfolk.baselineProfile").isPresent
+
 android {
+    if (baselineProfileBuild) {
+        testBuildType = "release"
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("debug")
+    }
     namespace = "com.makeramen.merfolk.demo"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
@@ -42,4 +52,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.kotlinx.coroutines.android)
     debugImplementation(libs.compose.ui.test.manifest)
+    // The Compose tests' empty activity, in the release build the profile is recorded from.
+    if (baselineProfileBuild) releaseImplementation(libs.compose.ui.test.manifest)
 }

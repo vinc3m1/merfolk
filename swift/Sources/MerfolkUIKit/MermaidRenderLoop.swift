@@ -217,7 +217,7 @@ final class MermaidRenderLoop {
             let step = stream.take(u.source, parsed: parsed, afterComplete: u.afterComplete)
         {
             pending = .taken
-            if case .render(let r) = step { newRequest(r) }
+            taken(step, str: stream)
         }
         if !parses && !showKnown() { return }
         guard host?.canRender == true else { return }  // rendered when the view is in a window
@@ -304,6 +304,23 @@ final class MermaidRenderLoop {
         pending = pending.dropped()
     }
 
+    /// `str` took a source and gave `step`: its request, or for `.unchanged` the stream's newest one when
+    /// the loop has not seen it. A render cancelled after its stream took the source (a detach while its
+    /// parse was done but not yet back on the main actor, which a busy main queue makes likely) left the
+    /// request in the stream alone; the same source taken again, by the next render or from the parse
+    /// cache in ``submit()`` on attach, is then unchanged. Without this the loop had no request, rendered
+    /// nothing and kept its placeholder for good.
+    private func taken(_ step: MermaidStream.Step, str: MermaidStream) {
+        switch step {
+        case .render(let r):
+            newRequest(r)
+        case .unchanged:
+            if let newest = str.current, newest.sequence > (request?.sequence ?? 0) { newRequest(newest) }
+        case .stopped:
+            break
+        }
+    }
+
     /// The stream gave `r`, newer than `request`: a parse failure on screen no longer stops its layout.
     private func newRequest(_ r: MermaidRequest) {
         request = r
@@ -359,15 +376,11 @@ final class MermaidRenderLoop {
                 // budget, a complete source fails (its request says so); a streaming prefix holds the next
                 // ones back until the text has grown by half.
                 var timedOut = false
-                switch step {
-                case .render(let r):
-                    newRequest(r)
-                case .unchanged:
-                    // A render cancelled after its stream took the source: the stream has the request.
-                    if let newest = str.current, newest.sequence > (request?.sequence ?? 0) { newRequest(newest) }
-                case .stopped:
+                if case .stopped = step {
                     timedOut = taken.isComplete && rc.backstopped
                     if !taken.isComplete && rc.control.stopReason == .workBudget { overBudgetAt = taken.source.utf16.count }
+                } else {
+                    self.taken(step, str: str)
                 }
                 // Stopped by the backstop (the device's time, not the diagram): tried again on the next
                 // restart or attach, unless a newer source came meanwhile.

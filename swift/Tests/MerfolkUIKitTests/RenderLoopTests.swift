@@ -149,6 +149,43 @@ struct RenderLoopTests {
         #expect(ids(view.diagram).contains("node:P"))
     }
 
+    /// A render cancelled by a detach after its stream took the source, before the main actor heard of
+    /// the parse (a busy main queue, a row scrolled off at that moment): back in its window, the view
+    /// takes the same source from the parse cache, which the stream finds unchanged. The loop had no
+    /// request then, started no render and kept the placeholder for good. Mirrors merfolk-android's
+    /// `MermaidViewContentTest.aRenderCancelledAfterItsParseIsDrawnWhenTheViewIsBack`.
+    @Test func aRenderCancelledAfterItsParseIsDrawnWhenTheViewIsBack() async throws {
+        let view = MermaidUIView()
+        // Caches of the test's own, which the other suites can neither evict nor clear.
+        let caches = TestSupport.ownCaches()
+        view.renderCaches = caches
+        let window = host(view)
+        defer { window.isHidden = true }
+        let parent = try #require(view.superview)
+        let source = unique("flowchart TD\n  A[Alpha] --> B[Beta] --> C[Gamma]")
+        let seen = Seen()
+        // The parse is done and on its way back to the main actor, which runs other work first: the row
+        // scrolls off.
+        view.renderHeldAtHop = { [weak view] hop in
+            guard hop == .parse, !seen.switched, let view else { return }
+            seen.switched = true
+            view.removeFromSuperview()
+        }
+        view.setSource(source)
+        #expect(await waitUntil { seen.switched && !view.isRenderInFlight })
+        view.renderHeldAtHop = nil
+        #expect(RenderPipeline.cachedParse(source, in: caches.parses) != nil, "the parse is not in the cache")
+        guard case .placeholder = view.state else {
+            Issue.record("not a placeholder: \(view.state)")
+            return
+        }
+        // Back: drawn.
+        pin(view, in: parent)
+        parent.layoutIfNeeded()
+        #expect(await waitUntil { isReady(view) }, "still \(view.state)")
+        #expect(ids(view.diagram).contains("node:C"))
+    }
+
     @Test(arguments: [RenderHop.parse, RenderHop.layout])
     func aRenderInFlightForAnOlderSourceNeverReplacesAGivenDiagram(hop: RenderHop) async throws {
         // The diagram to give: another view's.

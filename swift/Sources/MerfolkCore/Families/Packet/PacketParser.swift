@@ -227,10 +227,8 @@ final class PacketParser {
     private func populate(_ reader: ConfigReader?, _ section: PacketConfigSection) -> PacketModel? {
         let bitsPerRow = Double(section.bitsPerRow ?? PacketModel.defaultBitsPerRow)
         var fields: [PacketField] = []
-        var rows: [[PacketBlock]] = []
-        var word: [PacketBlock] = []
+        var rows = PacketRows(bitsPerRow, Double(PacketParser.maxRows))
         var lastBit = -1.0
-        var row = 1.0
         var pieces = 0
         for k in labels.indices {
             if !ctx.charge(1) { return nil }
@@ -271,41 +269,18 @@ final class PacketParser {
             lastBit = last
             let index = fields.count
             fields.append(PacketField(first, last, label, "field:" + String(index), ctx.range(s, e)))
-            // getNextFittingBlock, piece by piece.
-            var pStart = first
-            var pEnd = last
-            var pBits = bits ?? 0.0
-            while Double(word.count) <= bitsPerRow + 1.0 && rows.count < PacketParser.maxRows {
-                if ctx.overLimit(pieces, ctx.limits.maxNodes, .tooManyNodes, "packet fields and pieces", s, e) { return nil }
-                if !ctx.charge(1) { return nil }
+            // getNextFittingBlock, piece by piece: each piece counts against the node limit.
+            let packed = rows.add(first, last, bits ?? 0.0, label, index) {
+                if ctx.overLimit(pieces, ctx.limits.maxNodes, .tooManyNodes, "packet fields and pieces", s, e) { return false }
+                if !ctx.charge(1) { return false }
                 pieces += 1
-                if pEnd + 1.0 <= row * bitsPerRow {
-                    word.append(PacketBlock(pStart, pEnd, pBits, label, index))
-                    if pEnd + 1.0 == row * bitsPerRow {
-                        rows.append(word)
-                        word = []
-                        row += 1.0
-                    }
-                    break
-                }
-                let rowEnd = row * bitsPerRow - 1.0
-                let rowStart = row * bitsPerRow
-                word.append(PacketBlock(pStart, rowEnd, rowEnd - pStart, label, index))
-                if rowEnd + 1.0 == row * bitsPerRow {
-                    rows.append(word)
-                    word = []
-                    row += 1.0
-                }
-                let nextEnd = pEnd
-                pStart = rowStart
-                pEnd = nextEnd
-                pBits = nextEnd - rowStart
+                return true
             }
+            if !packed { return nil }
         }
-        if !word.isEmpty { rows.append(word) }
         let fmTitle = reader?.title
         return PacketModel(
-            fields, rows, title: title, accTitle: accTitle, accDescr: accDescr, frontmatterTitle: (fmTitle?.isEmpty ?? true) ? nil : fmTitle,
+            fields, rows.finish(), title: title, accTitle: accTitle, accDescr: accDescr, frontmatterTitle: (fmTitle?.isEmpty ?? true) ? nil : fmTitle,
             bitsPerRow: section.bitsPerRow ?? PacketModel.defaultBitsPerRow, bitWidth: section.bitWidth ?? PacketModel.defaultBitWidth,
             rowHeight: section.rowHeight ?? PacketModel.defaultRowHeight, paddingX: section.paddingX ?? PacketModel.defaultPadding,
             paddingY: section.paddingY ?? PacketModel.defaultPadding, showBits: section.showBits ?? true, descending: section.descending ?? false,

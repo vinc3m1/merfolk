@@ -167,38 +167,14 @@ internal object PacketScene {
      */
     private fun pack(model: PacketModel, bitsPerRow: Int, control: Control): List<List<PacketBlock>>? {
         if (bitsPerRow == model.bitsPerRow) return model.rows
-        val per = bitsPerRow.toDouble()
         val maxRows = MAX_ROWS.toDouble() * (model.bitsPerRow / bitsPerRow).toDouble()
-        val rows = ArrayList<List<PacketBlock>>()
-        var word = ArrayList<PacketBlock>()
-        var row = 1.0
+        val rows = PacketRows(bitsPerRow.toDouble(), maxRows)
+        val piece = { control.charge(1) }
         for (k in model.fields.indices) {
             val f = model.fields[k]
-            var start = f.start
-            val end = f.end
-            var bits = end - start + 1.0
-            while (word.size.toDouble() <= per + 1.0 && rows.size.toDouble() < maxRows) {
-                if (!control.charge(1)) return null
-                if (end + 1.0 <= row * per) {
-                    word.add(PacketBlock(start, end, bits, f.label, k))
-                    if (end + 1.0 == row * per) {
-                        rows.add(word)
-                        word = ArrayList()
-                        row += 1.0
-                    }
-                    break
-                }
-                val rowEnd = row * per - 1.0
-                word.add(PacketBlock(start, rowEnd, rowEnd - start, f.label, k))
-                rows.add(word)
-                word = ArrayList()
-                start = row * per
-                bits = end - start
-                row += 1.0
-            }
+            if (!rows.add(f.start, f.end, f.end - f.start + 1.0, f.label, k, piece)) return null
         }
-        if (word.isNotEmpty()) rows.add(word)
-        return rows
+        return rows.finish()
     }
 
     private fun build(

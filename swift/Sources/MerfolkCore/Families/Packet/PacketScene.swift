@@ -171,38 +171,14 @@ enum PacketScene {
     /// model's rows already obey, is scaled by that, and the narrower rows reach the same bits.
     private static func pack(_ model: PacketModel, _ bitsPerRow: Int, _ control: Control) -> [[PacketBlock]]? {
         if bitsPerRow == model.bitsPerRow { return model.rows }
-        let per = Double(bitsPerRow)
         let maxRows = Double(PacketScene.maxRows) * Double(model.bitsPerRow / bitsPerRow)
-        var rows: [[PacketBlock]] = []
-        var word: [PacketBlock] = []
-        var row = 1.0
+        var rows = PacketRows(Double(bitsPerRow), maxRows)
+        let piece = { control.charge(1) }
         for k in model.fields.indices {
             let f = model.fields[k]
-            var start = f.start
-            let end = f.end
-            var bits = end - start + 1.0
-            while Double(word.count) <= per + 1.0 && Double(rows.count) < maxRows {
-                if !control.charge(1) { return nil }
-                if end + 1.0 <= row * per {
-                    word.append(PacketBlock(start, end, bits, f.label, k))
-                    if end + 1.0 == row * per {
-                        rows.append(word)
-                        word = []
-                        row += 1.0
-                    }
-                    break
-                }
-                let rowEnd = row * per - 1.0
-                word.append(PacketBlock(start, rowEnd, rowEnd - start, f.label, k))
-                rows.append(word)
-                word = []
-                start = row * per
-                bits = end - start
-                row += 1.0
-            }
+            if !rows.add(f.start, f.end, f.end - f.start + 1.0, f.label, k, piece) { return nil }
         }
-        if !word.isEmpty { rows.append(word) }
-        return rows
+        return rows.finish()
     }
 
     private static func build(

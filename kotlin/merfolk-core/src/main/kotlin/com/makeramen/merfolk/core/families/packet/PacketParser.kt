@@ -214,10 +214,8 @@ internal class PacketParser(private val ctx: ParseContext) {
     private fun populate(reader: ConfigReader?, section: PacketConfigSection): PacketModel? {
         val bitsPerRow = (section.bitsPerRow ?: PacketModel.DEFAULT_BITS_PER_ROW).toDouble()
         val fields = ArrayList<PacketField>()
-        val rows = ArrayList<List<PacketBlock>>()
-        var word = ArrayList<PacketBlock>()
+        val rows = PacketRows(bitsPerRow, MAX_ROWS.toDouble())
         var lastBit = -1.0
-        var row = 1.0
         var pieces = 0
         for (k in labels.indices) {
             if (!ctx.charge(1)) return null
@@ -257,41 +255,18 @@ internal class PacketParser(private val ctx: ParseContext) {
             lastBit = end
             val index = fields.size
             fields.add(PacketField(start, end, label, "field:$index", ctx.range(s, e)))
-            // getNextFittingBlock, piece by piece.
-            var pStart: Double = start
-            var pEnd: Double = end
-            var pBits: Double = bits
-            while (word.size.toDouble() <= bitsPerRow + 1.0 && rows.size < MAX_ROWS) {
-                if (ctx.overLimit(pieces, ctx.limits.maxNodes, DiagnosticCode.TOO_MANY_NODES, "packet fields and pieces", s, e)) return null
-                if (!ctx.charge(1)) return null
+            // getNextFittingBlock, piece by piece: each piece counts against the node limit.
+            val packed = rows.add(start, end, bits, label, index) {
+                if (ctx.overLimit(pieces, ctx.limits.maxNodes, DiagnosticCode.TOO_MANY_NODES, "packet fields and pieces", s, e)) return@add false
+                if (!ctx.charge(1)) return@add false
                 pieces++
-                if (pEnd + 1.0 <= row * bitsPerRow) {
-                    word.add(PacketBlock(pStart, pEnd, pBits, label, index))
-                    if (pEnd + 1.0 == row * bitsPerRow) {
-                        rows.add(word)
-                        word = ArrayList()
-                        row += 1.0
-                    }
-                    break
-                }
-                val rowEnd = row * bitsPerRow - 1.0
-                val rowStart = row * bitsPerRow
-                word.add(PacketBlock(pStart, rowEnd, rowEnd - pStart, label, index))
-                if (rowEnd + 1.0 == row * bitsPerRow) {
-                    rows.add(word)
-                    word = ArrayList()
-                    row += 1.0
-                }
-                val nextEnd = pEnd
-                pStart = rowStart
-                pEnd = nextEnd
-                pBits = nextEnd - rowStart
+                true
             }
+            if (!packed) return null
         }
-        if (word.isNotEmpty()) rows.add(word)
         val fmTitle = reader?.title
         return PacketModel(
-            fields, rows, title, accTitle, accDescr, if (fmTitle.isNullOrEmpty()) null else fmTitle,
+            fields, rows.finish(), title, accTitle, accDescr, if (fmTitle.isNullOrEmpty()) null else fmTitle,
             section.bitsPerRow ?: PacketModel.DEFAULT_BITS_PER_ROW, section.bitWidth ?: PacketModel.DEFAULT_BIT_WIDTH,
             section.rowHeight ?: PacketModel.DEFAULT_ROW_HEIGHT, section.paddingX ?: PacketModel.DEFAULT_PADDING,
             section.paddingY ?: PacketModel.DEFAULT_PADDING, section.showBits ?: true, section.descending ?: false,

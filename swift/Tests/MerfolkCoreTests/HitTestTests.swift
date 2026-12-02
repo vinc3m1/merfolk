@@ -207,4 +207,30 @@ struct HitTestTests {
         #expect(toSlice > 3.0, "outside A's slice by more than 3: \(toSlice)")
         #expect(s.hitTest(x, y, toSlice + 1.0) == "node:B")
     }
+
+    @Test func aPointOnABoxSideIsOnIt() throws {
+        // A C4 relationship's label starts at its vertical line, x 674; measured from the box's centre
+        // (674 + 21.6 − 674 − 21.6) its left side was 2e-14 away, so a tap there missed the label for the
+        // line under it of another relationship.
+        let label = Box(674.0, 886.7396627565982, 43.2, 15.0)
+        #expect(HitTest.distance(.roundedRect(HitShape.RoundedRect(label, 0.0)), 674.0, 900.4896627565984) == 0.0)
+        #expect(HitTest.distance(.roundedRect(HitShape.RoundedRect(label, 0.0)), label.x + label.width, 890.0) == 0.0)
+        #expect(HitTest.distance(.roundedRect(HitShape.RoundedRect(label, 0.0)), 690.0, label.y + label.height) == 0.0)
+        #expect(HitTest.distance(.roundedRect(HitShape.RoundedRect(label, 4.0)), 674.0, 894.0) == 0.0)
+        #expect(HitTest.distance(.roundedRect(HitShape.RoundedRect(Box(0.0, 0.0, 10.0, 5.0), 0.0)), 5.0, 2.5) == -2.5)
+        // The invariant tests' C4 source (#205 at offset 34): rel:3 and rel:4 run up one line from e4; a tap on
+        // that line at rel:4's label is rel:4's (a label before a line).
+        let s = try scene(
+            "C4Context\n  title epsilon\n  Enterprise_Boundary(b0, \"Login epsilon lambda\") {\n"
+                + "  Component(e0, \"lambda delta Login eta Login Queue iota alpha Order\", \"Payment Shipping a long-word\")\n  }\n"
+                + "  System(e1, \"kappa Payment\", \"theta Customer\")\n  Boundary(b1, \"Payment beta zeta\") {\n  SystemDb(e2, \"Order\")\n"
+                + "  SystemDb(e3, \"kappa Customer\")\n  ContainerDb(e4, \"Queue alpha x\")\n  SystemDb(e5, \"a long-word kappa\")\n  }\n"
+                + "  Rel_R(e1, e1, \"gamma Payment x\")\n  Rel_U(e1, e0, \"beta alpha\")\n"
+                + "  Rel(e3, e0, \"kappa beta gamma Order delta lambda delta a long-word alpha\")\n"
+                + "  Rel_D(e4, e2, \"lambda Login\")\n  Rel_U(e4, e3, \"lambda\")\n"
+        )
+        let rel = try #require(try element(s, "rel:4").labelBounds)
+        #expect(rel.x == 674.0)
+        #expect(s.hitTest(rel.x, 900.4896627565984, 0.0) == "rel:4")
+    }
 }

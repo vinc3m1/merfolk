@@ -100,8 +100,15 @@ package enum HitTest {
         let hw = box.width / 2.0
         let hh = box.height / 2.0
         let r = Outline.clampRadius(cornerRadius, hw, hh)
-        let qx = abs(x - (box.x + hw)) - (hw - r)
-        let qy = abs(y - (box.y + hh)) - (hh - r)
+        // How far past the box inset by r (between its corners' centres) the point is across and down: the
+        // centre's |x − cx| − (hw − r), from the sides themselves, so a point on a side is on it to the bit
+        // (from the centre, rounding put a point on a label's left side 2e-14 outside).
+        let left = box.x + r
+        let right = box.x + box.width - r
+        let top = box.y + r
+        let bottom = box.y + box.height - r
+        let qx = left - x > x - right ? left - x : x - right
+        let qy = top - y > y - bottom ? top - y : y - bottom
         let ox = qx > 0.0 ? qx : 0.0
         let oy = qy > 0.0 ? qy : 0.0
         let outside = (ox * ox + oy * oy).squareRoot()

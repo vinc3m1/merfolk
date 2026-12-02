@@ -1,6 +1,5 @@
 package com.makeramen.merfolk.core
 
-import kotlin.math.abs
 import kotlin.math.sqrt
 
 // Hit testing over the element table: a pure function, internal tier. Port changes line by line to
@@ -106,8 +105,15 @@ public object HitTest {
         val hw = box.width / 2.0
         val hh = box.height / 2.0
         val r = Outline.clampRadius(cornerRadius, hw, hh)
-        val qx = abs(x - (box.x + hw)) - (hw - r)
-        val qy = abs(y - (box.y + hh)) - (hh - r)
+        // How far past the box inset by r (between its corners' centres) the point is across and down: the
+        // centre's |x − cx| − (hw − r), from the sides themselves, so a point on a side is on it to the bit
+        // (from the centre, rounding put a point on a label's left side 2e-14 outside).
+        val left = box.x + r
+        val right = box.x + box.width - r
+        val top = box.y + r
+        val bottom = box.y + box.height - r
+        val qx = if (left - x > x - right) left - x else x - right
+        val qy = if (top - y > y - bottom) top - y else y - bottom
         val ox = if (qx > 0.0) qx else 0.0
         val oy = if (qy > 0.0) qy else 0.0
         val outside = sqrt(ox * ox + oy * oy)

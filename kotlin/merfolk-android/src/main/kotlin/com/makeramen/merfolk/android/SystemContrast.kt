@@ -9,6 +9,8 @@ import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidStyle
+import java.lang.reflect.Proxy
+import java.util.concurrent.Executor
 
 /**
  * The system's increased-contrast settings, which [com.makeramen.merfolk.core.MermaidContrast.AUTOMATIC]
@@ -50,14 +52,42 @@ public object SystemContrast {
         }
         if (Build.VERSION.SDK_INT >= 36) {
             val a11y = context.getSystemService(AccessibilityManager::class.java)
-            if (a11y != null) {
-                val listener = AccessibilityManager.HighContrastTextStateChangeListener { onChange() }
-                a11y.addHighContrastTextStateChangeListener(executor, listener)
-                stops.add { a11y.removeHighContrastTextStateChangeListener(listener) }
-            }
+            if (a11y != null) watchHighContrastText(a11y, executor, onChange)?.let(stops::add)
         }
         return { for (stop in stops) stop() }
     }
+
+    /**
+     * Android 16's high-contrast text listener (API 36), through reflection and a [Proxy]: apps build with
+     * compileSdk 35 (README.md, "Install"), whose SDK has no `AccessibilityManager.HighContrastTextStateChangeListener`.
+     * Named in the bytecode, that class stops an app's R8 (a missing class); and told to ignore it, R8 strips the
+     * listener's `onHighContrastTextStateChanged`, which it cannot see is the platform's, so Android 16 would call
+     * a method the listener lacks. A proxy names no class R8 can miss or strip (tools/floor-app checks the build).
+     * Null, and the setting is read only on attach, if reflection fails.
+     */
+    private fun watchHighContrastText(a11y: AccessibilityManager, executor: Executor, onChange: () -> Unit): (() -> Unit)? = try {
+        val type = Class.forName(HIGH_CONTRAST_TEXT_LISTENER)
+        val add = AccessibilityManager::class.java.getMethod("addHighContrastTextStateChangeListener", Executor::class.java, type)
+        val remove = AccessibilityManager::class.java.getMethod("removeHighContrastTextStateChangeListener", type)
+        // The manager keeps its listeners in a map, so equals and hashCode answer as an ordinary object's would.
+        val listener = Proxy.newProxyInstance(SystemContrast::class.java.classLoader, arrayOf(type)) { proxy, method, args ->
+            when (method.name) {
+                "onHighContrastTextStateChanged" -> { onChange(); null }
+                "equals" -> proxy === args?.getOrNull(0)
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "SystemContrast.highContrastText"
+                else -> null
+            }
+        }
+        add.invoke(a11y, executor, listener)
+        val stop = { remove.invoke(a11y, listener); Unit }
+        stop
+    } catch (e: Exception) {
+        Log.w("Merfolk", "Cannot watch high-contrast text; it is read when a view is attached", e)
+        null
+    }
+
+    private const val HIGH_CONTRAST_TEXT_LISTENER = "android.view.accessibility.AccessibilityManager\$HighContrastTextStateChangeListener"
 }
 
 /**

@@ -45,6 +45,11 @@ public sealed class MarkdownPart {
      * and a lazy line that would start a block there (a setext underline) is indented 4 columns more, so each
      * reads as in the message. That text ends where a line leaves the item, and the next part starts there, so
      * a later item of the list (`2. Next step`) is read as a list item, not as more of the text before it.
+     *
+     * Each text part is read alone, so a reference link (`[x][a]`, `[a]`) whose definition (`[a]: /url`) is in
+     * another part of the message is not a link in it. To keep such links, give the Markdown library the whole
+     * message's definitions: put the definition lines, in the message's order, and a blank line before each text
+     * part (a definition draws nothing), or pass them as the library's reference map where it takes one.
      */
     public class Text internal constructor(
         public val markdown: String,

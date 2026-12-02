@@ -13,6 +13,13 @@ junit = "5.14.4"
 androidx-core = "1.16.0"
 androidx-customview = "1.2.0"
 androidx-activity = "1.13.0"
+# merfolk-android's Baseline Profile (src/main/baseline-prof.txt) is installed outside Google Play, and
+# on Android 7 to 8.1 from Play too, only by this library in the app; Android 14 (API 34) and newer
+# need 1.4.0 or newer, and androidx.core brings only 1.3.0. Runtime only, as Compose UI, Activity and
+# RecyclerView declare it: merfolk's API uses none of it, so it stays off apps' compile classpaths.
+# 1.4.1 asks for compileSdk 34 and minSdk 21, and brings nothing androidx.core does not already bring
+# at the same versions (annotation 1.8.1, concurrent-futures 1.1.0, startup-runtime 1.1.1). A floor too.
+androidx-profileinstaller = "1.4.1"
 # Demo only: the long-list screen. Never a dependency of a library module.
 androidx-recyclerview = "1.4.0"
 # Compose 1.11.4.
@@ -46,6 +53,7 @@ pitest-junit5 = "1.2.3"
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-customview = { module = "androidx.customview:customview", version.ref = "androidx-customview" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-ui = { module = "androidx.compose.ui:ui" }

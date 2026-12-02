@@ -180,11 +180,15 @@ and 8 MB on Android 7. When it is compiled:
   `androidx.profileinstaller` library in the app writes the profile a few seconds after the app's
   first launch, and the phone compiles it at its next background dexopt, when it is idle and charging,
   usually overnight. Until then merfolk runs as it would without a profile. merfolk-android brings
-  `profileinstaller` 1.3.0 (through `androidx.core`), which writes profiles up to Android 13 (API 33)
-  only; Android 14 and newer need 1.4.0 or newer, which Compose (so every app with merfolk-compose),
-  `androidx.activity` 1.10 and `lifecycle` 2.9 bring. To see which an app has:
-  `./gradlew :app:dependencies --configuration releaseRuntimeClasspath | grep profileinstaller`; an app
-  installed outside Play with none, or only 1.3, can add `androidx.profileinstaller:profileinstaller:1.4.1`.
+  `profileinstaller` 1.4.1 at runtime only (Maven's `runtime` scope, as Compose and
+  `androidx.activity` declare theirs: never on the app's compile classpath), so an app adds nothing
+  of its own. Android 14 and newer need 1.4.0 or newer; the 1.3.0 that `androidx.core` brings
+  writes nothing there. It adds an `androidx.startup` initializer that writes the profile once, a
+  few seconds after the first launch, and about 400 bytes to an APK built with R8. An app that does
+  not want it can leave it out:
+  `implementation("com.makeramen:merfolk-android:0.1.0") { exclude(group = "androidx.profileinstaller") }`.
+  Then only a Play install on Android 9 or newer compiles merfolk ahead of time, unless another
+  library brings the installer (Compose and `androidx.activity` do).
 
 How it is checked: [docs/testing.md](../../docs/testing.md), "Baseline Profile".
 

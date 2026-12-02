@@ -59,6 +59,8 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.customview)
     implementation(libs.kotlinx.coroutines.android)
+    // Installs the Baseline Profile outside Play (gradle/libs.versions.toml); never on an app's compile classpath.
+    runtimeOnly(libs.androidx.profileinstaller)
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)

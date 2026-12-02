@@ -17,6 +17,7 @@ updates:
       - dependency-name: androidx.core:core-ktx
       - dependency-name: androidx.customview:customview
       - dependency-name: androidx.compose:compose-bom
+      - dependency-name: androidx.profileinstaller:profileinstaller
       # The newest built on the Kotlin 2.1 standard library (the kotlin-floor).
       - dependency-name: org.jetbrains.kotlinx:kotlinx-coroutines-*
     groups:

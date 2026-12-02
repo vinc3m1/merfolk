@@ -70,7 +70,7 @@ dependencies {
 }
 ```
 
-`merfolk-core` (plain JVM: the parser, layout and scene, no dependencies beyond the Kotlin standard library) comes with them.
+`merfolk-core` (plain JVM: the parser, layout and scene, no dependencies beyond the Kotlin standard library) comes with them; `merfolk-android` also brings `androidx.core`, and at runtime only `androidx.profileinstaller`, which installs merfolk's Baseline Profile outside Google Play.
 
 **iOS** (Swift Package Manager), from Xcode (File > Add Package Dependencies) or in `Package.swift`. Until 0.1.0 is tagged, use `branch: "main"`.
 

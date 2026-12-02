@@ -251,7 +251,7 @@ public class MermaidRenderLoop(private val host: Host) {
             val step = stream.take(u.source, parsed, u.afterComplete)
             if (step != null) {
                 pending = Pending.Taken
-                (step as? MermaidStream.Step.Render)?.let { newRequest(it.request) }
+                taken(step, stream)
             }
         }
         if (!parses() && !showKnown()) return
@@ -348,6 +348,25 @@ public class MermaidRenderLoop(private val host: Host) {
         }
     }
 
+    /**
+     * [str] took a source and gave [step]: its request, or for [MermaidStream.Step.Unchanged] the
+     * stream's newest one when the loop has not seen it. A render cancelled after its stream took the
+     * source (a detach while its parse was done but not yet back on the main thread, which a busy
+     * main thread makes likely) left the request in the stream alone; the same source taken again,
+     * by the next render or from the parse cache on attach, is then unchanged. Without this the
+     * loop had no request, rendered nothing and kept its placeholder for good.
+     */
+    private fun taken(step: MermaidStream.Step, str: MermaidStream) {
+        when (step) {
+            is MermaidStream.Step.Render -> newRequest(step.request)
+            MermaidStream.Step.Unchanged -> {
+                val newest = str.current
+                if (newest != null && newest.sequence > (request?.sequence ?: 0L)) newRequest(newest)
+            }
+            MermaidStream.Step.Stopped, is MermaidStream.Step.Failed -> {}
+        }
+    }
+
     /** The stream gave [r], newer than [request]: a parse failure on screen no longer stops its layout. */
     private fun newRequest(r: MermaidRequest) {
         request = r
@@ -411,15 +430,10 @@ public class MermaidRenderLoop(private val host: Host) {
                     overBudgetAt = taken.source.length
                 }
                 var failure: Diagnostic? = if (timedOut) rc.backstopDiagnostic(taken.source) else null
-                when (step) {
-                    is MermaidStream.Step.Render -> newRequest(step.request)
-                    MermaidStream.Step.Unchanged -> {
-                        // A render cancelled after its stream took the source: the stream has the request.
-                        val newest = str.current
-                        if (newest != null && newest.sequence > (request?.sequence ?: 0L)) newRequest(newest)
-                    }
-                    MermaidStream.Step.Stopped -> {}
-                    is MermaidStream.Step.Failed -> if (taken.isComplete) failure = step.diagnostic
+                if (step is MermaidStream.Step.Failed) {
+                    if (taken.isComplete) failure = step.diagnostic
+                } else {
+                    taken(step, str)
                 }
                 // Stopped by the backstop (the device's time, not the diagram): tried again on the next
                 // restart or attach, unless a newer source came meanwhile.

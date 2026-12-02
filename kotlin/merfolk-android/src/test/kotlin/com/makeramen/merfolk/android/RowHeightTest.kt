@@ -160,17 +160,34 @@ class RowHeightTest {
 
     private fun shown(rv: RecyclerView): List<MermaidView> = (0 until rv.childCount).map { rv.getChildAt(it) as MermaidView }.sortedBy { it.top }
 
-    /** Every row on screen has its diagram and the list has laid them out. */
+    /**
+     * Every row on screen has its diagram and the list has laid them out. While a row's render is in
+     * flight the main looper runs what is due with its clock standing still, so how slow the machine
+     * is never moves the test's time (the drawing timer, the list's frames); with none in flight, a
+     * frame's time passes for the list's layout. A timeout says what each row's render is doing.
+     */
     private fun settle(rv: RecyclerView) {
         val state = {
             "(list layout requested: ${rv.isLayoutRequested}; rows: " + shown(rv).joinToString { row ->
-                "${rv.getChildAdapterPosition(row)} ${row.state}, layout requested ${row.isLayoutRequested}"
+                "${rv.getChildAdapterPosition(row)} ${row.state}, layout requested ${row.isLayoutRequested}, " +
+                    "renders ${row.renderCount}, in flight ${row.isRenderInFlight}"
             } + ")"
         }
-        idleUntil("the rows on screen are drawn and laid out", state) {
+        val done = {
             val rows = shown(rv)
             rows.isNotEmpty() && rows.all { it.state is MermaidState.Ready } && !rv.isLayoutRequested && rows.none { it.isLayoutRequested }
         }
+        val deadline = System.nanoTime() + 20_000_000_000L
+        while (!done() && System.nanoTime() < deadline) {
+            if (shown(rv).any { it.isRenderInFlight }) {
+                looper.idle()
+                Thread.sleep(2)
+            } else {
+                looper.idleFor(Duration.ofMillis(16))
+            }
+        }
+        looper.idle()
+        assertTrue("timed out waiting for the rows on screen are drawn and laid out ${state()}", done())
     }
 
     /** The height (px) [view] asks for with its diagram, at its width: what a fresh measure gives. */

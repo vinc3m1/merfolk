@@ -14,6 +14,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MermaidAccessibility
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
@@ -308,17 +309,31 @@ class MermaidViewContentTest {
         val states = ArrayList<MermaidState>()
         view.onStateChange = { states.add(it) }
         val held = CountDownLatch(1)
+        val atLayout = CountDownLatch(1)
         // The layout is held on its worker, as a slow device's would be: the test's clock is the main looper's.
-        RenderFaults.inject = { if (it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
+        RenderFaults.inject = {
+            if (it == RenderFaults.LAYOUT) {
+                atLayout.countDown()
+                held.await(20, TimeUnit.SECONDS)
+            }
+        }
         try {
-            view.setSource(unique(goodA))
-            // Waited for with the main looper's clock standing still: a slow machine's parse must not move it.
+            val source = unique(goodA)
+            view.setSource(source)
+            // Waited for with the main looper's clock standing still: a slow machine's parse must not
+            // move it. The layout starts once the main thread has shown the parse's estimate. On a busy
+            // machine the parse can end before the main thread waits for it, and the render goes on
+            // inside setSource: the estimate is then the only state, with no guess from the text first.
             val until = System.nanoTime() + 20_000_000_000L
-            while (!((view.state as? MermaidState.Placeholder)?.estimate?.height?.let { it > 0.0 } == true && states.size >= 2) && System.nanoTime() < until) {
+            while (atLayout.count > 0 && System.nanoTime() < until) {
                 looper.idle()
                 Thread.sleep(5)
             }
-            assertTrue("the parse's estimate: ${view.state}", states.size >= 2)
+            looper.idle()
+            assertEquals("the layout started", 0L, atLayout.count)
+            val estimate = view.state as MermaidState.Placeholder
+            assertTrue("the parse's estimate: $estimate", estimate.estimate.height > 0.0 && estimate.estimate != EstimatedSize.ofText(source))
+            assertSame(estimate, states.last())
             looper.idleFor(Duration.ofMillis(RenderLimits.DRAWING_AFTER_MS - 100))
             assertFalse(view.isDrawing)
             assertFalse((view.state as MermaidState.Placeholder).isDrawing)
@@ -778,6 +793,45 @@ class MermaidViewContentTest {
         assertFalse(viewer.isTransformed)
         assertSame(e, viewer.diagram)
         assertEquals(0, viewer.renderCount)
+    }
+
+    /**
+     * A render cancelled by a detach after its stream took the source, before the main thread heard
+     * of the parse (a busy main thread, a row scrolled off at that moment): back in its window, the
+     * view takes the same source from the parse cache, which the stream finds unchanged. The loop
+     * had no request then, started no render and kept the placeholder for good (RowHeightTest timed
+     * out on such a row under a load average of about 49). The main looper is the test's, so the
+     * parse's way back waits until the test lets it run.
+     */
+    @Test
+    fun aRenderCancelledAfterItsParseIsDrawnWhenTheViewIsBack() {
+        val view = view()
+        val parent = view.parent as ViewGroup
+        val source = unique("flowchart TD\n  A[Alpha] --> B[Beta] --> C[Gamma]")
+        val parse = CountDownLatch(1)
+        // Held at the parse until setSource has returned, so the render waits for it on the main thread.
+        RenderFaults.inject = { if (it == RenderFaults.PARSE) parse.await(20, TimeUnit.SECONDS) }
+        try {
+            view.setSource(source)
+            looper.idle()
+            assertTrue("${view.state}", view.state is MermaidState.Placeholder)
+        } finally {
+            RenderFaults.inject = null
+            parse.countDown()
+        }
+        // The parse ends on its worker and posts its way back, which the main looper does not run yet.
+        val until = System.nanoTime() + 20_000_000_000L
+        while (looper.isIdle && System.nanoTime() < until) Thread.sleep(2)
+        assertFalse("the parse came back", looper.isIdle)
+        assertTrue(RenderPipeline.hasParse(source))
+        // Scrolled off now: the render is cancelled, and its way back ends it.
+        parent.removeView(view)
+        looper.idle()
+        assertTrue("${view.state}", view.state is MermaidState.Placeholder)
+        // Back: drawn.
+        parent.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val d = ready(view)
+        assertTrue(d.elements.any { it.id == "node:C" })
     }
 
     @Test

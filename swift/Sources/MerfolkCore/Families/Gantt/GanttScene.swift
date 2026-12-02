@@ -445,7 +445,11 @@ enum GanttScene {
         }
         // The ops are put together from up to 20,000 tick labels and grid lines: a check once they are, and
         // another before the scene is made, so neither copying them nor freeing what they were made from
-        // runs on for milliseconds without one.
+        // runs on for milliseconds without one; the tick labels' and grid lines' own lists, copied into the
+        // ops, are freed between two checks.
+        if !control.charge(0) { return nil }
+        gridOps = []
+        axisOps = []
         if !control.charge(0) { return nil }
 
         // The element table: tasks in model order, then sections; reading order by section, then markers.

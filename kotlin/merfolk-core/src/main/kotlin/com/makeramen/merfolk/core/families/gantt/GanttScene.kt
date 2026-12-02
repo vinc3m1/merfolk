@@ -461,7 +461,11 @@ internal object GanttScene {
         }
         // The ops are put together from up to 20,000 tick labels and grid lines: a check once they are, and
         // another before the scene is made, so neither copying them nor freeing what they were made from
-        // runs on for milliseconds without one.
+        // runs on for milliseconds without one; the tick labels' and grid lines' own lists, copied into the
+        // ops, are let go between two checks (Swift frees them there).
+        if (!control.charge(0)) return null
+        gridOps.clear()
+        axisOps.clear()
         if (!control.charge(0)) return null
 
         // The element table: tasks in model order, then sections; reading order by section, then markers.

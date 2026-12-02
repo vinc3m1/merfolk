@@ -61,6 +61,7 @@ block-phone-fit/empty-group-in-columns-of-no-width	17	77	77	10/62/62	0/1/1	0/2/2
 block-phone-fit/empty-group-under-a-cut-span	22	44	131	11/32/119	0/3/3	0/18/18
 block-phone-fit/empty-group-widens-for-its-label	15	18	42	5/10/31	0/2/3	0/52/90
 block-phone-fit/group-label-taller-than-its-grid	19	54	270	8/42/258	0/2/2	0/43/43
+block-phone-fit/link-to-a-block-a-class-list-took	24	20	20	9/12/12	0/2/2	0/24/24
 block-phone-fit/nested-span-keeps-to-its-group	21	45	45	10/33/33	0/4/4	0/57/57
 block-phone-fit/one-column	13	17	17	6/11/11	0/2/2	0/21/21
 block-phone-fit/reflow-columns	44	62	157	18/39/134	0/7/7	0/57/57

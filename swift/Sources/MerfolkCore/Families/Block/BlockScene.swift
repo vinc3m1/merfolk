@@ -547,15 +547,29 @@ enum BlockScene {
             if by1 > maxY { maxY = by1 }
             shownList.append(Shown(node: i, geometry: geo, cx: cx, cy: cy, request: request, label: label, box: (bx0, by0, bx1, by1)))
         }
+        // Reflowed, a link to a block whose id a `class a, b` statement gave a new database block runs to the
+        // block drawn with that id. Mermaid draws it to the database's block, which no grid places: it stays at
+        // the point the grid is laid out from, a padding off the reflowed grid's corner.
+        var drawnAs = Array(0..<model.nodes.count)
+        if reflowed {
+            var placed = [Bool](repeating: false, count: model.nodes.count)
+            for i in order { placed[i] = true }
+            for i in order {
+                let m = laid.mapped[i]
+                if m >= 0 && !placed[m] && drawnAs[m] == m && shown(model, laid.mapped, i) { drawnAs[m] = i }
+            }
+        }
         // The edges: a basis curve between the centres, cut at each end's outline when both ends have one.
         var routed: [Routed] = []
         for (k, e) in model.edges.enumerated() {
             if !control.charge(1) { return nil }
             // `if (edge.start && edge.end)`: a link from a chain's block with no id is not drawn.
             if e.start == nil || e.end == nil { continue }
-            let s = indexOf(ids, e.start)
-            let t = indexOf(ids, e.end)
-            if s < 0 || t < 0 || !laid.sized[s] || !laid.sized[t] { continue }
+            let s0 = indexOf(ids, e.start)
+            let t0 = indexOf(ids, e.end)
+            if s0 < 0 || t0 < 0 || !laid.sized[s0] || !laid.sized[t0] { continue }
+            let s = drawnAs[s0]
+            let t = drawnAs[t0]
             let sx = laid.x[s]
             let sy = laid.y[s]
             let ex = laid.x[t]

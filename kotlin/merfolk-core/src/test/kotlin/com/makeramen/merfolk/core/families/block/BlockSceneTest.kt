@@ -220,4 +220,26 @@ class BlockSceneTest {
             assertEquals(right + 5.0, s.width, 1e-9, "$width: the canvas is the blocks and its margin")
         }
     }
+
+    @Test
+    fun aReflowedLinkToABlockAClassListTookRunsToTheBlockDrawn() {
+        // `class b0, b0 foo` gives b0 a new database block, which no grid places. As authored the links to
+        // b0 run to the grid's origin, as Mermaid draws them; reflowed they run to the block drawn as b0,
+        // and the self-link's marker no longer widens the canvas by a padding at the left.
+        val source = "block-beta\n  columns 3\n  b0[\"x Order\"] b1[\"mu Queue Customer\"]\n  b1 --> b0\n  b0 --> b0\n" +
+            "  classDef foo fill:#f96\n  class b0, b0 foo\n"
+        val authored = scene(source, null)
+        val loop = authored.elements.first { it.id == "edge:1-b0-b0" }.bounds
+        assertEquals(authored.elements.first { it.id == "block:b0" }.bounds.x, loop.x + loop.width, 1e-9, "as authored, left of b0")
+        val s = scene(source, 240.0)
+        assertEquals(listOf(Adaptations.REFLOW_COLUMNS), s.report.adaptations)
+        val b0 = s.elements.first { it.id == "block:b0" }.bounds
+        assertEquals(5.0, b0.x, 1e-9)
+        for (id in listOf("edge:1-b1-b0", "edge:1-b0-b0")) {
+            val points = (s.elements.first { it.id == id }.hitShape as HitShape.Polyline).points
+            val tip = points[points.size - 1]
+            val inside = tip.x >= b0.x - 4.5 && tip.x <= b0.x + b0.width + 4.5 && tip.y >= b0.y - 4.5 && tip.y <= b0.y + b0.height + 4.5
+            assertTrue(inside, "$id ends at $tip, away from block:b0 $b0")
+        }
+    }
 }

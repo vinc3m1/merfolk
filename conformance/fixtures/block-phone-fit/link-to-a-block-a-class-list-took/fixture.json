@@ -1,0 +1,13 @@
+{
+  "description": "`class b0, b0 foo` gives b0 a new database block, which no grid places: as authored the links to b0 run to the grid's origin, as Mermaid draws them. Reflowed for a phone, they run to the block drawn as b0 instead, so the self-link's marker no longer widens the canvas by a padding at the left.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

@@ -223,4 +223,29 @@ struct BlockSceneTests {
             #expect(abs(right + 5.0 - s.width) < 1e-9, "\(width): the canvas is the blocks and its margin")
         }
     }
+
+    @Test
+    func aReflowedLinkToABlockAClassListTookRunsToTheBlockDrawn() throws {
+        // `class b0, b0 foo` gives b0 a new database block, which no grid places. As authored the links to
+        // b0 run to the grid's origin, as Mermaid draws them; reflowed they run to the block drawn as b0,
+        // and the self-link's marker no longer widens the canvas by a padding at the left.
+        let source = "block-beta\n  columns 3\n  b0[\"x Order\"] b1[\"mu Queue Customer\"]\n  b1 --> b0\n  b0 --> b0\n"
+            + "  classDef foo fill:#f96\n  class b0, b0 foo\n"
+        let authored = try scene(source, nil)
+        guard let loop = authored.elements.first(where: { $0.id == "edge:1-b0-b0" })?.bounds,
+            let a0 = authored.elements.first(where: { $0.id == "block:b0" })?.bounds
+        else { throw Failure(description: "no b0 or its loop as authored") }
+        #expect(abs(a0.x - (loop.x + loop.width)) < 1e-9, "as authored, left of b0")
+        let s = try scene(source, 240.0)
+        #expect(s.report.adaptations == [Adaptations.reflowColumns])
+        guard let b0 = s.elements.first(where: { $0.id == "block:b0" })?.bounds else { throw Failure(description: "no b0") }
+        #expect(abs(b0.x - 5.0) < 1e-9)
+        for id in ["edge:1-b1-b0", "edge:1-b0-b0"] {
+            guard case .polyline(let line) = s.elements.first(where: { $0.id == id })?.hitShape, let tip = line.points.last else {
+                throw Failure(description: "no \(id)")
+            }
+            let inside = tip.x >= b0.x - 4.5 && tip.x <= b0.x + b0.width + 4.5 && tip.y >= b0.y - 4.5 && tip.y <= b0.y + b0.height + 4.5
+            #expect(inside, "\(id) ends at \(tip), away from block:b0 \(b0)")
+        }
+    }
 }

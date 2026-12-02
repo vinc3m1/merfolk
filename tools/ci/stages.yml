@@ -29,6 +29,7 @@ jobs:
   android: Android modules' lint, unit tests and ABI dumps, and the publishing dry run (Linux)
   android_device: merfolk-android instrumented tests on an API 34 emulator (Linux)
   android_demo: demo app instrumented tests on the same emulator (Linux)
+  floor_app: an app at merfolk's floors (AGP 8.6, compileSdk 35) built with R8 against the published modules, failing on any R8 warning (Linux)
   ios: iOS Simulator builds, MerfolkUIKit and MerfolkSwiftUI tests on a simulator, the Swift API dump (macOS)
   ios_demo: demo app build and UI tests on the simulator (macOS)
   golden_android: Android golden images, the renderer's (conformance/render/) and the views' (Linux, in the Android modules job)
@@ -148,13 +149,14 @@ rules:
       - ".gitignore"
     all: true
 
+  # floor_app: core code can name a JDK class that Android's SDK 35 lacks, which stops an app's R8.
   - name: a family's core code
     match: family_files
-    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz]
+    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz, floor_app]
 
   - name: shared core code
     match: shared_files
-    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz]
+    jobs: [core_kotlin, core_swift, regen, golden_android, xfuzz, floor_app]
     families: all
 
   # A core source file in no family's folder and no shared one: the guard warns; run everything.
@@ -214,7 +216,7 @@ rules:
     paths:
       - "kotlin/merfolk-android/**"
       - "kotlin/merfolk-compose/**"
-    jobs: [android, android_device, android_demo, golden_android]
+    jobs: [android, android_device, android_demo, golden_android, floor_app]
   - name: Android demo
     paths: ["kotlin/demo/**"]
     jobs: [android, android_demo]
@@ -267,6 +269,11 @@ rules:
     paths: ["kotlin/merfolk-core/src/bench/**", "swift/Bench/**", "swift/PeleDiff/**"]
     jobs: [core_kotlin, core_swift]
     families: none
+
+  # The floor app and its script (docs/testing.md, "The floor app").
+  - name: the floor app
+    paths: ["tools/floor-app/**"]
+    jobs: [floor_app]
 
   # The release tools: the staging repository check runs in the Android modules job after its
   # publishing dry run; the release workflow (.github/workflows/release.yml) runs only on tags.

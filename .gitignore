@@ -13,6 +13,7 @@ local.properties
 # Gradle / Kotlin / Android
 kotlin/**/build/
 kotlin/.gradle/
+tools/floor-app/**/build/
 .kotlin/
 captures/
 .externalNativeBuild/

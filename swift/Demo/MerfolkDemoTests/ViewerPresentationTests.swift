@@ -8,8 +8,9 @@ import XCTest
 /// tests run with no app, where nothing can be presented): `MermaidViewerController` hands its zoom to
 /// `onClose` once, whether its close button, VoiceOver's escape or code dismissed it, a tab bar
 /// controller it is in was dismissed, it was covered and dismissed from below, or it was popped past
-/// while hidden; pushed inside a presented navigation stack, its close button and the escape go back
-/// and leave the stack presented; SwiftUI's
+/// while hidden; and, with no word from UIKit, as it is let go, hidden under another screen of a stack
+/// that was dismissed, or moved while hidden into a container thrown away; pushed inside a presented
+/// navigation stack, its close button and the escape go back and leave the stack presented; SwiftUI's
 /// `MermaidViewer` in a full-screen cover hands its zoom back through its `MermaidViewportState` when
 /// the cover is dismissed from code. Its close button (the environment's `dismiss`) is the demo's UI
 /// test's, MerfolkDemoViewerUITests.
@@ -204,6 +205,68 @@ final class ViewerPresentationTests: XCTestCase {
         nav.popToRootViewController(animated: true)
         await wait("onClose") { !closed.isEmpty && nav.topViewController === root }
         try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 2, accuracy: 0.001)
+        nav.dismiss(animated: false)
+        await wait("the stack dismissed") { nav.presentingViewController == nil }
+    }
+
+    /// Hidden under another pushed screen when its whole presented stack is dismissed: UIKit tells only
+    /// the screen on top, so the viewer heard nothing and `onClose` never ran. It runs as the viewer is
+    /// let go with the stack, once.
+    func testHiddenUnderAPushWhenItsStackIsDismissedItHandsTheZoomBackOnce() async throws {
+        var closed: [MermaidViewportSnapshot?] = []
+        weak var gone: MermaidViewerController?
+        try await {
+            let (nav, _) = try presentedStack()
+            let viewer = try await viewer()
+            viewer.onClose = { closed.append($0) }
+            nav.pushViewController(viewer, animated: false)
+            await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+            viewer.mermaidView.zoom(to: 3, animated: false)
+            nav.pushViewController(UIViewController(), animated: false)
+            await wait("hidden") { viewer.view.window == nil }
+            gone = viewer
+            nav.dismiss(animated: true)
+            await wait("the stack dismissed") { nav.presentingViewController == nil }
+            XCTAssertTrue(closed.isEmpty, "UIKit said nothing to the hidden viewer")
+        }()
+        await wait("onClose") { !closed.isEmpty }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(gone, "let go with its stack")
+        XCTAssertEqual(closed.count, 1, "once")
+        XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 3, accuracy: 0.001)
+    }
+
+    /// Taken out of its stack while hidden and pushed onto another stack in the same turn, so it moved
+    /// and was not closed, and that stack then thrown away without showing it: no UIKit callback. It
+    /// hands its zoom back as it is let go with that stack, once.
+    func testMovedWhileHiddenIntoAContainerThrownAwayItHandsTheZoomBackOnce() async throws {
+        var closed: [MermaidViewportSnapshot?] = []
+        weak var gone: MermaidViewerController?
+        let (nav, root) = try presentedStack()
+        try await {
+            let viewer = try await viewer()
+            viewer.onClose = { closed.append($0) }
+            nav.pushViewController(viewer, animated: false)
+            await wait("the viewer laid out") { viewer.mermaidView.viewport != nil && viewer.view.window != nil }
+            let cover = UIViewController()
+            nav.pushViewController(cover, animated: false)
+            await wait("hidden") { viewer.view.window == nil }
+            var other: UINavigationController? = UINavigationController(rootViewController: UIViewController())
+            // One turn: out of the presented stack, onto the other.
+            nav.viewControllers = [root, cover]
+            other?.pushViewController(viewer, animated: false)
+            gone = viewer
+            try await Task.sleep(nanoseconds: 300_000_000)
+            XCTAssertTrue(closed.isEmpty, "moved, not gone")
+            XCTAssertNotNil(viewer.parent)
+            // The other stack is thrown away, never shown.
+            other = nil
+        }()
+        await wait("onClose") { !closed.isEmpty }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(gone, "let go with the other stack")
         XCTAssertEqual(closed.count, 1, "once")
         XCTAssertEqual(try XCTUnwrap(closed.first ?? nil).scale, 2, accuracy: 0.001)
         nav.dismiss(animated: false)

@@ -13,7 +13,8 @@ import UIKit
 /// without rendering it again. Present it full screen (it sets `modalPresentationStyle` to
 /// `.fullScreen`: a sheet's swipe down would fight the diagram's vertical pan), hand it the row's zoom
 /// with ``restoreViewport(_:)``, and take the viewer's back in ``onClose``, which runs once however
-/// it went (its close button, VoiceOver's escape, `dismiss` from code, or a container of it dismissed):
+/// it went (its close button, VoiceOver's escape, `dismiss` from code, a container of it dismissed,
+/// or, where UIKit says nothing, its being let go):
 ///
 /// ```swift
 /// row.onBackgroundTap = { [weak self, weak row] event in
@@ -62,7 +63,10 @@ public final class MermaidViewerController: UIViewController {
     /// or a container it is in is (a navigation or tab bar controller, presented or pushed), also after
     /// something covered it and was dismissed with it from below, and when it is taken out of a
     /// navigation stack while another screen hides it. Covered or hidden, it has not gone. Shown again,
-    /// it calls this again when it next goes.
+    /// it calls this again when it next goes. Where it goes with no word from UIKit, it calls this when
+    /// it is let go: hidden under another screen of a stack that is dismissed (UIKit tells only the
+    /// screen on top), or taken out of its stack while hidden and put in a container that is then
+    /// thrown away. Keep no strong reference to the viewer in this closure, or it is never let go.
     public var onClose: ((MermaidViewportSnapshot?) -> Void)?
 
     /// The viewer's zoom: the scale and the diagram point at the centre. Nil at the initial fit, and
@@ -127,6 +131,15 @@ public final class MermaidViewerController: UIViewController {
     @available(*, unavailable)
     public required init?(coder: NSCoder) {
         nil
+    }
+
+    /// The last way out: a viewer that went with no word from UIKit (hidden under another screen of a
+    /// stack that was dismissed, or moved while hidden into a container thrown away) hands its zoom back
+    /// as it is let go, through the same once-latch, so ``onClose`` still runs exactly once. UIKit lets
+    /// controllers go on the main thread; anywhere else there is nothing it may safely read.
+    deinit {
+        guard Thread.isMainThread else { return }
+        MainActor.assumeIsolated { closed() }
     }
 
     /// The diagram on screen: the one laid out as authored while there is one, else the given one.
@@ -239,7 +252,8 @@ public final class MermaidViewerController: UIViewController {
     /// From its first appearance until it goes: ``onClose`` runs once each time it goes.
     private var isOpen = false
 
-    /// The viewer went, however it went: stops its render as authored and hands the zoom back, once.
+    /// The viewer went, however it went (also as it is let go, from `deinit`): stops its render as
+    /// authored and hands the zoom back, once.
     private func closed() {
         guard isOpen else { return }
         isOpen = false

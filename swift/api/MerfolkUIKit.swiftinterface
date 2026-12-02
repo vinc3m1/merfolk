@@ -265,6 +265,7 @@ extension MerfolkCore::MermaidViewportSnapshot {
   @_Concurrency::MainActor public init(diagram: MerfolkCore::MermaidDiagram, source: Swift::String? = nil, style: MerfolkCore::MermaidStyle = MermaidStyle(), zoom: MerfolkCore::MermaidZoom = .viewer, asAuthored: Swift::Bool = false)
   @available(*, unavailable)
   @_Concurrency::MainActor @objc required dynamic public init?(coder: Foundation::NSCoder)
+  @objc deinit
   @_Concurrency::MainActor @objc override final public func viewDidLoad()
   @_Concurrency::MainActor @objc override final public func traitCollectionDidChange(_ previous: UIKit::UITraitCollection?)
   @_Concurrency::MainActor @objc override final public var preferredStatusBarStyle: UIKit::UIStatusBarStyle {
@@ -274,5 +275,4 @@ extension MerfolkCore::MermaidViewportSnapshot {
   @_Concurrency::MainActor @objc override final public func viewDidDisappear(_ animated: Swift::Bool)
   @_Concurrency::MainActor @objc override final public func didMove(toParent parent: UIKit::UIViewController?)
   @_Concurrency::MainActor @objc override final public func accessibilityPerformEscape() -> Swift::Bool
-  @objc deinit
 }

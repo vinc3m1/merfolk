@@ -429,6 +429,54 @@ struct ViewerTests {
         #expect(await support.waitUntil { closed == 1 })
     }
 
+    /// A hidden viewer that goes with no word from UIKit (here its stack thrown away with its window)
+    /// hands its zoom back as it is let go, once; one that closed already hands nothing more back then.
+    @Test func aViewerLetGoWithNoWordFromUIKitClosesOnce() async throws {
+        let (row, rowWindow, snapshot) = try await zoomedRow()
+        defer { rowWindow.isHidden = true }
+        let diagram = try #require(row.diagram)
+        var closed: [MermaidViewportSnapshot?] = []
+        weak var gone: MermaidViewerController?
+        try await {
+            let viewer = MermaidViewerController(diagram: diagram)
+            viewer.restoreViewport(snapshot)
+            viewer.onClose = { closed.append($0) }
+            let nav = UINavigationController(rootViewController: UIViewController())
+            let window = host(nav)
+            nav.pushViewController(viewer, animated: false)
+            window.layoutIfNeeded()
+            try await laidOut(viewer.mermaidView)
+            nav.pushViewController(UIViewController(), animated: false)
+            window.layoutIfNeeded()
+            try #require(viewer.view.window == nil, "hidden under another screen")
+            gone = viewer
+            window.rootViewController = nil
+            window.isHidden = true
+            #expect(closed.isEmpty, "UIKit said nothing")
+        }()
+        #expect(await support.waitUntil { gone == nil })
+        #expect(closed.count == 1)
+        #expect(closed.first??.scale == snapshot.scale)
+        // Popped (closed, once), then let go: nothing more.
+        var count = 0
+        try await {
+            let viewer = MermaidViewerController(diagram: diagram)
+            viewer.onClose = { _ in count += 1 }
+            let nav = UINavigationController(rootViewController: UIViewController())
+            let window = host(nav)
+            nav.pushViewController(viewer, animated: false)
+            window.layoutIfNeeded()
+            nav.popViewController(animated: false)
+            window.layoutIfNeeded()
+            #expect(count == 1)
+            gone = viewer
+            window.rootViewController = nil
+            window.isHidden = true
+        }()
+        #expect(await support.waitUntil { gone == nil })
+        #expect(count == 1, "once")
+    }
+
     @Test func theBarsButtonsAreLabelledButtons() async throws {
         let (row, rowWindow) = try await row(unique(ZoomViewTests.wide))
         let viewer = MermaidViewerController(diagram: try #require(row.diagram), source: "flowchart TD\n  A --> B")

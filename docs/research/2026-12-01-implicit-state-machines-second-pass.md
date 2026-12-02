@@ -23,7 +23,7 @@
 
   Still open:
   - section 3 (guarded, untidy, or risky only if edited later);
-  - an iOS viewer hidden under another pushed screen when its presented stack is dismissed gets no UIKit callback, so `onClose` can't run there;
+  - an iOS viewer hidden under another pushed screen when its presented stack is dismissed gets no UIKit callback, so `onClose` can't run there (closed 2026-12-01T20:24-08:00: it runs as the viewer is let go, as for one moved while hidden into a container thrown away);
   - Android doesn't re-render the viewer on a font-scale change (an activity normally restarts then).
 - **Third pass** (2026-12-01T12:30-08:00): a review of the code the fixes above added, and three permanent checks built from the probes that found these bugs. Thirteen more bugs were found and fixed:
   - Compose: four in viewport and taps, then five more found by the new random gesture test;

@@ -29,8 +29,8 @@ import os
 #endif
 
 enum Budget {
-    /// The views' default work budget (RenderLimits.defaultWorkBudget).
-    static let viewBudget = 50_000_000
+    /// The views' default work budget, and validate's.
+    static let viewBudget = Control.defaultWorkBudget
 
     nonisolated(unsafe) static var sink = 0
     static let merfolk = Merfolk()

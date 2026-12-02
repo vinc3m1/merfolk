@@ -18,13 +18,13 @@ public enum Verdict: Hashable, Sendable {
 
 /// Where a ``ValidationDiagnostic`` came from.
 public enum DiagnosticPhase: Hashable, Sendable {
-    /// The parse, strict or lenient, or one of ``Merfolk/validate(_:)``'s own checks of the source (`MF5xxx`).
+    /// The parse, strict or lenient, or one of ``Merfolk/validate(_:)``'s own checks of the source (`MF5001`, `MF5002`).
     case parse
 
     /// The layout, and what merfolk does not draw (`MF2009`).
     case layout
 
-    /// A limit or a host stop: every `MF3xxx`, from the parse or the layout.
+    /// A limit or a host stop: every `MF3xxx`, from the parse or the layout, and `MF5003` (near the work budget).
     case limit
 }
 
@@ -77,18 +77,27 @@ public struct Validation: Sendable, CustomStringConvertible {
     public let mermaidDiagramType: String?
     /// Every problem, sorted by where it starts.
     public let diagnostics: [ValidationDiagnostic]
+    /// The work units the render used, the lenient parse and the layout together, as a view's render
+    /// charges them (``Control/workUsed``): the same in Kotlin and Swift and on every device. A diagram
+    /// over ``Control/defaultWorkBudget`` fails with `MF3004`; one over a quarter of it draws, with an
+    /// `MF5003` warning. 0 when nothing was rendered (an internal error).
+    public let workUsed: Int
 
-    init(_ source: String, _ verdict: Verdict, _ mermaidAccepts: Bool, _ mermaidDiagramType: String?, _ diagnostics: [ValidationDiagnostic]) {
+    init(
+        _ source: String, _ verdict: Verdict, _ mermaidAccepts: Bool, _ mermaidDiagramType: String?, _ diagnostics: [ValidationDiagnostic],
+        _ workUsed: Int = 0
+    ) {
         self.source = source
         self.verdict = verdict
         self.mermaidAccepts = mermaidAccepts
         self.mermaidDiagramType = mermaidDiagramType
         self.diagnostics = diagnostics
+        self.workUsed = workUsed
     }
 
     /// This validation as one line of JSON, the same bytes in Kotlin and Swift: `verdict`
     /// (`"draws"`, `"drawsWithWarnings"`, `"fails"`), `mermaidAccepts`, `diagramType` (Mermaid's id, or
-    /// null), `mermaidVersion` and `diagnostics`, each a Language Server Protocol `Diagnostic`: `range`
+    /// null), `mermaidVersion`, `workUsed` and `diagnostics`, each a Language Server Protocol `Diagnostic`: `range`
     /// (0-based `line`, UTF-16 `character`), `severity` (1 error, 2 warning, 3 information), `code`,
     /// `codeDescription.href` (the code's row in conformance/diagnostics.md on GitHub), `source`
     /// (`"merfolk"`), `message`, and `data` with `phase`, `hint` (or null) and merfolk's own 1-based
@@ -101,7 +110,7 @@ public struct Validation: Sendable, CustomStringConvertible {
     public func toPromptText() -> String { ValidationForms.promptText(self) }
 
     public var description: String {
-        "Validation(\(verdict), mermaidAccepts=\(mermaidAccepts), mermaidDiagramType=\(mermaidDiagramType ?? "nil"), \(diagnostics.count) diagnostics)"
+        "Validation(\(verdict), mermaidAccepts=\(mermaidAccepts), mermaidDiagramType=\(mermaidDiagramType ?? "nil"), workUsed=\(workUsed), \(diagnostics.count) diagnostics)"
     }
 }
 
@@ -136,10 +145,6 @@ extension StreamRequest {
 
 /// ``Merfolk/validate(_:)``'s work.
 enum Validator {
-    /// The views' default work budget for one render (`RenderLimits.defaultWorkBudget` in MerfolkUIKit,
-    /// `RenderLimits.WORK_BUDGET` on Android).
-    static let workBudget = 50_000_000
-
     /// The views' default layout on a phone: adaptive, at the 360-point width class, readable at 11 points.
     static let viewport = Viewport(WidthClass.of(360.0))
 
@@ -158,7 +163,7 @@ enum Validator {
 
     static func validate(_ merfolk: Merfolk, _ source: String) -> Validation {
         let strict = merfolk.parse(source, mode: .strict)
-        let control = Control(workBudget: workBudget)
+        let control = Control(workBudget: Control.defaultWorkBudget)
         let lenient = merfolk.parse(source, mode: .lenient, control: control)
         var found: [Found] = []
         // Lenient's complete list, as the views would report it.
@@ -193,6 +198,10 @@ enum Validator {
                 drawn = result.scene != nil
             }
         }
+        // Drawn, with less than three quarters of the budget to spare: a larger one like it may not draw.
+        if drawn && control.workUsed > Control.defaultWorkBudget / 4 {
+            found.append(Found(diagnostic: nearBudget(control.workUsed), phase: .limit, index: found.count))
+        }
         if let model {
             for d in Families.notDrawn(model) { found.append(Found(diagnostic: d, phase: .layout, index: found.count)) }
             for d in codeFences(source, model, lenient.diagnostics) { found.append(Found(diagnostic: d, phase: .parse, index: found.count)) }
@@ -215,7 +224,17 @@ enum Validator {
             out.append(ValidationDiagnostic(d.code, severityOf(d, strictErrors), d.message, d.range, f.phase, hint))
         }
         let verdict: Verdict = !drawn ? .fails : warned ? .drawsWithWarnings : .draws
-        return Validation(source, verdict, !strict.hasErrors, type, out)
+        return Validation(source, verdict, !strict.hasErrors, type, out, control.workUsed)
+    }
+
+    /// `MF5003`: the render used `used` units, more than a quarter of the views' budget. Over `0..0`, as `MF3004`.
+    private static func nearBudget(_ used: Int) -> Diagnostic {
+        Diagnostic(
+            code: .nearWorkBudget, severity: .warning,
+            message:
+                "The diagram uses \(used) work units, more than a quarter of the work budget of \(Control.defaultWorkBudget); a larger one like it may be too complex to draw",
+            range: SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+        )
     }
 
     /// `limit` for every `MF3xxx`; `layout` for the layout's others; `parse` for the rest.

@@ -14,6 +14,7 @@ public enum StopReason : Swift::Hashable, Swift::Sendable {
 }
 final public class Control : Swift::Sendable, Swift::CustomStringConvertible {
   public static let unlimited: Swift::Int
+  public static let defaultWorkBudget: Swift::Int
   final public let workBudget: Swift::Int
   public init(workBudget: Swift::Int = Control.unlimited, isCancelled: (@Sendable () -> Swift::Bool)? = nil)
   final public var workUsed: Swift::Int {
@@ -77,6 +78,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let invalidStyleValue: MerfolkCore::DiagnosticCode
   public static let codeFence: MerfolkCore::DiagnosticCode
   public static let nothingToDraw: MerfolkCore::DiagnosticCode
+  public static let nearWorkBudget: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
   public static let all: [MerfolkCore::DiagnosticCode]
   public static func == (a: MerfolkCore::DiagnosticCode, b: MerfolkCore::DiagnosticCode) -> Swift::Bool
@@ -1270,6 +1272,7 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   public let mermaidAccepts: Swift::Bool
   public let mermaidDiagramType: Swift::String?
   public let diagnostics: [MerfolkCore::ValidationDiagnostic]
+  public let workUsed: Swift::Int
   public func toJson() -> Swift::String
   public func toPromptText() -> Swift::String
   public var description: Swift::String {

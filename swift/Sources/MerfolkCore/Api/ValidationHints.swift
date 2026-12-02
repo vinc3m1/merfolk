@@ -93,6 +93,8 @@ enum ValidationHints {
             return "Leave the icon out: merfolk has no icon fonts or icon packs"
         case .codeFence:
             return "Remove the code fence line: it is Markdown, not part of the diagram"
+        case .workBudgetExceeded, .nearWorkBudget:
+            return "Make the diagram smaller, or split it into several: fewer elements, links and statements, or shorter labels"
         case .nothingToDraw:
             guard let example = example(type) else { return "Add the diagram's statements after the header" }
             return "Add the diagram's statements after the header, such as \(example)"

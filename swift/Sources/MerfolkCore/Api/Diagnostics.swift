@@ -98,7 +98,9 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The diagram has more edges than ``Limits/maxEdges``.
     public static let tooManyEdges = DiagnosticCode("MF3003")
 
-    /// The render used more than its ``Control/workBudget``. Nothing is drawn and nothing is cached.
+    /// The render used more than its ``Control/workBudget``: the diagram is too complex to draw, on any
+    /// device. Nothing is drawn; the views remember the failure for that budget, so the same source is
+    /// not worked on again.
     public static let workBudgetExceeded = DiagnosticCode("MF3004")
 
     /// The host cancelled the render through its ``Control``. Nothing is drawn and nothing is cached.
@@ -148,6 +150,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// draws an empty picture). An error from ``Merfolk/validate(_:)`` only, over the header.
     public static let nothingToDraw = DiagnosticCode("MF5002")
 
+    /// The render used more than a quarter of ``Control/defaultWorkBudget``, the views' budget: it
+    /// draws, but a larger diagram like it may not. A warning from ``Merfolk/validate(_:)`` only.
+    public static let nearWorkBudget = DiagnosticCode("MF5003")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -159,7 +165,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         subgraphCycle, ignoredConfig, notDrawn, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers, labelTooLong,
         deadlineExceeded, layoutCutShort,
-        invalidThemeColor, invalidStyleValue, codeFence, nothingToDraw, internalError,
+        invalidThemeColor, invalidStyleValue, codeFence, nothingToDraw, nearWorkBudget, internalError,
     ] + Families.familyCodes
 
     /// A family's own code, such as `MF1101`, for the `codes` list in its `<Family>Family.swift` (and a

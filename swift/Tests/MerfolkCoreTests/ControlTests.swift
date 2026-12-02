@@ -58,7 +58,7 @@ struct ControlTests {
         let d = try #require(result.diagnostics.first)
         #expect(d.code == .workBudgetExceeded)
         #expect(d.severity == .error)
-        #expect(d.message == "Stopped after using the work budget of 3 units")
+        #expect(d.message == "This diagram is too complex to draw: it needs more than the work budget of 3 units")
     }
 
     @Test func workUnitsAreDeterministic() throws {

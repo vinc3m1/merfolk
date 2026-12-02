@@ -64,6 +64,11 @@ public final class Control: Sendable, CustomStringConvertible {
     /// No work cap.
     public static let unlimited: Int = Int.max
 
+    /// The work budget of one render in merfolk's views, unless the host sets another
+    /// (`MermaidConfiguration.workBudget`), and of ``Merfolk/validate(_:)``: the one limit that decides
+    /// whether a diagram fails (`MF3004`), the same on every device (docs/design/2026-12-01-render-limits.md).
+    public static let defaultWorkBudget: Int = 50_000_000
+
     /// Most work units the render may use; ``unlimited`` for no cap. Units are deterministic: the same
     /// source and inputs use the same units in Kotlin and Swift.
     public let workBudget: Int

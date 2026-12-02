@@ -27,6 +27,8 @@ enum ValidationForms {
         if let type = v.mermaidDiagramType { quote(type, &out) } else { put("null", &out) }
         put(",\"mermaidVersion\":", &out)
         quote(Merfolk.mermaidVersion, &out)
+        put(",\"workUsed\":", &out)
+        put(String(v.workUsed), &out)
         put(",\"diagnostics\":[", &out)
         var first = true
         for d in v.diagnostics {

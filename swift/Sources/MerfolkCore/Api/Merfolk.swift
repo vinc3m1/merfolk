@@ -67,9 +67,9 @@ public struct Merfolk: Sendable {
     /// phase it came from and a fix hint for the common mistakes. Never traps on input.
     ///
     /// It runs the strict parse, the lenient parse the views run, the views' rule, and the layout with
-    /// the deterministic ``TestTextMeasurer`` and the views' default work budget of 50,000,000 units,
-    /// which stands in for their 2-second deadline (a wall-clock limit `validate` cannot see), laid out
-    /// as a phone view does by default (adaptive, at the 360-point width class). See
+    /// the deterministic ``TestTextMeasurer`` and the views' work budget (``Control/defaultWorkBudget``),
+    /// the one limit that fails a diagram in a view too, laid out as a phone view does by default
+    /// (adaptive, at the 360-point width class); ``Validation/workUsed`` is the units it used. See
     /// docs/design/2026-11-29-validation.md.
     ///
     /// Kotlin catches exceptions here. Swift cannot catch a trap and needs no counterpart: `parse` and
@@ -142,7 +142,7 @@ public struct Merfolk: Sendable {
         case .workBudget:
             return Diagnostic(
                 code: .workBudgetExceeded, severity: .error,
-                message: "Stopped after using the work budget of \(control.workBudget) units", range: noRange
+                message: "This diagram is too complex to draw: it needs more than the work budget of \(control.workBudget) units", range: noRange
             )
         default:
             return Diagnostic(code: .cancelled, severity: .error, message: "Cancelled by the host", range: noRange)

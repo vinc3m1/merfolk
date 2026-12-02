@@ -207,6 +207,43 @@ struct ValidationTests {
         }
     }
 
+    /// The units a view's render uses: the lenient parse and the phone's layout on one Control, as validate charges them.
+    @Test func workUsedIsTheRendersUnits() throws {
+        let source = "flowchart LR\n  A[Start] --> B{Ok?}\n  B -->|yes| C[Done]\n  B -->|no| A\n"
+        let v = Merfolk().validate(source)
+        let control = Control(workBudget: Control.defaultWorkBudget)
+        let model = try #require(Merfolk().parse(source, mode: .lenient, control: control).model)
+        _ = Merfolk().scene(model, TestTextMeasurer(), .neoLite, control: control, viewport: Validator.viewport, policy: .adaptive)
+        #expect(v.workUsed > 0)
+        #expect(control.workUsed == v.workUsed)
+        #expect(v.toJson().contains(",\"workUsed\":\(v.workUsed),\"diagnostics\":"))
+        #expect(Validation("", .fails, false, nil, []).workUsed == 0)
+    }
+
+    /// Past a quarter of the budget, the diagram draws with an `MF5003` warning: a larger one may not.
+    @Test func aRenderPastAQuarterOfTheBudgetWarns() throws {
+        // An early activation ended after 2,270 later ones, 1,040 times: about 14 million units.
+        let full =
+            "sequenceDiagram\nparticipant a\nparticipant b\n" + String(repeating: "activate a\n", count: 1_040)
+            + String(repeating: "activate b\n", count: 2_270) + String(repeating: "deactivate a\n", count: 1_040)
+        let source = String(full.utf16.prefix(50_000)) ?? ""
+        let v = Merfolk().validate(source)
+        #expect(v.workUsed > Control.defaultWorkBudget / 4 && v.workUsed <= Control.defaultWorkBudget, "\(v.workUsed)")
+        #expect(v.verdict == .drawsWithWarnings)
+        #expect(codes(v) == ["MF5003"])
+        let d = try #require(v.diagnostics.first)
+        #expect(d.severity == .warning)
+        #expect(d.phase == .limit)
+        #expect(d.range.start == 0)
+        #expect(
+            d.message
+                == "The diagram uses \(v.workUsed) work units, more than a quarter of the work budget of 50000000; a larger one like it may be too complex to draw"
+        )
+        #expect(d.hint == "Make the diagram smaller, or split it into several: fewer elements, links and statements, or shorter labels")
+        // Well under a quarter: no warning.
+        #expect(codes(Merfolk().validate("flowchart TD\n  A --> B\n")) == [])
+    }
+
     @Test func diagramTypes() throws {
         #expect(Merfolk().validate("info\n").mermaidDiagramType == "info")
         #expect(Merfolk().validate("---\ntitle: T\n---\nclassDiagram\n  A <|-- B\n").mermaidDiagramType == "classDiagram")

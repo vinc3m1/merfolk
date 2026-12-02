@@ -23,14 +23,14 @@ struct OptionalWorkTests {
     @Test func aFlowchartOf480EdgesDrawsWithinTheViewsBudget() throws {
         // It reached the views' budget of 50,000,000 units in 9 ms before Pele's units were weighed by
         // their cost: the track assignment charged 256 units for every pair of pieces it looked at.
-        let control = Control(workBudget: Validator.workBudget)
+        let control = Control(workBudget: Control.defaultWorkBudget)
         let result = try render(Self.threeRanks, control, Validator.viewport, .adaptive)
         #expect(result.scene != nil)
         #expect(codes(result) == [])
         #expect(control.workUsed == Self.threeRanksViewUnits)
         #expect(!control.optionalCut)
         // Stable: the same layout every time, and the same as with no budget at all.
-        let again = try render(Self.threeRanks, Control(workBudget: Validator.workBudget), Validator.viewport, .adaptive)
+        let again = try render(Self.threeRanks, Control(workBudget: Control.defaultWorkBudget), Validator.viewport, .adaptive)
         #expect(try json(result) == json(again))
         #expect(try json(result) == json(render(Self.threeRanks, Control(), Validator.viewport, .adaptive)))
     }

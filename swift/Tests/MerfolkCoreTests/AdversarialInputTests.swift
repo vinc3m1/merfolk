@@ -428,13 +428,13 @@ struct AdversarialInputTests {
 
     /// Each of `validateCases`: its diagnostics, and the UTF-16 units of its prompt text and of its JSON.
     private static let validateSizes: [String: [Int]] = [
-        "many unquoted labels": [2_600, 438_761, 1_143_725],
-        "one long line of icons": [2_000, 772_441, 1_010_559],
-        "many smart quotes": [2_700, 609_661, 1_352_489],
-        "many sequence messages with pipe labels": [4_900, 1_143_357, 2_492_485],
-        "many sequence messages cut by a semicolon": [4_000, 1_124_789, 2_213_866],
-        "many code fences drawn as a node": [12_000, 2_534_804, 5_974_182],
-        "many code fences the parse rejects": [12_000, 1_586_763, 5_170_178],
+        "many unquoted labels": [2_600, 438_761, 1_143_742],
+        "one long line of icons": [2_000, 772_441, 1_010_576],
+        "many smart quotes": [2_700, 609_661, 1_352_506],
+        "many sequence messages with pipe labels": [4_900, 1_143_357, 2_492_502],
+        "many sequence messages cut by a semicolon": [4_000, 1_124_789, 2_213_883],
+        "many code fences drawn as a node": [12_000, 2_534_804, 5_974_199],
+        "many code fences the parse rejects": [12_000, 1_586_763, 5_170_195],
     ]
 
     @Test func validateFindsThousandsOfDiagnosticsAndWritesThem() {

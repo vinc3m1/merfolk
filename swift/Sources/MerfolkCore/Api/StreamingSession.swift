@@ -130,7 +130,8 @@ public final class StreamingSession {
     /// Turns off the no-parse answer for appended text without separators. For tests.
     var fastPath = true
 
-    /// An index was out of range: a bug. Kotlin throws there and `update` reports MF9001.
+    /// An index was out of range: a bug. Kotlin throws there and `update` reports MF9001. The step
+    /// stops where it is set, as Kotlin's throw does, so nothing after it (`current` above all) changes.
     private var fault = false
 
     public init(merfolk: Merfolk = Merfolk(), parse: ((String) -> ParseResult)? = nil) {
@@ -142,7 +143,10 @@ public final class StreamingSession {
     public func update(_ source: String, isComplete: Bool) -> StreamStep {
         fault = false
         let step = step(source, isComplete)
-        if fault { return failed(source, isComplete, Merfolk.internalErrorDiagnostic("index out of range")) }
+        if fault {
+            fault = false
+            return failed(source, isComplete, Merfolk.internalErrorDiagnostic("index out of range"))
+        }
         return step
     }
 
@@ -184,12 +188,14 @@ public final class StreamingSession {
         // A trailing CR may be the first half of a CRLF: it is not a boundary until the next unit
         // arrives, so "A\r" and then "A\r\n" do not render the same statement twice.
         let visible = source.last == Self.cr ? source.checkedSlice(0, source.count - 1, fault: &fault) : source
+        if fault { return .unchanged }
         let full = parse(utf16String(visible))
         let cut = Self.cutEnd(full.statements)
         // Whether text appended without a separator may be answered without parsing, once the
         // request for this text is what `current` shows (or more, for a swallowed boundary).
         let settles = source.last != Self.cr && !Self.isHeld(full, visible, cut)
         let text = cut == source.count ? source : source.checkedSlice(0, cut, fault: &fault)
+        if fault { return .unchanged }
         if let cur = current, !newStream, !cur.isComplete {
             if text == cur.units {
                 settled = settles
@@ -244,6 +250,8 @@ public final class StreamingSession {
     }
 
     private func emit(_ request: StreamRequest) -> StreamStep {
+        // A faulted step keeps `current`: `update` reports the fault instead.
+        if fault { return .unchanged }
         current = request
         return .render(request)
     }

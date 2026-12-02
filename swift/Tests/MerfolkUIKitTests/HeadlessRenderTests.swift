@@ -1,8 +1,8 @@
 // MermaidDiagram.render and renderSync (HeadlessRender below them): cancellation, the caches,
 // identical requests at once, the budget and the backstop, and renderSync's main-thread warning. Each test has a
-// scene cache of its own and counts its own measures, as tests run in parallel; the one that reads
-// the shared parse cache runs with ParseCacheTests, which empties it. Mirrors merfolk-android's
-// HeadlessRenderTest.kt and MermaidDiagramRenderTest.kt.
+// scene cache of its own and counts its own measures, as tests run in parallel, and one that reads a parse
+// back has a parse cache of its own too; the one that reads the shared parse cache runs with
+// ParseCacheTests, which empties it. Mirrors merfolk-android's HeadlessRenderTest.kt and MermaidDiagramRenderTest.kt.
 #if canImport(UIKit)
 import Foundation
 import os
@@ -275,14 +275,19 @@ struct HeadlessRenderTests {
             Issue.record("not ready")
             return
         }
-        // Four at once, on a cache of their own: the queue runs them in turn, and the later ones find
-        // the first one's scene.
+        // Four at once, on caches of their own: the queue runs them in turn, and the later ones find
+        // the first one's parse and scene. (In the shared parse cache, the other suites' parses and
+        // ParseCacheTests' clears can drop the parse before a later one looks, which then renders.)
         let slow = SlowMeasurer(1, "together")
-        let cache = SceneCache(capacity: 8)
+        let caches = TestSupport.ownCaches()
         let diagrams = await withTaskGroup(of: MermaidDiagram?.self) { group in
             for _ in 0..<4 {
                 group.addTask {
-                    if case .ready(let d) = await HeadlessRender.render(source, slow, Headless.style, Headless.asAuthored, cache: cache) { return d }
+                    if case .ready(let d) = await HeadlessRender.render(
+                        source, slow, Headless.style, Headless.asAuthored, cache: caches.scenes, parses: caches.parses
+                    ) {
+                        return d
+                    }
                     return nil
                 }
             }
@@ -329,21 +334,29 @@ struct HeadlessRenderTests {
     @Test func aRenderOverItsWorkBudgetFailsWithMF3004() async throws {
         let source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n%% \(UUID().uuidString)\n"
         let small = RenderLimits(workBudget: 20)
-        let cache = SceneCache(capacity: 8)
-        guard case .failed(let diagnostics) = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: small, cache: cache)
+        // Caches of the test's own: the failure is found through the source's parse, which the other
+        // suites' parses push out of the shared parse cache, and ParseCacheTests' clears empty, at any
+        // moment (CI's iOS job, run 46822495611; 4 of 10 repetitions of the full suite here, none of 50 alone).
+        let caches = TestSupport.ownCaches()
+        let (cache, parses) = (caches.scenes, caches.parses)
+        guard case .failed(let diagnostics) = await HeadlessRender.render(
+            source, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: small, cache: cache, parses: parses
+        )
         else {
             Issue.record("expected a failure")
             return
         }
         #expect(diagnostics.contains { $0.code == .workBudgetExceeded })
         // The same budget fails at once, on the calling thread; another budget renders.
-        guard case .failed(let known) = HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, budget: 20) else {
+        guard case .failed(let known) = HeadlessRender.cached(
+            source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, parses: parses, budget: 20
+        ) else {
             Issue.record("not remembered")
             return
         }
         #expect(known == diagnostics)
-        #expect(HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) == nil)
-        guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) else {
+        #expect(HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, parses: parses) == nil)
+        guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, parses: parses) else {
             Issue.record("not ready with the views' budget")
             return
         }

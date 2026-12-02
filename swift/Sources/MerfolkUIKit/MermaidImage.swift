@@ -163,23 +163,25 @@ enum HeadlessRender {
     /// render queue. `.cancelled` when the task was cancelled, at once (it does not wait for the queue,
     /// nor for an identical render in progress). Identical requests at once render once: the others
     /// wait for it and are answered from the caches, or render themselves if it was cancelled or failed.
+    /// `cache` and `parses` are the shared caches except in tests, which pass their own so that the
+    /// other suites, rendering meanwhile, can neither evict nor clear what a test reads back.
     static func render(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
-        cache: SceneCache = RenderPipeline.cache, pool: RenderPool = RenderQueue.pool
+        cache: SceneCache = RenderPipeline.cache, parses: ParseCache = RenderPipeline.parses, pool: RenderPool = RenderQueue.pool
     ) async -> RenderResult {
-        if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
+        if let known = cached(source, measurer, style, target, cache: cache, parses: parses, budget: limits.workBudget) { return known }
         // A source longer than the parse cache holds is never shared: it is not hashed (the core rejects it anyway).
-        let key = ParseCache.fits(source, ParseCache.maxUnits) ? InFlight.Key(source, measurer, style, target, cache) : nil
+        let key = ParseCache.fits(source, ParseCache.maxUnits) ? InFlight.Key(source, measurer, style, target, cache, parses) : nil
         if let key {
             while !(await inFlight.claim(key)) {
                 if Task.isCancelled { return .cancelled }
-                if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
+                if let known = cached(source, measurer, style, target, cache: cache, parses: parses, budget: limits.workBudget) { return known }
             }
         }
         defer { if let key { inFlight.release(key) } }
         if Task.isCancelled { return .cancelled }
         let rc = RenderControl(limits)
-        guard let step = await RenderQueue.runUnlessCancelled(rc, pool: pool, { parse(source, rc) }) else { return .cancelled }
+        guard let step = await RenderQueue.runUnlessCancelled(rc, pool: pool, { parse(source, rc, parses) }) else { return .cancelled }
         guard case .request(let request) = step else { return step.result }
         let theme = style.theme()
         guard let result = await RenderQueue.runUnlessCancelled(rc, pool: pool, { layout(request, measurer, style, theme, target, rc, cache) }) else {
@@ -202,14 +204,18 @@ enum HeadlessRender {
             let sources: SourceFilter
             let target: MermaidLayoutTarget
             let cache: ObjectIdentifier
+            let parses: ObjectIdentifier
 
-            init(_ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ cache: SceneCache) {
+            init(
+                _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ cache: SceneCache, _ parses: ParseCache
+            ) {
                 self.source = SourceKey(source: source)
                 self.fingerprint = measurer.fingerprint
                 self.fontSize = style.fontSize
                 self.sources = SourceFilter.of(style.sourceStyles, style.minFontSize)
                 self.target = target
                 self.cache = ObjectIdentifier(cache)
+                self.parses = ObjectIdentifier(parses)
             }
         }
 
@@ -255,15 +261,15 @@ enum HeadlessRender {
     }
 
     /// `source` for `target` on this thread, each phase timed as on the render queue. Stopped by the
-    /// cancellation of the task it is called from, if any.
+    /// cancellation of the task it is called from, if any. `cache` and `parses` as for ``render(_:_:_:_:limits:cache:parses:pool:)``.
     static func renderSync(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
-        cache: SceneCache = RenderPipeline.cache
+        cache: SceneCache = RenderPipeline.cache, parses: ParseCache = RenderPipeline.parses
     ) -> RenderResult {
-        if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
+        if let known = cached(source, measurer, style, target, cache: cache, parses: parses, budget: limits.workBudget) { return known }
         let rc = RenderControl(limits, isCancelled: { Task.isCancelled })
         rc.begin()
-        let step = parse(source, rc)
+        let step = parse(source, rc, parses)
         rc.end()
         guard case .request(let request) = step else { return step.result }
         rc.begin()
@@ -284,7 +290,7 @@ enum HeadlessRender {
     }
 
     /// `source` for `target` laid out into `caches` on this thread (a lane of the render pool), as
-    /// ``render(_:_:_:_:limits:cache:pool:)`` would, each phase timed by and stopped by `rc`; nothing
+    /// ``render(_:_:_:_:limits:cache:parses:pool:)`` would, each phase timed by and stopped by `rc`; nothing
     /// comes back. A source already cached costs a lookup. For ``MermaidPrefetch``.
     static func prefetch(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ rc: RenderControl, caches: RenderCaches
@@ -312,10 +318,10 @@ enum HeadlessRender {
         }
     }
 
-    /// The complete `source`'s parse, from the parse cache or charged to `rc` (and cached unless it
-    /// was cut short).
-    private static func parse(_ source: String, _ rc: RenderControl) -> ParseStep {
-        let request = self.request(source) { RenderPipeline.parse($0, rc.control) }
+    /// The complete `source`'s parse, from `parses` or charged to `rc` (and kept there unless the host
+    /// or the backstop cut it short).
+    private static func parse(_ source: String, _ rc: RenderControl, _ parses: ParseCache) -> ParseStep {
+        let request = self.request(source) { RenderPipeline.parse($0, rc.control, in: parses) }
         if rc.control.stopReason == .cancelled { return .done(stopped(rc, source)) }
         guard let request else { return .done(.empty(.zero)) }
         return .request(request)

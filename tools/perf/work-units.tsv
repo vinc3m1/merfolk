@@ -64,6 +64,7 @@ block-phone-fit/group-label-taller-than-its-grid	19	54	270	8/42/258	0/2/2	0/43/4
 block-phone-fit/nested-span-keeps-to-its-group	21	45	45	10/33/33	0/4/4	0/57/57
 block-phone-fit/one-column	13	17	17	6/11/11	0/2/2	0/21/21
 block-phone-fit/reflow-columns	44	62	157	18/39/134	0/7/7	0/57/57
+block-phone-fit/self-link-label-at-its-block	24	41	101	9/23/83	0/6/6	0/58/58
 block-phone-fit/shapes-keep-to-their-cells	40	69	193	15/42/166	0/13/13	0/97/97
 block-phone-fit/short-over-tall	59	77	233	19/50/206	0/8/8	0/58/58
 block-phone-fit/space-row-takes-no-room	32	53	153	13/32/132	0/6/6	0/72/72

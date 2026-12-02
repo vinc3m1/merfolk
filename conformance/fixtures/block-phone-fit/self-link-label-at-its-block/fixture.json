@@ -1,0 +1,13 @@
+{
+  "description": "Reflowed for a phone, a link from a block to itself keeps Mermaid's route: both ends at one point of the outline and its label at the block's centre, not halfway between the cuts across the outline, where it widened the canvas past the grid.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

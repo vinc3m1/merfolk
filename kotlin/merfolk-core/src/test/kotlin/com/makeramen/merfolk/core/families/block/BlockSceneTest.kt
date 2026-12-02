@@ -201,4 +201,23 @@ class BlockSceneTest {
         assertEquals(hit.radiusX, kotlin.math.sqrt(dx * dx + dy * dy), 1e-9)
         assertEquals(0.0, HitTest.distance(hit, points[0].x, points[0].y), 1e-9)
     }
+
+    @Test
+    fun aReflowedSelfLinkKeepsItsLabelOnItsBlock() {
+        // Reflowed, a link from a block to itself put its label halfway between its two cuts, on the
+        // outline: across the block's right side, past the grid, 33.6 points of canvas for nothing.
+        val source = "block-beta\n  space\n  b1\n  b2(\"iota\"):2\n  b3[\"Cache\"]\n  b4((\"Payment Customer beta alpha eta delta\"))\n  b5\n" +
+            "  b3 -- \"Shipping\" --> b3\n"
+        for (width in listOf(240.0, 320.0)) {
+            val s = scene(source, width)
+            assertEquals(listOf(Adaptations.REFLOW_COLUMNS), s.report.adaptations, "$width")
+            val block = s.elements.first { it.id == "block:b3" }.bounds
+            val label = assertNotNull(s.elements.first { it.kind == ElementKind.EDGE }.labelBounds)
+            assertEquals(centre(block).x, centre(label).x, 1e-9, "$width")
+            assertEquals(centre(block).y, centre(label).y, 1e-9, "$width")
+            var right = 0.0
+            for (e in s.elements) if (e.kind != ElementKind.EDGE && e.bounds.x + e.bounds.width > right) right = e.bounds.x + e.bounds.width
+            assertEquals(right + 5.0, s.width, 1e-9, "$width: the canvas is the blocks and its margin")
+        }
+    }
 }

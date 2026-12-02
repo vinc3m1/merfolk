@@ -203,4 +203,24 @@ struct BlockSceneTests {
         #expect(abs((dx * dx + dy * dy).squareRoot() - hit.radiusX) < 1e-9)
         #expect(abs(HitTest.distance(.ellipse(hit), p.x, p.y)) < 1e-9)
     }
+
+    @Test
+    func aReflowedSelfLinkKeepsItsLabelOnItsBlock() throws {
+        // Reflowed, a link from a block to itself put its label halfway between its two cuts, on the
+        // outline: across the block's right side, past the grid, 33.6 points of canvas for nothing.
+        let source = "block-beta\n  space\n  b1\n  b2(\"iota\"):2\n  b3[\"Cache\"]\n  b4((\"Payment Customer beta alpha eta delta\"))\n  b5\n"
+            + "  b3 -- \"Shipping\" --> b3\n"
+        for width in [240.0, 320.0] {
+            let s = try scene(source, width)
+            #expect(s.report.adaptations == [Adaptations.reflowColumns], "\(width)")
+            guard let block = s.elements.first(where: { $0.id == "block:b3" })?.bounds,
+                let label = s.elements.first(where: { $0.kind == .edge })?.labelBounds
+            else { throw Failure(description: "\(width): no b3 or no link label") }
+            #expect(abs(centre(block).x - centre(label).x) < 1e-9, "\(width)")
+            #expect(abs(centre(block).y - centre(label).y) < 1e-9, "\(width)")
+            var right = 0.0
+            for e in s.elements where e.kind != .edge && e.bounds.x + e.bounds.width > right { right = e.bounds.x + e.bounds.width }
+            #expect(abs(right + 5.0 - s.width) < 1e-9, "\(width): the canvas is the blocks and its margin")
+        }
+    }
 }

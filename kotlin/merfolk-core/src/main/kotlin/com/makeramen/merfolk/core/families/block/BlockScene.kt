@@ -529,7 +529,10 @@ internal object BlockScene {
             var from = Point(sx, sy)
             var to = Point(ex, ey)
             if (tail != null && head != null) {
-                if (cap == 0) {
+                // A link from a block to itself is routed as Mermaid routes it, reflowed too: both ends at one
+                // point of the outline and the label at the block's centre (halfway between the cuts would put
+                // the label across the outline, past the grid, and widen the canvas for it).
+                if (cap == 0 || s == t) {
                     from = BlockShapes.intersect(tail.intersect, sx, sy, mid)
                     to = BlockShapes.intersect(head.intersect, ex, ey, mid)
                 } else {

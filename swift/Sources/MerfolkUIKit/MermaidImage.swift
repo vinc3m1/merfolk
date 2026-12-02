@@ -137,7 +137,8 @@ extension MermaidDiagram {
 
 /// `MermaidDiagram.render` and `renderSync`: one complete source, with no view, on the views' render
 /// queue. The same caches as the views (a source whose parse and scene are cached, such as one on
-/// screen, is answered on the calling thread with no work), the same ``MermaidConfiguration/workBudget``
+/// screen, is answered on the calling thread with no work; so is one over the work budget seen before),
+/// the same ``MermaidConfiguration/workBudget``
 /// and backstop (30 seconds of the render's own CPU time, `MF3014`). Cancelled: the core stops at its next
 /// check, nothing is cached, and the result is `.cancelled`. Mirrors merfolk-android's `HeadlessRender`.
 enum HeadlessRender {
@@ -166,13 +167,13 @@ enum HeadlessRender {
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
         cache: SceneCache = RenderPipeline.cache, pool: RenderPool = RenderQueue.pool
     ) async -> RenderResult {
-        if let known = cached(source, measurer, style, target, cache: cache) { return known }
+        if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
         // A source longer than the parse cache holds is never shared: it is not hashed (the core rejects it anyway).
         let key = ParseCache.fits(source, ParseCache.maxUnits) ? InFlight.Key(source, measurer, style, target, cache) : nil
         if let key {
             while !(await inFlight.claim(key)) {
                 if Task.isCancelled { return .cancelled }
-                if let known = cached(source, measurer, style, target, cache: cache) { return known }
+                if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
             }
         }
         defer { if let key { inFlight.release(key) } }
@@ -259,7 +260,7 @@ enum HeadlessRender {
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, limits: RenderLimits = .standard,
         cache: SceneCache = RenderPipeline.cache
     ) -> RenderResult {
-        if let known = cached(source, measurer, style, target, cache: cache) { return known }
+        if let known = cached(source, measurer, style, target, cache: cache, budget: limits.workBudget) { return known }
         let rc = RenderControl(limits, isCancelled: { Task.isCancelled })
         rc.begin()
         let step = parse(source, rc)
@@ -271,15 +272,15 @@ enum HeadlessRender {
     }
 
     /// The answer when `source`'s parse and scene are both cached (or its parse says there is nothing
-    /// to draw): on the calling thread, with no parse and no layout, as a view's first frame. Nil
-    /// when a render is needed.
+    /// to draw, or it ran out of a work budget of `budget` before): on the calling thread, with no parse
+    /// and no layout, as a view's first frame. Nil when a render is needed.
     static func cached(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, cache: SceneCache = RenderPipeline.cache,
-        parses: ParseCache = RenderPipeline.parses
+        parses: ParseCache = RenderPipeline.parses, budget: Int = RenderLimits.standard.workBudget
     ) -> RenderResult? {
-        guard let parsed = RenderPipeline.cachedParse(source, in: parses) else { return nil }
+        guard let parsed = RenderPipeline.cachedParse(source, budget: budget, in: parses) else { return nil }
         guard let request = request(source, { _ in parsed }) else { return .empty(.zero) }
-        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target), cache: cache)
+        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target), cache: cache, budget: budget)
     }
 
     /// `source` for `target` laid out into `caches` on this thread (a lane of the render pool), as
@@ -288,7 +289,7 @@ enum HeadlessRender {
     static func prefetch(
         _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget, _ rc: RenderControl, caches: RenderCaches
     ) {
-        if cached(source, measurer, style, target, cache: caches.scenes, parses: caches.parses) != nil { return }
+        if cached(source, measurer, style, target, cache: caches.scenes, parses: caches.parses, budget: rc.limits.workBudget) != nil { return }
         rc.begin()
         let request = self.request(source) { RenderPipeline.parse($0, rc.control, in: caches.parses) }
         rc.end()

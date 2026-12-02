@@ -743,13 +743,22 @@ enum RenderPipeline {
     static let parses = ParseCache(capacity: 64, maxUnits: ParseCache.maxUnits)
 
     /// The lenient parse of `source`, from the cache or charged to `control`. Kept in the cache when
-    /// `share` (a complete source) and `control` did not cut it short.
+    /// `share` (a complete source) and `control` did not cut it short, or cut it short at its work
+    /// budget: that failure is the source's, remembered with the budget, so the same source under the
+    /// same budget is not parsed again (a cell scrolled back).
     static func parse(_ source: String, _ control: Control?, share: Bool = true, in cache: ParseCache = parses) -> ParseResult {
         let key = SourceKey(source: source)
-        if let hit = cache[key] { return hit }
+        let budget = control?.workBudget ?? Control.unlimited
+        if let hit = cache.get(key, budget: budget) { return hit }
         MermaidDebug.counters.withLock { $0.parses += 1 }
         let result = merfolk.parse(source, control: control)
-        if share && control?.stopReason == nil { cache[key] = result }
+        if share {
+            switch control?.stopReason {
+            case nil: cache[key] = result
+            case .workBudget: cache.set(key, result, stoppedAt: budget)
+            case .cancelled: break
+            }
+        }
         return result
     }
 
@@ -759,11 +768,13 @@ enum RenderPipeline {
         if !cache.contains(key) { cache[key] = result }
     }
 
-    /// `source`'s parse when it is cached: a stream can take it on the main thread with no parse
-    /// (`MermaidStream.take`).
-    static func cachedParse(_ source: String, in cache: ParseCache = parses) -> ParseResult? { cache[SourceKey(source: source)] }
+    /// `source`'s parse when it is cached, whole or stopped at `budget`: a stream can take it on the
+    /// main thread with no parse (`MermaidStream.take`).
+    static func cachedParse(_ source: String, budget: Int = RenderLimits.standard.workBudget, in cache: ParseCache = parses) -> ParseResult? {
+        cache.get(SourceKey(source: source), budget: budget)
+    }
 
-    /// True when `source`'s parse is cached.
+    /// True when `source`'s whole parse is cached.
     static func hasParse(_ source: String) -> Bool { parses.contains(SourceKey(source: source)) }
 
     /// Empties both caches (a memory warning, ``MermaidConfiguration/clearCache()``, new limits).
@@ -772,17 +783,21 @@ enum RenderPipeline {
         parses.removeAll()
     }
 
-    /// The answer when no layout is needed: nothing to draw, an error, or a cached scene. Nil otherwise.
-    /// `cache` is the shared one except in tests, which pass their own so that tests running in
-    /// parallel cannot evict or clear what another test checks. `stream` and `lineage` are the
-    /// request's, which the diagram keeps.
-    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0, lineage: Int = 0) -> RenderResult? {
+    /// The answer when no layout is needed: nothing to draw, an error, a failure over `budget` seen
+    /// before, or a cached scene. Nil otherwise. `cache` is the shared one except in tests, which pass
+    /// their own so that tests running in parallel cannot evict or clear what another test checks.
+    /// `stream` and `lineage` are the request's, which the diagram keeps.
+    static func quick(
+        _ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache, stream: Int = 0, lineage: Int = 0,
+        budget: Int = RenderLimits.standard.workBudget
+    ) -> RenderResult? {
         // The core's rule, which Merfolk.validate shares, so the two never disagree.
         switch request.drawStep {
         case .placeholder: return .empty(.zero)
         case .fail: return .failed(request.diagnostics)
         case .layOut: break
         }
+        if let failed = cache.failure(key, budget: budget) { return .failed(request.diagnostics + failed) }
         guard let hit = cache.entry(key) else { return nil }
         MermaidDebug.counters.withLock { $0.cacheHits += 1 }
         return .ready(diagram(hit.scene, request, stream, lineage, hit.prepared))
@@ -792,7 +807,7 @@ enum RenderPipeline {
         _ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, cache: SceneCache = cache,
         stream: Int = 0, lineage: Int = 0
     ) -> RenderResult {
-        if let known = quick(request, key, cache: cache, stream: stream, lineage: lineage) { return known }
+        if let known = quick(request, key, cache: cache, stream: stream, lineage: lineage, budget: control.workBudget) { return known }
         guard let model = request.model else { return .empty(.zero) }
         let started = DispatchTime.now().uptimeNanoseconds
         MermaidDebug.counters.withLock { $0.sceneBuilds += 1 }
@@ -802,13 +817,17 @@ enum RenderPipeline {
             now: key.target.now
         )
         guard let scene = result.scene else {
-            // Stopped by the host: the view keeps what it shows. Over the work budget
-            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
+            // Stopped by the host (or the backstop): the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics, and the
+            // source's: kept with the budget, so the same render is not tried again.
             if control.stopReason == .cancelled {
                 MermaidDebug.counters.withLock { $0.cancelledRenders += 1 }
                 return .cancelled
             }
-            if control.stopReason != nil { MermaidDebug.counters.withLock { $0.stopped += 1 } }
+            if control.stopReason == .workBudget {
+                MermaidDebug.counters.withLock { $0.stopped += 1 }
+                cache.putFailure(key, result.diagnostics, budget: control.workBudget)
+            }
             return .failed(request.diagnostics + result.diagnostics)
         }
         // Paths and lines for the renderer, here off the main thread, kept with the scene.
@@ -862,19 +881,35 @@ final class SceneCache: Sendable {
         let weight: Int
     }
 
+    /// A render over its work budget: its `diagnostics` (with `MF3004`), for that `budget` only.
+    private struct Failure {
+        let diagnostics: [Diagnostic]
+        let budget: Int
+    }
+
     private struct Storage {
         var map: [RenderKey: Entry] = [:]
         /// Least recently used first.
         var order: [RenderKey] = []
         var total = 0
         var capacity: Int
+        /// Renders that ran out of their work budget, by key: at most `capacity`, least recently used first.
+        var failures: [RenderKey: Failure] = [:]
+        var failureOrder: [RenderKey] = []
 
-        /// Drops the least recently used scenes until both bounds hold.
+        /// Drops the least recently used scenes until both bounds hold, and failures past `capacity`.
         mutating func trim(_ maxWeight: Int) {
             while order.count > capacity || total > maxWeight, !order.isEmpty {
                 let eldest = order.removeFirst()
                 if let old = map.removeValue(forKey: eldest) { total -= old.weight }
             }
+            while failureOrder.count > capacity, !failureOrder.isEmpty {
+                failures.removeValue(forKey: failureOrder.removeFirst())
+            }
+        }
+
+        mutating func removeFailure(_ key: RenderKey) {
+            if failures.removeValue(forKey: key) != nil, let i = failureOrder.firstIndex(of: key) { failureOrder.remove(at: i) }
         }
     }
 
@@ -949,10 +984,32 @@ final class SceneCache: Sendable {
         storage.withLock { s in
             if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
             if let old = s.map.removeValue(forKey: key) { s.total -= old.weight }
+            s.removeFailure(key)
             guard added <= maxWeight else { return }
             s.map[key] = Entry(scene: scene, prepared: prepared, weight: added)
             s.total += added
             s.order.append(key)
+            s.trim(maxWeight)
+        }
+    }
+
+    /// The diagnostics of `key`'s render over the work budget `budget`, when one was kept; nil otherwise.
+    func failure(_ key: RenderKey, budget: Int) -> [Diagnostic]? {
+        storage.withLock { s in
+            guard let failure = s.failures[key], failure.budget == budget else { return nil }
+            if let i = s.failureOrder.firstIndex(of: key) { s.failureOrder.remove(at: i) }
+            s.failureOrder.append(key)
+            return failure.diagnostics
+        }
+    }
+
+    /// Keeps `key`'s render over the work budget `budget`, with its `diagnostics`: the same render stops there again.
+    func putFailure(_ key: RenderKey, _ diagnostics: [Diagnostic], budget: Int) {
+        let maxWeight = self.maxWeight
+        storage.withLock { s in
+            s.removeFailure(key)
+            s.failures[key] = Failure(diagnostics: diagnostics, budget: budget)
+            s.failureOrder.append(key)
             s.trim(maxWeight)
         }
     }
@@ -976,15 +1033,19 @@ final class SceneCache: Sendable {
             s.map.removeAll()
             s.order.removeAll()
             s.total = 0
+            s.failures.removeAll()
+            s.failureOrder.removeAll()
         }
     }
 }
 
 /// A small thread-safe LRU of lenient parses by source, at most `capacity` of them and `maxUnits`
-/// source code units in all (a parse's size follows its source's). Only parses no ``Control`` cut short.
+/// source code units in all (a parse's size follows its source's). Parses no ``Control`` cut short, and
+/// parses a work budget stopped, each kept with that budget and given only for it.
 final class ParseCache: Sendable {
     private struct Storage {
-        var map: [SourceKey: (result: ParseResult, units: Int)] = [:]
+        /// Each parse, whole when `stoppedAt` is nil, else stopped by a work budget of that many units.
+        var map: [SourceKey: (result: ParseResult, units: Int, stoppedAt: Int?)] = [:]
         /// Least recently used first.
         var order: [SourceKey] = []
         var total = 0
@@ -1006,39 +1067,51 @@ final class ParseCache: Sendable {
     // the main thread, for a view's cached first frame), where the core rejects it reading no more
     // than its limit.
 
+    /// True when `key`'s whole parse is kept.
     func contains(_ key: SourceKey) -> Bool {
         guard Self.fits(key.source, maxUnits) else { return false }
-        return storage.withLock { $0.map[key] != nil }
+        return storage.withLock { s in
+            guard let hit = s.map[key] else { return false }
+            return hit.stoppedAt == nil
+        }
     }
 
+    /// `key`'s whole parse, or the one a work budget of `budget` stopped; nil otherwise.
+    func get(_ key: SourceKey, budget: Int) -> ParseResult? {
+        guard Self.fits(key.source, maxUnits) else { return nil }
+        return storage.withLock { s in
+            guard let hit = s.map[key], hit.stoppedAt == nil || hit.stoppedAt == budget else { return nil }
+            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
+            s.order.append(key)
+            return hit.result
+        }
+    }
+
+    /// Keeps `result`, `key`'s whole parse, or with `stoppedAt` the parse a work budget of that many units
+    /// stopped; nil forgets it.
+    func set(_ key: SourceKey, _ result: ParseResult?, stoppedAt: Int?) {
+        guard Self.fits(key.source, maxUnits) else { return }
+        let units = key.source.utf16.count
+        let capacity = self.capacity
+        let maxUnits = self.maxUnits
+        storage.withLock { s in
+            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
+            if let old = s.map.removeValue(forKey: key) { s.total -= old.units }
+            guard let result, units <= maxUnits else { return }
+            s.map[key] = (result, units, stoppedAt)
+            s.total += units
+            s.order.append(key)
+            while s.order.count > capacity || s.total > maxUnits, !s.order.isEmpty {
+                let eldest = s.order.removeFirst()
+                if let old = s.map.removeValue(forKey: eldest) { s.total -= old.units }
+            }
+        }
+    }
+
+    /// `key`'s whole parse.
     subscript(key: SourceKey) -> ParseResult? {
-        get {
-            guard Self.fits(key.source, maxUnits) else { return nil }
-            return storage.withLock { s in
-                guard let hit = s.map[key] else { return nil }
-                if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-                s.order.append(key)
-                return hit.result
-            }
-        }
-        set {
-            guard Self.fits(key.source, maxUnits) else { return }
-            let units = key.source.utf16.count
-            let capacity = self.capacity
-            let maxUnits = self.maxUnits
-            storage.withLock { s in
-                if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-                if let old = s.map.removeValue(forKey: key) { s.total -= old.units }
-                guard let newValue, units <= maxUnits else { return }
-                s.map[key] = (newValue, units)
-                s.total += units
-                s.order.append(key)
-                while s.order.count > capacity || s.total > maxUnits, !s.order.isEmpty {
-                    let eldest = s.order.removeFirst()
-                    if let old = s.map.removeValue(forKey: eldest) { s.total -= old.units }
-                }
-            }
-        }
+        get { get(key, budget: Control.unlimited) }
+        set { set(key, newValue, stoppedAt: nil) }
     }
 
     func removeAll() {
@@ -1077,12 +1150,16 @@ package enum MermaidRendering {
         peek(request, measurer: measurer, style: style, current: current, target: target, cache: RenderPipeline.cache)
     }
 
-    /// As ``peek(_:measurer:style:current:target:)``, from `cache` (a view's ``RenderCaches``).
+    /// As ``peek(_:measurer:style:current:target:)``, from `cache` (a view's ``RenderCaches``), with a
+    /// render's work `budget`: a failure over it seen before is known too.
     static func peek(
-        _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget, cache: SceneCache
+        _ request: MermaidRequest, measurer: CoreTextMeasurer, style: MermaidStyle, current: MermaidState, target: MermaidLayoutTarget, cache: SceneCache,
+        budget: Int = RenderLimits.standard.workBudget
     ) -> MermaidState? {
         let key = key(request.core, measurer, style, target, prior(request, current))
-        guard let result = RenderPipeline.quick(request.core, key, cache: cache, stream: request.stream, lineage: request.lineage) else { return nil }
+        guard let result = RenderPipeline.quick(request.core, key, cache: cache, stream: request.stream, lineage: request.lineage, budget: budget) else {
+            return nil
+        }
         return next(result, isComplete: request.isComplete, current: current, lineage: request.lineage)
     }
 
@@ -1100,8 +1177,8 @@ package enum MermaidRendering {
     /// Measures, lays out and builds the scene on the render queue, then returns the state that
     /// follows `current`. Cancelling the calling task stops the core's work at its next check (the
     /// core's `Control`), caches nothing, and throws `CancellationError`. A render over its work budget
-    /// stops the same way and fails (`MF3004`), as does one the backstop stops after 30 seconds of CPU
-    /// time (`MF3014`, never kept).
+    /// stops the same way and fails (`MF3004`, kept with the budget so it is not tried again), as does
+    /// one the backstop stops after 30 seconds of CPU time (`MF3014`, never kept).
     /// `target` and `current` as for ``peek(_:measurer:style:current:target:)``.
     package static func render(
         _ request: MermaidRequest,

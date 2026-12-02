@@ -249,6 +249,63 @@ struct ContentIdentityTests {
         #expect(await waitUntil { isReady(view) })
     }
 
+    @Test func aStreamStopsTryingPrefixesOverTheBudgetUntilItHasGrownByHalfOrIsComplete() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        defer { window.isHidden = true }
+        // Enough for the first lines, not for the rest.
+        view.renderLimits = RenderLimits(workBudget: 2_000)
+        var text = unique("flowchart TD\n  s0 --> s1\n")
+        view.setSource(text, isComplete: false)
+        #expect(await waitUntil { view.diagram != nil && !view.isRenderInFlight })
+        let first = try #require(view.diagram)
+        var i = 1
+        // Grow the stream until a prefix runs out of the budget: the last good diagram stays.
+        while true {
+            let before = view.renderCount
+            text += "  s\(i) --> s\(i + 1)\n"
+            i += 1
+            view.setSource(text, isComplete: false)
+            #expect(await waitUntil { view.renderCount > before && !view.isRenderInFlight })
+            guard case .ready = view.state else {
+                Issue.record("streaming errors wait: \(view.state)")
+                return
+            }
+            if view.diagram?.elements.contains(where: { $0.id == "node:s\(i)" }) != true { break }
+            if i >= 400 {
+                Issue.record("never over the budget")
+                return
+            }
+        }
+        let over = text.utf16.count
+        #expect(view.diagram !== first)
+        // Longer prefixes, short of half as long again, are not tried.
+        let renders = view.renderCount
+        while (text.utf16.count + 20) * 2 < over * 3 {
+            text += "  s\(i) --> s\(i + 1)\n"
+            i += 1
+            view.setSource(text, isComplete: false)
+        }
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        #expect(view.renderCount == renders)
+        if case .ready = view.state {} else { Issue.record("not the last good diagram: \(view.state)") }
+        // Half as long again: tried, and still over, the last good diagram stays.
+        while text.utf16.count * 2 < over * 3 {
+            text += "  s\(i) --> s\(i + 1)\n"
+            i += 1
+        }
+        view.setSource(text, isComplete: false)
+        #expect(await waitUntil { view.renderCount > renders && !view.isRenderInFlight })
+        if case .ready = view.state {} else { Issue.record("not the last good diagram: \(view.state)") }
+        let tried = view.renderCount
+        // Complete: rendered, and over the budget it fails with MF3004.
+        view.setSource(text, isComplete: true)
+        #expect(await waitUntil { isFailed(view) })
+        #expect(view.renderCount > tried)
+        guard case .failed(let diagnostics, _) = view.state else { return }
+        #expect(diagnostics.last?.code == .workBudgetExceeded)
+    }
+
     @Test func aTapOnThePinnedParticipantRowHitsTheParticipantNotWhatItCovers() async throws {
         let messages = (1...40).map { "  Alice->>Bob: message number \($0)" }.joined(separator: "\n")
         let view = MermaidUIView()

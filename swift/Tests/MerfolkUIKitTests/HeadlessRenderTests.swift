@@ -336,7 +336,17 @@ struct HeadlessRenderTests {
             return
         }
         #expect(diagnostics.contains { $0.code == .workBudgetExceeded })
+        // The same budget fails at once, on the calling thread; another budget renders.
+        guard case .failed(let known) = HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, budget: 20) else {
+            Issue.record("not remembered")
+            return
+        }
+        #expect(known == diagnostics)
         #expect(HeadlessRender.cached(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) == nil)
+        guard case .ready = await HeadlessRender.render(source, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache) else {
+            Issue.record("not ready with the views' budget")
+            return
+        }
     }
 
     @MainActor @Test func renderSyncOnTheMainThreadWarns() throws {

@@ -263,6 +263,9 @@ public final class MermaidUIView: UIView {
     /// Background renders started by this view (a source shown from the caches starts none). For tests.
     package var renderCount: Int { loop.renderCount }
 
+    /// True while a render is in flight. For tests.
+    var isRenderInFlight: Bool { loop.isRendering }
+
     /// The render's work budget and backstop, for tests.
     var renderLimits: RenderLimits {
         get { loop.limits ?? .standard }

@@ -34,7 +34,9 @@ protocol MermaidRenderLoopHost: AnyObject {
 ///   is parsed, and a complete one skipped ends its stream.
 /// - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
 ///   one work budget (``RenderLimits``), the one limit that fails a diagram. Over it, a complete source
-///   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock only
+///   fails (`MF3004`, remembered with the budget, so not worked on again); a streaming one keeps what is
+///   on screen, and the loop stops trying new prefixes until the text is complete or half as long
+///   again. The clock only
 ///   reports: a render not back after a second shows ``isDrawing`` (a placeholder says so in its state),
 ///   and the backstop stops one after 30 seconds of its threads' CPU time (`MF3014`, a bug), whose source
 ///   is tried again on the next restart or attach, unless a newer source came first. The same source
@@ -80,6 +82,13 @@ final class MermaidRenderLoop {
     var drawingTimer: @MainActor (_ nanoseconds: UInt64, _ work: @escaping @MainActor () -> Void) -> @MainActor () -> Void = MermaidRenderLoop.sleepingTimer
     /// Cancels the drawing timer running now, if any.
     private var cancelDrawingTimer: (@MainActor () -> Void)?
+    /// A streamed prefix ran out of the work budget in a text this long (0: none): a newer streaming
+    /// source waits, keeping what is on screen, until it is complete or half as long again.
+    private var overBudgetAt = 0
+    /// The work budget renders and cache lookups use now.
+    private var budget: Int { (limits ?? .standard).workBudget }
+    /// True while a render is in flight. For tests.
+    var isRendering: Bool { running != nil }
     /// The render's work budget and backstop: ``RenderLimits/standard`` (the host's
     /// ``MermaidConfiguration/workBudget``, read at each render) unless a test sets its own.
     var limits: RenderLimits?
@@ -194,6 +203,7 @@ final class MermaidRenderLoop {
         pending = .empty
         request = nil
         applied = .none
+        overBudgetAt = 0
     }
 
     /// Shows the newest source for the current width class: at once when nothing needs parsing or laying
@@ -203,19 +213,30 @@ final class MermaidRenderLoop {
         // A complete source whose parse is cached: the stream takes it here, with that parse and no wait
         // (unless a cancelled render still holds the stream), so a diagram seen before draws on this
         // frame. Anything else is the render's, off the main thread.
-        if let u = pending.waiting, u.isComplete, let parsed = RenderPipeline.cachedParse(u.source, in: caches.parses),
+        if let u = pending.waiting, u.isComplete, let parsed = RenderPipeline.cachedParse(u.source, budget: budget, in: caches.parses),
             let step = stream.take(u.source, parsed: parsed, afterComplete: u.afterComplete)
         {
             pending = .taken
             if case .render(let r) = step { newRequest(r) }
         }
-        if pending.waiting == nil && !showKnown() { return }
+        if !parses && !showKnown() { return }
         guard host?.canRender == true else { return }  // rendered when the view is in a window
         renderCount += 1
         let id = renderCount
         let str = stream
         running = (id, Task { [weak self] in await self?.render(str, id) })
         startDrawing()
+    }
+
+    /// True when the next render parses a source: one waits, and it is not a streamed prefix held back over the budget.
+    private var parses: Bool {
+        guard let u = pending.waiting else { return false }
+        return !heldOverBudget(u)
+    }
+
+    /// `u` is a streaming source within half again the length of the text whose prefix ran out of the work budget.
+    private func heldOverBudget(_ u: SourceUpdate) -> Bool {
+        !u.isComplete && overBudgetAt > 0 && u.source.utf16.count * 2 < overBudgetAt * 3
     }
 
     /// A render is out: ``isDrawing`` in ``RenderLimits/drawingAfterMilliseconds`` unless it comes back first.
@@ -301,7 +322,7 @@ final class MermaidRenderLoop {
             return false
         }
         if case .result(let sequence, let shownTarget, _) = applied, req.sequence <= sequence, target == shownTarget { return false }
-        if let known = MermaidRendering.peek(req, measurer: host.renderMeasurer, style: host.renderStyle, current: state, target: target, cache: caches.scenes) {
+        if let known = MermaidRendering.peek(req, measurer: host.renderMeasurer, style: host.renderStyle, current: state, target: target, cache: caches.scenes, budget: budget) {
             apply(req, target, known, timedOut: false)
             return false
         }
@@ -329,13 +350,14 @@ final class MermaidRenderLoop {
         guard isCurrent(id, str) else { return }
         let rc = RenderControl(limits ?? .standard)
         do {
-            if case .waiting(let taken) = pending {
+            if case .waiting(let taken) = pending, !heldOverBudget(taken) {
                 pending = .parsing(taken, next: nil)
                 let step = try await MermaidRendering.updateStream(str, taken, rc)
                 await heldAtHop?(.parse)
                 guard isCurrent(id, str) else { return }
                 // Stopped by the backstop: a complete source fails; a streaming one waits for more. Over the
-                // budget, a complete source fails (its request says so); a streaming one waits for more.
+                // budget, a complete source fails (its request says so); a streaming prefix holds the next
+                // ones back until the text has grown by half.
                 var timedOut = false
                 switch step {
                 case .render(let r):
@@ -345,6 +367,7 @@ final class MermaidRenderLoop {
                     if let newest = str.current, newest.sequence > (request?.sequence ?? 0) { newRequest(newest) }
                 case .stopped:
                     timedOut = taken.isComplete && rc.backstopped
+                    if !taken.isComplete && rc.control.stopReason == .workBudget { overBudgetAt = taken.source.utf16.count }
                 }
                 // Stopped by the backstop (the device's time, not the diagram): tried again on the next
                 // restart or attach, unless a newer source came meanwhile.
@@ -363,6 +386,14 @@ final class MermaidRenderLoop {
                 let next = try await MermaidRendering.renderState(req, m, st, state, target, rc, cache: caches.scenes)
                 await heldAtHop?(.layout)
                 guard isCurrent(id, str), let now = host else { return }
+                // A streamed prefix over the budget holds the next ones back; one within it lets them go.
+                if !req.isComplete {
+                    switch rc.control.stopReason {
+                    case .workBudget: overBudgetAt = req.source.utf16.count
+                    case nil: overBudgetAt = 0
+                    case .cancelled: break
+                    }
+                }
                 // A render for a width class the view has left is dropped; the newest one follows.
                 if m.fingerprint == now.renderMeasurer.fingerprint && !now.renderStyle.changesLayout(from: st) && target == now.renderTarget {
                     // Stopped by the backstop (the device's time, not the diagram): laid out again on the next restart or attach.

@@ -15,8 +15,9 @@ import UIKit
 /// Prefetches run on the views' render pool, after every view's render waiting there and on at most one
 /// of its two lanes at a time, so the other lane is always there for the rows on screen. Each has a
 /// view's limits for its own work: ``MermaidConfiguration/workBudget`` and the backstop. A
-/// source already cached costs a lookup; a failure, a stopped or a cancelled prefetch caches nothing and
-/// is not reported (the row renders it as usual). The scene cache holds 64 diagrams, least recently used
+/// source already cached costs a lookup; a failure, a stopped or a cancelled prefetch caches nothing (but
+/// a render over the work budget, which the row would fail the same way) and is not reported (the row
+/// renders it as usual). The scene cache holds 64 diagrams, least recently used
 /// out first: prefetch what is about to show, not a whole history.
 public final class MermaidPrefetch: Sendable {
     private let control: RenderControl

@@ -588,17 +588,109 @@ struct RenderPipelineTests {
         #expect(!cancelled.backstopped)
     }
 
-    @Test func aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() async throws {
+    @Test func aRenderOverItsWorkBudgetFailsWithMF3004AndIsRememberedWithTheBudget() async throws {
         let r = try request(chain(30, "wb")).core
+        let cache = SceneCache(capacity: 8)
         let small = RenderLimits(workBudget: 50)
-        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: small)
+        let result = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: small, cache: cache)
         guard case .failed(let diagnostics) = result else {
             Issue.record("not failed: \(result)")
             return
         }
         #expect(diagnostics.last?.code == .workBudgetExceeded)
         #expect(diagnostics.last?.message == "This diagram is too complex to draw: it needs more than the work budget of 50 units")
-        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+        // Kept with its budget, keyed as the scene: the same render fails at once, with no layout; another budget is another render.
+        let key = MermaidRendering.key(r, measurer, MermaidStyle())
+        guard case .failed(let known) = RenderPipeline.quick(r, key, cache: cache, budget: 50) else {
+            Issue.record("not remembered")
+            return
+        }
+        #expect(known == diagnostics)
+        #expect(RenderPipeline.quick(r, key, cache: cache, budget: 51) == nil)
+        // A budget it fits in draws it, and its scene replaces the failure.
+        guard case .ready = try await MermaidRendering.renderResult(r, measurer, MermaidStyle(), limits: RenderLimits(workBudget: Control.defaultWorkBudget), cache: cache)
+        else {
+            Issue.record("not ready")
+            return
+        }
+        if case .ready = RenderPipeline.quick(r, key, cache: cache, budget: 50) {} else { Issue.record("the failure was not replaced") }
+    }
+
+    @Test func aParseOverItsWorkBudgetIsRememberedWithTheBudget() throws {
+        let source = chain(30, "pb")
+        let parses = ParseCache(capacity: 8, maxUnits: ParseCache.maxUnits)
+        let stream = MermaidStream(shared: parses)
+        guard case .render(let r) = stream.update(source, isComplete: true, control: RenderControl(RenderLimits(workBudget: 20)).control, afterComplete: false) else {
+            Issue.record("no request")
+            return
+        }
+        #expect(r.core.diagnostics.last?.code == .workBudgetExceeded)
+        #expect(r.core.drawStep == .fail)
+        // For that budget only: a view's first frame takes it with no parse (a cell scrolled back).
+        #expect(!parses.contains(SourceKey(source: source)))
+        #expect(RenderPipeline.cachedParse(source, budget: 20, in: parses) != nil)
+        #expect(RenderPipeline.cachedParse(source, budget: 21, in: parses) == nil)
+        let again = MermaidStream(shared: parses)
+        guard case .render = again.update(source, isComplete: true, control: RenderControl(RenderLimits(workBudget: 20)).control, afterComplete: false) else {
+            Issue.record("no request")
+            return
+        }
+        // A larger budget parses it whole, which then serves every budget.
+        _ = MermaidStream(shared: parses).update(source, isComplete: true, control: RenderControl(RenderLimits(workBudget: Control.defaultWorkBudget)).control, afterComplete: false)
+        #expect(parses.contains(SourceKey(source: source)))
+        #expect(RenderPipeline.cachedParse(source, budget: 20, in: parses)?.model != nil)
+    }
+
+    /// The render-limits design's test plan item 7: for every conformance fixture, `Merfolk.validate`'s
+    /// verdict and its `MF3004` are the views': a view's render (its parse and the phone's layout at the
+    /// 360-point width class, on one Control with the views' budget, with the test measurer) fails or
+    /// draws exactly when validate says, and runs out of the budget exactly when validate says so.
+    @Test func validateSaysWhatTheViewsDoForEveryFixture() throws {
+        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("conformance/fixtures")
+        let fm = FileManager.default
+        var sources: [URL] = []
+        for group in try fm.contentsOfDirectory(atPath: fixtures.path).sorted() {
+            let dir = fixtures.appendingPathComponent(group)
+            guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
+            for name in names.sorted() {
+                let file = dir.appendingPathComponent(name).appendingPathComponent("source.mmd")
+                if fm.fileExists(atPath: file.path) { sources.append(file) }
+            }
+        }
+        #expect(sources.count > 6_000, "\(sources.count) fixtures in \(fixtures.path)")
+        let target = MermaidLayoutTarget.of(width: 360, adaptation: .adaptive)
+        let style = MermaidStyle()
+        let theme = style.theme()
+        let scenes = SceneCache(capacity: 8)
+        var disagree: [String] = []
+        var drawn = 0
+        for file in sources {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            let v = Merfolk().validate(source)
+            // The view's render, as a view's loop runs it: the stream's parse and the layout charged to one Control.
+            let control = Control(workBudget: Control.defaultWorkBudget)
+            let merfolk = RenderPipeline.merfolk
+            let session = StreamingSession(merfolk: merfolk, parse: { merfolk.parse($0, control: control) })
+            var result = RenderResult.empty(.zero)
+            if case .render(let r) = session.update(source, isComplete: true) {
+                result = RenderPipeline.render(r, MermaidRendering.key(r, measurer, style, target), measurer, theme, control, cache: scenes)
+            }
+            var viewDraws = false
+            var viewOver = false
+            switch result {
+            case .ready: viewDraws = true
+            case .failed(let diagnostics): viewOver = diagnostics.contains { $0.code == .workBudgetExceeded }
+            default: break
+            }
+            let validateOver = v.diagnostics.contains { $0.code == .workBudgetExceeded }
+            if viewDraws { drawn += 1 }
+            if viewDraws != (v.verdict != .fails) || viewOver != validateOver {
+                disagree.append("\(file.deletingLastPathComponent().path): validate \(v.verdict) (MF3004 \(validateOver)), the view \(result) (MF3004 \(viewOver))")
+            }
+        }
+        #expect(disagree.isEmpty, "\(disagree.count) of \(sources.count) disagree:\n\(disagree.prefix(20).joined(separator: "\n"))")
+        #expect(drawn > sources.count / 2, "\(drawn) of \(sources.count) drawn")
     }
 
     @Test func theDefaultBudgetCoversTheLargestLegitimateRenderTwentyTimes() throws {

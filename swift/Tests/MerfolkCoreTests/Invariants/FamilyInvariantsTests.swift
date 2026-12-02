@@ -633,10 +633,17 @@ struct FamilyInvariantsTests {
             values.append(max(inflow[i], outflow[i]))
             sizes.append(box.height)
         }
+        // Mermaid draws a link at least 1 wide (`Math.max(1, d.width)`): one drawn 1 wide is checked below to be
+        // at most 1 on the scale, not on it (a small value on a phone's narrower scale).
+        var thin: [Double] = []
         for l in model.links {
             guard let el = els[l.elementId], case .polyline(let line) = el.hitShape else { continue }
-            values.append(l.value)
-            sizes.append(2.0 * line.halfWidth)
+            if 2.0 * line.halfWidth == 1.0 {
+                thin.append(l.value)
+            } else {
+                values.append(l.value)
+                sizes.append(2.0 * line.halfWidth)
+            }
             // A link runs from its source's right side to its target's left side.
             guard let a = boxes[l.source], let b = boxes[l.target], let p = line.points.first, let q = line.points.last else { continue }
             f.check(c, abs(p.x - (a.x + a.width)) < 1e-6 && abs(q.x - b.x) < 1e-6, "\(el.id) runs from \(p.x) to \(q.x), not \(a.x + a.width) to \(b.x)")
@@ -646,6 +653,12 @@ struct FamilyInvariantsTests {
         values.append(0.0)
         sizes.append(0.0)
         linear(c, f, values, sizes, 1e-6, "node heights and link widths")
+        var top = 0
+        for i in values.indices where values[i] > values[top] { top = i }
+        if values[top] > 0.0 {
+            let scale = sizes[top] / values[top]
+            for v in thin { f.check(c, v * scale <= 1.0 + 1e-6, "node heights and link widths: value \(v) drawn 1 wide, \(v * scale) on the scale") }
+        }
     }
 
     private static func packet(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {

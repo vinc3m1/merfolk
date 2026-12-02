@@ -109,6 +109,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T22:45-08:00 (`HeadlessRenderTests.aRenderOverItsWorkBudgetFailsWithMF3004` failed now and then in the full MerfolkUIKitTests run, "not remembered": 4 of 10 repetitions here, none of 50 alone, once on CI. The budget failure was kept in the test's scene cache every time, but it is found through the source's parse, and the shared parse cache had lost it to the other suites' parses and `ParseCacheTests`' clears. `HeadlessRender.render` and `renderSync` take a parse cache beside the scene cache, and that test and `concurrentIdenticalRequestsRenderOnce`, whose later renders find the first one's parse, render on caches of their own)
 - **Revised**: 2026-12-01T23:00-08:00 (a row over the budget in a long list: `HeadlessRenderTest.aRowOverTheBudgetScrolledBackAfterManyOrdinaryRowsIsNotWorkedOnAgain` and its Swift twin render one source over the budget in its parse and one in its layout, then 100 ordinary rows, more than the caches hold, then the first again: answered from the caches with no work, and the second with no layout. `aParseTheBudgetStoppedIsKeptApartFromTheWholeParses` (`RenderPipelineTest`, `RenderPipelineTests`) checks the parse cache's two LRUs, neither pushing the other out)
 - **Revised**: 2026-12-01T22:00-08:00 (a sequence message's label between participants that are not neighbours may run past the canvas, as Mermaid's view box cuts it: the invariant tests' geometry check takes its line, `InvariantExceptions.onCanvas`)
+- **Revised**: 2026-12-01T22:05-08:00 (the Sankey check takes a link drawn 1 wide as Mermaid's least width, at most 1 on the flow's scale, not on it)
 
 ## Overview
 
@@ -498,7 +499,7 @@ Each family also has its own checks (`FamilyInvariantsTest.kt`, `FamilyInvariant
 | XY chart | Bar lengths and line points follow their values by one straight line; points in category order |
 | Radar | Curve points' distances from the centre follow their values by one line |
 | Quadrant | Each point's dot sits exactly where its x and y put it |
-| Sankey | Node heights and link widths are proportional to the flow; links run from the source's right side to the target's left side |
+| Sankey | Node heights and link widths are proportional to the flow (a link Mermaid draws at its least width of 1, `Math.max(1, d.width)`, at most 1 on that scale); links run from the source's right side to the target's left side |
 | Packet | Pieces do not overlap, follow bit order and are as wide as their bits |
 | Timeline, journey, kanban | Periods, tasks and columns left to right; events and cards below in order, inside their column; journey faces higher for higher scores; reading order follows |
 | Mindmap, packet | Reading order follows the model (depth first, bit order) |

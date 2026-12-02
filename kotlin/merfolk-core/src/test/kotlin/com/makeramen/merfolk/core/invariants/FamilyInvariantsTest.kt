@@ -651,11 +651,18 @@ class FamilyInvariantsTest {
             values.add(maxOf(inflow[i], outflow[i]))
             sizes.add(box.height)
         }
+        // Mermaid draws a link at least 1 wide (`Math.max(1, d.width)`): one drawn 1 wide is checked below to be
+        // at most 1 on the scale, not on it (a small value on a phone's narrower scale).
+        val thin = ArrayList<Double>()
         for (l in model.links) {
             val el = els[l.elementId] ?: continue
             val line = el.hitShape as? HitShape.Polyline ?: continue
-            values.add(l.value)
-            sizes.add(2.0 * line.halfWidth)
+            if (2.0 * line.halfWidth == 1.0) {
+                thin.add(l.value)
+            } else {
+                values.add(l.value)
+                sizes.add(2.0 * line.halfWidth)
+            }
             // A link runs from its source's right side to its target's left side.
             val a = boxes[l.source] ?: continue
             val b = boxes[l.target] ?: continue
@@ -668,6 +675,12 @@ class FamilyInvariantsTest {
         values.add(0.0)
         sizes.add(0.0)
         linear(case, f, values, sizes, 1e-6, "node heights and link widths")
+        var top = 0
+        for (i in values.indices) if (values[i] > values[top]) top = i
+        if (values[top] > 0.0) {
+            val scale = sizes[top] / values[top]
+            for (v in thin) f.check(case, v * scale <= 1.0 + 1e-6) { "node heights and link widths: value $v drawn 1 wide, ${v * scale} on the scale" }
+        }
     }
 
     private fun packet(case: InvariantCase, scene: Scene, f: Failures) {

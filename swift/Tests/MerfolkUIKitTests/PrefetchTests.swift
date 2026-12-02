@@ -2,8 +2,11 @@
 // frame with no render, only for the key the view uses; a cancelled one caches nothing; and prefetches
 // run below the views' renders: a visible render given after 20 of them starts before them, also with
 // the other lane busy, and prefetches never take both lanes. The Android tests are PrefetchTest.kt. Each
-// test has caches (and, for the order, a pool) of its own, so the other suites, rendering meanwhile,
-// can neither evict nor clear what it reads back.
+// test has caches of its own, so the other suites, rendering meanwhile, can neither evict nor clear what
+// it reads back, and its prefetches run on a pool of its own: on the views' pool a prefetch waits, by
+// design, until no view's render does, and the other suites' views keep renders waiting there for as long
+// as they run (with the test process in background policy on a loaded Mac, longer than
+// TestSupport.patience, so a prefetch there never ran in the time the test gave it).
 #if canImport(UIKit)
 import Foundation
 import os
@@ -53,7 +56,7 @@ struct PrefetchTests {
         return (view, window)
     }
 
-    func prefetch(_ source: String, caches: RenderCaches, width: Double = 390, style: MermaidStyle = MermaidStyle(), zoom: MermaidZoom = .inline, pool: RenderPool = RenderQueue.pool) -> MermaidPrefetch {
+    func prefetch(_ source: String, caches: RenderCaches, width: Double = 390, style: MermaidStyle = MermaidStyle(), zoom: MermaidZoom = .inline, pool: RenderPool) -> MermaidPrefetch {
         MermaidPrefetch.start(source, width: width, contentSizeCategory: .large, style: style, zoom: zoom, options: MermaidOptions(), caches: caches, pool: pool)
     }
 
@@ -64,8 +67,9 @@ struct PrefetchTests {
 
     @Test func aPrefetchedDiagramIsReadyOnItsViewsFirstFrameWithNoRender() async throws {
         let caches = TestSupport.ownCaches()
+        let pool = RenderPool(lanes: RenderQueue.laneCount, label: "test.prefetch.ready")
         let source = unique()
-        let p = prefetch(source, caches: caches)
+        let p = prefetch(source, caches: caches, pool: pool)
         #expect(await waitUntil { p.finished })
         #expect(p.started)
         let (view, window) = firstFrame(source, caches)
@@ -76,15 +80,16 @@ struct PrefetchTests {
 
     @Test func aPrefetchWithOtherSettingsThanTheViewsDoesNotWarmIt() async throws {
         let caches = TestSupport.ownCaches()
+        let pool = RenderPool(lanes: RenderQueue.laneCount, label: "test.prefetch.keys")
         // The readable floor plans the adaptive layout: another one is another key. So are another font
         // size and another width class.
         var floor = MermaidZoom.inline
         floor.minTextSize = 13
         let sources = [unique(), unique(), unique()]
         let prefetches = [
-            prefetch(sources[0], caches: caches, zoom: floor),
-            prefetch(sources[1], caches: caches, style: MermaidStyle(fontSize: 16)),
-            prefetch(sources[2], caches: caches, width: 200),
+            prefetch(sources[0], caches: caches, zoom: floor, pool: pool),
+            prefetch(sources[1], caches: caches, style: MermaidStyle(fontSize: 16), pool: pool),
+            prefetch(sources[2], caches: caches, width: 200, pool: pool),
         ]
         #expect(await waitUntil { prefetches.allSatisfy { $0.finished } })
         for source in sources {
@@ -96,7 +101,7 @@ struct PrefetchTests {
         }
         // The view's own: the same settings, at any width in its class.
         let same = unique()
-        let p = prefetch(same, caches: caches, width: 385)
+        let p = prefetch(same, caches: caches, width: 385, pool: pool)
         #expect(await waitUntil { p.finished })
         let (view, window) = firstFrame(same, caches)
         #expect(isReady(view) && view.renderCount == 0)

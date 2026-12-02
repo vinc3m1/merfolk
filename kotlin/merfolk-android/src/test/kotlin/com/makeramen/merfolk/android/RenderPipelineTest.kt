@@ -44,8 +44,11 @@ import org.junit.Test
 // The render step and the state rule, on the JVM with the core's deterministic measurer.
 class RenderPipelineTest {
     private companion object {
-        /** tools/perf/work-units.tsv's groups that are not legitimate diagrams: hostile, the audit's and the regression inputs, and the corpus's fuzz regressions. */
-        val NOT_LEGITIMATE = setOf("hostile", "audit", "regression", "fuzz-regressions")
+        /**
+         * tools/perf/work-units.tsv's groups that are not conformance fixtures, or not legitimate ones:
+         * hostile, the audit's, the regression, scale and chat inputs, and the corpus's fuzz regressions.
+         */
+        val NOT_FIXTURES = setOf("hostile", "audit", "regression", "scale", "chat", "fuzz-regressions")
     }
 
     private val measurer = TestTextMeasurer()
@@ -572,29 +575,52 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun theDefaultBudgetCoversTheLargestLegitimateRenderTwentyTimes() {
-        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, test plan item
-        // 3): the largest legitimate render, a view's parse and its larger scene, over the conformance
-        // corpus (less its fuzz regressions) and the scale inputs, uses at most a twentieth of the
-        // budget. tools/perf/work-units.tsv has every input's units; the performance gate keeps it
-        // exact in both languages.
+    fun theDefaultBudgetCoversTheLargestLegitimateRenders() {
+        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, "Sizing the
+        // budget"): the largest render, a view's parse and its larger scene, of the Mermaid-harvested
+        // corpus and of the chat set (diagrams of the kind a model writes in a chat reply) uses at most
+        // a twentieth of the budget, and of every conformance fixture (less its fuzz regressions) at
+        // most a third. tools/perf/work-units.tsv has every input's units; the performance gate keeps
+        // it exact in both languages.
         val file = java.io.File(checkNotNull(System.getProperty("merfolk.workUnits")) { "merfolk.workUnits is not set: run the tests through Gradle" })
-        var largest = 0L
-        var largestKey = ""
-        var rows = 0
+        val fixtures = java.io.File(checkNotNull(System.getProperty("merfolk.fixtures")) { "merfolk.fixtures is not set: run the tests through Gradle" })
+        // The harvested corpus's folders, as the gate names them: `mermaid-flowchart` is `flowchart`.
+        val harvested = fixtures.listFiles().orEmpty().map { it.name }.filter { it.startsWith("mermaid-") }.map { it.removePrefix("mermaid-") }.toSet()
+        assertTrue("$harvested", harvested.size > 20)
+        class Largest(val what: String, val share: Long) {
+            var units = 0L
+            var key = ""
+            var rows = 0
+
+            fun add(key: String, units: Long) {
+                rows++
+                if (units > this.units) {
+                    this.units = units
+                    this.key = key
+                }
+            }
+
+            fun check(atLeast: Int) {
+                assertTrue("$rows $what in ${file.path}", rows >= atLeast)
+                assertTrue("$what: $key uses $units units, more than 1/$share of ${Control.DEFAULT_WORK_BUDGET}", units * share <= Control.DEFAULT_WORK_BUDGET)
+            }
+        }
+        val corpus = Largest("Mermaid-harvested renders", 20)
+        val chat = Largest("chat renders", 20)
+        val every = Largest("fixture renders", 3)
         for (line in file.readLines(Charsets.UTF_8)) {
             if (line.isEmpty() || line.startsWith("#") || line.startsWith("input\t")) continue
             val cols = line.split('\t')
-            if (cols[0].substringBefore('/') in NOT_LEGITIMATE) continue
-            rows++
+            val group = cols[0].substringBefore('/')
             val render = cols[1].toLong() + maxOf(cols[2].toLong(), cols[3].toLong())
-            if (render > largest) {
-                largest = render
-                largestKey = cols[0]
-            }
+            if (group == "chat") chat.add(cols[0], render)
+            if (group in NOT_FIXTURES) continue
+            every.add(cols[0], render)
+            if (group in harvested) corpus.add(cols[0], render)
         }
-        assertTrue("$rows legitimate inputs in ${file.path}", rows > 6_000)
-        assertTrue("$largestKey uses $largest units, more than a twentieth of ${Control.DEFAULT_WORK_BUDGET}", largest * 20 <= Control.DEFAULT_WORK_BUDGET)
+        corpus.check(4_500)
+        chat.check(30)
+        every.check(6_000)
         // The views', the configuration's and validate's budget is one constant; the clocks only report.
         assertEquals(Control.DEFAULT_WORK_BUDGET, MermaidConfiguration.workBudget)
         assertEquals(Control.DEFAULT_WORK_BUDGET, RenderLimits.DEFAULT.workBudget)

@@ -29,8 +29,8 @@ class OptionalWorkTest {
 
     @Test
     fun aFlowchartOf480EdgesDrawsWithinTheViewsBudget() {
-        // It reached the views' budget of 50,000,000 units in 9 ms before Pele's units were weighed by
-        // their cost: the track assignment charged 256 units for every pair of pieces it looked at.
+        // It reached the views' budget, then 50,000,000 units, in 9 ms before Pele's units were weighed
+        // by their cost: the track assignment charged 256 units for every pair of pieces it looked at.
         val control = Control(Control.DEFAULT_WORK_BUDGET)
         val result = render(THREE_RANKS, control, Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)
         assertNotNull(result.scene)

@@ -62,8 +62,8 @@ class MermaidConfigurationTest {
 
     @Test
     fun theDefaultWorkBudgetIsTheViewsRenderBudget() {
-        assertEquals(50_000_000L, MermaidConfiguration.workBudget)
-        assertEquals(50_000_000L, RenderLimits.DEFAULT.workBudget)
+        assertEquals(1_000_000L, MermaidConfiguration.workBudget)
+        assertEquals(1_000_000L, RenderLimits.DEFAULT.workBudget)
         assertEquals(Control.DEFAULT_WORK_BUDGET, MermaidConfiguration.workBudget)
         MermaidConfiguration.workBudget = null
         assertEquals(Control.UNLIMITED, RenderLimits.DEFAULT.workBudget)

@@ -46,8 +46,10 @@ public object MermaidConfiguration {
     /**
      * The most work one render of a view may do (its parse, then measure, layout and scene), in the
      * core's work units ([Control.workBudget]), or null for no limit. By default
-     * [Control.DEFAULT_WORK_BUDGET] (50,000,000), the budget `Merfolk.validate` checks against, at
-     * least twenty times what the largest of the Mermaid corpus's diagrams uses. It is the one limit
+     * [Control.DEFAULT_WORK_BUDGET] (1,000,000), the budget `Merfolk.validate` checks against: about 6
+     * to 8 seconds of work on an A53-class phone at API 24, at least twenty times what the largest of
+     * the Mermaid corpus's diagrams uses, and three times merfolk's largest fixture; raise it for
+     * larger diagrams on faster devices. It is the one limit
      * that fails a diagram, the same on every device: a complete source whose render goes over fails
      * with `MF3004` (and is not worked on again under the same budget); a streaming one keeps what is
      * on screen. A slow device only shows that it is still drawing ([MermaidState.Placeholder.isDrawing]);

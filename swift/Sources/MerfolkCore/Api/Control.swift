@@ -70,8 +70,11 @@ public final class Control: Sendable, CustomStringConvertible {
 
     /// The work budget of one render in merfolk's views, unless the host sets another
     /// (`MermaidConfiguration.workBudget`), and of ``Merfolk/validate(_:)``: the one limit that decides
-    /// whether a diagram fails (`MF3004`), the same on every device (docs/design/2026-12-01-render-limits.md).
-    public static let defaultWorkBudget: Int = 50_000_000
+    /// whether a diagram fails (`MF3004`), the same on every device. 1,000,000 units: about 6 to 8
+    /// seconds of work on an A53-class Android phone at API 24 and 1.5 on an iPhone 8, at least twenty
+    /// times the largest Mermaid-harvested or chat-sized diagram and three times merfolk's largest
+    /// fixture (docs/design/2026-12-01-render-limits.md, "Sizing the budget").
+    public static let defaultWorkBudget: Int = 1_000_000
 
     /// Most work units the render may use; ``unlimited`` for no cap. Units are deterministic: the same
     /// source and inputs use the same units in Kotlin and Swift.

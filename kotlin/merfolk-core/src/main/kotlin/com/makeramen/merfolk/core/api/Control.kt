@@ -166,8 +166,11 @@ public class Control(
         /**
          * The work budget of one render in merfolk's views, unless the host sets another
          * (`MermaidConfiguration.workBudget`), and of [Merfolk.validate]: the one limit that decides
-         * whether a diagram fails (`MF3004`), the same on every device (docs/design/2026-12-01-render-limits.md).
+         * whether a diagram fails (`MF3004`), the same on every device. 1,000,000 units: about 6 to 8
+         * seconds of work on an A53-class Android phone at API 24 and 1.5 on an iPhone 8, at least twenty
+         * times the largest Mermaid-harvested or chat-sized diagram and three times merfolk's largest
+         * fixture (docs/design/2026-12-01-render-limits.md, "Sizing the budget").
          */
-        public const val DEFAULT_WORK_BUDGET: Long = 50_000_000L
+        public const val DEFAULT_WORK_BUDGET: Long = 1_000_000L
     }
 }

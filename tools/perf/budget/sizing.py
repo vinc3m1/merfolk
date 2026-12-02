@@ -7,8 +7,9 @@ section as Markdown:
     python3 tools/perf/budget/sizing.py units [--chat CHAT_RUN.tsv]
         Units per view render (the parse and its larger scene, as RenderPipelineTest counts them) from
         tools/perf/work-units.tsv: percentiles over the Mermaid-harvested corpus, over every
-        conformance fixture less the fuzz regressions, and by family; the 20 largest; with --chat, the
-        same for a probe run over the chat set (tools/perf/budget/chat/, through inputs.py --extra).
+        conformance fixture less the fuzz regressions, and by family; the 20 largest; the same for the
+        chat set (tools/perf/budget/chat/, the gate's `chat` inputs), or with --chat for a probe run
+        over it (through inputs.py --extra).
 
     python3 tools/perf/budget/sizing.py time RUN.tsv [RUN.tsv ...]
         Time per unit on each probe run (Budget.kt, Budget.swift; one file per target): the median over
@@ -37,7 +38,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 WORK_UNITS = os.path.join(ROOT, "tools", "perf", "work-units.tsv")
 FIXTURES = os.path.join(ROOT, "conformance", "fixtures")
-NOT_LEGITIMATE = {"hostile", "audit", "regression", "fuzz-regressions", "scale"}
+NOT_LEGITIMATE = {"hostile", "audit", "regression", "fuzz-regressions", "scale", "chat"}
+CHAT_GROUPS = ("extra/chat", "chat")
 
 # The first word of a diagram's header, to its family.
 HEADERS = {
@@ -206,15 +208,23 @@ def cmd_units(args):
     print("| # | Input | Family | Source (UTF-16 units) | Parse | Scene / adaptive | Render |\n|---:|---|---|---:|---:|---:|---:|")
     for i, r in enumerate(sorted(legit, key=lambda x: -x["render"])[:20], 1):
         print(f"| {i} | `{r['key']}` | {r['family']} | {r['length']:,} | {r['parse']:,} | {r['scene']:,} / {r['adaptive']:,} | {r['render']:,} |")
-    if args.chat:
-        _, run = load_run(args.chat)
-        chat = [x for x in renders(run) if x["group"] == "extra/chat"]
+    chat = chat_renders(args, rows)
+    if chat:
         print("\n### Chat set\n")
         print(HEAD)
-        print(summary_row("Chat-reply diagrams", [x["units"] for x in chat]))
+        print(summary_row("Chat-reply diagrams", [u for _, u in chat]))
         print("\n| Input | Units |\n|---|---:|")
-        for x in sorted(chat, key=lambda x: -x["units"]):
-            print(f"| {x['name']} | {x['units']:,} |")
+        for name, units in sorted(chat, key=lambda x: -x[1]):
+            print(f"| {name} | {units:,} |")
+
+
+def chat_renders(args, rows):
+    """The chat set's view renders as (name, units): from the probe run --chat names, else the gate's
+    `chat` inputs in work-units.tsv."""
+    if args.chat:
+        _, run = load_run(args.chat)
+        return [(x["name"], x["units"]) for x in renders(run) if x["group"] in CHAT_GROUPS]
+    return [(r["key"].split("/", 1)[1], r["render"]) for r in rows if r["group"] == CHAT_GROUPS[1]]
 
 
 def cmd_time(args):
@@ -233,12 +243,12 @@ def cmd_time(args):
         slow = sorted((x for x in rs if legit_group(x["group"])), key=lambda x: -x["cpu"])[:5]
         print("- largest legitimate renders: " + "; ".join(f"`{x['group'][7:]}/{x['name']}` {x['units']:,} units {x['cpu'] / 1e6:.1f} ms" for x in big))
         print("- slowest legitimate renders: " + "; ".join(f"`{x['group'][7:]}/{x['name']}` {x['units']:,} units {x['cpu'] / 1e6:.1f} ms" for x in slow))
-        chat = [x for x in rs if x["group"] == "extra/chat"]
+        chat = [x for x in rs if x["group"] in CHAT_GROUPS]
         if chat:
             mx = max(chat, key=lambda x: x["cpu"])
             print(f"- chat set: {len(chat)} renders, total {sum(x['cpu'] for x in chat) / 1e6:.1f} ms, slowest `{mx['name']}` {mx['cpu'] / 1e6:.2f} ms ({mx['units']:,} units)")
         print("\n| Input | Units | Stopped | CPU ms | ns/unit | × median |\n|---|---:|---|---:|---:|---:|")
-        for x in sorted((x for x in rs if not legit_group(x["group"]) and x["group"] != "extra/chat" and x["units"] >= 100_000),
+        for x in sorted((x for x in rs if not legit_group(x["group"]) and x["group"] not in CHAT_GROUPS and x["units"] >= 100_000),
                         key=lambda x: -x["units"]):
             print(f"| {x['group']}/{x['name']} | {x['units']:,} | {x['stopped']} | {x['cpu'] / 1e6:.1f} | {x['cpu'] / x['units']:.0f} | {x['cpu'] / x['units'] / med:.2f} |")
 
@@ -267,10 +277,7 @@ def cmd_options(args):
     legit = [r for r in rows if r["group"] not in NOT_LEGITIMATE]
     harv = [r for r in legit if r["group"] in harvested]
     hostile = [r for r in rows if r["group"] in ("hostile", "audit")]
-    chat = []
-    if args.chat:
-        _, run = load_run(args.chat)
-        chat = [x["units"] for x in renders(run) if x["group"] == "extra/chat"]
+    chat = [u for _, u in chat_renders(args, rows)]
     lv = sorted(r["render"] for r in legit)
     largest, p999 = lv[-1], pct(lv, 99.9)
     runs = {}

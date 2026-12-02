@@ -21,6 +21,9 @@ corpus and the hostile set as above, the hostile set with the inputs of the wors
 to bound CPU time (now each bounds its work units), and:
 
   - audit                 the render-limits audit's inputs (tools/perf/budget/uncharged/), fixed;
+  - chat                  the chat set (tools/perf/budget/chat/): diagrams of the kind a model writes
+                          in a chat reply, whose renders the budget's headroom test holds to a
+                          twentieth of it (RenderPipelineTest);
   - lexer, validate,      work that is not a render, each a coverage entry of its own: the Markdown
     markdown              lexer alone on texts past the label limit (MarkedInline.lex, which charges a
                           unit per UTF-16 unit), `validate` and its two texts, and the Markdown splitter
@@ -416,6 +419,17 @@ def work_entries():
     return [("lexer", n, t) for n, t in lexer] + [("validate", n, t) for n, t in validate] + [("markdown", n, t) for n, t in markdown]
 
 
+def chat():
+    """The chat set (tools/perf/budget/chat/), by file name less `.mmd`."""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chat")
+    out = []
+    for fn in sorted(os.listdir(d)):
+        if fn.endswith(".mmd"):
+            with open(os.path.join(d, fn), encoding="utf-8") as fh:
+                out.append((fn[:-4], fh.read()))
+    return out
+
+
 def audit():
     """The render-limits audit's inputs (tools/perf/budget/uncharged/gen.py's parts), fixed on 2026-12-01."""
     import importlib.util
@@ -476,6 +490,8 @@ def main():
     if args.gate:
         for name, source in audit():
             rows.append(("audit", name, source))
+        for name, source in chat():
+            rows.append(("chat", name, source))
         rows += work_entries()
     for extra in args.extra:
         tag = os.path.basename(os.path.normpath(extra))

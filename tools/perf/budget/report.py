@@ -2,7 +2,7 @@
 """Reads what the render-limits probe wrote (Budget.kt, Budget.swift) and reports, as Markdown tables:
 
   - the largest work units of a legitimate diagram (the conformance corpus less its fuzz regressions)
-    and of the hostile inputs, against the views' budget of 50,000,000;
+    and of the hostile inputs, against the views' budget of 1,000,000;
   - time per unit, per stage, over the inputs slow enough to time (the fixed cost of a stage on a
     tiny input says nothing about the budget), and the outliers: work the budget does not see;
   - the longest stretch of work between two checks (and after the last), with the units charged
@@ -23,7 +23,7 @@ import statistics
 import sys
 
 INT_COLS = ["length", "units", "checks", "requests", "measured", "wall_ns", "cpu_ns", "gap_ns", "gap_units", "tail_ns", "tail_units"]
-BUDGET = 50_000_000
+BUDGET = 1_000_000
 
 
 def load(path):

@@ -294,9 +294,9 @@ class AdversarialInputTest {
      * The audit's two Gantt axis inputs at their full size (the cases above are smaller): 20,000 ticks of
      * 2,000-unit labels, and 10,000 written from 2,000 `%c` each. Seconds of CPU time for 32 units before
      * their ticks, labels and measuring were charged; under a budget of [AXIS_BUDGET] a stage, each scene
-     * now stops at it with `MF3004`, at the first check past it, having charged [AXIS_UNITS] in all. At
-     * the views' budget they draw: the performance gate's `audit` inputs, whose time per unit its
-     * coverage check bounds.
+     * now stops at it with `MF3004`, at the first check past it, having charged [AXIS_UNITS] in all. The
+     * views' budget stops them too; they are the performance gate's `audit` inputs, whose time per unit
+     * its coverage check bounds.
      */
     private val axisCases: List<Pair<String, String>> = listOf(
         "gantt-axis-20000-long-ticks" to "gantt\ndateFormat YYYY-MM-DD\naxisFormat " + "%c".repeat(91) + "\ntickInterval 1000day\nsection s\na :0500-01-01, 2500-01-01\n",

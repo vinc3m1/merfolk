@@ -21,8 +21,8 @@ struct OptionalWorkTests {
     private func codes(_ result: SceneResult) -> [String] { result.diagnostics.map { $0.code.code } }
 
     @Test func aFlowchartOf480EdgesDrawsWithinTheViewsBudget() throws {
-        // It reached the views' budget of 50,000,000 units in 9 ms before Pele's units were weighed by
-        // their cost: the track assignment charged 256 units for every pair of pieces it looked at.
+        // It reached the views' budget, then 50,000,000 units, in 9 ms before Pele's units were weighed
+        // by their cost: the track assignment charged 256 units for every pair of pieces it looked at.
         let control = Control(workBudget: Control.defaultWorkBudget)
         let result = try render(Self.threeRanks, control, Validator.viewport, .adaptive)
         #expect(result.scene != nil)

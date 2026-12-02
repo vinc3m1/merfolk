@@ -74,7 +74,7 @@ class MermaidViewerTest {
     @After
     fun tearDown() {
         MermaidConfiguration.strings = MermaidStrings()
-        MermaidConfiguration.workBudget = 50_000_000L
+        MermaidConfiguration.workBudget = com.makeramen.merfolk.core.Control.DEFAULT_WORK_BUDGET
     }
 
     private val context: Context get() = RuntimeEnvironment.getApplication()

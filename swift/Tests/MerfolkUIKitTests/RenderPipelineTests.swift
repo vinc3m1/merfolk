@@ -693,32 +693,60 @@ struct RenderPipelineTests {
         #expect(drawn > sources.count / 2, "\(drawn) of \(sources.count) drawn")
     }
 
-    @Test func theDefaultBudgetCoversTheLargestLegitimateRenderTwentyTimes() throws {
-        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, test plan item
-        // 3): the largest legitimate render, a view's parse and its larger scene, over the conformance
-        // corpus (less its fuzz regressions) and the scale inputs, uses at most a twentieth of the
-        // budget. tools/perf/work-units.tsv has every input's units; the performance gate keeps it
-        // exact in both languages.
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("tools/perf/work-units.tsv")
+    @Test func theDefaultBudgetCoversTheLargestLegitimateRenders() throws {
+        // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, "Sizing the
+        // budget"): the largest render, a view's parse and its larger scene, of the Mermaid-harvested
+        // corpus and of the chat set (diagrams of the kind a model writes in a chat reply) uses at most
+        // a twentieth of the budget, and of every conformance fixture (less its fuzz regressions) at
+        // most a third. tools/perf/work-units.tsv has every input's units; the performance gate keeps
+        // it exact in both languages.
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let url = root.appendingPathComponent("tools/perf/work-units.tsv")
         let text = try String(contentsOf: url, encoding: .utf8)
-        let notLegitimate: Set<String> = ["hostile", "audit", "regression", "fuzz-regressions"]
-        var largest = 0
-        var largestKey = ""
-        var rows = 0
+        // The harvested corpus's folders, as the gate names them: `mermaid-flowchart` is `flowchart`.
+        let folders = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("conformance/fixtures").path)
+        let harvested = Set(folders.filter { $0.hasPrefix("mermaid-") }.map { String($0.dropFirst("mermaid-".count)) })
+        #expect(harvested.count > 20, "\(harvested)")
+        // Not conformance fixtures, or not legitimate ones: hostile, the audit's, the regression, scale
+        // and chat inputs, and the corpus's fuzz regressions.
+        let notFixtures: Set<String> = ["hostile", "audit", "regression", "scale", "chat", "fuzz-regressions"]
+        struct Largest {
+            let what: String
+            let share: Int
+            var units = 0
+            var key = ""
+            var rows = 0
+
+            mutating func add(_ key: String, _ units: Int) {
+                rows += 1
+                if units > self.units {
+                    self.units = units
+                    self.key = key
+                }
+            }
+        }
+        var corpus = Largest(what: "Mermaid-harvested renders", share: 20)
+        var chat = Largest(what: "chat renders", share: 20)
+        var every = Largest(what: "fixture renders", share: 3)
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
             if line.hasPrefix("#") || line.hasPrefix("input\t") { continue }
             let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
-            guard cols.count >= 4, let family = cols[0].split(separator: "/").first, !notLegitimate.contains(String(family)) else { continue }
-            rows += 1
+            guard cols.count >= 4, let first = cols[0].split(separator: "/").first else { continue }
+            let group = String(first)
             let render = (Int(cols[1]) ?? 0) + max(Int(cols[2]) ?? 0, Int(cols[3]) ?? 0)
-            if render > largest {
-                largest = render
-                largestKey = String(cols[0])
-            }
+            if group == "chat" { chat.add(String(cols[0]), render) }
+            if notFixtures.contains(group) { continue }
+            every.add(String(cols[0]), render)
+            if harvested.contains(group) { corpus.add(String(cols[0]), render) }
         }
-        #expect(rows > 6_000, "\(rows) legitimate inputs in \(url.path)")
-        #expect(largest * 20 <= Control.defaultWorkBudget, "\(largestKey) uses \(largest) units, more than a twentieth of \(Control.defaultWorkBudget)")
+        for (largest, atLeast) in [(corpus, 4_500), (chat, 30), (every, 6_000)] {
+            #expect(largest.rows >= atLeast, "\(largest.rows) \(largest.what) in \(url.path)")
+            #expect(
+                largest.units * largest.share <= Control.defaultWorkBudget,
+                "\(largest.what): \(largest.key) uses \(largest.units) units, more than 1/\(largest.share) of \(Control.defaultWorkBudget)"
+            )
+        }
         // The views', the configuration's and validate's budget is one constant; the clock only stops what it missed.
         #expect(RenderLimits.standard.workBudget == Control.defaultWorkBudget)
         #expect(RenderLimits.backstopSeconds == 30)

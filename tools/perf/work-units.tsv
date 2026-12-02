@@ -6244,7 +6244,7 @@ hostile/sequence of 2000-unit wrapped messages	6022	6004	17908	27/53/103	0/26/76
 hostile/sequence with 1600 nested loops	259	196	196	129/72/84	0/5/17	0/8/26
 hostile/sequence with 40 participants and notes	7035	4534	26424	786/823/5279	0/782/5238	0/34987/240895
 hostile/gantt 150 four-year tasks without weekends	1309	310655	310854	310/1223/1225	0/156/173	0/691/711
-hostile/gantt 1500 chained four-year tasks without weekends	13294	3077082	3077333	3010/12040/12042	0/1509/1542	0/7971/6801
+hostile/gantt 1500 chained four-year tasks without weekends	13294	1000160	1000160	3010/3902/3902	0/0/0	0/0/0
 hostile/gantt 2000 chained tasks	15148	99399	99399	3562/410/410	0/1798/1798	0/9753/7976
 hostile/gantt 2000 tasks after scattered tasks	15928	104580	104567	3874/431/432	0/1943/1939	0/10579/8606
 hostile/class diagram 500 relations	8825	11683	11683	2202/1130/1130	0/900/900	0/5670/5670
@@ -6353,8 +6353,8 @@ audit/quadrant-classdef-indexof	8520	8	8	2274/2/2	0/9/9	0/0/0
 audit/gantt-dateformat-unclosed-brackets	6023	3114	3092	10/11/12	0/11/7	0/93/52
 audit/gantt-word-token-long-digits	5648	135045	135045	10/58/58	0/2/2	0/3/2
 audit/gantt-excludes-walk-bracket-format	280	3707	3927	12/23/25	0/21/58	0/193/562
-audit/gantt-axis-20000-long-ticks	61	26105972	26105972	14/92699/92700	0/20002/20002	0/38664825/38664824
-audit/gantt-axis-format-expansion	537	12924510	12924510	14/44841/44842	0/10002/10002	0/20000003/20000002
+audit/gantt-axis-20000-long-ticks	61	1000018	1000020	14/3898/3899	0/0/2	0/0/2
+audit/gantt-axis-format-expansion	537	1000096	1000098	14/3815/3816	0/0/2	0/0/2
 audit/gantt-includes-walk-bracket-format	405	2220	2220	12/17/18	0/22/22	0/203/202
 audit/gantt-week-tick-interval-walk	31	1100	1100	12/15/16	0/144/144	0/1423/1422
 audit/gantt-click-callback-repeated-ids	18158	116	94	13/10/11	0/11/7	0/93/52
@@ -6362,12 +6362,12 @@ audit/config-theme-variable-probes	89943	24005	24005	851/101/101	0/3/3	0/5/5
 audit/config-yaml-flow-map-keys	31176	7405	7405	267/37/37	0/3/3	0/5/5
 audit/source-style-colons-no-hash	22891	4	4	5/7/7	0/1/1	0/1/1
 audit/source-style-colons-pie-title	6245	255	255	5/5/5	0/3/3	0/2005/2005
-audit/flowchart-classdef-repeated-ids	36046515	36000004	36000004	6191/8796/8796	0/1/1	0/1/1
+audit/flowchart-classdef-repeated-ids	36010506	0	0	188/0/0	0/0/0	0/0/0
 audit/flowchart-click-repeated-ids-long-link	18144	4	4	5/7/7	0/1/1	0/1/1
 audit/flowchart-reportbreaks-one-letter-words	6283	6291	7143	72/74/112	0/24/24	0/47750/47750
-audit/class-cssclass-concat	8018518	2000505	2000505	8006/477/477	0/1/1	0/1/1
-audit/class-classdef-scan	2525867	511773	511773	6522/2139/2139	0/1000/1000	0/3890/3890
-audit/requirement-class-scan	16022876	6	6	4209/7/7	0/2/2	0/12/12
+audit/class-cssclass-concat	1000504	0	0	999/0/0	0/0/0	0/0/0
+audit/class-classdef-scan	1000970	0	0	2497/0/0	0/0/0	0/0/0
+audit/requirement-class-scan	16002015	0	0	4/0/0	0/0/0	0/0/0
 audit/er-class-ids-x-names	144006010	0	0	5/0/0	0/0/0	0/0/0
 audit/state-style-ids-x-styles	56040	0	0	24908/5/5	0/0/0	0/0/0
 audit/state-class-join	784576	6006	6006	18007/7/7	0/1/1	0/1/1
@@ -6381,6 +6381,42 @@ audit/sequence-transcript-block-scan	16447	10201	10201	10199/9/9	0/5/5	0/10/10
 audit/sequence-participant-lookup	11231	13962	13962	4993/8976/12964	0/1994/5982	0/5982/17946
 audit/sequence-activation-settle	10600	152034	447394	4355/2085/6249	0/2/6	0/2/6
 audit/mindmap-spaceline-hascomment	15343	2	2	9092/4/4	0/1/1	0/4/4
+chat/architecture-aws	107	84	91	37/7/8	0/23/46	0/96/192
+chat/block-layers	75	107	107	24/64/64	0/8/8	0/81/81
+chat/c4-context	164	139	1148	39/29/65	0/43/86	0/645/1290
+chat/class-ecommerce	546	316	505	112/51/74	0/77/77	0/871/871
+chat/class-observer	252	159	450	53/34/88	0/25/25	0/351/351
+chat/er-library	144	130	130	19/39/39	0/32/32	0/152/152
+chat/er-saas	510	443	443	49/86/86	0/133/133	0/691/691
+chat/flowchart-ci-pipeline	503	720	3936	102/158/731	0/24/29	0/298/378
+chat/flowchart-data-pipeline	512	750	2753	110/185/586	0/25/38	0/336/533
+chat/flowchart-k8s-request	281	1156	6616	62/328/1784	0/16/21	0/182/246
+chat/flowchart-login	326	727	2710	65/136/435	0/18/30	0/285/497
+chat/flowchart-long-labels	205	224	224	29/42/42	0/9/9	0/694/694
+chat/flowchart-microservices	1028	4071	15770	245/779/2807	0/50/73	0/571/849
+chat/flowchart-support-triage	481	766	4067	82/169/713	0/27/47	0/488/897
+chat/gantt-launch	395	683	686	74/11/13	0/46/58	0/778/765
+chat/gantt-sprint	135	226	146	32/10/12	0/24/16	0/321/200
+chat/gantt-yearly-roadmap	246	1349	1359	52/14/16	0/28/37	0/458/496
+chat/gitgraph-gitflow	193	50	50	78/4/4	0/19/19	0/170/170
+chat/journey-onboarding	87	66	136	29/32/81	0/23/58	0/312/621
+chat/kanban-sprint	390	51	51	34/6/6	0/19/19	0/317/317
+chat/mindmap-ml	683	132	221	88/4/7	0/43/86	0/530/1060
+chat/packet-tcp	116	86	161	61/34/104	0/49/77	0/245/311
+chat/pie-traffic	32	35	35	10/15/15	0/13/13	0/132/132
+chat/quadrant-priorities	85	37	56	20/2/3	0/19/38	0/219/438
+chat/radar-frameworks	62	116	116	19/6/6	0/11/11	0/125/125
+chat/requirement-brakes	315	218	419	28/39/64	0/40/80	0/635/1270
+chat/sankey-energy	110	2745	5199	28/262/452	0/16/32	0/181/362
+chat/sequence-checkout	236	179	483	48/79/221	0/45/187	0/877/3783
+chat/sequence-oauth	223	149	449	44/92/268	0/61/237	0/779/3633
+chat/sequence-saga	253	124	284	48/70/192	0/38/160	0/536/2238
+chat/sequence-websocket	86	54	166	18/28/78	0/13/63	0/251/1345
+chat/state-media-player	242	455	455	36/153/153	0/25/25	0/225/225
+chat/state-order	337	685	685	51/215/215	0/28/28	0/349/349
+chat/state-tcp	226	420	823	36/90/156	0/25/50	0/311/622
+chat/timeline-web	148	77	219	59/6/15	0/37/106	0/472/1342
+chat/xychart-revenue	51	64	64	14/15/15	0/29/29	0/120/120
 scale/flowchart-40	638	2771	8126	164/369/923	0/40/40	0/270/270
 scale/sequence-40	152	136	296	43/97/273	0/48/224	0/406/1998
 scale/class-40	1123	741	1242	282/141/198	0/120/120	0/1010/1010

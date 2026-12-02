@@ -3,6 +3,7 @@
 // Mirrors merfolk-android's ViewportSnapshotTest.kt. Runs on the iOS Simulator. As authored:
 // these tests need the wide sample wider than the view, at its readable fit.
 #if canImport(UIKit)
+import Combine
 import Foundation
 import SwiftUI
 import Testing
@@ -877,6 +878,76 @@ struct ViewportStateTests {
         window.isHidden = true
     }
 
+    /// With no view, the state's values say what it holds for the next view: `viewport` nil, and
+    /// `isTransformed`, `scale` and `snapshot` from the restore or the zoom it holds, each change
+    /// published. A fresh `MermaidViewportState(restoring:)` had a snapshot but was not transformed.
+    @Test func aStateWithNoViewSaysWhatItHolds() {
+        let state = MermaidViewportState()
+        var changes = 0
+        let watch = state.objectWillChange.sink { changes += 1 }
+        defer { watch.cancel() }
+        #expect(state.viewport == nil && !state.isTransformed && state.scale == 1 && state.snapshot == nil)
+        let saved = MermaidViewportSnapshot(scale: 2.5, centerX: 300, centerY: 40)
+        let restoring = MermaidViewportState(restoring: saved)
+        #expect(restoring.snapshot == saved)
+        #expect(restoring.isTransformed, "it holds a restore for the diagram to come")
+        #expect(restoring.scale == 2.5)
+        #expect(restoring.viewport == nil)
+        state.zoom(to: 2)
+        #expect(state.isTransformed && state.scale == 2 && state.snapshot == nil, "a zoom alone has no centre")
+        state.restore(saved)
+        #expect(state.isTransformed && state.scale == 2.5 && state.snapshot == saved)
+        state.zoom(to: 3)
+        #expect(state.scale == 3 && state.snapshot == MermaidViewportSnapshot(scale: 3, centerX: 300, centerY: 40))
+        state.resetZoom()
+        #expect(!state.isTransformed && state.scale == 1 && state.snapshot == nil)
+        #expect(changes == 4, "each call published")
+        restoring.resetZoom()
+        #expect(!restoring.isTransformed && restoring.snapshot == nil)
+    }
+
+    /// The state of a row whose view another message took (a list reusing the view): from the next turn
+    /// its viewport is nil, and its values say what it keeps for that message, then follow a reset and a
+    /// restore asked with no view. It used to publish the view's last viewport for good, so it stayed
+    /// transformed after a reset, and a fresh state's restore was not transformed.
+    @Test func aStateWhoseViewGoesSaysWhatItHolds() async throws {
+        let other = Self.wide.replacingOccurrences(of: "Write the code", with: "Draft the code")
+        let first = MermaidViewportState()
+        let second = MermaidViewportState()
+        let controller = UIHostingController(rootView: Row(source: Self.wide, id: "m1", viewport: first))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func shows(_ id: String) -> Bool {
+            controller.view.layoutIfNeeded()
+            guard let v = ZoomViewTests().findMermaidViews(in: controller.view).first else { return false }
+            return v.contentID == AnyHashable(id) && v.diagram != nil
+        }
+        #expect(await support.waitUntil { shows("m1") })
+        first.zoom(to: 2)
+        #expect(await support.waitUntil { first.viewport.map { close(CGFloat($0.scale), 2) } == true })
+        let saved = try #require(first.snapshot)
+        controller.rootView = Row(source: other, id: "m2", viewport: second)
+        #expect(await support.waitUntil { shows("m2") && first.viewport == nil }, "\(String(describing: first.viewport))")
+        #expect(first.isTransformed, "it keeps the zoom for its message")
+        #expect(close(first.scale, 2))
+        #expect(first.snapshot == saved)
+        first.resetZoom()
+        #expect(!first.isTransformed)
+        #expect(first.scale == 1)
+        #expect(first.snapshot == nil)
+        let restored = MermaidViewportSnapshot(scale: 1.5, centerX: 400, centerY: 60)
+        first.restore(restored)
+        #expect(first.isTransformed)
+        #expect(first.scale == 1.5)
+        #expect(first.snapshot == restored)
+        #expect(first.viewport == nil)
+        // Shown again: it reports its view's viewport, the restore applied.
+        controller.rootView = Row(source: Self.wide, id: "m1", viewport: first)
+        #expect(await support.waitUntil { shows("m1") && first.viewport.map { close(CGFloat($0.scale), 1.5) && $0.isTransformed } == true })
+    }
+
     @Test func aViewMadeAgainGetsTheZoomBack() async throws {
         let state = MermaidViewportState()
         let (view, window) = try await hosted(state)
@@ -1028,10 +1099,12 @@ struct ViewportStateTests {
             return state.viewport != nil && state.viewport == v.viewport
         }
         #expect(await support.waitUntil { rests("m1", first) }, "\(String(describing: first.viewport))")
+        let firstRests = try #require(first.viewport)
         // The same text as another message: the same diagram, at the same place.
         controller.rootView = Row(source: Self.wide, id: "m2", viewport: second)
         #expect(await support.waitUntil { rests("m2", second) }, "\(String(describing: second.viewport))")
-        #expect(second.viewport == first.viewport)
+        #expect(second.viewport == firstRests)
+        #expect(first.viewport == nil, "no view shows the first message's state now")
         // A broken source of a new message: no diagram, so nil.
         controller.rootView = Row(source: "flowchart LR\n  A -->", id: "m3", viewport: second)
         #expect(await support.waitUntil {

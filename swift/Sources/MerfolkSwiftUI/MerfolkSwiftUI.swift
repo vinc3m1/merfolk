@@ -627,40 +627,79 @@ enum MermaidSizing {
 /// after a pinch, a double-tap, a pan or a call ends, never during a gesture, so a view that shows it
 /// is not redrawn on every frame. Zooming from code is a view transform, never a re-layout.
 ///
+/// While no diagram shows through the state (no view shows it, a list row scrolled off, or its view
+/// has no diagram yet), ``viewport`` is nil and the other values say what the state holds for the
+/// diagram to come: ``snapshot`` the restore, ``scale`` its scale (or a zoom's, as asked), and
+/// ``isTransformed`` whether it holds anything, so a fresh `MermaidViewportState(restoring:)` is
+/// transformed, and one reset is not.
+///
 /// To keep the zoom across launches, save ``snapshot`` (it is `Codable`, for `@SceneStorage`) and
 /// pass it back to ``init(restoring:)`` or ``restore(_:)``.
 @MainActor
 public final class MermaidViewportState: ObservableObject {
-    /// Where the diagram settled last, or nil while none is on screen (before the first, and after
-    /// new content with nothing to show).
+    /// Where the diagram settled last, or nil while none is on screen through this state: before the
+    /// first, after new content with nothing to show, and from the turn after its view goes (a list row
+    /// scrolled off) until another shows it.
     @Published public private(set) var viewport: MermaidViewport?
 
-    /// View points per diagram point when the diagram last settled (1 before one is on screen).
-    public var scale: CGFloat { CGFloat(viewport?.scale ?? 1) }
+    /// View points per diagram point when the diagram last settled. With no diagram on screen, the
+    /// scale the state holds for the next one: a restore's (at the scale of a zoom asked after it) or
+    /// a zoom's, as asked (the view clamps it to its range); 1 when it holds none.
+    public var scale: CGFloat {
+        if let viewport { return CGFloat(viewport.scale) }
+        let held = holds
+        if let s = held.snapshot { return CGFloat(s.scale) }
+        return held.zoom ?? 1
+    }
 
     /// True once a gesture or a call moved the diagram from its initial fit; ``resetZoom(animated:)``
-    /// and a source that does not continue the last clear it.
-    public var isTransformed: Bool { viewport?.isTransformed ?? false }
+    /// and a source that does not continue the last clear it. With no diagram on screen, true while
+    /// the state holds a restore or a zoom for the next one.
+    public var isTransformed: Bool {
+        if let viewport { return viewport.isTransformed }
+        return !holds.isEmpty
+    }
 
     /// The scale and the diagram point at the centre of the view, to save or to hand to another view's
     /// state (a row's zoom to a full-screen viewer, and back); nil at the initial fit. Before the
     /// diagram is on screen, a restore waiting for it, at the scale of a zoom asked after it.
     public var snapshot: MermaidViewportSnapshot? {
-        if let view { return view.viewportSnapshot }
+        if let view = attachedView { return view.viewportSnapshot }
         return waiting.snapshot
     }
 
-    private weak var view: MermaidUIView?
-    /// What the host asked while no view was attached, by the rule the views keep (`DeferredViewport`).
-    private var asked = DeferredViewport()
-    /// The view last detached: what it held for its content (a zoom on screen, or a restore and a
-    /// zoom still waiting for a diagram), and that content. A new view (a list row made again) gets
-    /// it only for the same content, as new content resets the zoom.
-    private var detached: Detached?
+    /// Whether a view shows the state, and what the state keeps in each case. Attached, the view holds
+    /// the zoom, and the state what it was asked since the view's last update; detached, the state
+    /// holds what the last view held for its content and what it was asked since.
+    private var phase = Phase.detached(nil, asked: DeferredViewport())
+
+    private enum Phase {
+        /// No view shows the state. `last`: what the view that went held for its content (a zoom on
+        /// screen, or a restore and a zoom still waiting for a diagram), which a new view (a list row
+        /// made again) gets only for the same content, as new content resets the zoom. `asked`: what
+        /// the host asked since, by the rule the views keep (`DeferredViewport`), for whatever content
+        /// comes next.
+        case detached(Detached?, asked: DeferredViewport)
+        /// A view shows the state.
+        case attached(Attached)
+    }
 
     private struct Detached {
         var held: DeferredViewport
         var content: Content
+    }
+
+    private struct Attached {
+        weak var view: MermaidUIView?
+        /// The content the view showed at the representable's last update.
+        var shown: Content
+        /// What the host asked of the view, in a window, since the representable's last update. An
+        /// update that brings new content gives it to that content, which the view had reset:
+        /// `source = b` and `restore(saved[b])` in one action reach the view before the update that
+        /// sets the new source. Each call brings an update (``MermaidViewportState/asks``), which ends
+        /// it: the update of that action, or one of its own, so a call is never carried to content that
+        /// comes later.
+        var sinceUpdate = DeferredViewport()
     }
 
     /// Which content a view showed, to tell new content by the render loop's rule (as
@@ -688,20 +727,14 @@ public final class MermaidViewportState: ObservableObject {
         }
     }
 
-    /// The content the attached view showed at the representable's last update.
-    private var shown: Content?
-    /// What the host asked of the attached view, in a window, since the representable's last update.
-    /// An update that brings new content gives it to that content, which the view had reset:
-    /// `source = b` and `restore(saved[b])` in one action reach the view before the update that sets
-    /// the new source. Each call brings an update (``asks``), which ends it: the update of that action,
-    /// or one of its own, so a call is never carried to content that comes later.
-    private var sinceUpdate = DeferredViewport()
-    /// What updates in the pass now under way saw (``sinceUpdate``, then the view's own content), for
-    /// the next view SwiftUI makes in the same pass: with `.id(source)`, the call's own update reaches
-    /// the old view, with its old source, before the new view for the new source is made. Ends with
-    /// the pass, on the next turn of the main queue, or when a new view takes it.
+    /// What updates in the pass now under way saw (an attached view's `sinceUpdate`, then the view's own
+    /// content), for the next view SwiftUI makes in the same pass: with `.id(source)`, the call's own
+    /// update reaches the old view, with its old source, before the new view for the new source is
+    /// made. Ends with the pass, on the next turn of the main queue, or when a new view takes it.
     private var seenThisPass = DeferredViewport()
     private var passEnds = false
+    /// A report of what the state holds is due on the next turn, its view having gone.
+    private var detachReportDue = false
 
     /// Observed by the representable, so that each call on the attached view brings its update.
     let asks = Asks()
@@ -718,27 +751,62 @@ public final class MermaidViewportState: ObservableObject {
         static let none = Asks()
     }
 
-    /// What the next view gets: what the last view held, then what the host asked since, as if the
-    /// calls had reached that view. A restore asked since replaced what the view held.
+    /// The attached view while it is alive (the representable detaches it before it goes).
+    private var attachedView: MermaidUIView? {
+        if case .attached(let a) = phase { return a.view }
+        return nil
+    }
+
+    /// What the next view gets while detached: what the last view held, then what the host asked
+    /// since, as if the calls had reached that view (a restore asked since replaced what it held).
+    /// Attached, nothing: the view holds it all.
     private var waiting: DeferredViewport {
-        var all = detached?.held ?? DeferredViewport()
+        guard case .detached(let last, let asked) = phase else { return DeferredViewport() }
+        var all = last?.held ?? DeferredViewport()
         all.take(asked)
         return all
+    }
+
+    /// What the state holds for the diagram to come, while none is on screen: what waits in the
+    /// attached view, or what the next view gets.
+    private var holds: DeferredViewport {
+        if let view = attachedView { return view.viewportHandover }
+        return waiting
+    }
+
+    /// The host asked something while no view shows the state: what it holds changed, and with it
+    /// ``scale``, ``isTransformed`` and ``snapshot``.
+    private func detachedChanged(_ change: (inout Detached?, inout DeferredViewport) -> Void) {
+        guard case .detached(var last, var asked) = phase else { return }
+        objectWillChange.send()
+        change(&last, &asked)
+        phase = .detached(last, asked: asked)
     }
 
     /// A state at the initial fit, or one that puts `snapshot` back once the diagram is on screen.
     /// A snapshot whose scale is not above 0 or whose centre is not finite is dropped.
     public init(restoring snapshot: MermaidViewportSnapshot? = nil) {
-        if let snapshot, snapshot.isValid { asked.restore(snapshot) }
+        if let snapshot, snapshot.isValid {
+            var asked = DeferredViewport()
+            asked.restore(snapshot)
+            phase = .detached(nil, asked: asked)
+        }
     }
 
     /// Back to the initial fit: the rest scale, centred on the diagram's first node, clamped.
     public func resetZoom(animated: Bool = false) {
-        asked = DeferredViewport()
-        detached = nil
-        sinceUpdate = DeferredViewport()
         seenThisPass = DeferredViewport()
-        view?.resetZoom(animated: animated)
+        switch phase {
+        case .attached(var a):
+            a.sinceUpdate = DeferredViewport()
+            phase = .attached(a)
+            a.view?.resetZoom(animated: animated)
+        case .detached:
+            detachedChanged { last, asked in
+                last = nil
+                asked = DeferredViewport()
+            }
+        }
     }
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
@@ -750,8 +818,9 @@ public final class MermaidViewportState: ObservableObject {
     /// (`.mermaidZoom(_:)`, `.panAndZoom`), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool = false) {
         guard !scale.isNaN else { return }
-        guard let view else {
-            asked.zoom(to: scale)
+        guard let view = attachedView else {
+            detach()
+            detachedChanged { _, asked in asked.zoom(to: scale) }
             return
         }
         asking(view) { $0.zoom(to: scale) }
@@ -764,21 +833,31 @@ public final class MermaidViewportState: ObservableObject {
     /// centre is not finite does nothing.
     public func restore(_ snapshot: MermaidViewportSnapshot) {
         guard snapshot.isValid else { return }
-        guard let view else {
-            asked.restore(snapshot)
-            detached = nil
+        guard let view = attachedView else {
+            detach()
+            detachedChanged { last, asked in
+                asked.restore(snapshot)
+                last = nil
+            }
             return
         }
         asking(view) { $0.restore(snapshot) }
         view.restoreViewport(snapshot)
     }
 
+    /// A view that went without the representable detaching it leaves the state detached, holding
+    /// nothing of it.
+    private func detach() {
+        if case .attached(let a) = phase, a.view == nil { phase = .detached(nil, asked: DeferredViewport()) }
+    }
+
     /// A call on the attached view: kept for its update, which it asks for, while the view is in a
     /// window. Out of one, SwiftUI does not update the view until it is back, perhaps with other
     /// content much later, so the call is for the content it shows.
     private func asking(_ view: MermaidUIView, _ call: (inout DeferredViewport) -> Void) {
-        guard view.window != nil else { return }
-        call(&sinceUpdate)
+        guard view.window != nil, case .attached(var a) = phase else { return }
+        call(&a.sinceUpdate)
+        phase = .attached(a)
         asks.ask()
     }
 
@@ -786,57 +865,69 @@ public final class MermaidViewportState: ObservableObject {
     /// before there was one, and the zoom of the view before it; on the same view, gives what was
     /// asked since the last update to the new content this update brought, if it brought any.
     func attach(_ view: MermaidUIView) {
-        guard self.view !== view else {
-            if !sinceUpdate.isEmpty, let shown, shown.isNew(in: view) {
+        if case .attached(var a) = phase, a.view === view {
+            if !a.sinceUpdate.isEmpty, a.shown.isNew(in: view) {
                 // Asked in the same action as the new source, which reset the view.
-                view.replay(sinceUpdate)
+                view.replay(a.sinceUpdate)
             }
-            seen()
-            shown = Content(view)
+            seen(&a)
+            a.shown = Content(view)
+            phase = .attached(a)
             return
         }
         // Another view while one is attached: SwiftUI makes the next view (`.id(source)`, say) before
         // it dismantles the last. The last goes now, so it no longer reports here.
-        if let last = self.view { detach(last) }
-        self.view = view
-        shown = Content(view)
+        if case .attached(let a) = phase {
+            if let last = a.view { detach(last) } else { detach() }
+        }
+        guard case .detached(var last, let asked) = phase else { return }
+        if let d = last, d.content.isNew(in: view) { last = nil }
+        // Replayed in order, so the view keeps them by the same rule; then what the last view was
+        // asked in the action whose update pass makes this one, which goes to this one alone.
+        var all = last?.held ?? DeferredViewport()
+        all.take(asked)
+        all.take(seenThisPass)
+        phase = .attached(Attached(view: view, shown: Content(view)))
+        seenThisPass = DeferredViewport()
         view.onViewportSettle = { [weak self] viewport in
             // Delivered on a later turn of the run loop than the view update, so it may publish.
             self?.viewport = viewport
         }
-        if let d = detached, d.content.isNew(in: view) {
-            detached = nil
-        }
-        // Replayed in order, so the view keeps them by the same rule; then what the last view was
-        // asked in the action whose update pass makes this one, which goes to this one alone.
-        var all = waiting
-        all.take(seenThisPass)
         view.replay(all)
-        asked = DeferredViewport()
-        detached = nil
-        seenThisPass = DeferredViewport()
         // A view another state had already reported to: it says where it rests now, on a later turn,
         // by its reports, so that it knows what this state holds and tells it when that changes.
         view.reportViewportToNewListener()
     }
 
     /// The view is going away: keep its zoom, or what still waits in it, for the next one of its
-    /// content; and what it was asked since its last update for a view made in the same pass.
+    /// content; and what it was asked since its last update for a view made in the same pass. From the
+    /// next turn, unless another view shows the state by then, ``viewport`` is nil: no diagram shows
+    /// through it (inside SwiftUI's update the state may not publish).
     func detach(_ view: MermaidUIView) {
-        guard self.view === view else { return }
+        guard case .attached(var a) = phase, a.view === view else { return }
         view.onViewportSettle = nil
-        self.view = nil
-        shown = nil
-        seen()
+        seen(&a)
         let held = view.viewportHandover
-        detached = held.isEmpty ? nil : Detached(held: held, content: Content(view))
+        phase = .detached(held.isEmpty ? nil : Detached(held: held, content: Content(view)), asked: DeferredViewport())
+        guard !detachReportDue else { return }
+        detachReportDue = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.detachReportDue = false
+            guard case .detached = self.phase else { return }
+            if self.viewport != nil {
+                self.viewport = nil
+            } else {
+                self.objectWillChange.send()
+            }
+        }
     }
 
-    /// An update pass saw what was asked since the last: kept for a view made in the same pass.
-    private func seen() {
-        guard !sinceUpdate.isEmpty else { return }
-        seenThisPass.take(sinceUpdate)
-        sinceUpdate = DeferredViewport()
+    /// An update pass saw what was asked of `a` since the last: kept for a view made in the same pass.
+    private func seen(_ a: inout Attached) {
+        guard !a.sinceUpdate.isEmpty else { return }
+        seenThisPass.take(a.sinceUpdate)
+        a.sinceUpdate = DeferredViewport()
         guard !passEnds else { return }
         passEnds = true
         DispatchQueue.main.async { [weak self] in

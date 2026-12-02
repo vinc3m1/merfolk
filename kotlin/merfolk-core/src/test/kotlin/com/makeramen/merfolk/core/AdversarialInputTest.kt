@@ -237,18 +237,18 @@ class AdversarialInputTest {
         "a requirement text read as Markdown" to listOf(6021L, 257L, 513L),
         "a long plain label" to listOf(6011L, 254L, 254L),
         "flowchart classDef" to listOf(23123L, 15323L, 39369L),
-        "class diagram classDef" to listOf(21025L, 12411L, 12411L),
-        "state classDef" to listOf(22511L, 13793L, 13793L),
+        "class diagram classDef" to listOf(19525L, 12411L, 12411L),
+        "state classDef" to listOf(21311L, 13793L, 13793L),
         "ER classDef" to listOf(27422L, 17223L, 17223L),
         "block classDef" to listOf(7202L, 5003L, 35013L),
-        "requirement classDef" to listOf(1005184L, 986529L, 992358L),
+        "requirement classDef" to listOf(270184L, 37155L, 42984L),
         "linkStyle on many edges" to listOf(14128L, 10697L, 29151L),
         "linkStyle of widths on many edges" to listOf(18635L, 10697L, 29151L),
         "a task with thousands of actors" to listOf(5120L, 21003L, 21003L),
         "many tasks with many actors" to listOf(5530L, 17791L, 24692L),
         "nested activations" to listOf(11029L, 14704L, 14704L),
         "activations between messages" to listOf(10804L, 7204L, 7204L),
-        "activations ended in the middle" to listOf(8120L, 1214408L, 3636608L),
+        "activations ended in the middle" to listOf(8120L, 42228L, 120068L),
         "activations and deactivations" to listOf(10641L, 13804L, 13804L),
         "packet pieces split again for a phone" to listOf(363L, 556L, 51456L),
         "packet pieces of a label of many lines" to listOf(269L, 6274L, 12304L),
@@ -258,11 +258,11 @@ class AdversarialInputTest {
         "thousands of theme variables in one list" to listOf(89943L, 24005L, 24005L),
         "a click naming one node thousands of times with a long link" to listOf(18144L, 4L, 4L),
         "a classDef naming one class many times" to listOf(92340L, 90004L, 90004L),
-        "a cssClass naming one class many times" to listOf(1002393L, 62567L, 62567L),
-        "a classDef against long class lists" to listOf(1286992L, 79482L, 79482L),
+        "a cssClass naming one class many times" to listOf(252393L, 62567L, 62567L),
+        "a classDef against long class lists" to listOf(386992L, 79482L, 79482L),
         "a state style of many ids and styles" to listOf(56040L, 0L, 0L),
         "many state keywords on one line" to listOf(31006L, 0L, 0L),
-        "a state with thousands of classes visited thousands of times" to listOf(1519576L, 3006L, 3006L),
+        "a state with thousands of classes visited thousands of times" to listOf(392326L, 3006L, 3006L),
         "a state described thousands of times" to listOf(33007L, 6005L, 6005L),
         "an ER class naming one entity many times" to listOf(91662L, 90004L, 90004L),
         "a requirement classDef against long class lists" to listOf(163076L, 6L, 6L),
@@ -506,12 +506,13 @@ class AdversarialInputTest {
                 "sequenceDiagram\nA->B:x\nalt\n" + "else\n".repeat((50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + "loop\nend\n".repeat(999),
                 listOf(16_447L, 10_201L, 10_199L), transcript = true,
             ),
-            // An early activation ended after 1,135 later ones, 520 times: each later one moves, and each move
-            // is charged (the audit's input is twice the size each way, 2,365,154 units for its scene).
+            // An early activation ended after 1,135 later ones, 520 times: each later one moves, and the moves
+            // are charged, a unit per 32 (the audit's input is twice the size each way, 152,034 units for
+            // its scene).
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n".repeat(520) + "activate b\n".repeat(1_135) + "deactivate a\n".repeat(520),
-                listOf(5305L, 1_182_579L, 3_543_379L),
+                listOf(5305L, 39_619L, 114_499L),
             ),
         )
     }

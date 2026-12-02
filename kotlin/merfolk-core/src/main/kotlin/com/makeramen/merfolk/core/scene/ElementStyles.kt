@@ -45,8 +45,12 @@ public class ResolvedStyle(
  * its elements' styles read before it reads them (a unit each); a long list (a class named many
  * times, `classDef a,a,…`, one `linkStyle` on many edges, a class copied onto many elements) must
  * not then run long without a check. Without a control nothing stops.
+ *
+ * With [chargeDistinct], a scene that charges the declarations it reads by what finding a list in a
+ * [StyleListCache] costs (a requirement diagram's, a fraction of a unit each) has the lists it then
+ * resolves charged here: a unit per declaration unlike the one before it ([distinct]).
  */
-internal class StyleChecks(private val control: Control?) {
+internal class StyleChecks(private val control: Control?, private val chargeDistinct: Boolean = false) {
     private var pending = 0L
 
     /** Notes [n] more declarations read, and checks once [EVERY] are; false once the control says stop. */
@@ -58,6 +62,17 @@ internal class StyleChecks(private val control: Control?) {
         pending = 0L
         c.charge(0)
         return c.stopReason == null
+    }
+
+    /**
+     * Before a declaration unlike the one before it is read in a list being resolved (looked up in the
+     * list's own map or parsed, [ElementStyles.resolve]): with [chargeDistinct], a unit, charged and
+     * checked; false once the control says stop.
+     */
+    fun distinct(): Boolean {
+        if (!chargeDistinct) return true
+        val c = control ?: return true
+        return c.charge(1)
     }
 
     companion object {
@@ -228,6 +243,7 @@ public object ElementStyles {
             val one = if (raw == last) {
                 lastOne
             } else {
+                if (checks != null && !checks.distinct()) return ResolvedStyle.NONE
                 val d = if (trim) MermaidLexing.jsTrim(raw) else raw
                 if (read == null) declaration(d) else read.getOrPut(d) { declaration(d) }
             }

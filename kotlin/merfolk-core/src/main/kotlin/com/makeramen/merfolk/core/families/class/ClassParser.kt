@@ -1032,12 +1032,13 @@ internal class ClassParser(private val ctx: ParseContext) {
 
     /**
      * setCssClass: ` ` and [className] appended to each class's `cssClasses`. The ids are one token and
-     * may repeat: one unit per id, and one per UTF-16 unit appended, charged before it is.
+     * may repeat: one unit per id, and the UTF-16 units appended as a store ([StoreCharge]), charged
+     * before they are.
      */
     private fun setCssClass(ids: String, className: String) {
         for (raw in splitCommas(ids)) {
             val c = classOf(splitName(domIdRule(raw)))
-            if (!ctx.charge(if (c == null) 1L else 2L + className.length)) throw ClassStop()
+            if (!ctx.charge(if (c == null) 1L else 1L + StoreCharge.units(1L + className.length))) throw ClassStop()
             c?.addCssClass(className)
         }
     }

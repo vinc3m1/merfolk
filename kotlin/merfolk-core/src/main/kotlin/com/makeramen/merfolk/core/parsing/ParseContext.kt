@@ -84,6 +84,23 @@ internal object SourceConfig {
 }
 
 /**
+ * What a parse charges for a store whose entries each cost far less time than the corpus's median
+ * unit: a reference to a declaration copied onto an element, a UTF-16 unit of class text a statement
+ * adds (docs/design/2026-12-01-render-limits.md, "Sizing the budget"). One unit per [ENTRIES] entries,
+ * or part of [ENTRIES], charged before the store grows, so a store's units follow the memory it holds:
+ * at most about 64 bytes a unit in Swift (a `String` value is 16 bytes) and 32 on Android's runtime
+ * (UTF-16 text in a growing builder), so 64 MB and 32 MB at a budget of 1,000,000. Its time
+ * is a tenth to a hundredth of the median's a unit even so (a copy of references, an append).
+ */
+internal object StoreCharge {
+    /** Entries stored a unit. */
+    const val ENTRIES: Long = 4L
+
+    /** The units for storing [entries] entries. */
+    fun units(entries: Long): Long = (entries + ENTRIES - 1L) / ENTRIES
+}
+
+/**
  * Charges a parse for the text it reads (docs/design/2026-12-01-render-limits.md, "Parsing charged by
  * the text read"): one unit per [UNITS] UTF-16 units of [text], a line at a time, as a statement loop
  * step reaches the line, so a statement of thousands of units is paid for by its length, before it is

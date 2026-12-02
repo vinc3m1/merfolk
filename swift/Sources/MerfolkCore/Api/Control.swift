@@ -15,9 +15,10 @@
 //    and one unit per UTF-16 unit of a Markdown label's inline lexing where a parser reads it
 //    (flowchart Markdown strings, every mindmap and kanban label), charged before lexing; and where
 //    one statement's items expand (an id list that is one token, ids × declarations or class names
-//    stored), one unit per id and per item stored, one per UTF-16 unit of class text appended, and
-//    one per 16 UTF-16 units of class text searched, charged before the work (a statement past the
-//    budget stops before it stores any), and a check per id as it stores them;
+//    stored), one unit per id and per item stored (a requirement's declarations copied onto its
+//    elements and a class or state's class text added: one per 4 entries, StoreCharge, which follows
+//    their memory), and one per 16 UTF-16 units of class text searched, charged before the work (a
+//    statement past the budget stops before it stores any), and a check per id as it stores them;
 //  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
 //    when adapting, one unit per first-batch request before each label re-wrap, and the second
 //    round's requests before measuring them, with a check after;
@@ -25,10 +26,13 @@
 //    the batch reaches the host's measurer (ChargedMeasurer), a piece of at most 64 requests and
 //    4,096 UTF-16 units at a time, each piece a check;
 //  - layout: nodes + edges for cycle breaking and ranking, the layer graph's size and routing, one
-//    unit each; every other loop of Pele's layout by its steps, each weighed by what it costs, so a
+//    unit each; a sequence's activations moved as one ends before later ones, one unit per 32;
+//    every other loop of Pele's layout by its steps, each weighed by what it costs, so a
 //    unit takes about the corpus's median time per unit (PeleLayout.swift, `Weight`);
 //  - scene: one unit per element; and one per class an element names and per declaration its style
-//    reads (a class diagram's class text: one per 16 UTF-16 units), charged before they are read and
+//    reads (a class diagram's class text: one per 16 UTF-16 units; a requirement diagram's
+//    declarations: one per 32, and one per declaration unlike the one before it in each distinct list
+//    resolved), charged before they are read and
 //    checked every 4,096 as they are (StyleChecks); one per 16 UTF-16 units of a spoken label that
 //    repeats a long text on every element (CutText), as it is built. Work charged in one step before
 //    a loop of thousands (a packet's rows, an axis's ticks, a state's descriptions, a C4 diagram's

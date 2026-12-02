@@ -577,9 +577,12 @@ internal class RequirementParser(private val ctx: ParseContext) {
 
     private fun node(id: String): Node? = requirements[id] ?: elements[id]
 
-    /** Copies [styles] onto [node], charging the work budget (a class on many nodes copies many times). */
+    /**
+     * Copies [styles] onto [node], charging the work budget (a class on many nodes copies many times):
+     * a store of references, charged by [StoreCharge].
+     */
     private fun copy(node: Node, styles: List<String>) {
-        if (ctx.rejected || !ctx.charge(styles.size.toLong())) return
+        if (ctx.rejected || !ctx.charge(StoreCharge.units(styles.size.toLong()))) return
         node.styles.addAll(styles)
     }
 

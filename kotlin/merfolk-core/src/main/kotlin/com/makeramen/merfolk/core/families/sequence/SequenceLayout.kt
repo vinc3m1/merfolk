@@ -764,18 +764,25 @@ internal class SequenceLayout(
         var i = activations.size - 1
         while (activations[i] !== target) i--
         // It and those after it change places: their starty takes the updates at their old ones. Those
-        // after it are charged one unit each, in the width pre-pass too (finding it walks past them and
-        // removing it moves them): activations ended out of order move all those opened after them, the
-        // product of their numbers in all, and an exact starty needs each move. Once stopped, the layout
-        // is not used, so it does not settle them.
+        // after it are charged, in the width pre-pass too (finding it walks past them and removing it
+        // moves them): activations ended out of order move all those opened after them, the product of
+        // their numbers in all, and an exact starty needs each move. A move takes about 10 ns on the
+        // API 24 emulator and in the iOS Simulator, a thirtieth of the corpus's median unit: one unit
+        // per [MOVES_PER_UNIT] moved, or part of it. Once stopped, the layout is not used, so it does
+        // not settle them.
         val moved = activations.size - 1 - i
-        val going = moved == 0 || control.charge(moved.toLong())
+        val going = moved == 0 || control.charge((moved + MOVES_PER_UNIT - 1L) / MOVES_PER_UNIT)
         if (settling && going) {
             for (k in i until activations.size) settle(activations[k], k)
         }
         val stack = stacks[target.actor]
         stack.removeAt(stack.size - 1)
         return activations.removeAt(i)
+    }
+
+    private companion object {
+        /** Activations moved a unit, as one ends before those opened after it ([endActivation]). */
+        const val MOVES_PER_UNIT: Long = 32L
     }
 
     private fun buildNoteModel(index: Int, e: SequenceEvent): SeqNoteGeo? {

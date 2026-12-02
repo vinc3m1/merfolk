@@ -50,6 +50,13 @@ enum RequirementScene {
     /// Fitted, the narrowest wrap width.
     private static let minWrap = 120.0
 
+    /// Declarations read a unit, as elements' styles are found: a declaration copied onto thousands of
+    /// elements is read in each one's list, about 10 ns a declaration on the API 24 emulator and in the
+    /// iOS Simulator, a thirtieth of the corpus's median unit (docs/design/2026-12-01-render-limits.md,
+    /// "Sizing the budget"). Each was stored by the parse first, and charged there (`StoreCharge`); a
+    /// list not seen before is then resolved at a unit per declaration unlike the one before it.
+    private static let declarationsRead = 32
+
     /// What is drawn: the flowchart model the layout runs on, and each relationship's edge in it (-1 when an end does not exist).
     struct Drawn {
         let flow: FlowchartModel
@@ -111,8 +118,9 @@ enum RequirementScene {
     private static func boxes(_ model: RequirementModel, _ sources: SourceFilter, _ control: Control) -> [NodeText] {
         var out: [NodeText] = []
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
-        // does: each distinct list is resolved once, and every list is read to find it (checked).
-        let lists = StyleListCache(StyleChecks(control))
+        // does: each distinct list is resolved once, a unit per declaration unlike the one before it,
+        // and every list is read to find it (checked; charged by `declarationsRead` in `scene`).
+        let lists = StyleListCache(StyleChecks(control, chargeDistinct: true))
         for r in model.requirements {
             var lines: [MarkdownText] = []
             lines.append(MarkdownText(text: "<<" + r.type + ">>", spans: []))
@@ -239,11 +247,11 @@ enum RequirementScene {
             return SceneResult(nil, [Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.maxItems))])
         }
         // Each requirement's and element's declarations are read to find its style (a class on many
-        // elements copies its declarations to each): one unit per declaration.
+        // elements copies its declarations to each): one unit per `declarationsRead`, or part of it.
         var styleWork = 0
         for r in model.requirements { styleWork += r.styles.count }
         for e in model.elements { styleWork += e.styles.count }
-        if !control.charge(styleWork) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
+        if !control.charge((styleWork + declarationsRead - 1) / declarationsRead) { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         let boxes = boxes(model, theme.sources, control)
         if control.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var fallback = false

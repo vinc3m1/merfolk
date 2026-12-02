@@ -53,11 +53,19 @@ package struct ResolvedStyle: Hashable, Sendable {
 /// its elements' styles read before it reads them (a unit each); a long list (a class named many
 /// times, `classDef a,a,…`, one `linkStyle` on many edges, a class copied onto many elements) must
 /// not then run long without a check. Without a control nothing stops.
+///
+/// With `chargeDistinct`, a scene that charges the declarations it reads by what finding a list in a
+/// `StyleListCache` costs (a requirement diagram's, a fraction of a unit each) has the lists it then
+/// resolves charged here: a unit per declaration unlike the one before it (`distinct()`).
 final class StyleChecks {
     private let control: Control?
+    private let chargeDistinct: Bool
     private var pending = 0
 
-    init(_ control: Control?) { self.control = control }
+    init(_ control: Control?, chargeDistinct: Bool = false) {
+        self.control = control
+        self.chargeDistinct = chargeDistinct
+    }
 
     /// Notes `n` more declarations read, and checks once `every` are; false once the control says stop.
     func read(_ n: Int) -> Bool {
@@ -68,6 +76,15 @@ final class StyleChecks {
         pending = 0
         _ = c.charge(0)
         return c.stopReason == nil
+    }
+
+    /// Before a declaration unlike the one before it is read in a list being resolved (looked up in the
+    /// list's own map or parsed, `ElementStyles.resolve`): with `chargeDistinct`, a unit, charged and
+    /// checked; false once the control says stop.
+    func distinct() -> Bool {
+        if !chargeDistinct { return true }
+        guard let c = control else { return true }
+        return c.charge(1)
     }
 
     /// Declarations read between two checks: a tenth of a millisecond or so on the JVM.
@@ -250,6 +267,7 @@ package enum ElementStyles {
             if let last, sameCodeUnits(raw, last) {
                 one = lastOne
             } else {
+                if let checks, !checks.distinct() { return .none }
                 let d = trim ? MermaidLexing.jsTrim(raw) : raw
                 if read == nil {
                     one = declaration(d)

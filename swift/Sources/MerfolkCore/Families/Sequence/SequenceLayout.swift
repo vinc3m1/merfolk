@@ -778,18 +778,23 @@ final class SequenceLayout {
         var i = activations.count - 1
         while i > 0 && activations[i] !== target { i -= 1 }
         // It and those after it change places: their starty takes the updates at their old ones. Those
-        // after it are charged one unit each, in the width pre-pass too (finding it walks past them and
-        // removing it moves them): activations ended out of order move all those opened after them, the
-        // product of their numbers in all, and an exact starty needs each move. Once stopped, the layout
-        // is not used, so it does not settle them.
+        // after it are charged, in the width pre-pass too (finding it walks past them and removing it
+        // moves them): activations ended out of order move all those opened after them, the product of
+        // their numbers in all, and an exact starty needs each move. A move takes about 10 ns on the
+        // API 24 emulator and in the iOS Simulator, a thirtieth of the corpus's median unit: one unit
+        // per `movesPerUnit` moved, or part of it. Once stopped, the layout is not used, so it does
+        // not settle them.
         let moved = activations.count - 1 - i
-        let going = moved == 0 || control.charge(moved)
+        let going = moved == 0 || control.charge((moved + Self.movesPerUnit - 1) / Self.movesPerUnit)
         if settling && going {
             for k in i..<activations.count { settle(activations[k], k) }
         }
         if target.actor >= 0 && target.actor < stacks.count { _ = stacks[target.actor].popLast() }
         return activations.remove(at: i)
     }
+
+    /// Activations moved a unit, as one ends before those opened after it (`endActivation`).
+    private static let movesPerUnit = 32
 
     private func buildNoteModel(_ index: Int, _ e: SequenceEvent) throws -> SeqNoteGeo? {
         let conf = conf0

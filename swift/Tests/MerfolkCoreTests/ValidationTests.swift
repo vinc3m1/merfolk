@@ -222,11 +222,14 @@ struct ValidationTests {
 
     /// Past a quarter of the budget, the diagram draws with an `MF5003` warning: a larger one may not.
     @Test func aRenderPastAQuarterOfTheBudgetWarns() throws {
-        // An early activation ended after 2,270 later ones, 1,040 times: about 14 million units.
-        let full =
-            "sequenceDiagram\nparticipant a\nparticipant b\n" + String(repeating: "activate a\n", count: 1_040)
-            + String(repeating: "activate b\n", count: 2_270) + String(repeating: "deactivate a\n", count: 1_040)
-        let source = String(full.utf16.prefix(50_000)) ?? ""
+        // One class declared by a budget's five-thousandth of ids at once, each adding its 1,000
+        // declarations again: a unit per declaration stored and per declaration read, about two
+        // fifths of the budget.
+        let ids = Control.defaultWorkBudget / 5_000
+        let source =
+            "flowchart TD\nclassDef " + Array(repeating: "a", count: ids).joined(separator: ",") + " "
+            + Array(repeating: "x:1", count: 1_000).joined(separator: ",") + "\nA:::a\n"
+        #expect(source.utf16.count <= 50_000, "\(source.utf16.count)")
         let v = Merfolk().validate(source)
         #expect(v.workUsed > Control.defaultWorkBudget / 4 && v.workUsed <= Control.defaultWorkBudget, "\(v.workUsed)")
         #expect(v.verdict == .drawsWithWarnings)
@@ -237,7 +240,7 @@ struct ValidationTests {
         #expect(d.range.start == 0)
         #expect(
             d.message
-                == "The diagram uses \(v.workUsed) work units, more than a quarter of the work budget of 50000000; a larger one like it may be too complex to draw"
+                == "The diagram uses \(v.workUsed) work units, more than a quarter of the work budget of \(Control.defaultWorkBudget); a larger one like it may be too complex to draw"
         )
         #expect(d.hint == "Make the diagram smaller, or split it into several: fewer elements, links and statements, or shorter labels")
         // Well under a quarter: no warning.

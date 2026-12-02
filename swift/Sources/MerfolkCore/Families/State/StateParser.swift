@@ -1031,12 +1031,12 @@ final class StateDb {
     }
 
     /// setCssClass: each of the comma-separated ids gets the class, made a state if it is not one. The ids
-    /// may repeat, and a state's classes are joined into its class text when it is drawn: one unit per
-    /// UTF-16 unit each id adds to that text (the name and a space), charged before any is added, and one
-    /// per id, a check as it is.
+    /// may repeat, and a state's classes are joined into its class text when it is drawn: the UTF-16
+    /// units each id adds to that text (the name and a space) charged as a store (`StoreCharge`) before
+    /// any is added, and one unit per id, a check as it is.
     private func setCssClass(_ itemIds: String, _ cssClassName: String) {
         let ids = StateStrings.split(itemIds, ch(","))
-        if ctx.rejected || !ctx.charge(ids.count * (1 + cssClassName.utf16.count)) { return }
+        if ctx.rejected || !ctx.charge(StoreCharge.units(ids.count * (1 + cssClassName.utf16.count))) { return }
         for id in ids {
             if !ctx.charge(1) { return }
             let found = states[StateDb.key(id)] ?? addState(MermaidLexing.jsTrim(id))

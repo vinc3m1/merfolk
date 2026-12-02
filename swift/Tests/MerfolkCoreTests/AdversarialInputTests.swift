@@ -256,18 +256,18 @@ struct AdversarialInputTests {
         "a requirement text read as Markdown": [6021, 257, 513],
         "a long plain label": [6011, 254, 254],
         "flowchart classDef": [23123, 15323, 39369],
-        "class diagram classDef": [21025, 12411, 12411],
-        "state classDef": [22511, 13793, 13793],
+        "class diagram classDef": [19525, 12411, 12411],
+        "state classDef": [21311, 13793, 13793],
         "ER classDef": [27422, 17223, 17223],
         "block classDef": [7202, 5003, 35013],
-        "requirement classDef": [1005184, 986529, 992358],
+        "requirement classDef": [270184, 37155, 42984],
         "linkStyle on many edges": [14128, 10697, 29151],
         "linkStyle of widths on many edges": [18635, 10697, 29151],
         "a task with thousands of actors": [5120, 21003, 21003],
         "many tasks with many actors": [5530, 17791, 24692],
         "nested activations": [11029, 14704, 14704],
         "activations between messages": [10804, 7204, 7204],
-        "activations ended in the middle": [8120, 1214408, 3636608],
+        "activations ended in the middle": [8120, 42228, 120068],
         "activations and deactivations": [10641, 13804, 13804],
         "packet pieces split again for a phone": [363, 556, 51456],
         "packet pieces of a label of many lines": [269, 6274, 12304],
@@ -277,11 +277,11 @@ struct AdversarialInputTests {
         "thousands of theme variables in one list": [89943, 24005, 24005],
         "a click naming one node thousands of times with a long link": [18144, 4, 4],
         "a classDef naming one class many times": [92340, 90004, 90004],
-        "a cssClass naming one class many times": [1002393, 62567, 62567],
-        "a classDef against long class lists": [1286992, 79482, 79482],
+        "a cssClass naming one class many times": [252393, 62567, 62567],
+        "a classDef against long class lists": [386992, 79482, 79482],
         "a state style of many ids and styles": [56040, 0, 0],
         "many state keywords on one line": [31006, 0, 0],
-        "a state with thousands of classes visited thousands of times": [1519576, 3006, 3006],
+        "a state with thousands of classes visited thousands of times": [392326, 3006, 3006],
         "a state described thousands of times": [33007, 6005, 6005],
         "an ER class naming one entity many times": [91662, 90004, 90004],
         "a requirement classDef against long class lists": [163076, 6, 6],
@@ -549,12 +549,13 @@ struct AdversarialInputTests {
                 "sequenceDiagram\nA->B:x\nalt\n" + rep("else\n", (50_000 - 27 - 4 - 9 * 999) / 5) + "end\n" + rep("loop\nend\n", 999),
                 [16_447, 10_201, 10_199], transcript: true
             ),
-            // An early activation ended after 1,135 later ones, 520 times: each later one moves, and each move
-            // is charged (the audit's input is twice the size each way, 2,365,154 units for its scene).
+            // An early activation ended after 1,135 later ones, 520 times: each later one moves, and the moves
+            // are charged, a unit per 32 (the audit's input is twice the size each way, 152,034 units for
+            // its scene).
             Charged(
                 "sequence activations ended out of order",
                 "sequenceDiagram\nparticipant a\nparticipant b\n" + rep("activate a\n", 520) + rep("activate b\n", 1_135) + rep("deactivate a\n", 520),
-                [5305, 1_182_579, 3_543_379]
+                [5305, 39_619, 114_499]
             ),
         ]
     }()

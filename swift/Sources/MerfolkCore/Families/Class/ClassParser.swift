@@ -1111,11 +1111,12 @@ final class ClassParser {
     }
 
     /// setCssClass: ` ` and `className` appended to each class's `cssClasses`. The ids are one token and
-    /// may repeat: one unit per id, and one per UTF-16 unit appended, charged before it is.
+    /// may repeat: one unit per id, and the UTF-16 units appended as a store (`StoreCharge`), charged
+    /// before they are.
     private func setCssClass(_ ids: String, _ className: String) throws(ClassParseError) {
         for raw in split(ids, ",") {
             let c = classOf(splitName(domIdRule(raw)))
-            if !ctx.charge(c == nil ? 1 : 2 + className.utf16.count) { throw .stop }
+            if !ctx.charge(c == nil ? 1 : 1 + StoreCharge.units(1 + className.utf16.count)) { throw .stop }
             c?.addCssClass(className)
         }
     }

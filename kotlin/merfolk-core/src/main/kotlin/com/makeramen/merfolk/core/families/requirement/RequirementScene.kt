@@ -56,6 +56,15 @@ internal object RequirementScene {
     /** Fitted, the narrowest wrap width. */
     private const val MIN_WRAP: Double = 120.0
 
+    /**
+     * Declarations read a unit, as elements' styles are found: a declaration copied onto thousands of
+     * elements is read in each one's list, about 10 ns a declaration on the API 24 emulator and in the
+     * iOS Simulator, a thirtieth of the corpus's median unit (docs/design/2026-12-01-render-limits.md,
+     * "Sizing the budget"). Each was stored by the parse first, and charged there ([StoreCharge]); a
+     * list not seen before is then resolved at a unit per declaration unlike the one before it.
+     */
+    private const val DECLARATIONS_READ: Long = 32L
+
     /** What is drawn: the flowchart model the layout runs on, and each relationship's edge in it (-1 when an end does not exist). */
     class Drawn(val flow: FlowchartModel, val edgeOf: IntArray)
 
@@ -104,8 +113,9 @@ internal object RequirementScene {
     private fun boxes(model: RequirementModel, sources: SourceFilter, control: Control): List<NodeText> {
         val out = ArrayList<NodeText>(model.requirements.size + model.elements.size)
         // The parser copies a class's declarations onto each of its elements, as Mermaid's database
-        // does: each distinct list is resolved once, and every list is read to find it (checked).
-        val lists = StyleListCache(StyleChecks(control))
+        // does: each distinct list is resolved once, a unit per declaration unlike the one before it,
+        // and every list is read to find it (checked; charged by [DECLARATIONS_READ] in [scene]).
+        val lists = StyleListCache(StyleChecks(control, chargeDistinct = true))
         for (r in model.requirements) {
             val lines = ArrayList<MarkdownText>(6)
             lines.add(MarkdownText("<<" + r.type + ">>", emptyList()))
@@ -227,11 +237,11 @@ internal object RequirementScene {
             return SceneResult(null, listOf(Merfolk.tooLargeDiagnostic(drawn.flow, TooLarge(items, PeleLayout.MAX_ITEMS))))
         }
         // Each requirement's and element's declarations are read to find its style (a class on many
-        // elements copies its declarations to each): one unit per declaration.
+        // elements copies its declarations to each): one unit per [DECLARATIONS_READ], or part of it.
         var styleWork = 0L
         for (r in model.requirements) styleWork += r.styles.size
         for (e in model.elements) styleWork += e.styles.size
-        if (!control.charge(styleWork)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        if (!control.charge((styleWork + DECLARATIONS_READ - 1L) / DECLARATIONS_READ)) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val boxes = boxes(model, theme.sources, control)
         if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         var fallback = false

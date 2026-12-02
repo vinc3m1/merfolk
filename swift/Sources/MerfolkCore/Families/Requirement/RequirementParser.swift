@@ -608,11 +608,12 @@ final class RequirementParser {
         return requirements[key] ?? elements[key]
     }
 
-    /// Copies `styles` onto `node`, charging the work budget (a class on many nodes copies many times).
-    /// A node with no styles yet takes the array itself, sharing its storage, so the scene's
-    /// StyleListCache knows the elements of one class at once (Kotlin copies; its lists hash cheaply).
+    /// Copies `styles` onto `node`, charging the work budget (a class on many nodes copies many times):
+    /// a store of references, charged by `StoreCharge`. A node with no styles yet takes the array
+    /// itself, sharing its storage, so the scene's StyleListCache knows the elements of one class at
+    /// once (Kotlin copies; its lists hash cheaply).
     private func copy(_ node: Node, _ styles: [String]) {
-        if ctx.rejected || !ctx.charge(styles.count) { return }
+        if ctx.rejected || !ctx.charge(StoreCharge.units(styles.count)) { return }
         if node.styles.isEmpty {
             node.styles = styles
         } else {

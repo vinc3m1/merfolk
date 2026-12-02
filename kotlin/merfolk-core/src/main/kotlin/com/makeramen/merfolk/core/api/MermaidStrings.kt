@@ -5,7 +5,8 @@ package com.makeramen.merfolk.core
 // `MermaidConfiguration.strings`. Port changes line by line to MermaidStrings.swift.
 
 /**
- * The words merfolk's views give TalkBack (and the full-screen viewer's buttons), in English by
+ * The words merfolk's views give TalkBack (and the full-screen viewer's buttons, and the default
+ * placeholder's "Drawing…"), in English by
  * default. Subclass it, override what you
  * translate or reword, and set `MermaidConfiguration.strings` (merfolk-android). Mirrored by
  * MerfolkCore's `MermaidStrings` in Swift.
@@ -28,6 +29,12 @@ public open class MermaidStrings {
 
     /** What TalkBack says for a view whose source failed. */
     public open fun failure(failure: MermaidFailure): String = "Diagram error. ${failure.message}"
+
+    /**
+     * What a view shows beside its progress indicator, and TalkBack says once, while a render it asked
+     * for has not come back after a second ([MermaidState.Placeholder.isDrawing]).
+     */
+    public open val drawing: String get() = "Drawing…"
 
     /** The accessibility action that zooms in. */
     public open val zoomIn: String get() = "Zoom in"

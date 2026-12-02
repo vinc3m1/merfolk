@@ -557,9 +557,10 @@ class RenderPipelineTest {
         }
         assertTrue("$rows legitimate inputs in ${file.path}", rows > 6_000)
         assertTrue("$largestKey uses $largest units, more than a twentieth of ${Control.DEFAULT_WORK_BUDGET}", largest * 20 <= Control.DEFAULT_WORK_BUDGET)
-        // The views', the configuration's and validate's budget is one constant; the clock only stops what it missed.
+        // The views', the configuration's and validate's budget is one constant; the clocks only report.
         assertEquals(Control.DEFAULT_WORK_BUDGET, MermaidConfiguration.workBudget)
         assertEquals(Control.DEFAULT_WORK_BUDGET, RenderLimits.DEFAULT.workBudget)
+        assertEquals(1_000L, RenderLimits.DRAWING_AFTER_MS)
         assertEquals(30L, RenderLimits.BACKSTOP_SECONDS)
         assertEquals(30_000_000_000L, RenderLimits.DEFAULT.backstopNanos)
         assertEquals(64, RenderLimits.CPU_CHECK_INTERVAL)

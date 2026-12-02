@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import android.os.Handler
 import android.os.Looper
 import com.makeramen.merfolk.android.MermaidRendering.SourceUpdate
 import com.makeramen.merfolk.core.Diagnostic
@@ -25,10 +26,11 @@ import kotlinx.coroutines.withContext
  *   complete one skipped ends its stream.
  * - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
  *   one work budget ([RenderLimits]), the one limit that fails a diagram. Over it, a complete source
- *   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock does
- *   not fail a diagram: a backstop stops a render after 30 seconds of its threads' CPU time (`MF3014`,
- *   a bug), whose source is tried again on the next restart or attach, unless a newer source came
- *   first. The same source again is nothing new.
+ *   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock only
+ *   reports: a render not back after a second shows [isDrawing] (a placeholder says so in its state),
+ *   and the backstop stops one after 30 seconds of its threads' CPU time (`MF3014`, a bug), whose
+ *   source is tried again on the next restart or attach, unless a newer source came first. The same
+ *   source again is nothing new.
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.
@@ -61,6 +63,12 @@ public class MermaidRenderLoop(private val host: Host) {
         public fun stateChanged(old: MermaidState)
 
         /**
+         * [MermaidRenderLoop.isDrawing] changed while a diagram (or a failure) is shown; for a
+         * placeholder, [stateChanged] says so, its state carrying [MermaidState.Placeholder.isDrawing].
+         */
+        public fun drawingChanged()
+
+        /**
          * New content starts: the view goes back to its initial fit. Called before the loop forgets the
          * old content, so [source], [contentId] and [givenDiagram] are still the old content's.
          */
@@ -90,8 +98,20 @@ public class MermaidRenderLoop(private val host: Host) {
     public var renderCount: Int = 0
         private set
 
+    /**
+     * True while a render this view asked for has not come back after [RenderLimits.DRAWING_AFTER_MS]
+     * (wall time, waits for a thread included): what is shown stays, and the view shows it is still
+     * drawing. A placeholder's state says so too ([MermaidState.Placeholder.isDrawing]).
+     */
+    public var isDrawing: Boolean = false
+        private set
+
     /** The render's work budget and backstop: [RenderLimits.DEFAULT] (the host's [MermaidConfiguration.workBudget], read at each render) unless a test sets its own. */
     internal var limits: RenderLimits? = null
+
+    /** Shows [isDrawing] once a render has been out [RenderLimits.DRAWING_AFTER_MS]; on the main looper, whose clock tests move. */
+    private val drawingTimer = Runnable { drawingNow() }
+    private var mainHandler: Handler? = null
 
     /** The current content's stream: a new one for each new content ([startContent]). */
     private var stream = MermaidStream()
@@ -136,7 +156,7 @@ public class MermaidRenderLoop(private val host: Host) {
         if (request == null && stream === str) {
             val guess = EstimatedSize.ofText(this.source)
             val s = state
-            val shown = s is MermaidState.Placeholder && s.estimate == guess
+            val shown = s is MermaidState.Placeholder && s.estimate == guess && s.isDrawing == isDrawing
             if (!shown && (newContent || s is MermaidState.Placeholder)) show(MermaidState.Placeholder(guess))
         }
         return newContent
@@ -173,7 +193,7 @@ public class MermaidRenderLoop(private val host: Host) {
     private fun startContent(estimate: EstimatedSize) {
         dropContent()
         val s = state
-        if (s !is MermaidState.Placeholder || s.estimate != estimate) show(MermaidState.Placeholder(estimate))
+        if (s !is MermaidState.Placeholder || s.estimate != estimate || s.isDrawing) show(MermaidState.Placeholder(estimate))
     }
 
     /**
@@ -183,6 +203,7 @@ public class MermaidRenderLoop(private val host: Host) {
     private fun dropContent() {
         job?.cancel()
         job = null
+        stopDrawing(notify = false)
         host.contentChanged()
         stream = MermaidStream()
         pending = Pending.Empty
@@ -213,7 +234,43 @@ public class MermaidRenderLoop(private val host: Host) {
         val launched = host.launch { render(str) } ?: return // rendered on attach
         renderCount++
         // A render that finished at once has already cleared itself.
-        if (launched.isActive) job = launched
+        if (launched.isActive) {
+            job = launched
+            startDrawing()
+        }
+    }
+
+    /** A render is out: [isDrawing] in [RenderLimits.DRAWING_AFTER_MS] unless it comes back first. */
+    private fun startDrawing() {
+        if (isDrawing) return
+        val handler = mainHandler ?: Handler(Looper.getMainLooper()).also { mainHandler = it }
+        handler.removeCallbacks(drawingTimer)
+        handler.postDelayed(drawingTimer, RenderLimits.DRAWING_AFTER_MS)
+    }
+
+    /** The drawing timer: the render is still out, so the view says it is drawing. */
+    private fun drawingNow() {
+        if (job == null || isDrawing) return
+        isDrawing = true
+        val s = state
+        if (s is MermaidState.Placeholder) show(MermaidState.Placeholder(s.estimate, true)) else host.drawingChanged()
+    }
+
+    /**
+     * No render is out: [isDrawing] off, and the timer stopped. [notify]: the host hears of it (not
+     * for new content, which shows a placeholder of its own).
+     */
+    private fun stopDrawing(notify: Boolean = true) {
+        mainHandler?.removeCallbacks(drawingTimer)
+        if (!isDrawing) return
+        isDrawing = false
+        if (!notify) return
+        val s = state
+        if (s is MermaidState.Placeholder) {
+            if (s.isDrawing) show(MermaidState.Placeholder(s.estimate, false))
+        } else {
+            host.drawingChanged()
+        }
     }
 
     /** The measurer, font size or adaptation changed: stop the render in flight and render the newest source again. */
@@ -240,12 +297,14 @@ public class MermaidRenderLoop(private val host: Host) {
     public fun cancel() {
         job?.cancel()
         job = null
+        stopDrawing()
         pending = pending.dropped()
     }
 
     /** A render ran out of memory outside the render's own checks: it fails, and the loop goes on. */
     public fun renderFailed() {
         job = null
+        stopDrawing()
         pending = pending.failed()
         RenderPipeline.clearCache()
         // A given diagram has no render of its own: one dropped for it does not fail it.
@@ -350,7 +409,10 @@ public class MermaidRenderLoop(private val host: Host) {
                 }
             }
         } finally {
-            if (job === self) job = null
+            if (job === self) {
+                job = null
+                stopDrawing()
+            }
         }
         if (stream === str) submit()
     }
@@ -377,9 +439,10 @@ public class MermaidRenderLoop(private val host: Host) {
         if (newState !== state) show(newState)
     }
 
+    /** Shows [newState]; a placeholder while [isDrawing] says so. */
     private fun show(newState: MermaidState) {
         val old = state
-        state = newState
+        state = if (isDrawing && newState is MermaidState.Placeholder && !newState.isDrawing) MermaidState.Placeholder(newState.estimate, true) else newState
         host.stateChanged(old)
     }
 

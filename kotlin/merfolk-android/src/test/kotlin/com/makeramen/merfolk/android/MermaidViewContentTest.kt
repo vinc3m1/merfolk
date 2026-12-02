@@ -51,8 +51,8 @@ import java.util.concurrent.TimeUnit
 /**
  * MermaidView's render loop on Robolectric (the real StaticLayout measurer and canvas): content
  * identity (a rebound row never shows, reads out or taps the previous diagram; an edit keeps its last
- * good one), the parse off the main thread with a cached first frame, the work budget and the
- * backstop (docs/design/2026-12-01-render-limits.md), taps on pinned
+ * good one), the parse off the main thread with a cached first frame, the work budget, the backstop
+ * and the "still drawing" state (docs/design/2026-12-01-render-limits.md), taps on pinned
  * labels, the saved zoom, culling, the bounded error message, and a given diagram (setDiagram: ready
  * at once, replaced by a later source, never by an older source's render). The same cases run on the iOS
  * Simulator in swift/Tests/MerfolkUIKitTests/ContentIdentityTests.swift.
@@ -300,6 +300,69 @@ class MermaidViewContentTest {
         view.limits = RenderLimits.DEFAULT
         view.style = MermaidStyle(fontSize = 15.0)
         ready(view)
+    }
+
+    @Test
+    fun aRenderNotBackAfterASecondShowsThatItIsDrawing() {
+        val view = view()
+        val states = ArrayList<MermaidState>()
+        view.onStateChange = { states.add(it) }
+        val held = CountDownLatch(1)
+        // The layout is held on its worker, as a slow device's would be: the test's clock is the main looper's.
+        RenderFaults.inject = { if (it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
+        try {
+            view.setSource(unique(goodA))
+            idleUntil("the parse's estimate") { (view.state as? MermaidState.Placeholder)?.estimate?.height?.let { it > 0.0 } == true && states.size >= 2 }
+            looper.idleFor(Duration.ofMillis(RenderLimits.DRAWING_AFTER_MS - 100))
+            assertFalse(view.isDrawing)
+            assertFalse((view.state as MermaidState.Placeholder).isDrawing)
+            assertNull(androidx.core.view.ViewCompat.getStateDescription(view))
+            looper.idleFor(Duration.ofMillis(100))
+            // A second after the render was asked for: the placeholder says so, and so does TalkBack, once.
+            assertTrue(view.isDrawing)
+            val drawing = view.state as MermaidState.Placeholder
+            assertTrue(drawing.isDrawing)
+            assertSame(drawing, states.last())
+            assertEquals("Drawing…", androidx.core.view.ViewCompat.getStateDescription(view))
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, view.accessibilityLiveRegion)
+            // The default placeholder draws its indicator.
+            val plain = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(plain))
+            assertTrue("nothing drawn", (0 until plain.height step 2).any { y -> (0 until plain.width step 2).any { x -> plain.getPixel(x, y) != 0 } })
+        } finally {
+            RenderFaults.inject = null
+            held.countDown()
+        }
+        ready(view)
+        assertFalse(view.isDrawing)
+        assertNull(androidx.core.view.ViewCompat.getStateDescription(view))
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE, view.accessibilityLiveRegion)
+        assertEquals(1, states.count { it is MermaidState.Placeholder && it.isDrawing })
+    }
+
+    @Test
+    fun aStreamKeepsItsLastGoodDiagramWithTheIndicatorWhileTheNextTextIsSlow() {
+        val view = view()
+        val base = unique(goodA)
+        view.setSource(base, isComplete = false)
+        val first = ready(view)
+        val held = CountDownLatch(1)
+        RenderFaults.inject = { if (it == RenderFaults.LAYOUT) held.await(20, TimeUnit.SECONDS) }
+        try {
+            view.setSource(base + "  C --> D[Delta]\n", isComplete = false)
+            looper.idleFor(Duration.ofMillis(RenderLimits.DRAWING_AFTER_MS))
+            idleUntil("drawing") { view.isDrawing }
+            // The last good diagram stays, with the indicator over it; the state is still it.
+            assertSame(first, view.diagram)
+            assertTrue(view.state is MermaidState.Ready)
+            assertEquals("Drawing…", androidx.core.view.ViewCompat.getStateDescription(view))
+        } finally {
+            RenderFaults.inject = null
+            held.countDown()
+        }
+        idleUntil("the next diagram") { view.diagram !== first && !view.isDrawing }
+        assertTrue("node:D" in view.diagram!!.elements.map { it.id })
+        assertNull(androidx.core.view.ViewCompat.getStateDescription(view))
     }
 
     @Test

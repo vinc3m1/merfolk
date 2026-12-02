@@ -1,6 +1,11 @@
 package com.makeramen.merfolk.compose
 
 import android.view.MotionEvent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -22,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -59,11 +66,14 @@ import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.horizontalScrollAxisRange
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.TextStyle
@@ -81,6 +91,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
+import com.makeramen.merfolk.android.DrawingIndicator
 import com.makeramen.merfolk.android.MermaidConfiguration
 import com.makeramen.merfolk.android.MermaidLayoutTarget
 import com.makeramen.merfolk.android.MermaidRenderLoop
@@ -111,8 +122,10 @@ import com.makeramen.merfolk.core.MermaidZoom
  * statement completes. The parse of what changed and the layout run off the main thread, one render
  * at a time, newest source next (a source drawn before is shown on its first frame from the parse
  * and scene caches); a render is cancelled (inside the core) when the composable leaves or the font
- * changes, and one over its work budget fails (`MF3004`), the same on every device. A colour-scheme
- * change only redraws.
+ * changes, and one over its work budget fails (`MF3004`), the same on every device. A render not back
+ * after a second shows a small progress indicator and "Drawing…" (the placeholder's
+ * [MermaidPlaceholderScope.isDrawing]; over a streamed source's last good diagram, a pill). A
+ * colour-scheme change only redraws.
  *
  * Pan and zoom follow `MermaidView` ([zoom]; `kotlin/merfolk-android/README.md`, "Pan and zoom"):
  * pinch, double tap, drag and fling move a view transform and never re-render. Horizontal drags pan a
@@ -153,7 +166,10 @@ import com.makeramen.merfolk.core.MermaidZoom
  *   that touch is neither a tap nor a pan, and the list does not scroll. Long presses are detected
  *   only while this is set; otherwise a long hold is a tap.
  * @param tapTolerance how far outside an element a tap still counts, on screen.
- * @param placeholder shown before the first diagram, given an estimated height.
+ * @param placeholder shown before the first diagram, given an estimated height, and in its scope
+ *   [MermaidPlaceholderScope.isDrawing], true once a render has not come back after a second: the
+ *   default shows a progress indicator and `MermaidConfiguration.strings.drawing` ("Drawing…") then,
+ *   which TalkBack says once.
  * @param error shown when the source fails and there is no earlier diagram to keep, with why.
  */
 @Composable
@@ -172,7 +188,7 @@ public fun Mermaid(
     onLongPress: ((MermaidPressEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
-    placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
+    placeholder: @Composable MermaidPlaceholderScope.(estimatedHeight: Dp) -> Unit = { DefaultMermaidPlaceholder(it, isDrawing, style) },
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     // The layout is planned for the width this composable has, known only inside a subcomposition.
@@ -181,13 +197,17 @@ public fun Mermaid(
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
         val target = options.target(width, zoom.minTextSize)
-        val state = rememberMermaidState(source, isComplete, style, target, contentId)
+        val holder = rememberMermaidHolder(source, isComplete, style, target, contentId)
+        val state = holder.state.value
         val currentOnStateChange by rememberUpdatedState(onStateChange)
         LaunchedEffect(state) { currentOnStateChange?.invoke(state) }
         // New content starts a fresh zoom and pan, as `MermaidView.setSource` does, from what was
         // asked of the state since the last composition.
         ShowContent(viewportState, ContentKey.Source(source, contentId))
-        MermaidContent(state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
+        MermaidContent(
+            state, Modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error,
+            holder.drawing.value,
+        )
     }
 }
 
@@ -217,12 +237,15 @@ public fun Mermaid(
     onBackgroundTap: ((MermaidPressEvent) -> Unit)? = null,
     onLongPress: ((MermaidPressEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
-    placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
+    placeholder: @Composable MermaidPlaceholderScope.(estimatedHeight: Dp) -> Unit = { DefaultMermaidPlaceholder(it, isDrawing, style) },
     error: @Composable (MermaidFailure) -> Unit = { DefaultMermaidError(it, style) },
 ) {
     // A diagram from other content starts a fresh zoom and pan, as `MermaidView.setDiagram` does.
     ShowContent(viewportState, state.diagram?.let { ContentKey.Given(it) })
-    MermaidContent(state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error)
+    MermaidContent(
+        state, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, placeholder, error,
+        (state as? MermaidState.Placeholder)?.isDrawing == true,
+    )
 }
 
 /**
@@ -248,8 +271,9 @@ private fun MermaidContent(
     onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
     onLongPress: ((MermaidPressEvent) -> Unit)?,
     tapTolerance: Dp,
-    placeholder: @Composable (estimatedHeight: Dp) -> Unit,
+    placeholder: @Composable MermaidPlaceholderScope.(estimatedHeight: Dp) -> Unit,
     error: @Composable (MermaidFailure) -> Unit,
+    drawing: Boolean,
 ) {
     // Taps and long presses only on a diagram: never on the placeholder, or an error with none.
     // One call site for the diagram on screen, ready or the last good one behind an error: a good
@@ -257,15 +281,81 @@ private fun MermaidContent(
     // focus go on.
     val diagram = state.diagram
     when {
-        diagram != null -> MermaidDiagramContent(diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance)
-        state is MermaidState.Failed -> Box(modifier) { error(state.failure) }
+        diagram != null -> MermaidDiagramContent(diagram, modifier, style, zoom, accessibility, viewportState, onTap, onBackgroundTap, onLongPress, tapTolerance, drawing)
+        state is MermaidState.Failed -> Box(modifier.drawingPill(drawing, style)) { error(state.failure) }
         state is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
             val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
             // A very tall guess is cut to what Constraints can hold.
             val most = MAX_CONSTRAINT_PX / LocalDensity.current.density
-            placeholder(state.estimatedHeight(width).coerceAtMost(most.toDouble()).dp)
+            PlaceholderScope(state.isDrawing).placeholder(state.estimatedHeight(width).coerceAtMost(most.toDouble()).dp)
         }
     }
+}
+
+/** What a `Mermaid()` placeholder is given besides its estimated height. */
+@Stable
+public interface MermaidPlaceholderScope {
+    /**
+     * True once a render the composable asked for has not come back after a second (a slow or busy
+     * device): show that it is still drawing. The default placeholder shows a small progress
+     * indicator and `MermaidConfiguration.strings.drawing` ("Drawing…"), which TalkBack says once. Only
+     * the work budget fails a diagram (`MF3004`), never the time it takes.
+     */
+    public val isDrawing: Boolean
+}
+
+private class PlaceholderScope(override val isDrawing: Boolean) : MermaidPlaceholderScope
+
+/**
+ * The default placeholder: empty space of the estimated [height], with the progress indicator and
+ * "Drawing…" while [isDrawing], said once by TalkBack (a polite live region).
+ */
+@Composable
+private fun DefaultMermaidPlaceholder(height: Dp, isDrawing: Boolean, style: MermaidStyle) {
+    if (!isDrawing) {
+        Spacer(Modifier.fillMaxWidth().height(height))
+        return
+    }
+    val label = MermaidConfiguration.strings.drawing
+    Spacer(
+        Modifier.fillMaxWidth().height(height)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = label
+            }
+            .drawingIndicator(style, overDiagram = false),
+    )
+}
+
+/**
+ * Draws `MermaidView`'s "still drawing" indicator over this content: in the middle for a placeholder,
+ * a pill at the top end corner [overDiagram]. The arc turns while the composable shows it.
+ */
+@Composable
+private fun Modifier.drawingIndicator(style: MermaidStyle, overDiagram: Boolean): Modifier {
+    val view = LocalView.current
+    val dark = isDark(style)
+    val indicator = remember(view) { DrawingIndicator(view) }
+    val turn = rememberInfiniteTransition(label = "drawing")
+    val angle = turn.animateFloat(0f, 360f, infiniteRepeatable(tween(DrawingIndicator.TURN_MS.toInt(), easing = LinearEasing)), label = "angle")
+    val label = MermaidConfiguration.strings.drawing
+    return drawWithContent {
+        drawContent()
+        drawIntoCanvas { canvas ->
+            indicator.draw(canvas.nativeCanvas, 0f, 0f, size.width, size.height, dark, overDiagram, label, angle.value)
+        }
+    }
+}
+
+/** The pill over a failure kept on screen while a new render is out ([drawing]), with its live region. */
+@Composable
+private fun Modifier.drawingPill(drawing: Boolean, style: MermaidStyle): Modifier {
+    if (!drawing) return this
+    val label = MermaidConfiguration.strings.drawing
+    return semantics {
+        liveRegion = LiveRegionMode.Polite
+        stateDescription = label
+    }.drawingIndicator(style, overDiagram = true)
 }
 
 /**
@@ -301,8 +391,16 @@ private class MermaidHolder(
         loop.renderFailed()
     }
 
+    /** [MermaidRenderLoop.isDrawing], for the pill over a diagram kept while a render is out. */
+    val drawing = mutableStateOf(false)
+
     override fun stateChanged(old: MermaidState) {
         state.value = loop.state
+        drawing.value = loop.isDrawing
+    }
+
+    override fun drawingChanged() {
+        drawing.value = loop.isDrawing
     }
 
     override fun contentChanged() {}
@@ -325,7 +423,17 @@ public fun rememberMermaidState(
     style: MermaidStyle = LocalMermaidStyle.current,
     target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
     contentId: Any? = null,
-): MermaidState {
+): MermaidState = rememberMermaidHolder(source, isComplete, style, target, contentId).state.value
+
+/** [rememberMermaidState]'s holder: its state, and whether a render has been out over a second. */
+@Composable
+private fun rememberMermaidHolder(
+    source: String,
+    isComplete: Boolean,
+    style: MermaidStyle,
+    target: MermaidLayoutTarget,
+    contentId: Any?,
+): MermaidHolder {
     val measurer = rememberMeasurer(style)
     val scope = rememberCoroutineScope()
     val lineage = remember { ContentLineage() }
@@ -367,7 +475,7 @@ public fun rememberMermaidState(
             holder.loop.submit()
         }
     }
-    return holder.state.value
+    return holder
 }
 
 /** The measurer for the current display, font scale and locale; a new one when they change. */
@@ -404,6 +512,7 @@ private fun MermaidDiagramContent(
     onBackgroundTap: ((MermaidPressEvent) -> Unit)?,
     onLongPress: ((MermaidPressEvent) -> Unit)?,
     tapTolerance: Dp,
+    drawing: Boolean,
 ) {
     val measurer = rememberMeasurer(style)
     val renderer = remember(measurer) { SceneRenderer(measurer) }
@@ -582,6 +691,11 @@ private fun MermaidDiagramContent(
                     if (moved) holder.changed()
                     moved
                 }
+                // A render of more of the source is out over a second: TalkBack says "Drawing…" once.
+                if (drawing) {
+                    liveRegion = LiveRegionMode.Polite
+                    stateDescription = MermaidConfiguration.strings.drawing
+                }
             }
             .clipToBounds()
             .shareDragsWithViewParent(view, holder, pans, oneFinger = !twoFingers, twoFingers = zooms || twoFingers, { press.ended }) { sync() }
@@ -674,7 +788,9 @@ private fun MermaidDiagramContent(
                         renderer.drawStickyColumn(native, diagram, style, dark, fit, visibleLeft.floatValue, visibleTop.floatValue, size.height, high)
                     }
                 }
-            },
+            }
+            // A render of more of the source is out over a second: the pill over the diagram kept meanwhile.
+            .then(if (drawing) Modifier.drawingIndicator(style, overDiagram = true) else Modifier),
     ) { measurables, constraints ->
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else null
         // Only the contain fit reads the height: it takes what it is offered.

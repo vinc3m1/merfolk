@@ -280,10 +280,11 @@ internal object RenderFaults {
  * How much one render of a view may do: the parse of what changed, then measure, layout and scene.
  * The work budget alone decides whether a diagram fails (`MF3004`, as `Merfolk.validate` says, the
  * same on every device): the host's [MermaidConfiguration.workBudget], by default
- * [Control.DEFAULT_WORK_BUDGET]. The clock does not fail a diagram (docs/design/2026-12-01-render-limits.md):
- * after [backstopNanos] of the render thread's CPU time a backstop stops work the budget did not see,
- * a bug, with `MF3014`, whatever the budget, with none too. [cpuClock] is the thread's CPU time
- * ([ThreadCpuTime]) but in tests.
+ * [Control.DEFAULT_WORK_BUDGET]. The clock only reports (docs/design/2026-12-01-render-limits.md): a
+ * view whose render has not come back after [DRAWING_AFTER_MS] says it is still drawing
+ * ([MermaidRenderLoop.isDrawing]), and after [backstopNanos] of the render thread's CPU time a
+ * backstop stops work the budget did not see, a bug, with `MF3014`, whatever the budget, with none
+ * too. [cpuClock] is the thread's CPU time ([ThreadCpuTime]) but in tests.
  */
 internal class RenderLimits(
     val workBudget: Long,
@@ -291,6 +292,9 @@ internal class RenderLimits(
     val cpuClock: () -> Long = ThreadCpuTime::now,
 ) {
     companion object {
+        /** A render the view asked for and that has not come back after this long, waits included: the view says it is still drawing. */
+        const val DRAWING_AFTER_MS: Long = 1_000L
+
         /** The backstop: a render stops after this much of its thread's CPU time (`MF3014`). */
         const val BACKSTOP_SECONDS: Long = 30L
 

@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.MermaidFont
+import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStrings
 
 /**
@@ -48,8 +49,9 @@ public object MermaidConfiguration {
      * [Control.DEFAULT_WORK_BUDGET] (50,000,000), the budget `Merfolk.validate` checks against, at
      * least twenty times what the largest of the Mermaid corpus's diagrams uses. It is the one limit
      * that fails a diagram, the same on every device: a complete source whose render goes over fails
-     * with `MF3004`; a streaming one keeps what is on screen. A backstop of 30 seconds of the render
-     * thread's CPU time (`MF3014`), whatever the budget, stops only work the budget did not count, a bug.
+     * with `MF3004`; a streaming one keeps what is on screen. A slow device only shows that it is still
+     * drawing ([MermaidState.Placeholder.isDrawing]); a backstop of 30 seconds of the render thread's
+     * CPU time (`MF3014`), whatever the budget, stops only work the budget did not count, a bug.
      */
     @Volatile
     public var workBudget: Long? = Control.DEFAULT_WORK_BUDGET
@@ -58,7 +60,7 @@ public object MermaidConfiguration {
             field = value
         }
 
-    /** The words TalkBack hears; English by default. */
+    /** The words TalkBack hears, and the default placeholder's "Drawing…"; English by default. */
     @Volatile
     public var strings: MermaidStrings = MermaidStrings()
 

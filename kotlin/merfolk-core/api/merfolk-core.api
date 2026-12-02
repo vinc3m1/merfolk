@@ -1679,11 +1679,13 @@ public final class com/makeramen/merfolk/core/MermaidState$Failed : com/makerame
 public final class com/makeramen/merfolk/core/MermaidState$Placeholder : com/makeramen/merfolk/core/MermaidState {
 	public fun <init> ()V
 	public fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;)V
-	public synthetic fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;Z)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun estimatedHeight (D)D
 	public fun getDiagram ()Lcom/makeramen/merfolk/core/MermaidDiagram;
 	public final fun getEstimate ()Lcom/makeramen/merfolk/core/EstimatedSize;
 	public final fun getEstimatedHeight ()D
+	public final fun isDrawing ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1699,6 +1701,7 @@ public class com/makeramen/merfolk/core/MermaidStrings {
 	public fun getBackgroundTapAction ()Ljava/lang/String;
 	public fun getClose ()Ljava/lang/String;
 	public fun getCopySource ()Ljava/lang/String;
+	public fun getDrawing ()Ljava/lang/String;
 	public fun getShare ()Ljava/lang/String;
 	public fun getZoomIn ()Ljava/lang/String;
 	public fun getZoomOut ()Ljava/lang/String;

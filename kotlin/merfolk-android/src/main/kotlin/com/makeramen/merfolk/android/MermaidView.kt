@@ -49,6 +49,7 @@ import com.makeramen.merfolk.core.MermaidElement
 import com.makeramen.merfolk.core.MermaidOptions
 import com.makeramen.merfolk.core.MermaidPressEvent
 import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidStrings
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.MermaidViewport
@@ -75,7 +76,8 @@ import kotlin.math.sqrt
  * scene caches. One render is in flight at a time; when it finishes, the newest source is rendered
  * and anything in between is skipped. A render is cancelled (inside the core, through its `Control`)
  * when the view leaves the window or its font changes, and restarts on re-attach. One over its work
- * budget fails (`MF3004`), the same on every device. States are [MermaidState.Placeholder],
+ * budget fails (`MF3004`), the same on every device; a slow device only shows that it is still
+ * drawing ([isDrawing]). States are [MermaidState.Placeholder],
  * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram
  * of the same content, never another's (see [setSource]).
  *
@@ -238,6 +240,15 @@ public class MermaidView @JvmOverloads constructor(
     /** What the view shows now. */
     public val state: MermaidState get() = loop.state
 
+    /**
+     * True while a render this view asked for has not come back after a second (a slow or busy
+     * device): the view shows a small progress indicator and "Drawing…" ([MermaidStrings.drawing]),
+     * which TalkBack says once, over what it shows. A placeholder's state says so too
+     * ([MermaidState.Placeholder.isDrawing]), and [onStateChange] hears of it; over a diagram (a
+     * streamed source's last good one, kept while the next text renders) only this does.
+     */
+    public val isDrawing: Boolean get() = loop.isDrawing
+
     /** The source passed to [setSource]; "" after [setDiagram]. */
     public val source: String get() = loop.source
 
@@ -265,6 +276,8 @@ public class MermaidView @JvmOverloads constructor(
             override fun launch(block: suspend () -> Unit): Job? = scope?.launch { block() }
 
             override fun stateChanged(old: MermaidState) = this@MermaidView.stateChanged(old)
+
+            override fun drawingChanged() = this@MermaidView.drawingChanged()
 
             override fun contentChanged() {
                 // A fresh view's first content is not new content for a zoom restored before it.
@@ -804,12 +817,40 @@ public class MermaidView @JvmOverloads constructor(
         if (sizeChanged && !measuring) requestRemeasure()
         invalidate()
         touchHelper.invalidateRoot()
+        drawingAccessibility()
         if (measuring) {
             // Not from inside a measure pass: the host hears of it once the pass is over, if it is
             // still the state then (a later one reports itself).
             post { if (state === newState) onStateChange?.invoke(newState) }
         } else {
             onStateChange?.invoke(newState)
+        }
+    }
+
+    /** [isDrawing] changed while a diagram or a failure shows: the indicator comes or goes, and TalkBack hears of it. */
+    private fun drawingChanged() {
+        invalidate()
+        drawingAccessibility()
+    }
+
+    /** Whether TalkBack has been told the view is drawing: said once when it starts, as a polite live region. */
+    private var saysDrawing = false
+
+    /**
+     * While [isDrawing], the view's node says "Drawing…" ([MermaidStrings.drawing], its state
+     * description) as a polite live region, so TalkBack says it once; both go when the render is back.
+     */
+    private fun drawingAccessibility() {
+        val drawing = loop.isDrawing
+        if (drawing == saysDrawing) return
+        saysDrawing = drawing
+        if (drawing) {
+            // The region first, so the description's change is announced.
+            ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+            ViewCompat.setStateDescription(this, MermaidConfiguration.strings.drawing)
+        } else {
+            ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE)
+            ViewCompat.setStateDescription(this, null)
         }
     }
 
@@ -1016,8 +1057,16 @@ public class MermaidView @JvmOverloads constructor(
 
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
-        if (drawEdgeEffects(canvas)) postInvalidateOnAnimation()
+        val stretching = drawEdgeEffects(canvas)
+        val spinning = loop.isDrawing && drawingIndicator.draw(
+            canvas, paddingLeft.toFloat(), paddingTop.toFloat(), (width - paddingRight).toFloat(), (height - paddingBottom).toFloat(),
+            isDark(), state !is MermaidState.Placeholder, MermaidConfiguration.strings.drawing,
+        )
+        if (stretching || spinning) postInvalidateOnAnimation()
     }
+
+    /** The default "still drawing" mark ([isDrawing]). */
+    private val drawingIndicator = DrawingIndicator(this)
 
     /** The overscroll glow (stretch on Android 12 and later) at each edge pulled past. True while one is still moving. */
     private fun drawEdgeEffects(canvas: Canvas): Boolean {

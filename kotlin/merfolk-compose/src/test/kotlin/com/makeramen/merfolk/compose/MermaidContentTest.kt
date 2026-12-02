@@ -16,6 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithContentDescription
+import android.os.Looper
+import org.junit.Assert.assertSame
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.foundation.ScrollState
@@ -531,6 +539,81 @@ class MermaidContentTest {
         compose.onNodeWithTag("diagram").performTouchInput { click(Offset(x, y - visibleTop)) }
         compose.waitUntil(5_000) { taps.isNotEmpty() }
         assertEquals(listOf(alice.id), taps.map { it.id })
+    }
+
+    /**
+     * A render not back a second after it was asked for (the main looper's clock, which the test
+     * moves): a custom placeholder is told in its scope, the default one shows the indicator and
+     * "Drawing…" as a polite live region, and both go once the diagram lands.
+     */
+    @Test
+    fun aRenderNotBackAfterASecondTellsThePlaceholderItIsDrawing() {
+        val faults = Class.forName("com.makeramen.merfolk.android.RenderFaults").getField("inject")
+        val held = java.util.concurrent.CountDownLatch(1)
+        val hold: (String) -> Unit = { if (it == "layout") held.await(20, java.util.concurrent.TimeUnit.SECONDS) }
+        val seen = ArrayList<Boolean>()
+        val states = ArrayList<MermaidState>()
+        faults.set(null, hold)
+        try {
+            compose.setContent {
+                Column {
+                    Mermaid(
+                        unique(goodA), Modifier.fillMaxWidth(), onStateChange = { states.add(it) },
+                        placeholder = { height ->
+                            seen.add(isDrawing)
+                            Box(Modifier.fillMaxWidth().height(height))
+                        },
+                    )
+                    Mermaid(unique(goodA), Modifier.fillMaxWidth())
+                }
+            }
+            compose.waitForIdle()
+            assertTrue(seen.isNotEmpty())
+            assertFalse(seen.last())
+            compose.onAllNodesWithContentDescription("Drawing…").assertCountEquals(0)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_000))
+            compose.waitForIdle()
+            assertTrue(seen.last())
+            assertTrue("${states.last()}", (states.last() as MermaidState.Placeholder).isDrawing)
+            compose.onAllNodesWithContentDescription("Drawing…").assertCountEquals(1)
+            compose.onNodeWithContentDescription("Drawing…")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        } finally {
+            faults.set(null, null)
+            held.countDown()
+        }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("Drawing…").assertCountEquals(0)
+    }
+
+    /** While a stream's next text is slow, its last good diagram stays, with the pill over it and its state description. */
+    @Test
+    fun aStreamKeepsItsLastGoodDiagramWithThePillWhileTheNextTextIsSlow() {
+        val faults = Class.forName("com.makeramen.merfolk.android.RenderFaults").getField("inject")
+        val base = unique(goodA)
+        var source by mutableStateOf(base)
+        val states = ArrayList<MermaidState>()
+        compose.setContent { Mermaid(source, Modifier.fillMaxWidth().testTag("diagram"), isComplete = false, onStateChange = { states.add(it) }) }
+        compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Ready }
+        val first = (states.last() as MermaidState.Ready).diagram
+        val held = java.util.concurrent.CountDownLatch(1)
+        val hold: (String) -> Unit = { if (it == "layout") held.await(20, java.util.concurrent.TimeUnit.SECONDS) }
+        faults.set(null, hold)
+        try {
+            compose.runOnIdle { source = base + "  C --> D[Delta]\n" }
+            compose.waitForIdle()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_000))
+            compose.waitForIdle()
+            assertSame(first, (states.last() as MermaidState.Ready).diagram)
+            compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Drawing…")).assertCountEquals(1)
+        } finally {
+            faults.set(null, null)
+            held.countDown()
+        }
+        compose.waitUntil(20_000) { (states.lastOrNull() as? MermaidState.Ready)?.diagram?.elements?.any { it.id == "node:D" } == true }
+        compose.waitForIdle()
+        compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Drawing…")).assertCountEquals(0)
     }
 
     @Test

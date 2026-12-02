@@ -1,6 +1,6 @@
 public final class com/makeramen/merfolk/compose/MermaidKt {
-	public static final fun Mermaid-1hbxZUk (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLjava/lang/Object;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidOptions;Lcom/makeramen/merfolk/core/MermaidAccessibility;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
-	public static final fun Mermaid-XFD2ZOI (Lcom/makeramen/merfolk/core/MermaidState;Landroidx/compose/ui/Modifier;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidAccessibility;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Mermaid-1hbxZUk (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLjava/lang/Object;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidOptions;Lcom/makeramen/merfolk/core/MermaidAccessibility;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Mermaid-XFD2ZOI (Lcom/makeramen/merfolk/core/MermaidState;Landroidx/compose/ui/Modifier;Lcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/core/MermaidZoom;Lcom/makeramen/merfolk/core/MermaidAccessibility;Lcom/makeramen/merfolk/compose/MermaidViewportState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 	public static final fun MermaidColor--OWjLjI (JJ)Lcom/makeramen/merfolk/core/MermaidColor;
 	public static synthetic fun MermaidColor--OWjLjI$default (JJILjava/lang/Object;)Lcom/makeramen/merfolk/core/MermaidColor;
 	public static final fun rememberMermaidState (Ljava/lang/String;ZLcom/makeramen/merfolk/core/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidLayoutTarget;Ljava/lang/Object;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/core/MermaidState;
@@ -10,6 +10,10 @@ public final class com/makeramen/merfolk/compose/MermaidLocalsKt {
 	public static final fun getLocalMermaidDarkTheme ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun getLocalMermaidStyle ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun rememberMermaidFont (Ljava/lang/String;Landroidx/compose/ui/text/font/FontFamily;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/core/MermaidFont;
+}
+
+public abstract interface class com/makeramen/merfolk/compose/MermaidPlaceholderScope {
+	public abstract fun isDrawing ()Z
 }
 
 public final class com/makeramen/merfolk/compose/MermaidValuesKt {

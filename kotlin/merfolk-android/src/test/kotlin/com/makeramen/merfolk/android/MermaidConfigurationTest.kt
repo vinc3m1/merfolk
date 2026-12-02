@@ -98,5 +98,6 @@ class MermaidConfigurationTest {
         assertEquals("Zoom out", MermaidConfiguration.strings.zoomOut)
         val failure = MermaidFailure(emptyList())
         assertEquals("Diagram error. Could not draw the diagram", MermaidConfiguration.strings.failure(failure))
+        assertEquals("Drawing…", MermaidConfiguration.strings.drawing)
     }
 }

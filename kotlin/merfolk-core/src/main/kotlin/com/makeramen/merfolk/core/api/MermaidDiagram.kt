@@ -337,8 +337,18 @@ public sealed class MermaidState {
     /**
      * Nothing to draw yet: no source, a header only, or the first render is still running.
      * [estimate] is the core's `estimatedSize` guess (dp, natural size) so list rows do not jump.
+     * [isDrawing] is true once a render the view asked for has not come back after a second: the
+     * default placeholder then shows a progress indicator and `MermaidStrings.drawing` ("Drawing…"),
+     * which TalkBack says once. A slow device only ever shows this: what fails a diagram is its work
+     * budget (`MF3004`), the same on every device.
      */
-    public class Placeholder(public val estimate: EstimatedSize = EstimatedSize.ZERO) : MermaidState() {
+    public class Placeholder(
+        public val estimate: EstimatedSize = EstimatedSize.ZERO,
+        public val isDrawing: Boolean = false,
+    ) : MermaidState() {
+        /** This placeholder, with [estimate], before any render was slow. */
+        public constructor(estimate: EstimatedSize) : this(estimate, false)
+
         override val diagram: MermaidDiagram? get() = null
 
         /** The guessed height (dp) at the natural width. */
@@ -347,7 +357,7 @@ public sealed class MermaidState {
         /** The guessed height (dp) when shown [width] dp wide: scaled down to fit, never up. */
         public fun estimatedHeight(width: Double): Double = estimate.fitted(width).height
 
-        override fun toString(): String = "Placeholder(estimate=$estimate)"
+        override fun toString(): String = if (isDrawing) "Placeholder(estimate=$estimate, isDrawing=true)" else "Placeholder(estimate=$estimate)"
     }
 
     public class Ready(override val diagram: MermaidDiagram) : MermaidState() {

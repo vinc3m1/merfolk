@@ -60,7 +60,8 @@ class MermaidMarkdownTest {
             val message = "$paragraph\n===\n2. ```mermaid\n   C\n   ```\n"
             assertEquals(1, MermaidMarkdown.split(message).count { it is MarkdownPart.Diagram }, message)
         }
-        // Tabs count as spaces around a definition's parts, as the spec has it (commonmark.js 0.31 takes spaces only).
+        // Tabs count as spaces around a definition's parts, as the spec and cmark 0.31.1, its reference implementation,
+        // have it (commonmark.js 0.31 takes spaces only).
         assertEquals(0, MermaidMarkdown.split("[a]:\t/u\t'x'\t\n==\n2. ```mermaid\n   C\n   ```\n").count { it is MarkdownPart.Diagram })
     }
 

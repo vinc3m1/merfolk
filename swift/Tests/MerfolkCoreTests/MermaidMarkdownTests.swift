@@ -72,7 +72,8 @@ struct MermaidMarkdownTests {
             let message = "\(paragraph)\n===\n2. ```mermaid\n   C\n   ```\n"
             #expect(diagrams(MermaidMarkdown.split(message)).count == 1, "\(message)")
         }
-        // Tabs count as spaces around a definition's parts, as the spec has it (commonmark.js 0.31 takes spaces only).
+        // Tabs count as spaces around a definition's parts, as the spec and cmark 0.31.1, its reference implementation,
+        // have it (commonmark.js 0.31 takes spaces only).
         #expect(diagrams(MermaidMarkdown.split("[a]:\t/u\t'x'\t\n==\n2. ```mermaid\n   C\n   ```\n")).count == 0)
     }
 

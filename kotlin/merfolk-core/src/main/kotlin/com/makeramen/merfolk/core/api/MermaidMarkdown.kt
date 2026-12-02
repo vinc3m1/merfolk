@@ -751,7 +751,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
     /**
      * The end of the link reference definition at [start] in [s] (after its line break), or -1: a label, `:`, a
      * destination, an optional title, then only spaces and tabs on the line. Each part may start on the next
-     * line. As commonmark.js 0.31 reads them, except that tabs count as spaces as the spec has it.
+     * line. As commonmark.js 0.31 reads them, except that tabs count as spaces, as the spec and cmark 0.31.1 have it.
      */
     private fun definitionEnd(s: CharSequence, start: Int): Int {
         val n = s.length

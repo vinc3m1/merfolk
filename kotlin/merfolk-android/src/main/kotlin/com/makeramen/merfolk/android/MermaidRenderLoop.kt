@@ -336,7 +336,11 @@ public class MermaidRenderLoop(private val host: Host) {
         pending = pending.dropped()
     }
 
-    /** A render ran out of memory outside the render's own checks: it fails, and the loop goes on. */
+    /**
+     * A render ran out of memory outside the render's own checks: it fails, and the loop goes on. Its
+     * failure stays on screen as a parse that ran out of memory does: a restart or an attach does not
+     * lay out an older request over it, and a newer source replaces it.
+     */
     public fun renderFailed() {
         job = null
         stopDrawing()
@@ -344,6 +348,8 @@ public class MermaidRenderLoop(private val host: Host) {
         RenderPipeline.clearCache()
         // A given diagram has no render of its own: one dropped for it does not fail it.
         if (isComplete && applied !is Applied.Given) {
+            // Recorded before the host hears of it, since it may set another source from there.
+            applied = Applied.ParseFailure
             show(MermaidRendering.stopped(listOf(MermaidRendering.outOfMemory()), state, stream.lineage))
         }
     }
@@ -415,6 +421,9 @@ public class MermaidRenderLoop(private val host: Host) {
         val self = currentCoroutineContext()[Job]
         if (job == null) job = self
         val rc = RenderControl(limits ?: RenderLimits.DEFAULT) { self != null && !self.isActive }
+        // Whether it is still the loop's at its end: only then does it go on to the next (MerfolkUIKit's
+        // `guard isCurrent`). One dropped changes nothing more: whoever dropped it decides what is next.
+        var current = false
         try {
             val waiting = pending
             if (waiting is Pending.Waiting && !heldOverBudget(waiting.update)) {
@@ -469,13 +478,14 @@ public class MermaidRenderLoop(private val host: Host) {
                     }
                 }
             }
+            current = isCurrent(self, str)
         } finally {
             if (job === self) {
                 job = null
                 stopDrawing()
             }
         }
-        if (stream === str) submit()
+        if (current) submit()
     }
 
     /**
@@ -578,7 +588,10 @@ public class MermaidRenderLoop(private val host: Host) {
          */
         class Result(val sequence: Long, val target: MermaidLayoutTarget, val timedOut: Boolean) : Applied()
 
-        /** The newest source's parse failed (out of time or memory), and its failure is on screen: nothing is laid out until a newer request. */
+        /**
+         * The newest source failed before its layout (its parse out of time or memory, or a render out
+         * of memory, [renderFailed]), and its failure is on screen: nothing is laid out until a newer request.
+         */
         object ParseFailure : Applied()
 
         /** [diagram], given by [setDiagram], is on screen: no source, no request, nothing to lay out. */

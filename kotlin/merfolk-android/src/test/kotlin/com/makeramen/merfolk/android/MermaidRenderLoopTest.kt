@@ -242,6 +242,33 @@ class MermaidRenderLoopTest {
         assertFalse(view.state is MermaidState.Failed)
     }
 
+    @Test
+    fun aRenderOutOfMemoryStaysOnScreenUntilANewerSource() {
+        val view = view()
+        val first = unique(goodA)
+        view.setSource(first)
+        ready(view)
+        // The newer source runs out of memory between its parse and its layout, outside the render's checks.
+        val newer = "$first  C --> D[Delta]\n"
+        RenderFaults.inject = { if (it == RenderFaults.LOOP) throw OutOfMemoryError("test") }
+        try {
+            view.setSource(newer)
+            idleUntil("failed") { view.state is MermaidState.Failed }
+        } finally {
+            RenderFaults.inject = null
+        }
+        val failed = view.state
+        val renders = view.renderCount
+        // A new font size lays nothing out over the failure, as after a parse out of memory.
+        view.style = MermaidStyle(fontSize = 15.0)
+        settle()
+        assertSame(failed, view.state)
+        assertEquals(renders, view.renderCount)
+        // A newer source draws.
+        view.setSource("$newer  D --> E[Echo]\n")
+        assertTrue("node:E" in ids(ready(view)))
+    }
+
     private fun waiting(p: MermaidRenderLoop.Pending): MermaidRendering.SourceUpdate {
         assertTrue("not waiting: $p", p is MermaidRenderLoop.Pending.Waiting)
         return (p as MermaidRenderLoop.Pending.Waiting).update

@@ -414,6 +414,12 @@ class ViewportSnapshotTest {
                 it.restoreViewport(snapshot)
                 it.zoomTo(2.0)
             },
+            // The corner, which the edges clamp at the restore's scale: the zoom goes about the
+            // clamped centre, as on screen, not about the corner clamped at the zoom's scale.
+            "a restore at a corner, then a zoom" to {
+                it.restoreViewport(MermaidViewportSnapshot(1.5, 0.0, 0.0))
+                it.zoomTo(3.0)
+            },
         )
         val density = activity.resources.displayMetrics.density
         // As wide as the activity, where the readable fit shows the diagram's left part; and wide

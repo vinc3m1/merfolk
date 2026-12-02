@@ -12,7 +12,10 @@ import android.widget.FrameLayout
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidOptions
+import com.makeramen.merfolk.core.MermaidGestures
 import com.makeramen.merfolk.core.MermaidState
+import com.makeramen.merfolk.core.MermaidViewportSnapshot
+import com.makeramen.merfolk.core.MermaidZoom
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -330,6 +333,61 @@ class GestureContentTest {
         send(view, MotionEvent.ACTION_UP, x - 200f to y)
         assertTrue(view.isTransformed)
         assertEquals(rest - 150f, view.diagramFit()!!.offsetX, 0.5f)
+    }
+
+    // A call from code stops a fling where it is, on every view (Compose: merfolk-compose's GestureContentTest).
+
+    /** Frames for [ms], each drawn, so a fling moves the diagram as on a device. */
+    private fun frames(view: MermaidView, ms: Long) {
+        var left = ms
+        while (left > 0) {
+            looper.idleFor(Duration.ofMillis(16))
+            view.computeScroll()
+            draw(view)
+            left -= 16
+        }
+    }
+
+    /** A quick swipe to the left from the chart's left edge, then a few frames: the fling runs. */
+    private fun fling(view: MermaidView) {
+        val y = view.height / 2f
+        send(view, MotionEvent.ACTION_DOWN, 600f to y)
+        send(view, MotionEvent.ACTION_MOVE, 500f to y)
+        send(view, MotionEvent.ACTION_MOVE, 350f to y)
+        send(view, MotionEvent.ACTION_MOVE, 200f to y)
+        send(view, MotionEvent.ACTION_UP, 200f to y)
+        frames(view, 32)
+        val flung = view.diagramFit()!!.offsetX
+        frames(view, 32)
+        assertTrue("the fling runs", view.diagramFit()!!.offsetX != flung)
+    }
+
+    /** [call] during a fling, then time for it to end: the transform stays as [call] left it. */
+    private fun assertStopsTheFling(view: MermaidView, call: () -> Unit) {
+        fling(view)
+        call()
+        looper.idle()
+        val scale = view.scale
+        val offset = view.diagramFit()!!.offsetX
+        frames(view, 3_000)
+        assertEquals(scale, view.scale, 0.0)
+        assertEquals("the fling stopped", offset, view.diagramFit()!!.offsetX, 0f)
+    }
+
+    @Test
+    fun restoreZoomToAndResetZoomStopAFling() {
+        val view = view(wide())
+        val d = view.diagram!!
+        assertStopsTheFling(view) { view.restoreViewport(MermaidViewportSnapshot(2.0, d.width / 2, d.height / 2)) }
+        assertEquals(2.0, view.scale, 1e-9)
+        assertStopsTheFling(view) { view.zoomTo(1.5) }
+        assertEquals(1.5, view.scale, 1e-9)
+        assertStopsTheFling(view) { view.resetZoom() }
+        assertFalse(view.isTransformed)
+        // With pan only, a zoom does nothing but still stops the fling, as in Compose.
+        view.zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.PAN)
+        frames(view, 100)
+        assertStopsTheFling(view) { view.zoomTo(2.0) }
     }
 }
 

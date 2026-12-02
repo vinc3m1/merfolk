@@ -340,14 +340,21 @@ class GestureSequenceTest {
     /** A restore: its scale, and its centre clamped to the diagram's edges. */
     private data class Restored(val snapshot: MermaidViewportSnapshot) : Expect
 
+    /**
+     * A restore, then a zoom asked before the layout, about the centre the restore put in the middle
+     * (README, "Zoom from code": the outcome the same calls give on screen): the zoom's scale, and the
+     * restore's centre clamped at the restore's scale, then at the zoom's. Both are put back at each
+     * new size until the next move.
+     */
+    private data class RestoredZoomed(val snapshot: MermaidViewportSnapshot, val scale: Double) : Expect
+
     /** [e], then [call] asked before the diagram is laid out, by the one rule for what waits. */
     private fun waiting(e: Expect?, call: Step): Expect? = when (call) {
         Reset -> Fit
         is Restore -> Restored(call.snapshot)
-        // A waiting restore takes the zoom's scale and keeps its centre; but where the restore alone
-        // would be clamped at its own scale, "the outcome the same calls give on a laid-out view" (a
-        // zoom about the clamped centre) is another centre, so only the scale is checked.
-        is Zoom -> Scaled(call.scale)
+        // A waiting restore is placed, then the zoom goes about its clamped centre. A second zoom
+        // replaces the first, so only the scale is checked then.
+        is Zoom -> (e as? Restored)?.let { RestoredZoomed(it.snapshot, call.scale) } ?: Scaled(call.scale)
         else -> e
     }
 
@@ -823,6 +830,15 @@ class GestureSequenceTest {
                     val cy = clamp(e.snapshot.centerY, d.height, HEIGHT, s)
                     val at = v.snapshot ?: return problem("no snapshot of a restored diagram")
                     if (abs(at.centerX - cx) > 1.0 || abs(at.centerY - cy) > 1.0) problem("centred on (${at.centerX}, ${at.centerY}), not the restored ($cx, $cy)")
+                }
+                is RestoredZoomed -> {
+                    if (!v.isTransformed || abs(v.scale - e.scale) > 1e-6) return problem("at scale ${v.scale}, not the ${e.scale} asked after the restore")
+                    val r = (e.snapshot.scale * density).toFloat()
+                    val s = (v.scale * density).toFloat()
+                    val cx = clamp(clamp(e.snapshot.centerX, d.width, WIDTH, r), d.width, WIDTH, s)
+                    val cy = clamp(clamp(e.snapshot.centerY, d.height, HEIGHT, r), d.height, HEIGHT, s)
+                    val at = v.snapshot ?: return problem("no snapshot of a restored diagram")
+                    if (abs(at.centerX - cx) > 1.0 || abs(at.centerY - cy) > 1.0) problem("centred on (${at.centerX}, ${at.centerY}), not the restored ($cx, $cy) zoomed about")
                 }
             }
         }

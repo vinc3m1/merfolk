@@ -52,6 +52,7 @@ class GestureSequenceTest {
     private val looper get() = shadowOf(Looper.getMainLooper())
     private val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
     private val tag = UUID.randomUUID().toString().take(8)
+    private val density get() = activity.resources.displayMetrics.density
 
     /** Streams of wide left-to-right charts, each as its complete prefixes, line by line, all in the caches. */
     private lateinit var streams: List<List<String>>
@@ -317,6 +318,13 @@ class GestureSequenceTest {
 
     /** A restore: its scale, and its centre clamped to the diagram's edges. */
     private data class Restored(val snapshot: MermaidViewportSnapshot) : Expect
+
+    /**
+     * A restore, then a zoom about the centre it put in the middle (README, "Zoom from code": the
+     * outcome the same calls give on screen): the zoom's scale, and the restore's centre clamped at
+     * the restore's scale, then at the zoom's.
+     */
+    private data class RestoredZoomed(val snapshot: MermaidViewportSnapshot, val scale: Double) : Expect
 
     /** One touch, from its first finger down to its last finger up, and what it was heard as. */
     private class Press(val step: Int, val gen: Int, val diagram: MermaidDiagram?, val downAt: Long, val first: Boolean) {
@@ -658,10 +666,10 @@ class GestureSequenceTest {
             expect = when (step) {
                 Reset -> Fit
                 is Restore -> Restored(step.snapshot)
-                // Waiting with a restore, it takes the zoom's scale and keeps its centre; but where the
-                // restore alone would be clamped at its own scale, "the outcome the same calls give on a
-                // laid-out view" (a zoom about the clamped centre) is another centre: only the scale is checked.
-                is Zoom -> Scaled(step.scale)
+                // On a restore (waiting or on screen, which the view applies again at each new size):
+                // about the restore's clamped centre. On a zoom already on a restore, the view applies
+                // the restore and the last zoom again at a new size, so only the scale is checked.
+                is Zoom -> (expect as? Restored)?.let { RestoredZoomed(it.snapshot, step.scale) } ?: Scaled(step.scale)
                 else -> expect
             }
         }
@@ -701,6 +709,18 @@ class GestureSequenceTest {
                     val atX = fit.toDiagramX(w / 2f)
                     val atY = fit.toDiagramY(h / 2f)
                     if (abs(atX - cx) > 1.0 || abs(atY - cy) > 1.0) problem("centred on ($atX, $atY), not the restored ($cx, $cy)")
+                }
+                is RestoredZoomed -> {
+                    val fit = view.diagramFit() ?: return
+                    if (!view.isTransformed || abs(view.scale - e.scale) > 1e-6) return problem("at scale ${view.scale}, not the ${e.scale} asked after the restore")
+                    val w = view.width.toFloat()
+                    val h = view.height.toFloat()
+                    val r = (e.snapshot.scale * density).toFloat()
+                    val cx = clamp(clamp(e.snapshot.centerX, d.width, w, r), d.width, w, fit.scale)
+                    val cy = clamp(clamp(e.snapshot.centerY, d.height, h, r), d.height, h, fit.scale)
+                    val atX = fit.toDiagramX(w / 2f)
+                    val atY = fit.toDiagramY(h / 2f)
+                    if (abs(atX - cx) > 1.0 || abs(atY - cy) > 1.0) problem("centred on ($atX, $atY), not the restored ($cx, $cy) zoomed about")
                 }
             }
         }

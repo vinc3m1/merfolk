@@ -445,12 +445,22 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   range is just the base zoom, so it does nothing. `resetZoom` always returns to the initial fit,
   and drops a zoom or a restore waiting for the diagram (below), on all four views (the View kept a
   waiting restore until 2026-12-01).
+- **A call stops a fling.** A restore (`restoreViewport`, `restore`), a zoom (`zoomTo`,
+  `animateZoomTo`, `zoom(to:)`) and `resetZoom` stop a fling where it is on every view, also a call
+  that changes nothing (a zoom with `PAN`, a restore with `NONE`), so the call's outcome is where
+  the diagram rests (decided 2026-12-01: until then a zoom on the View with `PAN` let the fling run
+  on, and Compose let it run on over every call).
 - **Before the diagram is laid out**, a zoom and a restore wait and are applied, without
   animation, once it is, with the outcome the same calls give on a laid-out view (decided
   2026-11-30): a restore replaces whatever waits, as it sets the scale and the centre both; a zoom
-  replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre, as a zoom
-  goes about the centre. So `restoring = saved` and then a zoom from a `LaunchedEffect` (or
-  `.onAppear`) show the saved centre at the new zoom, attached or not. All four views keep it by
+  replaces a waiting zoom; and a zoom after a waiting restore goes on it as on screen: the restore
+  is placed first, its centre clamped to the view's edges at the restore's own scale, then the zoom
+  goes about the centre of the view. Where no edge clamps the restore, that is the restored centre
+  at the new zoom; where one does, it is the clamped centre, clamped again at the new zoom, not the
+  restored centre clamped only at the new zoom (decided 2026-12-01: the outcome on a laid-out view
+  is the rule; until then a waiting restore took the zoom's scale and kept its own centre). So
+  `restoring = saved` and then a zoom from a `LaunchedEffect` (or `.onAppear`) show the saved
+  centre at the new zoom, attached or not. All four views keep it by
   this one rule (Compose's state, the View's `Deferred`, iOS's `DeferredViewport`), and so do Compose's and
   SwiftUI's states with no view attached; a SwiftUI view that goes before its diagram came hands
   what waits in it to the next view of the same content. New content drops what is waiting (a
@@ -475,15 +485,16 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   back before the first gesture): the view can still change size after the first layout. On
   `MermaidView`, `MermaidUIView` and SwiftUI's view a zoom from code is applied again the same way,
   and only a gesture or a reset ends either (a TalkBack or VoiceOver zoom, scroll or focus move is a
-  gesture): a restore at its centre, at the scale of a zoom asked after it, and a zoom alone from
-  the initial fit at the new size, about the centre of the view. So a zoom asked while a list row
+  gesture): a restore at its centre and then a zoom asked after it about the centre of the view
+  (above), and a zoom alone from the initial fit at the new size, about the centre of the view. So a zoom asked while a list row
   still shows its diagram at the placeholder's height, or right after `setDiagram` on a view sized
   for another diagram, ends where the same zoom asked at the row's own height does (decided
   2026-12-01: until then the zoom kept the first size's zoom and pan, clamped, off-centre). A restore
   that lands on the initial fit leaves the view untransformed. With `PAN` the restored scale is
   clamped to the base zoom and the centre is put back; with `NONE`, where no touch moves the
   diagram, a restore is dropped. A zoom waiting for the first layout is saved (and read back from
-  the snapshot) only as the scale of a restore waiting with it: alone it has no centre. A saved
+  the snapshot) only as the scale of a restore waiting with it, at the restore's centre (the edges
+  that would clamp that centre are not known before the layout): alone it has no centre. A saved
   scale that is not above 0, or a centre that
   is not finite (a corrupt Bundle, a hand-built or decoded snapshot), is dropped.
 - **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom`, a new

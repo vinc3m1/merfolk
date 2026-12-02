@@ -454,22 +454,34 @@ class MermaidContentTest {
         val early = MermaidViewportState(restoring = snapshot)
         early.zoomTo(2.0)
         assertEquals("the restore, at the zoom asked after it", com.makeramen.merfolk.core.MermaidViewportSnapshot(2.0, 200.0, 20.0), early.snapshot)
+        // A restore at a corner, which the edges clamp at its own scale: the zoom goes about the
+        // clamped centre, as on screen (it went about the corner clamped at the zoom's scale).
+        val corner = com.makeramen.merfolk.core.MermaidViewportSnapshot(1.5, 0.0, 0.0)
+        val cornerOnScreen = MermaidViewportState()
+        val cornerEarly = MermaidViewportState(restoring = corner)
+        cornerEarly.zoomTo(3.0)
         compose.setContent {
             Column {
                 Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = onScreen)
                 Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = early)
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = cornerOnScreen)
+                Mermaid(MermaidState.Ready(d), Modifier.fillMaxWidth(), viewportState = cornerEarly)
             }
         }
         compose.waitForIdle()
         compose.runOnIdle {
             onScreen.restore(snapshot)
             onScreen.zoomTo(2.0)
+            cornerOnScreen.restore(corner)
+            cornerOnScreen.zoomTo(3.0)
         }
         compose.waitForIdle()
         assertEquals(2.0, onScreen.scale, 1e-9)
         assertEquals(2.0, early.scale, 1e-9)
         assertEquals(onScreen.offset, early.offset)
         assertTrue(early.isTransformed)
+        assertEquals(3.0, cornerEarly.scale, 1e-9)
+        assertEquals(cornerOnScreen.offset, cornerEarly.offset)
         // A restore after a zoom replaces it.
         val later = MermaidViewportState()
         later.zoomTo(3.0)

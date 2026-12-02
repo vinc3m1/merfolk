@@ -305,10 +305,11 @@ public class MermaidView @JvmOverloads constructor(
      * `MermaidViewportState.Deferred`, iOS's `DeferredViewport`). The outcome is what the same calls
      * give with the diagram on screen, where a zoom goes about the centre of the view: a restore
      * replaces whatever waits (it sets the scale and the centre both); a zoom replaces a waiting
-     * zoom, and a waiting restore takes its scale and keeps its centre. A restore is then put back
+     * zoom, and goes on a waiting restore: the restore is placed (its centre clamped at its own
+     * scale), then the zoom goes about the centre of the view ([place]). A restore is then put back
      * as any restore is, from saved state only if it is the same content; [resetZoom] and new
      * content drop both. The view then applies what was asked again at each new size until the next
-     * gesture, by the same rule ([replayed]): a restore at its centre, a zoom alone from the initial fit.
+     * gesture, by the same rule ([replayed]): a restore and the zoom after it, a zoom alone from the initial fit.
      */
     private class Deferred(val restore: SavedZoom?, val zoom: Double?) {
         val isEmpty: Boolean get() = restore == null && zoom == null
@@ -317,7 +318,11 @@ public class MermaidView @JvmOverloads constructor(
 
         fun zooming(scale: Double) = Deferred(restore, scale)
 
-        /** [snapshot] at the scale of the zoom asked after it (finite and above 0, as the view clamps it). */
+        /**
+         * [snapshot] at the scale of the zoom asked after it (finite and above 0, as the view clamps
+         * it): what is saved while both wait. Placed, the restore's centre is clamped at its own
+         * scale first, which only the final size can say.
+         */
         fun scaled(snapshot: MermaidViewportSnapshot): MermaidViewportSnapshot {
             val z = zoom ?: return snapshot
             return MermaidViewportSnapshot(z.coerceIn(Double.MIN_VALUE, Double.MAX_VALUE), snapshot.centerX, snapshot.centerY)
@@ -568,6 +573,8 @@ public class MermaidView @JvmOverloads constructor(
         }
         // Laid out: a waiting restore was put back (or dropped) above, and this zoom goes on it.
         pending = Deferred.NONE
+        // A call stops a fling where it is, even one that does not zoom.
+        stopMotion()
         if (!zoom.zooms) return
         // From the initial fit, or on what is applied again, it is applied again at each new size too.
         val replay = if (!v.isUserTransformed || !replayed.isEmpty) replayed.zooming(scale) else Deferred.NONE
@@ -652,7 +659,7 @@ public class MermaidView @JvmOverloads constructor(
             if (r.isFor(source, contentId)) {
                 pending = Deferred.NONE
                 if (zoom.pans) {
-                    place(p.scaled(r.snapshot))
+                    place(p)
                     // One that lands on the initial fit leaves the view untransformed, with nothing to keep.
                     replayed = if (transform.isUserTransformed) p else Deferred.NONE
                 }
@@ -666,25 +673,28 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * Applies [replayed] again at the current size: a restore at its centre (at the scale of a zoom
-     * asked after it), or a zoom alone from the initial fit, about the centre of the view. A zoom from
-     * code still animating ends there at once.
+     * Applies [replayed] again at the current size: a restore and the zoom asked after it, or a zoom
+     * alone from the initial fit ([place]). A zoom from code still animating ends there at once.
      */
     private fun replay() {
         stopMotion()
-        val snapshot = replayed.snapshot
-        if (snapshot != null) {
-            place(snapshot)
-            return
-        }
-        val scale = replayed.zoom ?: return
-        transform.reset()
-        transform.zoomTo(scale, contentWidth() / 2.0, contentHeight() / 2.0)
+        place(replayed)
     }
 
     /** A gesture moved the diagram: from now on its zoom and pan are the reader's, kept at a new size, clamped. */
     private fun userMoved() {
         replayed = Deferred.NONE
+    }
+
+    /**
+     * What [asked] asks, as the same calls give on screen: its restore placed (or the initial fit,
+     * with none), then its zoom about the centre of the view. So a zoom after a restore whose centre
+     * an edge clamped goes about the clamped centre.
+     */
+    private fun place(asked: Deferred) {
+        val r = asked.restore
+        if (r != null) place(r.snapshot) else transform.reset()
+        asked.zoom?.let { transform.zoomTo(it, contentWidth() / 2.0, contentHeight() / 2.0) }
     }
 
     /** [snapshot]'s zoom, clamped, with its diagram point at the centre of the view, clamped. */

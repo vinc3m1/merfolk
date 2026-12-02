@@ -9,6 +9,7 @@ import _StringProcessing
 import _SwiftConcurrencyShims
 @_Concurrency::MainActor @preconcurrency public struct MermaidView<Placeholder, ErrorContent> : SwiftUICore::View where Placeholder : SwiftUICore::View, ErrorContent : SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failure: MerfolkCore::MermaidFailure) -> ErrorContent)
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, contentID: Swift::AnyHashable? = nil, viewport: MerfolkSwiftUI::MermaidViewportState? = nil, @SwiftUICore::ViewBuilder drawingPlaceholder placeholder: @escaping (_ estimatedHeight: Swift::Double, _ isDrawing: Swift::Bool) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failure: MerfolkCore::MermaidFailure) -> ErrorContent)
   @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
     get
   }

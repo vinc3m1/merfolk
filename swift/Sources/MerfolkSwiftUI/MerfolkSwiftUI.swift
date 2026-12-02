@@ -35,7 +35,9 @@ import UIKit
 /// needed to be readable there. Pinch and double-tap zoom and pan (`.mermaidZoom(_:)`'s `gestures`
 /// say which), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
-/// the core's estimated height in points at the view's width (capped, under `.mermaidMaxHeight`);
+/// the core's estimated height in points at the view's width (capped, under `.mermaidMaxHeight`), and
+/// with ``init(_:isComplete:contentID:viewport:drawingPlaceholder:error:)`` whether a render has been out
+/// over a second (`isDrawing`: the default placeholder then shows an activity indicator and "Drawing…");
 /// `error` when the source fails and there is no earlier diagram to keep, given why (a ``MermaidFailure``).
 ///
 /// To read or set the zoom from code, pass a ``MermaidViewportState`` as `viewport`:
@@ -56,7 +58,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let diagram: MermaidDiagram?
     private let isComplete: Bool
     private let contentID: AnyHashable?
-    private let placeholder: ((Double) -> Placeholder)?
+    private let placeholder: ((Double, Bool) -> Placeholder)?
     private let error: ((MermaidFailure) -> ErrorContent)?
     private let viewportState: MermaidViewportState?
 
@@ -93,6 +95,28 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
         self.isComplete = isComplete
         self.contentID = contentID
         self.viewportState = viewport
+        self.placeholder = { height, _ in placeholder(height) }
+        self.error = error
+    }
+
+    /// A diagram with custom placeholder and error views, the placeholder also given `isDrawing`: true
+    /// once a render the view asked for has not come back after a second (a slow or busy device), when
+    /// it should show that the diagram is still drawing (the default placeholder shows an activity
+    /// indicator and `MermaidStrings.drawing`). Only the work budget fails a diagram (`MF3004`), never
+    /// the time it takes. The rest as for ``init(_:isComplete:contentID:viewport:placeholder:error:)``.
+    public init(
+        _ source: String,
+        isComplete: Bool = true,
+        contentID: AnyHashable? = nil,
+        viewport: MermaidViewportState? = nil,
+        @ViewBuilder drawingPlaceholder placeholder: @escaping (_ estimatedHeight: Double, _ isDrawing: Bool) -> Placeholder,
+        @ViewBuilder error: @escaping (_ failure: MermaidFailure) -> ErrorContent
+    ) {
+        self.source = source
+        self.diagram = nil
+        self.isComplete = isComplete
+        self.contentID = contentID
+        self.viewportState = viewport
         self.placeholder = placeholder
         self.error = error
     }
@@ -122,6 +146,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             asks: viewportState?.asks ?? .none,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
+            showsDrawingIndicator: placeholder == nil,
             diagramSize: state.diagram?.size,
             estimate: placeholderEstimate,
             maxHeight: maxHeight,
@@ -144,17 +169,17 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     }
 
     private var placeholderEstimate: EstimatedSize? {
-        if case .placeholder(let estimate) = state { return estimate }
+        if case .placeholder(let estimate, _) = state { return estimate }
         return nil
     }
 
     @ViewBuilder
     private var placeholderOverlay: some View {
-        if case .placeholder(let estimate) = state, let placeholder {
+        if case .placeholder(let estimate, let isDrawing) = state, let placeholder {
             GeometryReader { proxy in
                 // The height the view reserves for it: the estimate, capped as the view is.
                 let height = MermaidSizing.height(desired: CGFloat(estimate.fitted(Double(proxy.size.width)).height), maxHeight: maxHeight)
-                placeholder(Double(height))
+                placeholder(Double(height), isDrawing)
             }
         }
     }
@@ -447,6 +472,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     @ObservedObject var asks: MermaidViewportState.Asks
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
+    let showsDrawingIndicator: Bool
     let diagramSize: CGSize?
     let estimate: EstimatedSize?
     /// `.mermaidMaxHeight`: the most the view's height may be, or nil for no cap.
@@ -504,6 +530,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
             view.onViewportChange = nil
         }
         view.showsErrorMessage = showsErrorMessage
+        view.showsDrawingIndicator = showsDrawingIndicator
         if let onTap {
             let action = onTap.action
             view.onTap = { event in action(event) }

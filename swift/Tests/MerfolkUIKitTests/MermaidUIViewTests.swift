@@ -52,7 +52,7 @@ struct MermaidUIViewTests {
             #expect(await waitUntil { isReady(view) }, "\(sample.id) ready")
             let d = try #require(view.diagram)
             #expect(view.renderCount == 1)
-            if case .placeholder(let estimate) = states.first { #expect(estimate.height > 0) } else { Issue.record("\(sample.id): no placeholder first") }
+            if case .placeholder(let estimate, _) = states.first { #expect(estimate.height > 0) } else { Issue.record("\(sample.id): no placeholder first") }
             #expect(d.isPartial == false)
             window.layoutIfNeeded()
             let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390, minimumScale: 11.0 / 14.0)

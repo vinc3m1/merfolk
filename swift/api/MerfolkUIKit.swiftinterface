@@ -117,6 +117,9 @@ extension MerfolkCore::MermaidDiagram {
   @_Concurrency::MainActor final public var state: MerfolkCore::MermaidState {
     get
   }
+  @_Concurrency::MainActor final public var isDrawing: Swift::Bool {
+    get
+  }
   @_Concurrency::MainActor final public var source: Swift::String {
     get
   }

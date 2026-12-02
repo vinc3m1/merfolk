@@ -17,6 +17,9 @@ protocol MermaidRenderLoopHost: AnyObject {
     var canRender: Bool { get }
     /// ``MermaidRenderLoop/state`` changed from `old`.
     func renderStateChanged(from old: MermaidState)
+    /// ``MermaidRenderLoop/isDrawing`` changed while a diagram (or a failure) is shown; for a placeholder,
+    /// ``renderStateChanged(from:)`` says so, its state carrying ``MermaidState/isDrawing``.
+    func renderDrawingChanged()
     /// New content starts: the view goes back to its initial fit. Called before the loop forgets the old
     /// content, so ``MermaidRenderLoop/source``, ``MermaidRenderLoop/contentID`` and
     /// ``MermaidRenderLoop/givenDiagram`` are still the old content's.
@@ -31,10 +34,11 @@ protocol MermaidRenderLoopHost: AnyObject {
 ///   is parsed, and a complete one skipped ends its stream.
 /// - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
 ///   one work budget (``RenderLimits``), the one limit that fails a diagram. Over it, a complete source
-///   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock does not
-///   fail a diagram: a backstop stops a render after 30 seconds of its threads' CPU time (`MF3014`, a
-///   bug), whose source is tried again on the next restart or attach, unless a newer source came first.
-///   The same source again is nothing new.
+///   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock only
+///   reports: a render not back after a second shows ``isDrawing`` (a placeholder says so in its state),
+///   and the backstop stops one after 30 seconds of its threads' CPU time (`MF3014`, a bug), whose source
+///   is tried again on the next restart or attach, unless a newer source came first. The same source
+///   again is nothing new.
 /// - New content (a new content id, or with none a source that does not continue the last) starts a new
 ///   ``MermaidStream``: the render in flight is dropped and the state is a placeholder at once, so nothing
 ///   of the previous content is shown, read out or tapped, even if the new source fails.
@@ -66,6 +70,16 @@ final class MermaidRenderLoop {
     }
     /// Background renders started (a source shown from the caches starts none). For tests.
     private(set) var renderCount = 0
+    /// True while a render this view asked for has not come back after
+    /// ``RenderLimits/drawingAfterMilliseconds`` (wall time, waits for a lane included): what is shown
+    /// stays, and the view shows it is still drawing. A placeholder's state says so too
+    /// (``MermaidState/isDrawing``).
+    private(set) var isDrawing = false
+    /// Runs `work` on the main actor after `nanoseconds`, and returns what cancels it: a task that
+    /// sleeps, but in tests, which give the loop a clock of their own and move it.
+    var drawingTimer: @MainActor (_ nanoseconds: UInt64, _ work: @escaping @MainActor () -> Void) -> @MainActor () -> Void = MermaidRenderLoop.sleepingTimer
+    /// Cancels the drawing timer running now, if any.
+    private var cancelDrawingTimer: (@MainActor () -> Void)?
     /// The render's work budget and backstop: ``RenderLimits/standard`` (the host's
     /// ``MermaidConfiguration/workBudget``, read at each render) unless a test sets its own.
     var limits: RenderLimits?
@@ -127,9 +141,9 @@ final class MermaidRenderLoop {
             let guess = EstimatedSize.ofText(self.source)
             var isPlaceholder = false
             var shown = false
-            if case .placeholder(let estimate) = state {
+            if case .placeholder(let estimate, let drawing) = state {
                 isPlaceholder = true
-                shown = estimate == guess
+                shown = estimate == guess && drawing == isDrawing
             }
             if !shown && (newContent || isPlaceholder) { show(.placeholder(estimate: guess)) }
         }
@@ -165,7 +179,7 @@ final class MermaidRenderLoop {
     /// New content: a new stream, nothing of the old one on screen; a placeholder with `estimate`.
     private func startContent(_ estimate: EstimatedSize) {
         dropContent()
-        if case .placeholder(let shown) = state, shown == estimate { return }
+        if case .placeholder(let shown, false) = state, shown == estimate { return }
         show(.placeholder(estimate: estimate))
     }
 
@@ -174,6 +188,7 @@ final class MermaidRenderLoop {
     private func dropContent() {
         running?.task.cancel()
         running = nil
+        stopDrawing(notify: false)
         host?.renderContentChanged()
         stream = MermaidStream(shared: caches.parses)
         pending = .empty
@@ -200,6 +215,46 @@ final class MermaidRenderLoop {
         let id = renderCount
         let str = stream
         running = (id, Task { [weak self] in await self?.render(str, id) })
+        startDrawing()
+    }
+
+    /// A render is out: ``isDrawing`` in ``RenderLimits/drawingAfterMilliseconds`` unless it comes back first.
+    private func startDrawing() {
+        if isDrawing { return }
+        cancelDrawingTimer?()
+        cancelDrawingTimer = drawingTimer(RenderLimits.drawingAfterMilliseconds * 1_000_000) { [weak self] in self?.drawingNow() }
+    }
+
+    /// The drawing timer: the render is still out, so the view says it is drawing.
+    private func drawingNow() {
+        cancelDrawingTimer = nil
+        if running == nil || isDrawing { return }
+        isDrawing = true
+        if case .placeholder(let estimate, _) = state { show(.placeholder(estimate: estimate, isDrawing: true)) } else { host?.renderDrawingChanged() }
+    }
+
+    /// No render is out: ``isDrawing`` off, and the timer stopped. `notify`: the host hears of it (not for
+    /// new content, which shows a placeholder of its own).
+    private func stopDrawing(notify: Bool = true) {
+        cancelDrawingTimer?()
+        cancelDrawingTimer = nil
+        if !isDrawing { return }
+        isDrawing = false
+        if !notify { return }
+        if case .placeholder(let estimate, let drawing) = state {
+            if drawing { show(.placeholder(estimate: estimate)) }
+        } else {
+            host?.renderDrawingChanged()
+        }
+    }
+
+    /// The default drawing timer: a task on the main actor that sleeps, cancelled by cancelling it.
+    static func sleepingTimer(_ nanoseconds: UInt64, _ work: @escaping @MainActor () -> Void) -> @MainActor () -> Void {
+        let task = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: nanoseconds)
+            if !Task.isCancelled { work() }
+        }
+        return { task.cancel() }
     }
 
     /// The measurer, font size or adaptation changed: stop the render in flight and render the newest
@@ -224,6 +279,7 @@ final class MermaidRenderLoop {
     func cancel() {
         running?.task.cancel()
         running = nil
+        stopDrawing()
         pending = pending.dropped()
     }
 
@@ -319,6 +375,7 @@ final class MermaidRenderLoop {
         }
         guard isCurrent(id, str) else { return }
         running = nil
+        stopDrawing()
         submit()
     }
 
@@ -333,9 +390,14 @@ final class MermaidRenderLoop {
         if newState != state { show(newState) }
     }
 
+    /// Shows `newState`; a placeholder while ``isDrawing`` says so.
     private func show(_ newState: MermaidState) {
         let old = state
-        state = newState
+        if isDrawing, case .placeholder(let estimate, false) = newState {
+            state = .placeholder(estimate: estimate, isDrawing: true)
+        } else {
+            state = newState
+        }
         host?.renderStateChanged(from: old)
     }
 

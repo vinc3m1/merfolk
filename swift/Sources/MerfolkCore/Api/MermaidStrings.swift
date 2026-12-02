@@ -2,7 +2,8 @@
 // platform says the same; the one instance a process uses is MerfolkUIKit's
 // `MermaidConfiguration.strings`. Port changes line by line to MermaidStrings.kt.
 
-/// The words merfolk's views give VoiceOver (and the full-screen viewer's buttons), in English by
+/// The words merfolk's views give VoiceOver (and the full-screen viewer's buttons, and the default
+/// placeholder's "Drawing…"), in English by
 /// default. Change the ones you translate or reword and set `MermaidConfiguration.strings`
 /// (MerfolkUIKit). Mirrors merfolk-core's
 /// `MermaidStrings` in Kotlin (iOS has no role descriptions: an element's kind is in its traits).
@@ -12,6 +13,9 @@ public struct MermaidStrings: Sendable {
     public var summary: @Sendable (DiagramSummary) -> String
     /// What VoiceOver says for a view whose source failed.
     public var failure: @Sendable (MermaidFailure) -> String
+    /// What a view shows beside its progress indicator, and VoiceOver announces once, while a render it
+    /// asked for has not come back after a second (``MermaidState/isDrawing``).
+    public var drawing: String
     /// The custom action that zooms in.
     public var zoomIn: String
     /// The custom action that zooms out.
@@ -31,6 +35,7 @@ public struct MermaidStrings: Sendable {
     public init() {
         summary = { $0.text }
         failure = { "Diagram error. \($0.message)" }
+        drawing = "Drawing…"
         zoomIn = "Zoom in"
         zoomOut = "Zoom out"
         scrolledAcross = { "Showing the diagram up to \($0)% across" }

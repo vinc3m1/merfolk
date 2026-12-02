@@ -283,7 +283,7 @@ struct RenderPipelineTests {
         let source = "flowchart TD\n  A --> B\n  B --> C\n"
         let r = try request(source)
         let pending = MermaidRendering.pending(r, current: .placeholder(estimate: .zero))
-        guard case .placeholder(let estimate) = pending else {
+        guard case .placeholder(let estimate, _) = pending else {
             Issue.record("not a placeholder")
             return
         }

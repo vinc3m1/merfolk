@@ -290,7 +290,11 @@ public final class MermaidDiagram: Hashable, Sendable {
 public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
     /// Nothing to draw yet: no source, a header only, or the first render is still running.
     /// `estimate` is the core's `estimatedSize` guess (points, natural size) so list rows do not jump.
-    case placeholder(estimate: EstimatedSize)
+    /// `isDrawing` is true once a render the view asked for has not come back after a second: the
+    /// default placeholder then shows a progress indicator and `MermaidStrings.drawing` ("Drawing…"),
+    /// which VoiceOver announces once. A slow device only ever shows this: what fails a diagram is its
+    /// work budget (`MF3004`), the same on every device.
+    case placeholder(estimate: EstimatedSize, isDrawing: Bool = false)
     case ready(MermaidDiagram)
     /// The source could not be drawn. `lastGood` is the previous diagram, if any, and is still shown.
     case failed(diagnostics: [Diagnostic], lastGood: MermaidDiagram?)
@@ -307,8 +311,14 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
     /// For `.placeholder`, the guessed height in points when shown `width` points wide (scaled down to
     /// fit, never up; the natural height for an infinite width); nil otherwise.
     public func estimatedHeight(width: Double = .infinity) -> Double? {
-        guard case .placeholder(let estimate) = self else { return nil }
+        guard case .placeholder(let estimate, _) = self else { return nil }
         return estimate.fitted(width).height
+    }
+
+    /// True for a `.placeholder` whose render has been out over a second (``placeholder(estimate:isDrawing:)``).
+    public var isDrawing: Bool {
+        guard case .placeholder(_, let isDrawing) = self else { return false }
+        return isDrawing
     }
 
     /// For `.failed`, why: the diagnostics, for an error view (the SwiftUI view's `error` slot gets it); nil otherwise.
@@ -322,7 +332,7 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .placeholder(let estimate): "Placeholder(estimate=\(estimate))"
+        case .placeholder(let estimate, let isDrawing): isDrawing ? "Placeholder(estimate=\(estimate), isDrawing=true)" : "Placeholder(estimate=\(estimate))"
         case .ready(let diagram): "Ready(\(diagram.width) x \(diagram.height))"
         case .failed(_, let lastGood): "Failed(\(message ?? ""), lastGood=\(lastGood != nil))"
         }

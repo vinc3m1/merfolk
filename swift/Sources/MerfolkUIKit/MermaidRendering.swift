@@ -337,10 +337,12 @@ package final class MermaidStream: @unchecked Sendable {
 /// How much one render of a view may do: the parse of what changed, then measure, layout and scene.
 /// The work budget alone decides whether a diagram fails (`MF3004`, as `Merfolk.validate` says, the same
 /// on every device): the host's ``MermaidConfiguration/workBudget``, by default
-/// ``Control/defaultWorkBudget``. The clock only reports (docs/design/2026-12-01-render-limits.md):
-/// after `backstopNanos` of the render thread's CPU time a backstop stops work the budget did not see, a
-/// bug, with `MF3014`, whatever the budget, with none too. `cpuClock` is the thread's CPU time
-/// (``ThreadCPUTime``) but in tests. Mirrors merfolk-android's `RenderLimits`.
+/// ``Control/defaultWorkBudget``. The clock only reports (docs/design/2026-12-01-render-limits.md): a
+/// view whose render has not come back after ``drawingAfterMilliseconds`` says it is still drawing
+/// (``MermaidRenderLoop/isDrawing``), and after `backstopNanos` of the render thread's CPU time a
+/// backstop stops work the budget did not see, a bug, with `MF3014`, whatever the budget, with none too.
+/// `cpuClock` is the thread's CPU time (``ThreadCPUTime``) but in tests. Mirrors merfolk-android's
+/// `RenderLimits`.
 struct RenderLimits: Sendable {
     let workBudget: Int
     let backstopNanos: UInt64
@@ -351,6 +353,9 @@ struct RenderLimits: Sendable {
         self.backstopNanos = backstopNanos
         self.cpuClock = cpuClock
     }
+
+    /// A render the view asked for and that has not come back after this long, waits included: the view says it is still drawing.
+    static let drawingAfterMilliseconds: UInt64 = 1_000
 
     /// The backstop: a render stops after this much of its thread's CPU time (`MF3014`).
     static let backstopSeconds: UInt64 = 30

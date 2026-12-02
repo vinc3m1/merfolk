@@ -13,7 +13,8 @@ import UIKit
 /// render is in flight at a time; when it finishes, the newest source is rendered and anything in
 /// between is skipped. A render is cancelled (inside the core, through its `Control`) when the view
 /// leaves its window or its font or text size changes, and restarts when the view is back in a window;
-/// one over its work budget fails (`MF3004`), the same on every device. States are
+/// one over its work budget fails (`MF3004`), the same on every device; a slow device only shows that it
+/// is still drawing (``isDrawing``). States are
 /// `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last good diagram of the
 /// same content, never another's (see ``setSource(_:isComplete:contentID:)``).
 ///
@@ -221,6 +222,30 @@ public final class MermaidUIView: UIView {
     /// What the view shows now.
     public var state: MermaidState { loop.state }
 
+    /// True while a render this view asked for has not come back after a second (a slow or busy
+    /// device): the view shows a small activity indicator and "Drawing…" (`MermaidStrings.drawing`),
+    /// which VoiceOver announces once, over what it shows. A placeholder's state says so too
+    /// (``MermaidState/isDrawing``), and ``onStateChange`` hears of it; over a diagram (a streamed
+    /// source's last good one, kept while the next text renders) only this does.
+    public var isDrawing: Bool { loop.isDrawing }
+
+    /// Whether a placeholder shows the view's own drawing indicator: off under a SwiftUI view with a
+    /// placeholder of its own, which is told instead. The pill over a kept diagram shows either way.
+    package var showsDrawingIndicator = true {
+        didSet {
+            if showsDrawingIndicator != oldValue { updateDrawingIndicator() }
+        }
+    }
+
+    /// "Drawing…" announcements posted to VoiceOver, for tests.
+    package private(set) var drawingAnnouncements = 0
+
+    /// The drawing indicator's text when it shows, for tests.
+    package var drawingIndicatorText: String? { drawingIndicator.isHidden ? nil : drawingIndicator.text }
+
+    /// The drawing indicator's frame when it shows, for tests.
+    package var drawingIndicatorFrame: CGRect? { drawingIndicator.isHidden ? nil : drawingIndicator.frame }
+
     /// The source passed to ``setSource(_:isComplete:contentID:)``; "" after ``setDiagram(_:contentID:)``.
     public var source: String { loop.source }
 
@@ -242,6 +267,13 @@ public final class MermaidUIView: UIView {
     var renderLimits: RenderLimits {
         get { loop.limits ?? .standard }
         set { loop.limits = newValue }
+    }
+
+    /// The timer that says a render is still drawing, for tests, which give it a clock of their own
+    /// (``MermaidRenderLoop/drawingTimer``).
+    var drawingTimer: @MainActor (_ nanoseconds: UInt64, _ work: @escaping @MainActor () -> Void) -> @MainActor () -> Void {
+        get { loop.drawingTimer }
+        set { loop.drawingTimer = newValue }
     }
 
     /// The parse and scene caches this view renders with, for tests (``MermaidRenderLoop/caches``): set
@@ -284,6 +316,10 @@ public final class MermaidUIView: UIView {
     /// The default error message: a view of its own, as tall as the message, so the view itself has no
     /// backing store (a tall view's would be its full size).
     private let errorView = ErrorMessageView()
+    /// The "still drawing" indicator (``isDrawing``).
+    private let drawingIndicator = DrawingIndicatorView()
+    /// Whether VoiceOver has been told the view is drawing: announced once when it starts.
+    private var announcedDrawing = false
     /// The palette's background: a layer of its own under everything (a colour, no backing store). The
     /// view's own `backgroundColor` is the host's, and the view never sets it.
     private let backgroundLayer = CALayer()
@@ -343,6 +379,8 @@ public final class MermaidUIView: UIView {
         addSubview(stickyView)
         errorView.isHidden = true
         addSubview(errorView)
+        drawingIndicator.isHidden = true
+        addSubview(drawingIndicator)
         RenderPipeline.observeMemoryWarnings()
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MermaidUIView, _: UITraitCollection) in
@@ -568,7 +606,7 @@ public final class MermaidUIView: UIView {
         let oldDiagram = oldState.diagram
         let d = newState.diagram
         var sizeChanged = d == nil || oldDiagram == nil || d?.width != oldDiagram?.width || d?.height != oldDiagram?.height
-        if case .placeholder(let a) = oldState, case .placeholder(let b) = newState, a == b { sizeChanged = false }
+        if case .placeholder(let a, _) = oldState, case .placeholder(let b, _) = newState, a == b { sizeChanged = false }
         // No diagram: a finger still down was on the last one.
         if d == nil { diagramTransform.loseGesture() }
         updateAccessibility()
@@ -578,10 +616,35 @@ public final class MermaidUIView: UIView {
         }
         updateBackground()
         updateErrorView()
+        updateDrawingIndicator()
         diagramTransform.update()
         updateStickyHeader()
         if window != nil { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
         onStateChange?(newState)
+    }
+
+    /// Shows the drawing indicator while ``isDrawing`` (in a placeholder only with
+    /// ``showsDrawingIndicator``), and announces "Drawing…" to VoiceOver once when it starts.
+    private func updateDrawingIndicator() {
+        let drawing = loop.isDrawing
+        var placeholder = false
+        if case .placeholder = state { placeholder = true }
+        let shows = drawing && (!placeholder || showsDrawingIndicator) && bounds.width > 0
+        if shows {
+            drawingIndicator.place(
+                in: bounds, dark: isDark, overDiagram: !placeholder, text: MermaidConfiguration.strings.drawing,
+                rightToLeft: effectiveUserInterfaceLayoutDirection == .rightToLeft
+            )
+            bringSubviewToFront(drawingIndicator)
+        }
+        drawingIndicator.show(shows)
+        if drawing && !announcedDrawing {
+            announcedDrawing = true
+            drawingAnnouncements += 1
+            if window != nil { UIAccessibility.post(notification: .announcement, argument: MermaidConfiguration.strings.drawing) }
+        } else if !drawing {
+            announcedDrawing = false
+        }
     }
 
     private func makeMeasurer() -> CoreTextMeasurer {
@@ -747,7 +810,7 @@ public final class MermaidUIView: UIView {
             return CGSize(width: d.width, height: size.height)
         }
         switch state {
-        case .placeholder(let estimate):
+        case .placeholder(let estimate, _):
             // Fitted to the width once there is one, as the diagram will be.
             let width = bounds.width > 0 ? Double(bounds.width) : .infinity
             return CGSize(width: UIView.noIntrinsicMetric, height: CGFloat(estimate.fitted(width).height))
@@ -771,7 +834,7 @@ public final class MermaidUIView: UIView {
         }
         let width = maxWidth ?? 0
         switch state {
-        case .placeholder(let estimate):
+        case .placeholder(let estimate, _):
             return CGSize(width: width, height: CGFloat(estimate.fitted(maxWidth.map { Double($0) } ?? .infinity).height))
         default: return CGSize(width: width, height: Self.errorHeight)
         }
@@ -792,6 +855,7 @@ public final class MermaidUIView: UIView {
         diagramTransform.update()
         updateStickyHeader()
         updateErrorView()
+        updateDrawingIndicator()
     }
 
     /// The size the host lays the view out at changed (a new diagram, placeholder or error; the
@@ -1311,6 +1375,10 @@ extension MermaidUIView: MermaidRenderLoopHost {
 
     func renderStateChanged(from old: MermaidState) {
         stateChanged(from: old)
+    }
+
+    func renderDrawingChanged() {
+        updateDrawingIndicator()
     }
 
     func renderContentChanged() {

@@ -782,13 +782,16 @@ public struct MermaidPressEvent : Swift::Hashable, Swift::Sendable, Swift::Custo
   }
 }
 public enum MermaidState : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
-  case placeholder(estimate: MerfolkCore::EstimatedSize)
+  case placeholder(estimate: MerfolkCore::EstimatedSize, isDrawing: Swift::Bool = false)
   case ready(MerfolkCore::MermaidDiagram)
   case failed(diagnostics: [MerfolkCore::Diagnostic], lastGood: MerfolkCore::MermaidDiagram?)
   public var diagram: MerfolkCore::MermaidDiagram? {
     get
   }
   public func estimatedHeight(width: Swift::Double = .infinity) -> Swift::Double?
+  public var isDrawing: Swift::Bool {
+    get
+  }
   public var failure: MerfolkCore::MermaidFailure? {
     get
   }
@@ -879,6 +882,7 @@ public struct MermaidOptions : Swift::Hashable, Swift::Sendable {
 public struct MermaidStrings : Swift::Sendable {
   public var summary: @Sendable (MerfolkCore::DiagramSummary) -> Swift::String
   public var failure: @Sendable (MerfolkCore::MermaidFailure) -> Swift::String
+  public var drawing: Swift::String
   public var zoomIn: Swift::String
   public var zoomOut: Swift::String
   public var scrolledAcross: @Sendable (Swift::Int) -> Swift::String

@@ -372,9 +372,10 @@ internal object ClassScene {
         val tight: Boolean,
     )
 
-    /** What [draw] came to: a drawing, or why the layout stopped or failed ("stopped" when the [Control] said stop). */
+    /** What [draw] came to: a drawing, the [Control] said stop, or why the layout failed. */
     private sealed class Drawing {
         class Done(val drawn: Drawn) : Drawing()
+        object Stopped : Drawing()
         class Failed(val error: String) : Drawing()
     }
 
@@ -441,7 +442,7 @@ internal object ClassScene {
         val views = ArrayList<View>(count)
         val cnodes = ArrayList<CNode>(count)
         for (i in nodes.indices) {
-            if (!control.charge(1)) return Drawing.Failed("stopped")
+            if (!control.charge(1)) return Drawing.Stopped
             val node = nodes[i]
             val t = m.nodes[i]
             val view = View(node)
@@ -557,6 +558,7 @@ internal object ClassScene {
             apart = true,
         )
         val outcome = PeleLayout.layout(cnodes, cedges, dir(rootDir), options, control)
+        if (outcome.stopped) return Drawing.Stopped
         val layout = outcome.result ?: return Drawing.Failed(outcome.error ?: "layout failed")
 
         // Every edge reaches the middle of a side. Where several share a side they are spread along
@@ -906,10 +908,8 @@ internal object ClassScene {
         }
         val drawn = when (val c = chosen) {
             is Drawing.Done -> c.drawn
-            is Drawing.Failed -> {
-                if (control.stopReason != null || c.error == "stopped") return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
-                return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(c.error, diagramRange(model))))
-            }
+            Drawing.Stopped -> return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+            is Drawing.Failed -> return SceneResult(null, listOf(Merfolk.layoutFailedDiagnostic(c.error, diagramRange(model))))
         }
         val adaptations = ArrayList<String>()
         if (drawn.tight) adaptations.add(Adaptations.COMPACT_SPACING)

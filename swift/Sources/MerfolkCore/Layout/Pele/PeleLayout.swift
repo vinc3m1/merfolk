@@ -112,14 +112,16 @@ package final class Work {
     }
 }
 
-/// A layout's size, or why there is none.
+/// A layout's size, or why there is none; `stopped` when the `Control` said stop (then `error` is "stopped").
 package struct PeleOutcome {
     package let result: CompoundResult?
     package let error: String?
+    package let stopped: Bool
 
-    package init(_ result: CompoundResult?, _ error: String?) {
+    package init(_ result: CompoundResult?, _ error: String?, stopped: Bool = false) {
         self.result = result
         self.error = error
+        self.stopped = stopped
     }
 }
 
@@ -182,7 +184,7 @@ package enum PeleLayout {
         do {
             return PeleOutcome(try compoundLayout(nodes, edges, rootDir, opt, Work(control)), nil)
         } catch {
-            return PeleOutcome(nil, "stopped")
+            return PeleOutcome(nil, "stopped", stopped: true)
         }
     }
 

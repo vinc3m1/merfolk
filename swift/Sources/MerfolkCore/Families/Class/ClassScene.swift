@@ -414,9 +414,10 @@ enum ClassScene {
         let tight: Bool
     }
 
-    /// What `draw` came to: a drawing, or why the layout stopped or failed ("stopped" when the `Control` said stop).
+    /// What `draw` came to: a drawing, the `Control` said stop, or why the layout failed.
     private enum Drawing {
         case done(Drawn)
+        case stopped
         case failed(String)
     }
 
@@ -482,7 +483,7 @@ enum ClassScene {
         views.reserveCapacity(count)
         cnodes.reserveCapacity(count)
         for i in 0..<count {
-            if !control.charge(1) { return .failed("stopped") }
+            if !control.charge(1) { return .stopped }
             let node = nodes[i]
             let t = m.nodes[i]
             let view = View(node)
@@ -588,6 +589,7 @@ enum ClassScene {
             rankSep: numberOption(conf.rankSpacing, lettered ? rankSep + 16 : rankSep) + tallCards, portSep: 20.0, apart: true
         )
         let outcome = PeleLayout.layout(cnodes, cedges, dir(rootDir), options, control)
+        if outcome.stopped { return .stopped }
         guard let layout = outcome.result else { return .failed(outcome.error ?? "layout failed") }
 
         // Every edge reaches the middle of a side. Where several share a side they are spread along
@@ -924,9 +926,8 @@ enum ClassScene {
         let drawn: Drawn
         switch chosen {
         case .done(let d): drawn = d
-        case .failed(let error):
-            if control.stopReason != nil || error == "stopped" { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
-            return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error, diagramRange(model))])
+        case .stopped: return SceneResult(nil, [Merfolk.stopDiagnostic(control)])
+        case .failed(let error): return SceneResult(nil, [Merfolk.layoutFailedDiagnostic(error, diagramRange(model))])
         }
         var adaptations: [String] = []
         if drawn.tight { adaptations.append(Adaptations.compactSpacing) }

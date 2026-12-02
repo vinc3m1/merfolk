@@ -115,8 +115,8 @@ internal class Work(private val control: Control) {
     }
 }
 
-/** A layout's size, or why there is none. */
-internal class PeleOutcome(val result: CompoundResult?, val error: String?)
+/** A layout's size, or why there is none; [stopped] when the [Control] said stop (then [error] is "stopped"). */
+internal class PeleOutcome(val result: CompoundResult?, val error: String?, val stopped: Boolean = false)
 
 internal object PeleLayout {
     /** Deepest group nesting accepted (native architecture doc, section 10: subgraph nesting 64). */
@@ -180,7 +180,7 @@ internal object PeleLayout {
         return try {
             PeleOutcome(compoundLayout(nodes, edges, rootDir, opt, Work(control)), null)
         } catch (e: Stopped) {
-            PeleOutcome(null, "stopped")
+            PeleOutcome(null, "stopped", stopped = true)
         }
     }
 

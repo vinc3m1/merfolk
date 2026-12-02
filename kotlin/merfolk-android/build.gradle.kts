@@ -85,6 +85,9 @@ tasks.withType<Test>().configureEach {
     inputs.file(workUnits).withPathSensitivity(PathSensitivity.NONE).withPropertyName("workUnits")
     systemProperty("merfolk.fixtures", fixtures.absolutePath)
     inputs.files(fileTree(fixtures) { include("*/*/source.mmd") }).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixtureSources")
+    // GestureSequenceTest's count and first seed (docs/testing.md): a run with others is not up to date.
+    inputs.property("gestureSequences", providers.environmentVariable("MERFOLK_GESTURE_SEQUENCES").orElse(""))
+    inputs.property("gestureSeed", providers.environmentVariable("MERFOLK_GESTURE_SEED").orElse(""))
 }
 
 // The renderer golden images alone (docs/testing.md, "Golden images"): committed scenes from

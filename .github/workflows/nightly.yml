@@ -1,7 +1,7 @@
 # The nightly checks that are too slow for every change (docs/testing.md, "Nightly"): both fuzzers
 # for 20 minutes each with their corpora kept from night to night, the Kotlin-against-Swift
-# differential for 15 minutes, the invariant tests on 40 and 10 times a change's sources, the Mermaid
-# oracle re-verified, the full benchmark, and MerfolkCore's tests on macOS as well as Linux. CI's own
+# differential for 15 minutes, the invariant tests on 40 and 10 times a change's sources, the Android
+# views' gesture sequences on 20 times a change's, the Mermaid oracle re-verified, the full benchmark, and MerfolkCore's tests on macOS as well as Linux. CI's own
 # nightly full run is in ci.yml (its schedule).
 #
 # Cost note: everything here runs on Linux except the macOS core tests (about 5 macOS minutes).
@@ -31,6 +31,12 @@ on:
         default: ""
       invariant_offset:
         description: "Invariant tests: added to every generator's seed (empty: 0, the pinned sources)"
+        default: ""
+      gesture_sequences:
+        description: "Gesture sequences: how many, on each Android view (empty: 10000)"
+        default: ""
+      gesture_seed:
+        description: "Gesture sequences: the first seed (empty: 0)"
         default: ""
 
 concurrency:
@@ -273,6 +279,69 @@ jobs:
           MERFOLK_MARKDOWN_OFFSET: ${{ github.event_name == 'schedule' && github.run_number || inputs.invariant_offset || '0' }}
           MERFOLK_INVARIANT_MESSAGES: "40"
         run: swift test --filter MarkdownSplitPropertyTests
+
+  # The gesture rules under random use (docs/testing.md, "GestureSequenceTest"): MermaidView's and
+  # Mermaid()'s seeded sequences of touches, content changes and zoom calls, on Robolectric, at 10,000
+  # sequences each against a change's 500. A scheduled run starts at the run number times 10,000, so
+  # each night tests sequences no earlier night did; a failure prints its seed and its fewest steps.
+  # A run by hand starts at 0 unless given a seed.
+  gestures-android:
+    name: Gesture sequences (Android, deep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # Robolectric's Android framework jar, as in ci.yml's Android job.
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('kotlin/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
+      - name: Seed
+        id: seed
+        env:
+          RUN_NUMBER: ${{ github.event_name == 'schedule' && github.run_number || '' }}
+          SEED: ${{ inputs.gesture_seed }}
+          SEQUENCES: ${{ inputs.gesture_sequences || '10000' }}
+        run: |
+          if [ -n "$RUN_NUMBER" ]; then seed=$((RUN_NUMBER * SEQUENCES)); else seed="${SEED:-0}"; fi
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "Gesture sequences: $SEQUENCES from seed $seed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gesture sequences
+        env:
+          MERFOLK_GESTURE_SEQUENCES: ${{ inputs.gesture_sequences || '10000' }}
+          MERFOLK_GESTURE_SEED: ${{ steps.seed.outputs.seed }}
+        run: >-
+          ./gradlew
+          :merfolk-android:testDebugUnitTest --tests 'com.makeramen.merfolk.android.GestureSequenceTest'
+          :merfolk-compose:testDebugUnitTest --tests 'com.makeramen.merfolk.compose.GestureSequenceTest'
+          --continue --console=plain
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gesture-sequence-reports
+          path: |
+            kotlin/merfolk-android/build/reports/tests/
+            kotlin/merfolk-compose/build/reports/tests/
 
   oracle:
     name: Mermaid oracle (re-verify every recorded verdict)

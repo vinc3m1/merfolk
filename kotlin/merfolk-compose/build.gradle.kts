@@ -65,6 +65,12 @@ kotlin {
     }
 }
 
+// GestureSequenceTest's count and first seed (docs/testing.md): a run with others is not up to date.
+tasks.withType<Test>().configureEach {
+    inputs.property("gestureSequences", providers.environmentVariable("MERFOLK_GESTURE_SEQUENCES").orElse(""))
+    inputs.property("gestureSeed", providers.environmentVariable("MERFOLK_GESTURE_SEED").orElse(""))
+}
+
 dependencies {
     api(project(":merfolk-android"))
     // Modifier and Dp are in Mermaid()'s signature, so Compose UI is part of the API.

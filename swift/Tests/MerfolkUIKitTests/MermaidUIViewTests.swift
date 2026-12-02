@@ -784,7 +784,7 @@ struct MermaidUIViewTests {
         view.onBackgroundTap = { presses.append($0) }
         // Every element carries it, first: there is no empty space for VoiceOver to activate.
         #expect(children.allSatisfy { names($0) == ["Open", "Zoom in", "Zoom out"] })
-        let action = try #require(children[0].accessibilityCustomActions?.first)
+        let action = try #require(children.first?.accessibilityCustomActions?.first)
         #expect(action.actionHandler?(action) == true)
         let event = try #require(presses.first)
         #expect(event.element == nil && event.viewBounds == nil)

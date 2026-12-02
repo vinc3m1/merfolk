@@ -156,6 +156,13 @@ A width anywhere in the row's width class matches (`MermaidLayoutTarget.widthCla
 `w360`). The scene cache keeps 64 diagrams, least recently used out first, so prefetch what is about
 to show, not a whole history; a fresh history can prefetch its last screenful when it loads.
 
+**Work budget.** Each render is bounded by `MermaidConfiguration.workBudget`, 1,000,000 work units
+by default (`Control.DEFAULT_WORK_BUDGET`): about 6 to 8 seconds of work on an A53-class phone at
+API 24, and at least twenty times what the largest Mermaid-harvested or chat-sized diagram uses. A render over it fails with `MF3004`, the same diagrams on every device and as
+`Merfolk.validate` says, and is remembered, so the row does not spend it again; a slow device only
+shows that it is still drawing. Raise it for larger diagrams on faster devices, or set `null` for no
+limit (the 30-second backstop, `MF3014`, still stops a render).
+
 ## In a list of the other toolkit
 
 Either view works in the other toolkit's list. Both setups below are what the demo's tests run

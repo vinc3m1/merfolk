@@ -58,7 +58,7 @@ Every diagnostic has a code: [conformance/diagnostics.md](conformance/diagnostic
 
 | | Minimum, as tested |
 |---|---|
-| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer, Android Gradle plugin 8.6 or newer and Kotlin 2.1 or newer; Compose apps with Compose 1.11.4 (BOM 2026.06.01) or newer. An app at exactly these floors, R8 on, was built and run on API 24 and API 36. No R8 or ProGuard rules are needed. |
+| Android | API 24 (Android 7.0). Apps compile with `compileSdk` 35 or newer, Android Gradle plugin 8.6 or newer and Kotlin 2.1 or newer; Compose apps with Compose 1.11.4 (BOM 2026.06.01) or newer. An app at exactly these floors, R8 on, was built and run on API 24 and API 36. No R8 or ProGuard rules are needed, and merfolk's Baseline Profile joins the app's by itself ([Compiled ahead of time](kotlin/merfolk-android/README.md#compiled-ahead-of-time)). |
 | iOS | iOS 16. Swift tools 6.0; built and tested with Xcode 26.6 (CI) and 27.2. Apps in Swift 5 or Swift 6 language mode. `MerfolkCore` also builds for macOS 13 and Linux. |
 
 **Android** (Gradle). Until 0.1.0 is on Maven Central, run `./gradlew publishToMavenLocal` in `kotlin/`, add `mavenLocal()`, and use version `0.1.0-SNAPSHOT` (what `kotlin/gradle.properties` sets) in place of `0.1.0` below.

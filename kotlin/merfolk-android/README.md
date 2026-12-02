@@ -163,6 +163,31 @@ API 24, and at least twenty times what the largest Mermaid-harvested or chat-siz
 shows that it is still drawing. Raise it for larger diagrams on faster devices, or set `null` for no
 limit (the 30-second backstop, `MF3014`, still stops a render).
 
+## Compiled ahead of time
+
+merfolk-android's AAR carries a Baseline Profile (`baseline-prof.txt`) that names all of merfolk's
+code: merfolk-core's (a plain JVM jar, which cannot carry a profile of its own), the views' and
+merfolk-compose's. The app's build merges it into the app's own profile with nothing to set up, and
+ART compiles merfolk ahead of time, so the first diagram after the app is installed is not parsed and
+laid out by the interpreter. Measured on emulators with an app built with R8, the first render (parse,
+text measurement, layout and scene) of a 25-node flowchart in a fresh process takes about 8 ms instead
+of 21 on Android 16 and 11 instead of 53 on Android 7; a 55-node one 13 instead of 69, and 20 instead
+of 208. The cost is merfolk's compiled code in the app's odex on the phone: about 4 MB on Android 16
+and 8 MB on Android 7. When it is compiled:
+
+- **Installed from Google Play on Android 9 (API 28) or newer**: at install.
+- **Otherwise** (another store, a sideloaded APK, and Android 7 to 8.1 from Play too): the
+  `androidx.profileinstaller` library in the app writes the profile a few seconds after the app's
+  first launch, and the phone compiles it at its next background dexopt, when it is idle and charging,
+  usually overnight. Until then merfolk runs as it would without a profile. merfolk-android brings
+  `profileinstaller` 1.3.0 (through `androidx.core`), which writes profiles up to Android 13 (API 33)
+  only; Android 14 and newer need 1.4.0 or newer, which Compose (so every app with merfolk-compose),
+  `androidx.activity` 1.10 and `lifecycle` 2.9 bring. To see which an app has:
+  `./gradlew :app:dependencies --configuration releaseRuntimeClasspath | grep profileinstaller`; an app
+  installed outside Play with none, or only 1.3, can add `androidx.profileinstaller:profileinstaller:1.4.1`.
+
+How it is checked: [docs/testing.md](../../docs/testing.md), "Baseline Profile".
+
 ## In a list of the other toolkit
 
 Either view works in the other toolkit's list. Both setups below are what the demo's tests run

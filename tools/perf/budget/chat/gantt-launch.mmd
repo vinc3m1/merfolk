@@ -1,0 +1,36 @@
+gantt
+    title Mobile app v2 launch plan
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    excludes weekends
+    todayMarker off
+    section Discovery
+        User interviews           :done,    disc1, 2025-01-06, 10d
+        Competitive analysis      :done,    disc2, 2025-01-06, 5d
+        Requirements sign-off     :milestone, m1, after disc1, 0d
+    section Design
+        Information architecture  :active,  des1, after disc1, 7d
+        Wireframes                :         des2, after des1, 10d
+        Visual design             :         des3, after des2, 12d
+        Design review             :milestone, m2, after des3, 0d
+    section Backend
+        API contract              :         be1, after des1, 5d
+        Auth and accounts         :         be2, after be1, 10d
+        Payments integration      :crit,    be3, after be2, 15d
+        Notifications service     :         be4, after be2, 8d
+        Load testing              :         be5, after be3, 5d
+    section iOS
+        Project setup             :         ios1, after be1, 3d
+        Onboarding screens        :         ios2, after des3, 8d
+        Checkout flow             :crit,    ios3, after be3, 10d
+        Accessibility pass        :         ios4, after ios3, 4d
+    section Android
+        Project setup             :         and1, after be1, 3d
+        Onboarding screens        :         and2, after des3, 8d
+        Checkout flow             :crit,    and3, after be3, 10d
+        Accessibility pass        :         and4, after and3, 4d
+    section Release
+        Beta (TestFlight / Play)  :         rel1, after ios4 and4, 10d
+        Bug bash                  :         rel2, after rel1, 3d
+        Store submission          :crit,    rel3, after rel2, 5d
+        Launch                    :milestone, m3, after rel3, 0d

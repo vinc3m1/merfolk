@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant App as Client app
+    participant AS as Authorization server
+    participant RS as Resource server
+    U->>B: Click "Sign in with Example"
+    B->>App: GET /login
+    App->>App: Generate state and PKCE verifier
+    App-->>B: 302 redirect to /authorize
+    B->>AS: GET /authorize?client_id&redirect_uri&code_challenge&state
+    AS-->>B: Login page
+    U->>B: Enter credentials
+    B->>AS: POST /login
+    alt Credentials valid
+        AS-->>B: Consent screen
+        U->>B: Approve scopes
+        B->>AS: POST /consent
+        AS-->>B: 302 redirect_uri?code&state
+        B->>App: GET /callback?code&state
+        App->>App: Verify state
+        App->>AS: POST /token (code, code_verifier)
+        activate AS
+        AS->>AS: Check code_challenge
+        AS-->>App: access_token, refresh_token, id_token
+        deactivate AS
+        App->>RS: GET /api/profile (Bearer token)
+        activate RS
+        RS->>AS: Introspect token
+        AS-->>RS: active: true, scopes
+        RS-->>App: Profile JSON
+        deactivate RS
+        App-->>B: Set session cookie, show dashboard
+    else Credentials invalid
+        AS-->>B: Error: invalid credentials
+        Note over U,B: The user can retry or reset the password
+    end
+    opt Access token expired later
+        App->>AS: POST /token (refresh_token)
+        AS-->>App: New access_token
+    end

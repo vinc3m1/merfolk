@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph Trigger
+        push[Push to branch]
+        pr[Pull request opened]
+        tag[Release tag]
+    end
+    subgraph Build["Build stage"]
+        checkout[Checkout code] --> deps[Install dependencies]
+        deps --> lint[Lint and format check]
+        deps --> compile[Compile]
+        compile --> unit[Unit tests]
+    end
+    subgraph Verify["Verify stage"]
+        integ[Integration tests]
+        e2e[End-to-end tests]
+        sec[Security scan]
+    end
+    subgraph Deploy["Deploy stage"]
+        staging[(Deploy to staging)]
+        smoke[Smoke tests]
+        approve{Manual approval}
+        prod[(Deploy to production)]
+        rollback[Rollback]
+    end
+    push --> checkout
+    pr --> checkout
+    tag --> checkout
+    lint --> integ
+    unit --> integ
+    unit --> sec
+    integ --> e2e
+    e2e --> staging
+    sec --> staging
+    staging --> smoke
+    smoke -->|pass| approve
+    smoke -->|fail| rollback
+    approve -->|approved| prod
+    approve -->|rejected| rollback
+    classDef stage fill:#e3f2fd,stroke:#1565c0
+    classDef danger fill:#ffebee,stroke:#c62828
+    class staging,prod stage
+    class rollback danger

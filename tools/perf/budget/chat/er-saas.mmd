@@ -1,0 +1,78 @@
+erDiagram
+    ORGANIZATION ||--o{ WORKSPACE : owns
+    ORGANIZATION ||--|{ MEMBERSHIP : has
+    USER ||--o{ MEMBERSHIP : holds
+    WORKSPACE ||--o{ PROJECT : contains
+    PROJECT ||--o{ TASK : contains
+    TASK }o--o{ LABEL : tagged
+    TASK ||--o{ COMMENT : has
+    USER ||--o{ COMMENT : writes
+    USER ||--o{ TASK : "is assigned"
+    ORGANIZATION ||--|| SUBSCRIPTION : pays
+    SUBSCRIPTION ||--o{ INVOICE : bills
+    INVOICE ||--|{ INVOICE_LINE : itemizes
+    ORGANIZATION {
+        uuid id PK
+        string name
+        string slug UK
+        timestamp created_at
+    }
+    USER {
+        uuid id PK
+        string email UK
+        string display_name
+        boolean is_active
+    }
+    MEMBERSHIP {
+        uuid org_id FK
+        uuid user_id FK
+        string role "owner, admin, member"
+    }
+    WORKSPACE {
+        uuid id PK
+        uuid org_id FK
+        string name
+    }
+    PROJECT {
+        uuid id PK
+        uuid workspace_id FK
+        string name
+        date due_date
+    }
+    TASK {
+        uuid id PK
+        uuid project_id FK
+        uuid assignee_id FK
+        string title
+        string status
+        int priority
+    }
+    LABEL {
+        uuid id PK
+        string name
+        string color
+    }
+    COMMENT {
+        uuid id PK
+        uuid task_id FK
+        uuid author_id FK
+        text body
+    }
+    SUBSCRIPTION {
+        uuid id PK
+        uuid org_id FK
+        string plan
+        int seats
+    }
+    INVOICE {
+        uuid id PK
+        uuid subscription_id FK
+        decimal total
+        date issued_on
+    }
+    INVOICE_LINE {
+        uuid id PK
+        uuid invoice_id FK
+        string description
+        decimal amount
+    }

@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Loading : load(url)
+    Loading --> Ready : metadata loaded
+    Loading --> Error : network error
+    state Ready {
+        [*] --> Paused
+        Paused --> Playing : play()
+        Playing --> Paused : pause()
+        Playing --> Buffering : buffer empty
+        Buffering --> Playing : buffer filled
+        Playing --> Seeking : seek(t)
+        Paused --> Seeking : seek(t)
+        Seeking --> Playing : seek done [was playing]
+        Seeking --> Paused : seek done [was paused]
+    }
+    Ready --> Ended : reached end
+    Ended --> Ready : replay()
+    Error --> Loading : retry
+    Ready --> Idle : stop()
+    Ended --> Idle : stop()
+    Error --> [*]

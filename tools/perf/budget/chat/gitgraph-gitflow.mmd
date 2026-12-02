@@ -1,0 +1,38 @@
+gitGraph
+    commit id: "init"
+    branch develop
+    checkout develop
+    commit id: "setup CI"
+    branch feature/login
+    checkout feature/login
+    commit id: "login form"
+    commit id: "validation"
+    checkout develop
+    branch feature/search
+    checkout feature/search
+    commit id: "search API"
+    checkout feature/login
+    commit id: "tests"
+    checkout develop
+    merge feature/login
+    checkout feature/search
+    commit id: "search UI"
+    checkout develop
+    merge feature/search
+    branch release/1.0
+    checkout release/1.0
+    commit id: "bump version"
+    commit id: "fix typo"
+    checkout main
+    merge release/1.0 tag: "v1.0.0"
+    checkout develop
+    merge release/1.0
+    checkout main
+    branch hotfix/1.0.1
+    checkout hotfix/1.0.1
+    commit id: "fix crash"
+    checkout main
+    merge hotfix/1.0.1 tag: "v1.0.1"
+    checkout develop
+    merge hotfix/1.0.1
+    commit id: "next feature"

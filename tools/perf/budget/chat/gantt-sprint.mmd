@@ -1,0 +1,15 @@
+gantt
+    title Sprint 14
+    dateFormat YYYY-MM-DD
+    excludes weekends
+    section Search
+        Index schema change   :a1, 2025-03-03, 2d
+        Reindex job           :a2, after a1, 2d
+        Ranking tweaks        :a3, after a2, 3d
+    section Profile
+        Avatar upload         :b1, 2025-03-03, 3d
+        Privacy settings      :b2, after b1, 4d
+    section Ops
+        Upgrade Postgres      :crit, c1, 2025-03-05, 1d
+        Alert tuning          :c2, after c1, 2d
+        Sprint review         :milestone, 2025-03-14, 0d

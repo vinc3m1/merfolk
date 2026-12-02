@@ -1,0 +1,87 @@
+classDiagram
+    class Customer {
+        +UUID id
+        +String email
+        +String name
+        +List~Address~ addresses
+        +placeOrder(Cart cart) Order
+        +getOrderHistory() List~Order~
+    }
+    class Address {
+        +String line1
+        +String city
+        +String postalCode
+        +String country
+    }
+    class Product {
+        +String sku
+        +String title
+        +Money price
+        +int stock
+        +isAvailable(int qty) bool
+    }
+    class Cart {
+        -List~CartItem~ items
+        +addItem(Product p, int qty)
+        +removeItem(String sku)
+        +total() Money
+    }
+    class CartItem {
+        +Product product
+        +int quantity
+        +subtotal() Money
+    }
+    class Order {
+        +UUID id
+        +OrderStatus status
+        +DateTime createdAt
+        +List~OrderLine~ lines
+        +cancel()
+        +total() Money
+    }
+    class OrderLine {
+        +String sku
+        +int quantity
+        +Money unitPrice
+    }
+    class OrderStatus {
+        <<enumeration>>
+        PENDING
+        PAID
+        SHIPPED
+        DELIVERED
+        CANCELLED
+    }
+    class Payment {
+        <<abstract>>
+        +Money amount
+        +authorize()* bool
+        +capture()*
+    }
+    class CardPayment {
+        +String last4
+        +authorize() bool
+        +capture()
+    }
+    class PayPalPayment {
+        +String payerId
+        +authorize() bool
+        +capture()
+    }
+    class Money {
+        <<value object>>
+        +long cents
+        +String currency
+    }
+    Customer "1" --> "*" Address : has
+    Customer "1" --> "*" Order : places
+    Customer "1" --> "1" Cart : owns
+    Cart "1" *-- "*" CartItem
+    CartItem --> Product
+    Order "1" *-- "1..*" OrderLine
+    Order --> OrderStatus
+    Order "1" --> "1" Payment
+    Payment <|-- CardPayment
+    Payment <|-- PayPalPayment
+    Product ..> Money
+    Payment ..> Money

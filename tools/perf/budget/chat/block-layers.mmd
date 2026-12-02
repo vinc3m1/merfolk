@@ -1,0 +1,19 @@
+block-beta
+    columns 3
+    ui["Presentation layer"]:3
+    space:3
+    api["REST API"] gql["GraphQL"] ws["WebSockets"]
+    space:3
+    svc["Domain services"]:3
+    space:3
+    db[("PostgreSQL")] cache[("Redis")] queue[["RabbitMQ"]]
+    ui --> api
+    ui --> gql
+    ui --> ws
+    api --> svc
+    gql --> svc
+    ws --> svc
+    svc --> db
+    svc --> cache
+    svc --> queue
+    style svc fill:#d6eaf8,stroke:#2e86c1

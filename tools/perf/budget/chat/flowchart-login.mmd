@@ -1,0 +1,22 @@
+flowchart TD
+    A[User opens app] --> B{Has session token?}
+    B -->|Yes| C[Validate token with API]
+    B -->|No| D[Show login screen]
+    C --> E{Token valid?}
+    E -->|Yes| F[Load dashboard]
+    E -->|No| G[Try refresh token]
+    G --> H{Refresh succeeded?}
+    H -->|Yes| F
+    H -->|No| D
+    D --> I[User enters email and password]
+    I --> J[POST /auth/login]
+    J --> K{Credentials OK?}
+    K -->|Yes| L{MFA enabled?}
+    K -->|No| M[Show error message]
+    M --> I
+    L -->|Yes| N[Prompt for one-time code]
+    L -->|No| O[Store tokens securely]
+    N --> P{Code valid?}
+    P -->|Yes| O
+    P -->|No| M
+    O --> F

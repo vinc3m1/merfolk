@@ -1,0 +1,50 @@
+---
+title: Nightly data pipeline
+---
+flowchart TD
+    subgraph Sources
+        s1[(Postgres: orders)]
+        s2[(Postgres: users)]
+        s3[Stripe webhooks]
+        s4[App events via Segment]
+        s5[CSV uploads from finance]
+    end
+    subgraph Ingest
+        cdc[Debezium CDC]
+        kafka[[Kafka topics]]
+        batch[Airflow batch loader]
+        s3bucket[(S3 raw zone)]
+    end
+    subgraph Transform["Transform with dbt"]
+        stg[Staging models]
+        clean[Cleaned models]
+        dims[Dimension tables]
+        facts[Fact tables]
+        tests{dbt tests pass?}
+    end
+    subgraph Serve
+        dw[(Snowflake warehouse)]
+        looker[Looker dashboards]
+        reverse[Reverse ETL to CRM]
+        features[(Feature store)]
+        alerts[Slack alert]
+    end
+    s1 --> cdc
+    s2 --> cdc
+    cdc --> kafka
+    s3 --> kafka
+    s4 --> kafka
+    kafka --> s3bucket
+    s5 --> batch --> s3bucket
+    s3bucket --> stg --> clean
+    clean --> dims
+    clean --> facts
+    dims --> tests
+    facts --> tests
+    tests -->|yes| dw
+    tests -->|no| alerts
+    dw --> looker
+    dw --> reverse
+    dw --> features
+    style tests fill:#fff3cd,stroke:#856404
+    style alerts fill:#f8d7da,stroke:#721c24

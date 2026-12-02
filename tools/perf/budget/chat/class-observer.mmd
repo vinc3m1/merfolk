@@ -1,0 +1,38 @@
+classDiagram
+    direction LR
+    class Subject {
+        <<interface>>
+        +attach(Observer o)
+        +detach(Observer o)
+        +notify()
+    }
+    class Observer {
+        <<interface>>
+        +update(Event e)
+    }
+    class WeatherStation {
+        -List~Observer~ observers
+        -float temperature
+        -float humidity
+        +setMeasurements(float t, float h)
+    }
+    class PhoneDisplay {
+        +update(Event e)
+    }
+    class WebDashboard {
+        +update(Event e)
+    }
+    class AlertService {
+        -float threshold
+        +update(Event e)
+    }
+    class Event {
+        +String type
+        +Map payload
+    }
+    Subject <|.. WeatherStation
+    Observer <|.. PhoneDisplay
+    Observer <|.. WebDashboard
+    Observer <|.. AlertService
+    WeatherStation o-- Observer : notifies
+    Observer ..> Event : receives

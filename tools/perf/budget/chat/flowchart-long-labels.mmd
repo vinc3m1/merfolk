@@ -1,0 +1,11 @@
+flowchart TD
+    A["**Step 1: Gather requirements**<br/>Interview stakeholders, list the must-haves and the nice-to-haves, and write down the constraints (budget, deadline, compliance)"]
+    B["**Step 2: Draft the architecture**<br/>Pick the storage, the API style and the deployment target; note the trade-offs of each choice"]
+    C["**Step 3: Review**<br/>Share the draft with the team and security; collect objections and open questions"]
+    D{"Approved?"}
+    E["**Step 4: Build a prototype**<br/>Implement the riskiest part first and measure it against the requirements"]
+    F["**Step 5: Iterate**<br/>Address feedback, update the design document, and re-run the review"]
+    G["**Step 6: Plan the rollout**<br/>Feature flags, a staged rollout by region, dashboards and a rollback plan"]
+    A --> B --> C --> D
+    D -->|Yes| E --> G
+    D -->|No| F --> C

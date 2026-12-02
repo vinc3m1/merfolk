@@ -1,0 +1,46 @@
+sequenceDiagram
+    participant C as Customer
+    participant W as Web frontend
+    participant O as Order service
+    participant I as Inventory
+    participant P as Payment service
+    participant S as Stripe
+    participant N as Notifications
+    C->>+W: Click "Place order"
+    W->>+O: POST /orders
+    O->>O: Validate cart and address
+    O->>+I: Reserve items
+    loop For each line item
+        I->>I: Check stock and lock quantity
+    end
+    alt All items available
+        I-->>-O: Reservation id
+    else Some items out of stock
+        I-->>O: 409 Conflict (missing SKUs)
+        O-->>W: Show out-of-stock items
+        W-->>C: Ask to update cart
+    end
+    O->>+P: Charge(order total, payment method)
+    P->>+S: Create PaymentIntent
+    S-->>-P: requires_action (3-D Secure)
+    P-->>O: Needs customer authentication
+    O-->>W: Return client secret
+    W->>C: Show 3-D Secure challenge
+    C->>W: Complete challenge
+    W->>S: Confirm PaymentIntent
+    S-)P: Webhook payment_intent.succeeded
+    P-->>-O: Payment captured
+    par Confirm the order
+        O->>I: Commit reservation
+    and Notify the customer
+        O-)N: OrderPlaced event
+        N-)C: Confirmation email
+    end
+    O-->>-W: 201 Created (order id)
+    W-->>-C: Show confirmation page
+    Note right of O: If the webhook never arrives,<br/>a job polls Stripe after 10 minutes
+    critical Release on timeout
+        O->>I: Release reservation after 15 min
+    option Payment failed
+        O->>I: Release reservation now
+    end

@@ -1,0 +1,19 @@
+architecture-beta
+    group vpc(cloud)[VPC]
+    group private(cloud)[Private subnets] in vpc
+
+    service users(internet)[Users]
+    service alb(server)[Load balancer] in vpc
+    service app1(server)[App server 1] in private
+    service app2(server)[App server 2] in private
+    service db(database)[Primary DB] in private
+    service replica(database)[Read replica] in private
+    service files(disk)[Object storage]
+
+    users:R --> L:alb
+    alb:R --> L:app1
+    alb:B --> T:app2
+    app1:R --> L:db
+    app2:R --> L:replica
+    db:B --> T:replica
+    app1:T --> B:files

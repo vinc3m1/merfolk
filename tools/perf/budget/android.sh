@@ -43,11 +43,14 @@ case "$mode" in
   jit|clocks|interpret) ;;
   *) echo "unknown mode $mode" >&2; exit 2 ;;
 esac
+# MERFOLK_BUDGET_QUICK=1 is passed on (no warm-up pass, one instrumented run: for the interpreter's
+# slow runs, where nothing is compiled to warm up).
+quick=${MERFOLK_BUDGET_QUICK:-0}
 run() {
   if [ "$mode" = interpret ]; then
-    $adb shell "vm=\$(command -v dalvikvm64 || command -v dalvikvm); \$vm -Xint -Dmerfolk.platform='$label' -cp /data/local/tmp/merfolk-probe.jar com.makeramen.merfolk.core.bench.Bench $*"
+    $adb shell "vm=\$(command -v dalvikvm64 || command -v dalvikvm); \$vm -Xint -Dmerfolk.platform='$label' -Dmerfolk.budget.quick=$quick -cp /data/local/tmp/merfolk-probe.jar com.makeramen.merfolk.core.bench.Bench $*"
   else
-    $adb shell "CLASSPATH=/data/local/tmp/merfolk-probe.jar app_process -Dmerfolk.platform='$label' /data/local/tmp com.makeramen.merfolk.core.bench.Bench $*"
+    $adb shell "CLASSPATH=/data/local/tmp/merfolk-probe.jar app_process -Dmerfolk.platform='$label' -Dmerfolk.budget.quick=$quick /data/local/tmp com.makeramen.merfolk.core.bench.Bench $*"
   fi
 }
 if [ "$mode" = clocks ]; then

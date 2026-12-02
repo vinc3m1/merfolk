@@ -1,0 +1,41 @@
+requirementDiagram
+    requirement braking {
+        id: 1
+        text: The vehicle shall stop from 100 km/h within 40 m.
+        risk: high
+        verifymethod: test
+    }
+    functionalRequirement abs {
+        id: 1.1
+        text: "ABS shall prevent wheel lock-up."
+        risk: medium
+        verifymethod: test
+    }
+    performanceRequirement response {
+        id: 1.2
+        text: Brake response time under 150 ms.
+        risk: high
+        verifymethod: analysis
+    }
+    interfaceRequirement can {
+        id: 1.3
+        text: Brake ECU reports status on the CAN bus.
+        risk: low
+        verifymethod: inspection
+    }
+    element ecu {
+        type: hardware
+    }
+    element firmware {
+        type: software
+        docref: "fw/brake-ctrl"
+    }
+    element track_test {
+        type: "test procedure"
+    }
+    abs - derives -> braking
+    response - refines -> braking
+    can - traces -> braking
+    ecu - satisfies -> abs
+    firmware - satisfies -> response
+    track_test - verifies -> braking

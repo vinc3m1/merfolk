@@ -1,0 +1,32 @@
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Submitted : customer submits
+    Submitted --> PaymentPending : validate cart
+    PaymentPending --> Paid : payment captured
+    PaymentPending --> PaymentFailed : card declined
+    PaymentFailed --> PaymentPending : retry
+    PaymentFailed --> Cancelled : give up after 3 tries
+    Paid --> Fulfilment
+    state Fulfilment {
+        [*] --> Picking
+        Picking --> Packing
+        Packing --> ReadyToShip
+        ReadyToShip --> [*]
+        --
+        [*] --> AwaitingLabel
+        AwaitingLabel --> LabelPrinted
+        LabelPrinted --> [*]
+    }
+    Fulfilment --> Shipped
+    Shipped --> Delivered : carrier confirms
+    Shipped --> Lost : no scan for 10 days
+    Lost --> Refunded
+    Delivered --> ReturnRequested : within 30 days
+    ReturnRequested --> Refunded : item received
+    Delivered --> [*]
+    Refunded --> [*]
+    Cancelled --> [*]
+    note right of Paid
+        Inventory is committed here,
+        not at submission
+    end note

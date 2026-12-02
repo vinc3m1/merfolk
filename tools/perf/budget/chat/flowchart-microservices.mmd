@@ -1,0 +1,102 @@
+flowchart TB
+    subgraph Clients
+        web[Web app]
+        ios[iOS app]
+        android[Android app]
+        partner[Partner API client]
+    end
+    subgraph Edge
+        cdn[CDN]
+        waf[WAF]
+        lb[Load balancer]
+        gw[API gateway]
+    end
+    subgraph Identity
+        auth[Auth service]
+        users[User service]
+        sessions[(Session store)]
+        userdb[(Users DB)]
+    end
+    subgraph Commerce
+        catalog[Catalog service]
+        search[Search service]
+        cart[Cart service]
+        orders[Order service]
+        payments[Payment service]
+        inventory[Inventory service]
+        pricing[Pricing service]
+        catalogdb[(Catalog DB)]
+        searchidx[(Search index)]
+        cartcache[(Cart cache)]
+        orderdb[(Orders DB)]
+        invdb[(Inventory DB)]
+    end
+    subgraph Fulfilment
+        shipping[Shipping service]
+        warehouse[Warehouse service]
+        carriers[Carrier adapters]
+        tracking[Tracking service]
+    end
+    subgraph Messaging
+        bus{{Event bus}}
+        notify[Notification service]
+        email[Email provider]
+        push[Push provider]
+        sms[SMS provider]
+    end
+    subgraph Data
+        etl[ETL jobs]
+        lake[(Data lake)]
+        dw[(Analytics warehouse)]
+        bi[BI dashboards]
+        ml[Recommendation model]
+    end
+    subgraph External
+        stripe[Stripe]
+        fraud[Fraud scoring]
+        tax[Tax API]
+    end
+    web --> cdn --> waf --> lb --> gw
+    ios --> lb
+    android --> lb
+    partner --> waf
+    gw --> auth
+    gw --> catalog
+    gw --> search
+    gw --> cart
+    gw --> orders
+    gw --> users
+    auth --> sessions
+    auth --> users
+    users --> userdb
+    catalog --> catalogdb
+    catalog --> pricing
+    search --> searchidx
+    catalog -.->|index updates| search
+    cart --> cartcache
+    cart --> pricing
+    cart --> inventory
+    orders --> orderdb
+    orders --> payments
+    orders --> inventory
+    orders --> tax
+    payments --> stripe
+    payments --> fraud
+    inventory --> invdb
+    orders --> bus
+    payments --> bus
+    inventory --> bus
+    bus --> shipping
+    bus --> notify
+    bus --> etl
+    shipping --> warehouse
+    shipping --> carriers
+    carriers --> tracking
+    tracking --> bus
+    notify --> email
+    notify --> push
+    notify --> sms
+    etl --> lake --> dw --> bi
+    lake --> ml
+    ml -.-> search
+    ml -.-> catalog

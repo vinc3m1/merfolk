@@ -1,0 +1,20 @@
+C4Context
+    title System context: online banking
+    Person(customer, "Personal banking customer", "Has accounts with the bank")
+    Person(staff, "Support staff", "Answers customer questions")
+    Enterprise_Boundary(bank, "The bank") {
+        System(web, "Internet banking", "Lets customers view balances and make payments")
+        System(mobile, "Mobile app", "iOS and Android")
+        System_Ext(mainframe, "Core banking mainframe", "Accounts, transactions")
+        SystemDb(crm, "CRM", "Customer records")
+    }
+    System_Ext(email, "Email system", "Sends notifications")
+    System_Ext(cards, "Card network", "Authorises card payments")
+    Rel(customer, web, "Uses", "HTTPS")
+    Rel(customer, mobile, "Uses")
+    Rel(web, mainframe, "Reads and writes", "XML/HTTPS")
+    Rel(mobile, mainframe, "Reads and writes", "JSON/HTTPS")
+    Rel(web, email, "Sends email using")
+    Rel(staff, crm, "Looks up customers")
+    Rel(mainframe, cards, "Settles with")
+    Rel(email, customer, "Sends emails to")

@@ -1,0 +1,46 @@
+sequenceDiagram
+    title Booking saga with compensation
+    participant Client
+    participant Orchestrator
+    participant Flights
+    participant Hotels
+    participant Cars
+    participant Payments
+    participant Ledger
+    participant Mailer
+    Client->>Orchestrator: BookTrip(tripId, items)
+    activate Orchestrator
+    Orchestrator->>Flights: ReserveSeat(flight, pax)
+    Flights-->>Orchestrator: seatHold #F1
+    Orchestrator->>Hotels: ReserveRoom(hotel, nights)
+    Hotels-->>Orchestrator: roomHold #H7
+    Orchestrator->>Cars: ReserveCar(city, dates)
+    alt Car available
+        Cars-->>Orchestrator: carHold #C3
+    else No cars
+        Cars-->>Orchestrator: Unavailable
+        Orchestrator->>Hotels: CancelRoom(#H7)
+        Hotels-->>Orchestrator: cancelled
+        Orchestrator->>Flights: CancelSeat(#F1)
+        Flights-->>Orchestrator: cancelled
+        Orchestrator-->>Client: Booking failed: no cars
+    end
+    Orchestrator->>Payments: Charge(total)
+    activate Payments
+    Payments->>Ledger: Record debit
+    Ledger-->>Payments: entry id
+    Payments-->>Orchestrator: charged
+    deactivate Payments
+    par Confirm holds
+        Orchestrator->>Flights: Confirm(#F1)
+        Orchestrator->>Hotels: Confirm(#H7)
+        Orchestrator->>Cars: Confirm(#C3)
+    and Send itinerary
+        Orchestrator-)Mailer: ItineraryReady(tripId)
+    end
+    Orchestrator-->>Client: Booked (itinerary)
+    deactivate Orchestrator
+    Note over Orchestrator,Ledger: Every step is idempotent and keyed by tripId,<br/>so retries after a crash are safe
+    loop Every 5 minutes
+        Orchestrator->>Orchestrator: Expire stale holds
+    end

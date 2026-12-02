@@ -1,0 +1,22 @@
+graph LR
+    user((User)) -->|HTTPS| dns[Route 53]
+    dns --> ingress[NGINX ingress]
+    subgraph cluster[Kubernetes cluster]
+        ingress --> svcA[frontend Service]
+        svcA --> podA1[frontend pod 1]
+        svcA --> podA2[frontend pod 2]
+        podA1 --> svcB[api Service]
+        podA2 --> svcB
+        svcB --> podB1[api pod 1]
+        svcB --> podB2[api pod 2]
+        svcB --> podB3[api pod 3]
+        hpa[HorizontalPodAutoscaler] -.->|scales| podB1
+        hpa -.-> podB2
+        hpa -.-> podB3
+    end
+    podB1 --> rds[(RDS Postgres)]
+    podB2 --> rds
+    podB3 --> rds
+    podB1 --> redis[(ElastiCache)]
+    podB2 --> redis
+    podB3 --> redis

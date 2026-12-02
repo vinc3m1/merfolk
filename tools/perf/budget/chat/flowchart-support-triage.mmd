@@ -1,0 +1,25 @@
+flowchart LR
+    start([Customer reports an issue]) --> q1{Is the service down for everyone?}
+    q1 -->|Yes| inc[Open a P1 incident]
+    q1 -->|No| q2{Can they log in?}
+    inc --> page[Page the on-call engineer]
+    page --> status[Update the status page]
+    q2 -->|No| q3{Password reset worked?}
+    q3 -->|Yes| done1([Resolved])
+    q3 -->|No| q4{Account locked?}
+    q4 -->|Yes| unlock[Unlock after identity check] --> done1
+    q4 -->|No| esc1[Escalate to tier 2]
+    q2 -->|Yes| q5{Is it a billing question?}
+    q5 -->|Yes| q6{Refund requested?}
+    q6 -->|Yes| q7{Within 30 days?}
+    q7 -->|Yes| refund[Issue refund] --> done1
+    q7 -->|No| mgr[Ask a manager] --> done1
+    q6 -->|No| invoice[Resend the invoice] --> done1
+    q5 -->|No| q8{Is it a bug?}
+    q8 -->|Yes| repro{Can we reproduce it?}
+    repro -->|Yes| ticket[File a bug ticket] --> done2([Follow up in 48 h])
+    repro -->|No| logs[Collect logs and device info] --> esc1
+    q8 -->|No| q9{Feature request?}
+    q9 -->|Yes| fr[Add to the feedback board] --> done1
+    q9 -->|No| kb[Send a help article] --> done1
+    esc1 --> done2

@@ -1,0 +1,21 @@
+erDiagram
+    AUTHOR ||--o{ BOOK : writes
+    BOOK ||--|{ COPY : "has copies"
+    MEMBER ||--o{ LOAN : borrows
+    COPY ||--o{ LOAN : "is lent in"
+    BRANCH ||--o{ COPY : stocks
+    BOOK {
+        string isbn PK
+        string title
+        int year
+    }
+    MEMBER {
+        int id PK
+        string name
+        date joined
+    }
+    LOAN {
+        int id PK
+        date due
+        date returned
+    }

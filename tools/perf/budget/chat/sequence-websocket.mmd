@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant A as Alice's client
+    participant Srv as Chat server
+    participant R as Redis pub/sub
+    participant B as Bob's client
+    A->>Srv: WebSocket connect (JWT)
+    Srv-->>A: connected
+    B->>Srv: WebSocket connect (JWT)
+    Srv-->>B: connected
+    A->>Srv: send {room: 42, text: "hi"}
+    Srv->>R: PUBLISH room:42
+    R-->>Srv: message
+    Srv-->>B: {from: Alice, text: "hi"}
+    B->>Srv: typing indicator
+    Srv-->>A: Bob is typing...
+    Note over Srv,R: Each server instance subscribes to the rooms its clients joined

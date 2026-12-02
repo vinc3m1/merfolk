@@ -33,13 +33,13 @@ import kotlin.random.Random
 /**
  * MermaidView under seeded random sequences of touches (drags, pinches, taps, double taps, long
  * presses, idle time inside and past the double-tap timeout) interleaved with content changes (a
- * stream that grows, a new content id, a given diagram, a failure that keeps the last good diagram,
- * `clear()`, a placeholder) and zoom calls from code asked before, with or after new content. After
+ * stream that grows, a new content id, a given diagram, a stream's diagrams given one by one as it
+ * grows, a failure that keeps the last good diagram, `clear()`, a placeholder) and zoom calls from code asked before, with or after new content. After
  * every step the README's rules hold ("Gestures", above all "New content under a finger", and "Zoom
  * from code"): no tap or long press for a press on content since replaced, the first press on new
  * content is a first press, new content shows at its initial fit (or at the zoom or restore asked
  * with or for it) until the next finger down, a stretched edge springs back, and a stream that grows
- * keeps a tap or a long press. Its twin for `Mermaid()` is merfolk-compose's GestureSequenceTest.
+ * keeps a tap or a long press, whether the view shows its source or is given its diagrams. Its twin for `Mermaid()` is merfolk-compose's GestureSequenceTest.
  *
  * `MERFOLK_GESTURE_SEQUENCES` runs more (or fewer) sequences, from seed `MERFOLK_GESTURE_SEED`; a
  * failing one prints its seed, its steps and the fewest of them that still fail.
@@ -58,6 +58,9 @@ class GestureSequenceTest {
 
     /** Diagrams a host already has (headless renders), for `setDiagram`. */
     private lateinit var given: List<MermaidDiagram>
+
+    /** Each stream's diagrams, one a prefix, as a view showing it made them: one lineage a stream, for `setDiagram` one by one. */
+    private lateinit var streamDiagrams: List<List<MermaidDiagram>>
 
     @Before
     fun setUp() {
@@ -89,11 +92,13 @@ class GestureSequenceTest {
             (5..lines.size).map { "flowchart LR\n" + lines.take(it).joinToString("") }
         }
         val view = newView()
-        for (prefixes in streams) {
-            for (p in prefixes) {
+        streamDiagrams = streams.mapIndexed { k, prefixes ->
+            prefixes.map { p ->
                 val before = view.diagram
-                view.setSource(p, true, "warm")
+                // A content id a stream, so each stream's diagrams share a lineage of their own.
+                view.setSource(p, true, "warm$k")
                 waitFor("warm-up render") { view.state is MermaidState.Ready && view.diagram !== before }
+                view.diagram!!
             }
         }
         given = (0 until 2).map { MermaidDiagram.renderBlocking(activity, chart(10 + it, 6, "$tag given"), options = asAuthored) }
@@ -141,10 +146,13 @@ class GestureSequenceTest {
     // Content. Grow: the stream's next prefix, the same content id (or the same text, now complete).
     // Stream: a new content id, a stream's first prefix, from the caches. Given: setDiagram. Fail: an
     // edit of the same content that fails, keeping the last good diagram. Placeholder: a new content
-    // id whose source is in no cache, its render held until Land.
+    // id whose source is in no cache, its render held until Land. GivenStream: setDiagram with a
+    // stream's first diagram; GivenGrow: with its next, the same content (README, "Keeping the transform").
     private data class Grow(val complete: Boolean) : Step
     private data class Stream(val k: Int) : Step
     private data class Given(val i: Int) : Step
+    private data class GivenStream(val k: Int) : Step
+    private data object GivenGrow : Step
     private data object Fail : Step
     private data object Clear : Step
     private data object Placeholder : Step
@@ -157,7 +165,7 @@ class GestureSequenceTest {
     private data class With(val content: Step, val call: Step) : Step
 
     /** What the content is, as far as the generator needs to know. */
-    private enum class Kind { NONE, STREAM, GIVEN, HELD, LANDED }
+    private enum class Kind { NONE, STREAM, GIVEN, GIVEN_STREAM, HELD, LANDED }
 
     private fun generate(seed: Long): List<Step> {
         val r = Random(seed)
@@ -166,6 +174,7 @@ class GestureSequenceTest {
         var kind = Kind.STREAM
         var prefix = 0
         var complete = true
+        var givenStream = 0
         steps += Stream(r.nextInt(streams.size))
         fun x() = 20f + r.nextFloat() * (WIDTH - 40f)
         fun y() = 120f + r.nextFloat() * (HEIGHT - 240f)
@@ -174,6 +183,8 @@ class GestureSequenceTest {
             if (kind == Kind.STREAM && (prefix < streams[0].size - 1 || !complete)) repeat(4) { options += Grow(r.nextInt(3) != 0) }
             options += Stream(r.nextInt(streams.size))
             options += Given(r.nextInt(given.size))
+            options += GivenStream(r.nextInt(streams.size))
+            if (kind == Kind.GIVEN_STREAM && prefix < streams[0].size - 1) repeat(3) { options += GivenGrow }
             if (kind == Kind.STREAM) options += Fail
             if (kind != Kind.NONE) options += Clear
             options += Placeholder
@@ -203,6 +214,12 @@ class GestureSequenceTest {
                     complete = true
                 }
                 is Given -> kind = Kind.GIVEN
+                is GivenStream -> if (kind != Kind.GIVEN_STREAM || givenStream != step.k) {
+                    kind = Kind.GIVEN_STREAM
+                    givenStream = step.k
+                    prefix = 0
+                }
+                GivenGrow -> prefix++
                 Clear -> kind = Kind.NONE
                 Placeholder -> kind = Kind.HELD
                 Land -> kind = Kind.LANDED
@@ -222,7 +239,7 @@ class GestureSequenceTest {
                     roll < 48 -> Idle(listOf(50L, 150L, 250L, 350L, 600L, 1200L)[r.nextInt(6)])
                     roll < 74 -> content()
                     roll < 88 -> call()
-                    else -> content()?.takeIf { it !is Grow && it !is Fail && it !is Land }?.let { With(it, call()) }
+                    else -> content()?.takeIf { it !is Grow && it !is Fail && it !is Land && it !is GivenGrow }?.let { With(it, call()) }
                 }
             } else {
                 when {
@@ -233,7 +250,7 @@ class GestureSequenceTest {
                     roll < 62 -> Idle(listOf(50L, 150L, 350L, 800L)[r.nextInt(4)])
                     roll < 86 -> content()
                     roll < 94 -> call()
-                    else -> content()?.takeIf { it !is Grow && it !is Fail && it !is Land }?.let { With(it, call()) }
+                    else -> content()?.takeIf { it !is Grow && it !is Fail && it !is Land && it !is GivenGrow }?.let { With(it, call()) }
                 }
             }
             if (step != null) {
@@ -520,7 +537,7 @@ class GestureSequenceTest {
         /** Applies a content step, if it applies to what is shown; true when it did. */
         private fun content(step: Step): Boolean {
             // A held render goes with its content: the next content takes its place.
-            if (step != Land && step !is Grow && step != Fail) release()
+            if (step != Land && step !is Grow && step != Fail && step != GivenGrow) release()
             when (step) {
                 is Grow -> {
                     if (kind != Kind.STREAM) return false
@@ -554,6 +571,23 @@ class GestureSequenceTest {
                     kind = Kind.GIVEN
                     shownGiven = d
                     view.setDiagram(d)
+                }
+                is GivenStream -> {
+                    // The stream given already: not new content, and nothing to do.
+                    if (kind == Kind.GIVEN_STREAM && stream == step.k) return false
+                    newContent()
+                    kind = Kind.GIVEN_STREAM
+                    stream = step.k
+                    prefix = 0
+                    view.setDiagram(streamDiagrams[stream][0])
+                    if (view.diagram !== streamDiagrams[stream][0]) problem("setDiagram did not show the stream's diagram")
+                }
+                GivenGrow -> {
+                    if (kind != Kind.GIVEN_STREAM || prefix == streams[stream].size - 1) return false
+                    prefix++
+                    view.setDiagram(streamDiagrams[stream][prefix])
+                    // The same stream's next diagram is the same content: a touch in progress goes on,
+                    // a waiting tap too, and what a call asked stays.
                 }
                 Fail -> {
                     if (kind != Kind.STREAM) return false

@@ -142,6 +142,37 @@ class MermaidViewerTest {
         assertTrue("against the margin on one axis", (left < 0.5f && right > boxWidth - 0.5f) || (top < 0.5f && bottom > boxHeight - 0.5f))
     }
 
+    @Test
+    fun theSameStreamsNextDiagramKeepsTheViewersZoomAndAnotherStreamsStartsAtTheFit() {
+        val first = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three]") + "\n"
+        val grown = "$first  C --> D[Four] --> E[Five]\n"
+        val row = row(first)
+        val d = row.diagram!!
+        row.setSource(grown)
+        idleUntil("the grown diagram") { row.diagram !== d && row.state is MermaidState.Ready }
+        val e = row.diagram!!
+        val viewer = MermaidViewerView(activity)
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(d, first)
+        viewerReady(viewer)
+        viewer.mermaidView.zoomTo(3.0)
+        looper.idle()
+        val zoomed = viewer.mermaidView.scale
+        assertTrue(viewer.viewportSnapshot != null)
+        // The stream grew: the same content, so the viewer keeps its zoom, as Compose's MermaidViewer does.
+        viewer.setDiagram(e, grown)
+        looper.idle()
+        assertSame(e, viewer.mermaidView.diagram)
+        assertEquals(zoomed, viewer.mermaidView.scale, 1e-6)
+        assertTrue(viewer.viewportSnapshot != null)
+        // Another stream's diagram: new content, at the viewer's fit.
+        val other = row(unique(grown)).diagram!!
+        activity.setContentView(viewer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer.setDiagram(other, grown)
+        viewerReady(viewer)
+        assertNull(viewer.viewportSnapshot)
+    }
+
     /** A row zoomed in and panned along, and its snapshot. */
     private fun zoomedRow(): Pair<MermaidView, MermaidViewportSnapshot> {
         val row = row(unique(wide))

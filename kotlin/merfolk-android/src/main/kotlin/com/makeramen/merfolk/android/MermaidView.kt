@@ -470,10 +470,14 @@ public class MermaidView @JvmOverloads constructor(
      * placeholder. Afterwards [source] is "" and [isComplete] true, and a later [setSource] or [clear]
      * replaces it.
      *
-     * A different diagram object, or a new [contentId], is new content: the render in flight is
+     * A diagram of another stream, or a new [contentId], is new content: the render in flight is
      * dropped and the zoom goes back to the initial fit, unless a [restoreViewport] is waiting (a
-     * fresh view's first content keeps it; call it after this one otherwise). The same diagram with
-     * the same id again changes nothing.
+     * fresh view's first content keeps it; call it after this one otherwise). A diagram of the same
+     * stream as the given one shown (a streamed source's diagrams as it grows, from another view's
+     * [diagram] or Compose's `rememberMermaidState`), with the same id, is the same content: the zoom
+     * and a gesture in progress are kept, as for a source that grows. A headless
+     * [MermaidDiagram.render]'s diagrams are each a stream of their own. The same diagram with the
+     * same id again changes nothing.
      *
      * Drawn as laid out: the [style]'s colour scheme, colours and background apply, but its font and
      * font size, the view's width and [options]' adaptation do not, as they would need a new layout;

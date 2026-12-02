@@ -179,7 +179,8 @@ public class MermaidViewerView @JvmOverloads constructor(
 
     /**
      * Shows [diagram] as it was laid out, with no render ([MermaidView.setDiagram]), at the viewer's
-     * initial fit. [source] is the diagram's Mermaid source: the copy-source button copies it. With
+     * initial fit; a diagram of the same stream as the one shown (a streamed source's, as it grows)
+     * keeps the zoom, as in [MermaidView.setDiagram]. [source] is the diagram's Mermaid source: the copy-source button copies it. With
      * [asAuthored] and a source, the source is rendered again laid out as authored
      * ([MermaidAdaptation.AS_AUTHORED], through `MermaidDiagram.render` and its caches) and shown
      * once ready, at its initial fit; until then, and if it fails, the given diagram stays. A [style]

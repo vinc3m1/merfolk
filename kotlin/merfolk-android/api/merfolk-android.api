@@ -232,6 +232,7 @@ public final class com/makeramen/merfolk/android/MermaidRenderLoop {
 	public final fun isComplete ()Z
 	public final fun isDrawing ()Z
 	public static final fun isNewContent (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun isNewDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)Z
 	public final fun renderFailed ()V
 	public final fun restart ()V
 	public final fun setDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)Z
@@ -241,6 +242,7 @@ public final class com/makeramen/merfolk/android/MermaidRenderLoop {
 
 public final class com/makeramen/merfolk/android/MermaidRenderLoop$Companion {
 	public final fun isNewContent (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)Z
+	public final fun isNewDiagram (Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;Lcom/makeramen/merfolk/core/MermaidDiagram;Ljava/lang/Object;)Z
 }
 
 public abstract interface class com/makeramen/merfolk/android/MermaidRenderLoop$Host {

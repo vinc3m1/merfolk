@@ -781,6 +781,63 @@ class MermaidViewContentTest {
     }
 
     @Test
+    fun aGivenDiagramOfTheSameStreamKeepsTheZoomAndAnotherStreamsIsNewContent() {
+        // One source's stream as it grows, shown by a row: its diagrams share the stream's lineage.
+        val first = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four]") + "\n"
+        val grown = "$first  D --> E[Five] --> F[Six] --> G[Seven]\n"
+        val row = view()
+        row.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        row.setSource(first)
+        val d = ready(row)
+        row.setSource(grown)
+        idleUntil("the grown diagram") { row.diagram !== d && row.state is MermaidState.Ready }
+        val e = row.diagram!!
+        assertEquals(d.lineage, e.lineage)
+        val viewer = view()
+        val states = ArrayList<MermaidState>()
+        viewer.setDiagram(d)
+        ready(viewer)
+        viewer.zoomTo(2.0)
+        idle()
+        viewer.onStateChange = { states.add(it) }
+        // The same stream's next diagram: the same content, as a source that grows; the zoom stays.
+        viewer.setDiagram(e)
+        assertSame(e, viewer.diagram)
+        assertEquals("ready at once, no placeholder: $states", 1, states.size)
+        idle()
+        assertTrue(viewer.isTransformed)
+        assertEquals(2.0, viewer.scale.toDouble(), 1e-6)
+        assertEquals(0, viewer.renderCount)
+        // With a new content id it is new content, however it was made.
+        viewer.setDiagram(d, "m1")
+        assertFalse(viewer.isTransformed)
+        idle()
+        viewer.zoomTo(2.0)
+        idle()
+        viewer.setDiagram(e, "m1")
+        idle()
+        assertTrue("the same stream with the same id keeps the zoom", viewer.isTransformed)
+        // Another stream's diagram: back to the initial fit.
+        val other = view()
+        other.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
+        other.setSource(unique(grown))
+        val f = ready(other)
+        assertTrue(f.lineage != e.lineage)
+        viewer.setDiagram(f, "m1")
+        assertFalse(viewer.isTransformed)
+        // Headless renders have no stream: each is its own content, even of the same source.
+        val h1 = MermaidDiagram.renderBlocking(activity, grown)
+        val h2 = MermaidDiagram.renderBlocking(activity, unique(grown))
+        viewer.setDiagram(h1)
+        idle()
+        viewer.zoomTo(2.0)
+        idle()
+        assertTrue(viewer.isTransformed)
+        viewer.setDiagram(h2)
+        assertFalse(viewer.isTransformed)
+    }
+
+    @Test
     fun aRenderInFlightForAnOlderSourceNeverReplacesAGivenDiagram() {
         val row = view()
         row.setSource(unique(goodA))

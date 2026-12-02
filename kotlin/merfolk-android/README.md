@@ -416,9 +416,12 @@ view size, rotation) re-places the initial fit. After a gesture, the zoom and pa
 to the new bounds. New content resets to the initial fit: a new content id, or with none a source
 that does not start with the previous source (a recycled list row, a different chart); streaming
 text that only grows does not, and with an id neither does an edit in the middle. A given diagram
-(`MermaidView.setDiagram`, Compose's `Mermaid(state)`) is new content when it is another diagram
-object or, on the View, has a new content id; with `Mermaid(state)`, the diagrams one source's stream
-gives as it grows (`rememberMermaidState`) are one content. A given diagram after a source, and a
+(`MermaidView.setDiagram`, Compose's `Mermaid(state)`, the full-screen viewers) of the same stream as
+the given diagram shown keeps the zoom on every view, as a source that grows does: the diagrams one
+source's stream gives as it grows (another view's `diagram`, `rememberMermaidState`'s) are one
+content. A given diagram of another stream is new content: any other diagram, and each headless
+`MermaidDiagram.render`'s, which is a stream of its own; so, on the View, is a new content id
+(decided 2026-12-01: until then the View took any other diagram object for new content). A given diagram after a source, and a
 source after a given diagram, are new content on every view, also for a Compose or SwiftUI state
 handed from one to the other. A failed render that keeps the last good
 diagram keeps the transform too.
@@ -451,7 +454,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   this one rule (Compose's state, the View's `Deferred`, iOS's `DeferredViewport`), and so do Compose's and
   SwiftUI's states with no view attached; a SwiftUI view that goes before its diagram came hands
   what waits in it to the next view of the same content. New content drops what is waiting (a
-  source that does not continue the last, another given diagram), except a fresh view's first
+  source that does not continue the last, a given diagram of another stream), except a fresh view's first
   content: so set a viewer's diagram, then restore. What a Compose or SwiftUI state is asked while
   no view shows it (no `Mermaid()` composed with it, no SwiftUI view attached) is for whatever
   content comes next; Compose dropped it too until 2026-12-01. So is a call made in the same

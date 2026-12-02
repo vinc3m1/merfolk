@@ -8,9 +8,9 @@ import com.makeramen.merfolk.core.MermaidDiagram
  * module: a source with its content id continues the last source unless
  * [MermaidRenderLoop.isNewContent] says otherwise (a new id, or with none a source that does not
  * start with the last), and a given diagram continues the last given one when it is the same object
- * or comes from the same stream (its lineage, the render loop's content identity, which a streamed
- * source's diagrams share as it grows). A source and a given diagram never continue each other, as
- * on `MermaidView`.
+ * or comes from the same stream ([MermaidRenderLoop.isNewDiagram]: its lineage, the render loop's
+ * content identity, which a streamed source's diagrams share as it grows), as on `MermaidView`. A
+ * source and a given diagram never continue each other.
  */
 internal sealed class ContentKey {
     /** True when this is the same content as [last]: what was kept for [last] (the zoom) is kept. */
@@ -22,12 +22,10 @@ internal sealed class ContentKey {
     }
 
     class Given(val diagram: MermaidDiagram) : ContentKey() {
-        override fun continues(last: ContentKey): Boolean {
-            if (last !is Given) return false
-            val before = last.diagram
-            // A headless render's diagrams have no stream (lineage 0): each is its own content.
-            return before === diagram || (diagram.lineage != 0L && diagram.lineage == before.lineage)
-        }
+        // MermaidView.setDiagram's rule, with no content id. A headless render's diagrams have no
+        // stream (lineage 0): each is its own content.
+        override fun continues(last: ContentKey): Boolean =
+            last is Given && !MermaidRenderLoop.isNewDiagram(last.diagram, null, diagram, null)
     }
 }
 

@@ -36,8 +36,10 @@ import kotlinx.coroutines.withContext
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.
- * - [setDiagram] shows a diagram the host already has: new content, ready at once, with no source to
- *   parse and nothing to lay out. A later [setSource] or [clear] is new content again.
+ * - [setDiagram] shows a diagram the host already has, ready at once, with no source to parse and
+ *   nothing to lay out: new content unless it continues the given diagram shown ([isNewDiagram]: the
+ *   same object, or a diagram of the same stream, with the same content id). A later [setSource] or
+ *   [clear] is new content again.
  *
  * Its state is two types: [Pending], the sources the stream has not finished with (none given,
  * taken, waiting, parsing, out of time), and [Applied], what is on screen as far as the layout goes
@@ -178,13 +180,21 @@ public class MermaidRenderLoop(private val host: Host) {
 
     /**
      * Shows [diagram] as it was laid out (see [MermaidView.setDiagram]): ready at once, with no parse,
-     * no render and no placeholder; [source] is "" and [isComplete] true. It is new content unless
-     * this same diagram object, given with an equal [contentId], is already shown: the render in
-     * flight is dropped, and none starts until a [setSource]. True when it is new content.
+     * no render and no placeholder; [source] is "" and [isComplete] true. It is new content unless it
+     * continues the given diagram shown ([isNewDiagram]: the same object, or the same stream's, with
+     * an equal [contentId]), as a source that grows continues its stream: new content drops the
+     * render in flight, and none starts until a [setSource]. True when it is new content.
      */
     public fun setDiagram(diagram: MermaidDiagram, contentId: Any?): Boolean {
         val shown = applied
-        if (shown is Applied.Given && shown.diagram === diagram && contentId == this.contentId) return false
+        if (shown is Applied.Given && !isNewDiagram(shown.diagram, this.contentId, diagram, contentId)) {
+            if (shown.diagram === diagram) return false
+            // The same stream's next diagram (a host that shows a stream's diagrams itself): the same
+            // content, so the zoom, a gesture in progress and a waiting tap are kept.
+            applied = Applied.Given(diagram)
+            show(MermaidState.Ready(diagram))
+            return false
+        }
         dropContent()
         // Recorded before the host hears of it, since it may set other content from there.
         applied = Applied.Given(diagram)
@@ -570,6 +580,17 @@ public class MermaidRenderLoop(private val host: Host) {
         @JvmStatic
         public fun isNewContent(lastSource: String, lastId: Any?, source: String, contentId: Any?): Boolean =
             contentId != lastId || (contentId == null && !source.startsWith(lastSource))
+
+        /**
+         * True when [diagram] with [contentId], given to a view, is other content than the given
+         * [last] with [lastId]: a different id, or another diagram object of another stream. A
+         * streamed source's diagrams share their stream's lineage as it grows, so a host that shows
+         * them one by one keeps the zoom, as a view showing the source itself does; a headless
+         * render's diagrams have none (lineage 0), so each is its own content.
+         */
+        @JvmStatic
+        public fun isNewDiagram(last: MermaidDiagram, lastId: Any?, diagram: MermaidDiagram, contentId: Any?): Boolean =
+            contentId != lastId || (diagram !== last && (diagram.lineage == 0L || diagram.lineage != last.lineage))
     }
 }
 

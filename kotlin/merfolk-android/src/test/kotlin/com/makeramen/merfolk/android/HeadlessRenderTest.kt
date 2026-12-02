@@ -278,7 +278,7 @@ class HeadlessRenderTest {
 
     @Test
     fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsRememberedForThatBudget() {
-        val source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n"
+        val source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n%% ${java.util.UUID.randomUUID()}\n"
         val small = RenderLimits(20L)
         val result = runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) { small } }
         result as RenderResult.Failed
@@ -288,5 +288,37 @@ class HeadlessRenderTest {
         assertEquals(result.diagnostics, known.diagnostics)
         assertNull(HeadlessRender.cached(source, TestTextMeasurer(), style, target))
         assertNotNull(runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) } as? RenderResult.Ready)
+    }
+
+    @Test
+    fun aRowOverTheBudgetScrolledBackAfterManyOrdinaryRowsIsNotWorkedOnAgain() {
+        // A chat list: two rows over the budget, then more ordinary rows than the caches hold (64
+        // parses, 64 scenes), then the first two scrolled back.
+        val tag = java.util.UUID.randomUUID()
+        // Over the budget in its parse: the budget stops the parse.
+        val overInParse = "flowchart TD\n" + (0 until 30).joinToString("") { "  lp$it --> lp${it + 1}\n" } + "%% $tag\n"
+        val small = RenderLimits(20L)
+        val failed = runBlocking { HeadlessRender.render(overInParse, TestTextMeasurer(), style, target) { small } } as RenderResult.Failed
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, failed.diagnostics.last().code)
+        assertNull(RenderPipeline.cachedParse(overInParse, small.workBudget)?.model)
+        // Over the budget in its layout: a budget one unit more than its parse.
+        val overInLayout = "flowchart TD\n  ll1 --> ll2 --> ll3\n%% $tag\n"
+        val justTheParse = RenderLimits(Control().also { RenderPipeline.merfolk.parse(overInLayout, control = it) }.workUsed + 1)
+        val failedInLayout = runBlocking { HeadlessRender.render(overInLayout, TestTextMeasurer(), style, target) { justTheParse } } as RenderResult.Failed
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, failedInLayout.diagnostics.last().code)
+        assertNotNull(RenderPipeline.cachedParse(overInLayout, justTheParse.workBudget)?.model)
+        for (i in 0 until 100) {
+            val row = "flowchart LR\n  row${i}a --> row${i}b\n%% $tag\n"
+            assertTrue(runBlocking { HeadlessRender.render(row, TestTextMeasurer(), style, target) } is RenderResult.Ready)
+        }
+        // The parse the budget stopped is a negative entry, kept apart from the rows' parses, which
+        // do not push it out: the row fails at once, on the calling thread, with no parse and no layout.
+        val known = HeadlessRender.cached(overInParse, Untouchable(), style, target, small.workBudget) as? RenderResult.Failed
+        assertEquals(failed.diagnostics, known?.diagnostics)
+        // The layout's failure is kept in the scene cache, whose scenes do not push it out either.
+        // Its parse is an ordinary whole one, parsed again once 64 others came after it (a small
+        // share of the budget: the layout is where it ran out), and then no layout.
+        val again = HeadlessRender.renderBlocking(overInLayout, Untouchable(), style, target, justTheParse) as RenderResult.Failed
+        assertEquals(failedInLayout.diagnostics, again.diagnostics)
     }
 }

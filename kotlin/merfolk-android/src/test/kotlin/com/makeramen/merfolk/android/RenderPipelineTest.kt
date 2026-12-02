@@ -575,6 +575,35 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aParseTheBudgetStoppedIsKeptApartFromTheWholeParses() {
+        val cache = ParseCache(4, 100L)
+        val stopped = Merfolk().parse("flowchart TD\n  sA --> sB\n", control = Control(1L))
+        assertNull(stopped.model)
+        cache.set("over", stopped, stoppedAt = 1L)
+        // Whole parses, more than the cache holds, of more units than it holds: the stopped one stays.
+        val whole = Merfolk().parse("flowchart TD\n  A\n")
+        for (i in 0 until 10) cache["row $i".padEnd(30, '.')] = whole
+        assertNotNull(cache.get("over", 1L))
+        assertNull(cache.get("over", 2L))
+        assertFalse(cache.contains("over"))
+        // ...and the stopped ones never push the whole ones out.
+        for (i in 0 until 10) cache.set("over $i".padEnd(30, '.'), stopped, stoppedAt = 1L)
+        assertTrue(cache.contains("row 9".padEnd(30, '.')))
+        assertTrue(cache.contains("row 7".padEnd(30, '.')))
+        assertFalse(cache.contains("row 6".padEnd(30, '.')))
+        // Within their own bounds: four, and 100 units.
+        assertNull(cache.get("over", 1L))
+        assertNull(cache.get("over 6".padEnd(30, '.'), 1L))
+        assertNotNull(cache.get("over 7".padEnd(30, '.'), 1L))
+        // A whole parse serves every budget, and replaces the stopped one.
+        cache["over 9".padEnd(30, '.')] = whole
+        assertTrue(cache.contains("over 9".padEnd(30, '.')))
+        assertNotNull(cache.get("over 9".padEnd(30, '.'), 1L)?.model)
+        cache.clear()
+        assertNull(cache.get("over 8".padEnd(30, '.'), 1L))
+    }
+
+    @Test
     fun theDefaultBudgetCoversTheLargestLegitimateRenders() {
         // The render-limits design's headroom (docs/design/2026-12-01-render-limits.md, "Sizing the
         // budget"): the largest render, a view's parse and its larger scene, of the Mermaid-harvested

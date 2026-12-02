@@ -789,15 +789,20 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
 
 /**
  * A small thread-safe LRU of lenient parses by source, at most [capacity] of them and [maxUnits]
- * source code units in all (a parse's size follows its source's). Parses no [Control] cut short, and
- * parses a work budget stopped, each kept with that budget and given only for it.
+ * source code units in all (a parse's size follows its source's), and beside it an LRU of the same
+ * bounds of parses a work budget stopped, each kept with that budget and given only for it. A
+ * stopped parse holds no model, only its `MF3004`: a negative entry, which the whole parses of
+ * ordinary diagrams never push out (a list row scrolled back after many others fails at once, with
+ * no parse) and which never pushes them out.
  */
 internal class ParseCache(private val capacity: Int, private val maxUnits: Long) {
-    /** [result], whole when [stoppedAt] is null, else stopped by a work budget of [stoppedAt] units. */
-    private class Entry(val result: ParseResult, val stoppedAt: Long?)
+    /** A parse a work budget of [budget] units stopped. */
+    private class Stopped(val result: ParseResult, val budget: Long)
 
-    private val map = LinkedHashMap<String, Entry>(16, 0.75f, true)
+    private val map = LinkedHashMap<String, ParseResult>(16, 0.75f, true)
     private var total = 0L
+    private val stopped = LinkedHashMap<String, Stopped>(16, 0.75f, true)
+    private var stoppedTotal = 0L
 
     // A source longer than the cache holds is never looked up: hashing it would read all of it (on
     // the main thread, for a view's cached first frame), where the core rejects it reading no more
@@ -807,8 +812,8 @@ internal class ParseCache(private val capacity: Int, private val maxUnits: Long)
     @Synchronized
     fun get(source: String, budget: Long): ParseResult? {
         if (source.length > maxUnits) return null
-        val e = map[source] ?: return null
-        return if (e.stoppedAt == null || e.stoppedAt == budget) e.result else null
+        map[source]?.let { return it }
+        return stopped[source]?.takeIf { it.budget == budget }?.result
     }
 
     /** [source]'s whole parse, or null. */
@@ -816,30 +821,49 @@ internal class ParseCache(private val capacity: Int, private val maxUnits: Long)
 
     /** True when [source]'s whole parse is kept. */
     @Synchronized
-    fun contains(source: String): Boolean = source.length <= maxUnits && map[source]?.let { it.stoppedAt == null } == true
+    fun contains(source: String): Boolean = source.length <= maxUnits && map.containsKey(source)
 
     operator fun set(source: String, result: ParseResult) {
         set(source, result, null)
     }
 
-    /** Keeps [result], [source]'s whole parse, or with [stoppedAt] the parse a work budget of that many units stopped. */
+    /**
+     * Keeps [result], [source]'s whole parse, which serves every budget (a stopped one is dropped),
+     * or with [stoppedAt] the parse a work budget of that many units stopped.
+     */
     @Synchronized
     fun set(source: String, result: ParseResult, stoppedAt: Long?) {
         if (source.length > maxUnits) return
+        stopped.remove(source)?.let { stoppedTotal -= source.length }
+        if (stoppedAt != null) {
+            stopped[source] = Stopped(result, stoppedAt)
+            stoppedTotal += source.length
+            stoppedTotal = trim(stopped, stoppedTotal)
+            return
+        }
         map.remove(source)?.let { total -= source.length }
-        map[source] = Entry(result, stoppedAt)
+        map[source] = result
         total += source.length
-        val eldest = map.keys.iterator()
-        while ((map.size > capacity || total > maxUnits) && eldest.hasNext()) {
-            total -= eldest.next().length
+        total = trim(map, total)
+    }
+
+    /** Drops [lru]'s least recently used entries until both bounds hold; the units left. */
+    private fun trim(lru: LinkedHashMap<String, *>, units: Long): Long {
+        var left = units
+        val eldest = lru.keys.iterator()
+        while ((lru.size > capacity || left > maxUnits) && eldest.hasNext()) {
+            left -= eldest.next().length
             eldest.remove()
         }
+        return left
     }
 
     @Synchronized
     fun clear() {
         map.clear()
         total = 0L
+        stopped.clear()
+        stoppedTotal = 0L
     }
 
     companion object {

@@ -5,6 +5,7 @@
 - **Revised**: 2026-11-30T00:30-08:00 (as built: no cascade rule, since lenient mode makes none; the hints' exact words; the Swift command line's targets; exit status 66 for an input that is not UTF-8 too; conformance/cli/)
 - **Revised**: 2026-11-30T00:34-08:00 (severity says what Mermaid thinks: an `MF1xxx`, `MF2005` or strict mode's error is an error in `validate`, though lenient mode reports a warning; the verdict line names the errors)
 - **Revised**: 2026-11-30T00:59-08:00 (a hint for a `;` in a sequence message's or note's text, which ends the statement in Mermaid: write `#59;`)
+- **Revised**: 2026-12-01T17:10-08:00 (render limits: `Validation.workUsed` and `MF5003` past a quarter of the budget; with the views' deadline gone, `validate`'s verdict is the phone's on every device)
 - **Evidence**: section 5 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (what exists, what web Mermaid does, the eight model mistakes)
 
 ## The problem
@@ -30,6 +31,7 @@ Both cores get the same call, ported line by line (Kotlin `api/Validation.kt`, S
 | Whether the strict parse accepts it | `validation.mermaidAccepts: Boolean` | `validation.mermaidAccepts: Bool` |
 | Mermaid's diagram type id | `validation.mermaidDiagramType: String?` | `validation.mermaidDiagramType: String?` |
 | The diagnostics | `validation.diagnostics: List<ValidationDiagnostic>` | `validation.diagnostics: [ValidationDiagnostic]` |
+| The work units the render used (added 2026-12-01) | `validation.workUsed: Long` | `validation.workUsed: Int` |
 | One diagnostic | `code`, `severity`, `message`, `range`, `phase`, `hint: String?` | the same names |
 | The phase | `DiagnosticPhase.PARSE`, `LAYOUT`, `LIMIT` | `.parse`, `.layout`, `.limit` |
 | The source checked | `validation.source` | `validation.source` |
@@ -46,7 +48,7 @@ Both cores get the same call, ported line by line (Kotlin `api/Validation.kt`, S
 ## What `validate` runs
 
 1. **The strict parse**, for `mermaidAccepts`: true when it has no error. On the 4,863 sources harvested from Mermaid's repository, strict mode and `mermaid.parse` 12.2.0 disagree on 6, all of them sources merfolk rejects and Mermaid accepts; no recorded source is accepted by strict mode and rejected by Mermaid. So a gate on `mermaidAccepts` never lets through a diagram web Mermaid 12.2.0 rejects, as far as the corpus shows. It also turns away the few things merfolk cannot draw, and sources over merfolk's limits.
-2. **The lenient parse**, as the views run it, charged to a `Control` with the views' default work budget of 50,000,000 units.
+2. **The lenient parse**, as the views run it, charged to a `Control` with the views' default work budget, `Control.DEFAULT_WORK_BUDGET` (50,000,000 units; Swift `Control.defaultWorkBudget`).
 3. **The views' rule** (`StreamRequest.drawStep`) on the lenient parse of the complete source. It is the code that was in `RenderPipeline.quick`, moved into the core, and both views now call it, so the views and `validate` cannot disagree:
    - `PLACEHOLDER`: a blank source (white space only, as JavaScript's `\s`), or a model with nothing in it and no diagnostic (a header alone). The view shows its empty placeholder.
    - `FAIL`: a complete source whose parse has an error (not a diagram, a limit), or a model with nothing in it and some diagnostic (every statement skipped). The view shows its failure.
@@ -171,7 +173,7 @@ merfolk check [--json] [--strict] [file ...]
 
 ## What validation cannot see
 
-- **The views' deadline.** A view stops a render after 2 seconds of work (`MF3012`). That depends on the device; the work budget stands in for it and is deterministic. A diagram that draws here could still time out on a slow phone, though the budget is about 90 times the most any Mermaid corpus diagram uses.
+- **The device's speed.** Nothing to see since 2026-12-01: the work budget is the one limit that fails a diagram in a view too, so the verdict is the phone's on every device ([render limits](2026-12-01-render-limits.md)). A view on a slow phone shows that it is still drawing; its 30-second backstop (`MF3014`) stops only work the budget did not count, a bug.
 - **Real fonts.** The test measurer is not the phone's text; a label wraps differently on a device, but that changes the picture, not whether it draws (a label is cut at 2,000 units either way).
 - **The host's settings**: limits other than the `Merfolk` instance's, another work budget, the width (the layout here is at 360 points), the clock (a Gantt chart's today line).
 - **Streaming.** A source still arriving is drawn up to its last complete statement; `validate` judges a complete source.
@@ -182,4 +184,5 @@ merfolk check [--json] [--strict] [file ...]
 - 2026-11-29T23:17-08:00 — Written, before the code.
 - 2026-11-30T00:30-08:00 — Revised as built: no cascade rule (lenient mode makes no cascades), the hints' exact words, the Swift command line's two targets, exit status 66 for an input that is not UTF-8 too, and conformance/cli/.
 - 2026-11-30T00:34-08:00 — Severity says what Mermaid thinks, not what lenient mode did. A source Mermaid rejects came back `fails` or `drawsWithWarnings` with `mermaidAccepts` false, but the `MF1xxx` that made Mermaid reject it was a warning (lenient mode's view: the statement is skipped), so an agent loop or an editor reading the JSON took it as optional. Now every `MF1xxx`, `MF2005` and strict mode's own error is an error; what merfolk does not support or draw and Mermaid accepts (`MF2xxx`, `MF2009`, the layout's warnings) stays a warning, and information stays information. Verdicts, `mermaidAccepts` and the command line's exit statuses are unchanged; the text form's verdict line says `with the errors below` (or `errors and warnings`) when the list holds errors. The `validate` fixtures changed in severity only.
+- 2026-12-01T17:10-08:00 — Render limits ([the design](2026-12-01-render-limits.md)): the views' 2-second deadline is gone, so the work budget, which `validate` uses, is the one limit that fails a diagram anywhere, and the caveat that a diagram drawing here could time out on a slow phone is dropped. `Validation.workUsed` (and `"workUsed"` in the JSON form) is the units the render used, and `MF5003` (`NEAR_WORK_BUDGET`, a warning in the `limit` phase) says a drawn render used more than a quarter of the budget; `MF5003` and `MF3004` hint to make the diagram smaller. Both view modules' tests check that `validate`'s verdict and `MF3004` are the views' for every conformance fixture.
 - 2026-11-30T00:59-08:00 — A hint for a `;` in a sequence message's or note's text, one of the commonest model mistakes: Mermaid ends the statement there, and the error points at the end of the line. The hint says so and gives the line with `#59;`, which Mermaid draws as a semicolon. Flowcharts keep a `;` in a label as text, so they need none.

@@ -354,7 +354,7 @@ Two lessons. Bounds that decide an outcome are counted, not timed; clocks are ba
    - charge parsing per token, not per statement, in the families that charge per statement (done 2026-12-01: by the text read, one unit per 8 UTF-16 units, in every family, section "Parsing charged by the text read");
    - re-weight Pele's crossing counts to their cost and give the optional phases (ordering sweeps, the planner's refits) a share of the budget after which they stop early with the best layout so far; the 480-edge diagram then draws (done 2026-12-01: every loop of Pele's weighed by its time, crossing reduction and the planner's refits optional with half of what is left, section "Pele's units and optional work");
    - check at least every few milliseconds of work (the coverage gate's gap bound).
-3. **Size the budget from the slowest supported device.** Proposed device floor: an A53-class Android phone at API 24 with merfolk's code compiled, and an iPhone 8 on iOS 16. After calibration, set the budget so that it takes about 5 seconds there (about 0.2 s on this machine), and require that the largest legitimate diagram use at most a twentieth of it. Until the calibration lands, keep 50,000,000.
+3. **Size the budget from the slowest supported device.** Proposed device floor: an A53-class Android phone at API 24 with merfolk's code compiled, and an iPhone 8 on iOS 16. After calibration, set the budget so that it takes about 5 seconds there (about 0.2 s on this machine), and require that the largest legitimate diagram use at most a twentieth of it. Until the calibration lands, keep 50,000,000. (Measured in section "Sizing the budget": the two rules conflict with today's units; 1,000,000 recommended, with the headroom rule restated.)
 4. **The clock only reports.** One second after a view asked for a render that has not come back (wall time, waits for a lane included, since this is what the user waits through), the placeholder shows that it is still drawing. After 30 seconds of the render thread's CPU time, read every 64th check, a backstop stops it with a new code of its own, never cached, tried again on attach or restart, and logged as a bug. The backstop holds even when the host sets no budget (`workBudget` null or nil), so no setting lets a render hold a lane for ever.
 5. **Cache budget failures** like scenes, and stop re-rendering a stream's prefixes once one is over the budget.
 6. **`validate` reports units** and drops the caveat about slow phones.
@@ -398,6 +398,165 @@ The `waitFor` helpers' 10- and 20-second timeouts in the view tests are liveness
 8. **Phones whose units differ from the test measurer's.** Recommended: measure first (test plan item 8); accept differences under 2 times, which the twentyfold headroom covers; if larger, make the width-dependent charges independent of the measurement.
 9. **Order of work.** Recommended: the coverage gate and the unit tests first (they fail today, which is the point), the audit's bugs next, then the charges and the budget's size, and only then the views' switch from the deadline to the soft deadline and backstop.
 
+## Sizing the budget
+
+**2026-12-01T17:40-08:00.** Recommendation 3 sizes the budget for the slowest supported devices (question 4: an A53-class Android phone at API 24 with merfolk's code compiled, and an iPhone 8 on iOS 16) by two rules: about 5 seconds of work there, and the largest legitimate render at most a twentieth of the budget. With today's units the two cannot both hold. This section measures what legitimate diagrams use, what a unit costs on slow targets, and what a unit can hold in memory, and compares budgets. Nothing in the library changed; the budget is still 50,000,000.
+
+### In brief
+
+- **Legitimate diagrams are small.** A view render (the lenient parse and its larger scene, as the headroom test counts it) of the 4,931 Mermaid-harvested diagrams uses 49 units at the median, 1,599 at the 99th percentile, 14,392 at the 99.9th and 20,284 at most. Over all 6,157 conformance fixtures (less the fuzz regressions) only the top differs: 18,101 at the 99.9th percentile and 312,608 at most, merfolk's own stress Gantt chart (150 four-year tasks without weekends). 36 diagrams of the kind a model writes in a chat reply (5 to 60 nodes) use 67 to 16,798 units, 697 at the median.
+- **A unit costs about 270 ns on Android's runtime and 368 ns in the iOS Simulator** (the corpus's median, compiled code), so an estimated **5.9 to 8.1 µs on an A53-class phone** and **1.4 to 1.5 µs on an iPhone 8**. Today's 50,000,000 units would be 5 to 7 minutes of work on the A53 at that cost. The inputs that actually reach millions of units are cheaper per unit (0 to 2 times the median), so the known worst is 1.5 to 2 minutes there.
+- **Memory follows the budget only through stores.** A store charged per item before it is filled holds at most 16 bytes a unit in Swift, 8 on Android's runtime at API 24 (its strings are UTF-16) and 4 on the JVM; everything that holds more per unit (sequences, packets, journeys: up to 1.2 KB a unit) is capped by another limit and peaks under 45 MB (Swift), 23 MB (JVM) and 21 MB (Android). Up to about 6,000,000 units, where the worst store fills half of a 1 GB Android phone's 96 MB heap, one budget bounds both time and memory on the floor devices; no separate memory charge is needed.
+- **Recommendation: 1,000,000 units.** About 6 to 8 seconds of work on an A53 at the median cost (750,000 is the strict 5-second reading), 1.5 s on an iPhone 8; at most 16 MB in a store; no fixture or chat diagram fails; 49 times the largest harvested diagram, 60 times the largest chat diagram, but only 3.2 times merfolk's stress Gantt chart, so the headroom rule changes with it. Seven hostile shapes within the documented limits then fail; six of them only because their loops are charged far below their cost, which re-weighing fixes.
+
+### What legitimate diagrams use
+
+Units are exact and the same in Kotlin and Swift, so these come from `tools/perf/work-units.tsv` (the performance gate's, 2026-12-01); `sizing.py units` makes the tables.
+
+| Set | Renders | p50 | p90 | p99 | p99.9 | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| Mermaid-harvested corpus | 4,931 | 49 | 282 | 1,599 | 14,392 | 20,284 |
+| Every conformance fixture less the fuzz regressions | 6,157 | 50 | 287 | 1,608 | 18,101 | 312,608 |
+| merfolk's own fixtures | 1,226 | 62 | 308 | 1,862 | 63,509 | 312,608 |
+| The performance gate's generated inputs (40 and 160 elements of 7 families) | 14 | 2,365 | 9,554 | 46,603 | 46,603 | 46,603 |
+| Chat-reply diagrams (`tools/perf/budget/chat/`) | 36 | 697 | 4,548 | 16,798 | 16,798 | 16,798 |
+
+By family (every fixture less the fuzz regressions; the family from the source's header):
+
+| Family | Renders | p50 | p90 | p99 | Max | Largest |
+|---|---:|---:|---:|---:|---:|---|
+| Gantt | 213 | 223 | 612 | 20,277 | 312,608 | `gantt-dates/excludes-many-long-tasks` |
+| packet | 58 | 29 | 266 | 63,509 | 63,509 | `packet-phone-fit/past-row-cap` |
+| flowchart | 1,891 | 50 | 388 | 2,573 | 41,984 | `flowchart-layout/optional-work-share` |
+| Sankey | 81 | 435 | 1,935 | 14,393 | 14,393 | `sankey/spec-sankey-001` |
+| mindmap | 118 | 31 | 332 | 2,483 | 2,483 | `mindmap/platform-mindmap-layouts-013` |
+| C4 | 227 | 61 | 410 | 1,663 | 1,868 | `c4/docs-syntax-c4-003` |
+| requirement | 108 | 120 | 408 | 1,037 | 1,852 | `requirement/demo-requirements-001` |
+| ER | 715 | 14 | 115 | 302 | 1,790 | `er/platform-yari2-008` |
+| sequence | 461 | 57 | 240 | 554 | 1,548 | `sequence/e2e-sequence-nightly-check-should-render-all-message-types-…` |
+| class | 637 | 58 | 241 | 768 | 1,004 | `class/e2e-class-diagram-visual-check-dark-theme` |
+| state | 336 | 128 | 420 | 633 | 968 | `state/e2e-state-diagram-v2-pr-check-should-render-edge-labels-…` |
+| radar | 127 | 40 | 101 | 164 | 942 | `radar/demo-radar-001` |
+| git graph | 306 | 51 | 132 | 259 | 793 | `gitgraph-scene/commit-id-past-the-length-limit` |
+| kanban | 80 | 30 | 158 | 791 | 791 | `kanban/docs-syntax-kanban-003` |
+| XY chart | 151 | 44 | 193 | 635 | 702 | `xychart/demo-xychart-018` |
+| timeline | 80 | 73 | 210 | 510 | 510 | `timeline/demo-timeline-003` |
+| block | 163 | 46 | 185 | 471 | 500 | `block-parse/shapes` |
+| journey | 60 | 48 | 137 | 472 | 472 | `journey/e2e-journey-nightly-check-wrap-long-labels-multiline-margins` |
+| architecture | 114 | 44 | 160 | 405 | 455 | `architecture/e2e-architecture-pr-check-…-reasonable-height` |
+| quadrant | 72 | 28 | 121 | 258 | 258 | `quadrant/e2e-quadrant-chart-pr-check-should-use-all-the-theme-variable` |
+| pie | 126 | 25 | 56 | 173 | 191 | `pie-scene/legend-tall` |
+| no diagram header (rejection fixtures) or empty | 33 | 11 | 54 | 184 | 184 | `sankey-parse/header-word` |
+
+The 20 largest (M: harvested from Mermaid; m: merfolk's own fixture):
+
+| # | Input | What it is | Parse | Larger scene | Render |
+|---:|---|---|---:|---:|---:|
+| 1 | m `gantt-dates/excludes-many-long-tasks` | 150 four-year tasks with weekends excluded: every day walked is a unit | 1,592 | 311,016 | 312,608 |
+| 2 | m `packet-phone-fit/past-row-cap` | 12 fields of 4,096 bits at 64 a row, split again for the phone past Mermaid's row cap | 2,034 | 61,475 | 63,509 |
+| 3 | m `flowchart-layout/optional-work-share` | two ranks of 60 nodes and 480 edges (the fixture sets its own budget of 10,000) | 3,225 | 38,759 | 41,984 |
+| 4 | m `flowchart-subgraph/limit-count` | subgraphs at the count limit | 9,258 | 14,656 | 23,914 |
+| 5, 6 | M `gantt/spec-ganttdb-021`, m `gantt-dates/excludes-everything` | a Gantt chart excluding every day: the walk runs to its 20,000-day cap | 46, 33 | 20,238, 20,244 | 20,284, 20,277 |
+| 7 | M `flowchart/e2e-platform-dev-diagrams-tmp-v12-0-0-faulty-diags-elk-legacy-preset-regression` | a product's repositories as a flowchart: subgraphs, two-line labels | 1,174 | 16,927 | 18,101 |
+| 8 | M `flowchart/platform-knsv-4442-005` | a CPU's block diagram as a flowchart (the largest before Pele's units were weighed) | 1,763 | 15,857 | 17,620 |
+| 9 to 14 | M `sankey/spec-sankey-001`, `-002`, `demo-sankey-003`, `docs-syntax-sankey-001`; m `sankey-phone-fit/too-many-columns`, `sankey-scene/energy` | Mermaid's energy Sankey example, about 70 links | 354 to 368 | 14,001 to 14,033 | 14,355 to 14,393 |
+| 15, 16 | M `flowchart/…-right-angles-not-curves` (two) | two subgraphs with many parallel edges between them | 157, 165 | 8,178 | 8,335, 8,343 |
+| 17 | m `flowchart-parse/markdown-label-past-the-limit-only-by-br` | a Markdown label just past the label limit | 4,530 | 525 | 5,055 |
+| 18 | m `flowchart-shapes/all-names` | one node of every shape | 1,674 | 2,937 | 4,611 |
+| 19, 20 | M `flowchart/…-icon-image-size-comparison`, `…-handdrawn-should-render-a-flowchart-full-of-icons` | icon and image nodes | 3,445, 1,145 | 900, 2,797 | 4,345, 3,942 |
+
+The chat set (`tools/perf/budget/chat/`, written for this: what a model writes when a user asks for a diagram, each checked with `merfolk check`, which says the phone draws it and Mermaid 12.2.0 accepts it): 7 flowcharts (7 to about 60 nodes, subgraphs, class styles, two-line Markdown labels) 429 to 16,798 units (a 55-node microservices map is the largest; a 25-node support triage 4,548); 4 sequence diagrams (4 to 8 participants, up to 34 messages with `alt`, `loop`, `par`, `critical`, activations and notes) 252 to 719; 3 Gantt charts (8 to 26 tasks, weekends excluded, a year-long roadmap) 361 to 1,605; 3 state diagrams 697 to 1,049; 2 class diagrams 702 and 1,051; 2 ER diagrams 274 and 953; a 27-link Sankey diagram 5,309; C4 1,312; a 45-node mindmap 904; one each of pie, timeline, git graph, journey, quadrant, requirement, XY chart, block, architecture, kanban, packet and radar, 67 to 734.
+
+### Time per unit on slow targets
+
+Measured with the probe (`Budget.kt`, `Budget.swift`) on the corpus, the hostile set, the audit's inputs and the chat set (6,354 inputs), thread CPU time, the fastest of two runs after a warm-up pass; the first render in a fresh process with `memory.py cold` (`Peak.java`). The emulator is `merfolk_hard_api24` (API 24, arm64) started with `-cores 1`, its heap growth limit raised from its image's 48 MB to 512 MB (as root) so the audit's inputs fit; it runs on the M5 Pro's cores, so it shows what Android's runtime costs, not what a phone's CPU costs. The simulator was an iPhone 16e of iOS 26.0, made for the run and deleted after. The machine's load average was 4 to 30 from other work; CPU time moves little with it.
+
+| Target | Median per unit (corpus stages of 256 units or more) | Inputs of 100,000 units or more, per unit | Largest legitimate render (312,608 units) | Largest chat render (16,798 units) |
+|---|---:|---:|---:|---:|
+| JVM (HotSpot 25, M5 Pro), reference | 236 ns | 0 to 151 ns (0 to 0.64 times the median) | 13.0 ms | 2.6 ms |
+| Android API 24 emulator, compiled (after the warm-up) | 270 ns | 0 to 548 ns (0 to 2.0 times) | 29.4 ms | 3.2 ms |
+| the same, the first render of a fresh process (JIT on) | | | 32 ms CPU, 51 ms wall | 5.2 ms CPU, 9.3 ms wall |
+| the same, interpreted (`dalvikvm -Xint`, every 10th fixture and the hostile set) | 9,219 ns | 384 to 5,617 ns (0.04 to 0.61 times) | not run; its hostile twin (150 four-year tasks) 976 ms | 84.6 ms |
+| iOS Simulator (Swift, `-O`) | 368 ns | 0 to 607 ns (0 to 1.65 times) | 18.5 ms | 4.5 ms |
+
+A unit's cost still spreads: the heavy inputs above are the store and walk loops, charged a unit for far less than the median's work (the activations' 11 ns, a requirement `classDef`'s 8 ns, the Gantt walk's 94 ns on the emulator); the dearest stages of 10 ms or more spend 5.8 times the median (Android, the audit's flowchart of one-letter words broken into lines) and 15.8 times (iOS Simulator, the audit's journey legend broken character by character); stages of 1 ms or more up to 19 and 40 times. The coverage gate allows 50.
+
+**Floor estimates.** Single-core Geekbench 6 scores, from public listings: the M5 Pro about 4,300 (cited in "How it was measured"); A53-class phones 144 to 196 (Snapdragon 425 144, Snapdragon 450 166 ([CPU-Monkey](https://www.cpu-monkey.com/en/cpu-qualcomm_snapdragon_450); Geekbench 5: 140, [Notebookcheck](https://www.notebookcheck.net/Qualcomm-Snapdragon-450-SoC-Benchmarks-and-Specs.299442.0.html)), Helio A22 189, Unisoc SC9863A 196), so **22 to 30 times slower** than the emulator's cores; the iPhone 8's A11 1,044 to 1,092 on iOS 16 (user results on the [Geekbench Browser](https://browser.geekbench.com/ios-benchmarks)), so **3.9 to 4.1 times** slower than the simulator's. Sustained load costs a phone 10 to 30% more (cited above). These are estimates: no phone was measured, and a ratio of benchmark scores is not a ratio of merfolk's times.
+
+| Estimated, one view render | A53-class phone, compiled | A53, first render with the JIT | A53, interpreted (worst case) | iPhone 8 |
+|---|---:|---:|---:|---:|
+| A unit at the corpus's median cost | 5.9 to 8.1 µs | | 203 to 277 µs | 1.4 to 1.5 µs |
+| Largest legitimate render | 0.65 to 0.88 s | 0.7 to 1.0 s CPU, 1.1 to 1.5 s wall | about 21 to 29 s (from its twin) | 72 to 76 ms |
+| Largest chat render | 70 to 95 ms | 0.11 to 0.16 s CPU, 0.2 to 0.28 s wall | 1.9 to 2.5 s | 17 to 18 ms |
+| Gantt, 1,500 chained four-year tasks without weekends (3,090,627 units, hostile) | 6.4 to 8.8 s | 6.1 to 8.3 s | 215 to 294 s | 0.7 s |
+
+With the JIT on, a fresh process's first render costs a median 1.4 times a compiled one in CPU time (90th percentile 2.1, over the 90 of these renders of 1 ms or more) and 2.1 times in wall time (the JIT compiles the hot loops within the render, on the same core); interpreting everything, as before any compilation, costs 34 times. A Baseline Profile compiles merfolk's code at install, so the interpreted column is a bound, not an expectation.
+
+### Memory per unit
+
+The peak memory of a view render (the lenient parse, then both scenes with the model alive, as a view keeps it), one input per process (`memory.py`, `Peak.java`): in Swift the process's peak memory footprint (`/usr/bin/time -l`, macOS, release build) less a trivial input's; on the JVM and on Android's runtime the smallest heap the render completes in, less a trivial input's (JVM: serial collector and a 1 MB young generation, so the heap is what the render keeps alive; Android: `dalvikvm -Xmx` on the API 24 emulator, the JIT on). Resolution: about 2 MB in Swift (the probe also runs its scale inputs), one 8 MB step on the JVM (HotSpot sizes the heap here in multiples of 512 times the 16 KB page), 256 KB on Android. Over the hostile set, the audit's inputs and the 20 largest legitimate renders, and in Swift and on the JVM also the chat set and every 100th fixture:
+
+| Input | Units | Swift: peak | bytes a unit | JVM: heap | bytes a unit | Android: heap | bytes a unit |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `flowchart-classdef-repeated-ids` (audit: 36 million declarations of one class) | 72,046,519 | 551 MB | 8 | 135 MB | 2 | 152 MB | 2 |
+| `class-cssclass-concat` (audit: CSS class text appended per id) | 34,019,023 | 63 MB | 2 | 63 MB | 2 | 123 MB | 4 |
+| `gantt-axis-20000-long-ticks` (audit) | 26,106,033 | 79 MB | 3 | 55 MB | 2 | 100 MB | 4 |
+| `requirement-class-scan` (audit: 16 million class names on one element) | 16,022,882 | 245 MB | 16 | 63 MB | 4 | 66 MB | 4 |
+| `gantt-axis-format-expansion` (audit) | 12,925,047 | 38 MB | 3 | 39 MB | 3 | 46 MB | 4 |
+| `class-classdef-scan` (audit) | 9,037,640 | 13 MB | 1 | 15 MB | 2 | 31 MB | 4 |
+| `state-class-join` (audit: a state's class text joined) | 3,045,082 | 14 MB | 5 | under 8 MB | | 23 MB | 8 |
+| `sankey-prefix-suffix-per-node` (audit) | 742,273 | 11 MB | 16 | 15 MB | 21 | 12 MB | 17 |
+| `packet-resplit-full-oom` (audit) | 66,019 | 44 MB | 700 | 23 MB | 370 | 21 MB | 330 |
+| `packet-phone-fit/past-row-cap` (legitimate) | 63,509 | 28 MB | 455 | 23 MB | 380 | 21 MB | 340 |
+| `sequence-participant-lookup` (audit) | 25,193 | 30 MB | 1,240 | under 8 MB | | 10 MB | 420 |
+| hostile: activations and deactivations; nested activations; 4,900 sequence messages | 20,220 to 25,733 | 18 to 24 MB | 900 to 1,040 | under 8 MB | | 8 to 11 MB | 300 to 530 |
+| hostile: journeys with thousands of actors or 2,000 tasks | 21,717 to 30,222 | 16 to 23 MB | 750 to 920 | under 8 MB | | 6 to 14 MB | 250 to 690 |
+| hostile: Gantt, 1,500 chained four-year tasks | 3,090,627 | 7 MB | 2 | under 8 MB | | 2 MB | 1 |
+| the largest legitimate render; every chat diagram; the sampled fixtures | up to 312,608 | under 3 MB, but `past-row-cap` above | | under 8 MB | | under 1 MB (the stress Gantt chart) | |
+
+Two kinds of memory, then. Stores that grow with the units (ids × items, a Gantt axis's ticks and labels, class text) hold at most 16 bytes a unit in Swift (a `String` value each), 4 to 8 on Android's runtime at API 24 (a reference each, or UTF-16 text) and 2 to 4 on the JVM, and since 2026-12-01T15:50 each is charged before it is filled, so the budget bounds them: B units hold at most 16 B bytes in Swift and 8 B on Android. Everything that holds more per unit is bounded by another limit, whatever the budget: a sequence's messages and activations, a journey's tasks and actors, a packet's rows (its 20,000 label lines), the source's 50,000 UTF-16 units; the worst seen is 44 MB in Swift, 23 MB on the JVM and 21 MB on Android's runtime.
+
+The floor devices' limits. Android caps an app's Java heap at `dalvik.vm.heapgrowthlimit` (`heapsize` with `largeHeap`): AOSP's defaults are 48 MB for a 512 MB phone, 96 MB for a 1 GB phone and 192 MB for a 2 GB phone (`frameworks/native/build/phone-hdpi-512-dalvik-heap.mk`, `phone-xhdpi-1024-…`, `phone-xhdpi-2048-…` in [AOSP](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/main/build/)), and Android 7.0 requires at least 48 to 128 MB by screen density on phone-sized screens ([CDD 7.0, 3.7](https://source.android.com/docs/compatibility/7.0/android-7.0-cdd)); the render shares it with the app. The iPhone 8 has 2 GB; Apple publishes no per-app limit, which "can change during the app life cycle" and does not follow physical memory ([`os_proc_available_memory`](https://developer.apple.com/documentation/os/os_proc_available_memory)); developers' crash tests on 2 GB iPhones report about two thirds of it (not verified here). A render should take a small share of either: say half of a 1 GB Android phone's 96 MB heap (48 MB) and under 100 MB of the iPhone 8's.
+
+### The options
+
+The worst known input is the one of the hostile set and the audit's inputs measured on that target that takes longest to draw or to reach the budget (its measured time per unit times the lesser of its units and the budget). The median cost is what an input charging like the corpus would take to spend the whole budget; an input spending 50 times the median (the coverage gate's bound) would take 50 times that, and the 30-second backstop would stop it first.
+
+| | 750,000 (5 s on the floor at the median cost) | **1,000,000 (recommended)** | 2,000,000 (between) | 6,000,000 (bounded by memory; about 20 times the largest legitimate) | 50,000,000 (today) |
+|---|---:|---:|---:|---:|---:|
+| A53, compiled: the budget at the median cost | 4.5 to 6.1 s | 5.9 to 8.1 s | 12 to 16 s | 36 to 49 s | 297 to 405 s |
+| A53: the worst known input | 9.0 to 12 s (the audit's Sankey prefixes and suffixes, which draw) | 9.0 to 12 s (the same) | 9.0 to 12 s (the same) | 20 to 27 s (the audit's 20,000-tick Gantt axis, stopped) | 86 to 117 s (the same, which draws) |
+| iPhone 8: the budget at the median cost | 1.1 s | 1.4 to 1.5 s | 2.9 to 3.0 s | 8.6 to 9.1 s | 72 to 75 s |
+| iPhone 8: the worst known input | 1.7 s (Sankey prefixes) | 1.7 s (the same) | 2.5 to 2.7 s (the Gantt axis format, stopped) | 7.6 to 8.0 s (the same) | 25 to 26 s (the 20,000-tick axis) |
+| Worst memory, Swift / JVM / Android (16, 4 and 8 bytes a unit in a store, or the 44, 23 and 21 MB other limits cap) | 44 / 23 / 21 MB | 44 / 23 / 21 MB | 44 / 23 / 21 MB | 96 / 24 / 48 MB | 800 / 200 / 400 MB (measured: 551 / 135 / 152 MB) |
+| Legitimate renders that fail: fixtures, chat set | 0 of 6,157, 0 of 36 | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| Headroom over the largest legitimate render; its 99.9th percentile; the harvested corpus's largest; the chat set's largest | 2.4, 41, 37, 45 times | 3.2, 55, 49, 60 | 6.4, 110, 99, 119 | 19, 331, 296, 357 | 160, 2,762, 2,465, 2,977 |
+| Hostile and audit inputs stopped (of 152 and 40) | 16 | 16 | 12 | 8 | 2 |
+
+Which inputs stop where (view renders, units):
+
+- **At every budget here, today's included**: the audit's ER `class` of ids × names (144,006,010; charged before it stores anything, so it stops at once) and its 36 million flowchart declarations of one class (72,046,519).
+- **At 6,000,000 and below, also**: the audit's CSS class text appended per id (34,019,023), the 20,000-tick Gantt axis (26,106,033), 16 million class names on one requirement (16,022,882), out-of-order activations' width pre-pass (14,179,754), the Gantt axis format written 20,000 times (12,925,047), a class diagram's `classDef` scan (9,037,640).
+- **At 2,000,000 and below, also**: the audit's state classes joined per visit (3,045,082), and three hostile shapes within the documented limits: activations ended in the middle (3,644,728) and out of order (3,548,684), and the Gantt chart of 1,500 chained four-year tasks without weekends (3,090,627).
+- **At 1,000,000 and 750,000, also**: four more hostile shapes: a requirement `classDef` (1,997,542), a state with thousands of classes visited thousands of times (1,522,582), a `classDef` against long class lists (1,366,474), a `cssClass` naming one class many times (1,064,960).
+
+The seven hostile shapes stopped at 1,000,000 are valid diagrams within the documented limits, which question 5 wanted drawn. Six of them are cheap: 3 to 51 ms on the emulator for 1.1 to 3.6 million units (3 to 14 ns a unit), so 0.1 to 1.5 s on an A53; they stop only because their loops charge a unit for 20 to 90 times less work than the median. The seventh, the 1,500 four-year Gantt tasks, really is slow on the floor device (6.4 to 8.8 s), and stopping it is what the budget is for.
+
+**One budget bounds memory too.** Below about 6,000,000 units the worst store is under 100 MB in Swift and 48 MB on Android's runtime (half a 1 GB phone's heap), and at 1,000,000 under 16 and 8 MB, below what other limits cap; so no separate memory charge is needed, provided every store keeps being charged per item before it is filled and nothing charged more cheaply holds more per unit. A memory check in the performance gate (each input's peak in Swift at most, say, 48 MB plus 64 bytes a unit) would hold that as the coverage check holds time. Re-weighing a store's charge below a unit per item (to bring its time per unit to the median's) would need that check, since it raises bytes per unit.
+
+### Recommendation
+
+**Set the views' and `validate`'s budget to 1,000,000 units**, and restate the headroom rule: the largest render of the Mermaid-harvested corpus and of the chat set at most a twentieth of the budget (20,284 and 16,798 units: 49 and 60 times), and every conformance fixture at most a third (merfolk's stress Gantt chart, 312,608: 3.2 times). Why 1,000,000 rather than 750,000, the strict reading of 5 seconds: a too-small budget fails legitimate diagrams deterministically on every device, while a too-large one only keeps a hostile render's lane busy for a few more seconds on the slowest phones; 1,000,000 is 5.9 s on the fastest of the A53 phones (22 times) and 7 s on a Snapdragon 450, and leaves the stress Gantt chart a third of the budget instead of 42%. Neither the 20-times rule over every fixture nor 5 seconds at 6,250,000 (37 to 51 s on the A53, past the backstop) can hold with today's units.
+
+What follows with it (none of it done here):
+
+1. `RenderPipelineTest` and its Swift twin assert the restated headroom (the chat set joins the performance gate's inputs, so `work-units.tsv` has its units); `validate`'s warning past a quarter of the budget (question 6) is then 250,000 units, which of the legitimate fixtures only the stress Gantt chart reaches.
+2. Re-weigh the charges far cheaper than the median, as Pele's were (activations, the Gantt day walk, ids × items reads), so the six cheap shapes at the limits draw within 1,000,000, keeping each store's charge per item for memory; with the gate's memory check above.
+3. Keep the coverage gate's K in mind: it bounds what a charged loop may cost per unit, so what the budget is worth in time. At K = 50, a loop could take 5 to 7 minutes to spend 1,000,000 units on the A53, and only the backstop would stop it; the measured worst for stages of 10 ms or more is 5.8 times the median (Android) and 15.8 (iOS Simulator). A K for long stages of about 4 would put the budget's worst case inside the backstop on the A53.
+4. Ship merfolk's Baseline Profile: interpreted, the stress Gantt chart's render is about 21 to 29 s on an A53.
+
+**What "still drawing" and the backstop then mean on the floor device.** On an A53-class phone with merfolk's code compiled, every legitimate fixture draws in under 1 s of CPU time (the stress Gantt chart 0.65 to 0.88 s; the largest chat diagram 70 to 95 ms, and 0.2 to 0.3 s as a fresh process's first render), so the "still drawing" message, a second after the render was asked for, appears for a legitimate diagram only when the phone is busy (load multiplied wall time by 8 to 70 here) or the stress chart renders cold. A hostile input shows it for the 6 to 8 seconds it takes to spend the budget (up to 12 s for the slowest known, which draws), then fails with `MF3004`. The 30-second backstop is reached only by an input that costs 4 to 5 times the median per unit over the whole million (none known: the heavy inputs cost at most 2 times), by work the budget does not see, or by an interpreted render of the heaviest stress fixtures (about 21 to 29 s for the stress Gantt chart); for chat-sized diagrams never (2.5 s even interpreted). On an iPhone 8 every legitimate diagram draws in under 0.1 s, a hostile input reaches the budget in 1.5 to 1.8 s, and the backstop would need an input at 20 times the median per unit over the whole budget.
+
 ## Rerunning the measurements
 
 ```sh
@@ -414,6 +573,24 @@ python3 tools/perf/budget/each.py /tmp/b/audit.tsv /tmp/b/audit-swift-1.tsv --ti
 python3 tools/perf/budget/report.py /tmp/b/jvm.tsv                  # per run; --summary across runs
 python3 tools/perf/budget/report.py --parity /tmp/b/jvm.tsv /tmp/b/swift.tsv
 python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   # --ratio-of cpu_ns wall_ns for one run's wall over CPU
+```
+
+Sizing the budget (section of that name). The emulator: `emulator -avd merfolk_hard_api24 -port 5594 -cores 1 -no-window -no-audio -no-boot-anim -no-snapshot-save`, then `adb -s emulator-5594 root` and `adb -s emulator-5594 shell setprop dalvik.vm.heapgrowthlimit 512m` (its image's 48 MB is too small for the audit's inputs).
+
+```sh
+python3 tools/perf/budget/inputs.py /tmp/b/full.tsv --extra tools/perf/budget/chat --extra /tmp/b/uncharged   # corpus, hostile set, chat set, audit
+python3 tools/perf/budget/inputs.py /tmp/b/sub10.tsv --every 10 --extra tools/perf/budget/chat
+tools/perf/budget/android.sh emulator-5594 /tmp/b/full.tsv /tmp/b/android.tsv 2 jit
+MERFOLK_BUDGET_QUICK=1 tools/perf/budget/android.sh emulator-5594 /tmp/b/sub10.tsv /tmp/b/android-int.tsv 1 interpret
+tools/perf/budget/ios-sim.sh <booted simulator udid> /tmp/b/full.tsv /tmp/b/ios.tsv 2
+python3 tools/perf/budget/sizing.py units --chat /tmp/b/android.tsv          # percentiles, families, the 20 largest, the chat set
+python3 tools/perf/budget/sizing.py time /tmp/b/jvm.tsv /tmp/b/android.tsv /tmp/b/android-int.tsv /tmp/b/ios.tsv
+python3 tools/perf/budget/sizing.py options --chat /tmp/b/android.tsv --run emulator=/tmp/b/android.tsv --run ios=/tmp/b/ios.tsv --budget 1000000
+python3 tools/perf/budget/memory.py cold emulator-5594 /tmp/b/full.tsv /tmp/b/cold.tsv --groups hostile,extra/chat --top 20   # first renders
+python3 tools/perf/budget/memory.py swift .build/release/MerfolkBench /tmp/b/full.tsv /tmp/b/mem-swift.tsv --groups hostile,extra/chat,extra/uncharged --top 20 --every-corpus 100
+python3 tools/perf/budget/memory.py jvm /tmp/b/full.tsv /tmp/b/mem-jvm.tsv --groups hostile,extra/chat,extra/uncharged --top 20 --every-corpus 100
+python3 tools/perf/budget/memory.py android emulator-5594 /tmp/b/full.tsv /tmp/b/mem-android.tsv --groups extra/uncharged,hostile --top 3
+python3 tools/perf/budget/sizing.py memory /tmp/b/mem-swift.tsv /tmp/b/mem-jvm.tsv /tmp/b/mem-android.tsv
 ```
 
 `clocks` instead of `budget` (and `android.sh <serial> - - 1 clocks`, `ios-sim.sh <udid> clocks`) measures what reading each clock costs.
@@ -433,3 +610,4 @@ python3 tools/perf/budget/report.py --ratio /tmp/b/jvm.tsv /tmp/b/android.tsv   
 - 2026-12-01T14:02-08:00 — CI's Kotlin gate (its Linux runner) found three parse stages over G that this machine does not (`flowchart-click-repeated-ids-long-link` 11.7 ms, `state-descriptions-copy` 11.3 ms, `journey-legend-charbreak` 11.6 ms; about 1 ms here, the last with a stage of 1.9 ms, a cold or compiling instrumented run): the first two had been listed for their scenes, the third failed the commit before too. Listed for their parse, 18 left.
 - 2026-12-01T14:17-08:00 — The parse stage's uncharged work charged and checked (section "Parsing charged by the text read"): every family's parse charged one unit per 8 UTF-16 units of the text it reads, a line at a time before it is read, with checks inside statements of thousands of items; a config's frontmatter and directives by their text and by each item read and derived (a `themeVariables` list of 12,000 items: 4 → 89,943 units, its longest stretch 12 / 34 ms → 3 / 4 ms in Kotlin / Swift); Swift's string loops that copied a keyword at every position (the state lexer 21 → 6 ms, its stretch 11 → 1.7 ms) and searched or split millions of units of class text through UTF-16 copies; and an ids × items statement charged before it stores anything (`er-class-ids-x-names` now stops at once: 50,002,176 → 144,006,010 units, its stretch 50 ms → under 5) and checked per id or per 64 classes searched. 49 parse-stage inputs left `tools/perf/coverage-exceptions.tsv`, 17 remain with the layout and scene fixes: five theme lists whose scenes derive the theme again for a few units, `flowchart-classdef-repeated-ids`'s parse (36 million declarations in one growing array), and eleven parse stretches only the JVM makes long in some runs (the git graph string's and the XY chart's regression twins, seven audit inputs cold on CI's runner, under 2 ms here, and the state lexer's when cold, and the 16 million names of `requirement-class-scan` in one growing array).
 - 2026-12-01T17:00-08:00 — The budget coverage gate made robust instead of loosened, and its exceptions list emptied. It flaked at the margin on CI (Gates run 46760696361: Swift's 20,000-tick Gantt axis scene at 10.5 ms without a check), and ten inputs were listed only because CI's JVM ran them cold or deoptimised. Noise only makes CPU time longer, so it now takes the least of several warm runs: a warm-up pass over every input, instrumented and plain runs alternating so the JIT has seen both; two pairs of runs per input; a stage over half of K or G measured again, up to four more pairs, judged by the calibration run beside it; the calibration's least run (1,215 us on the reference JVM, 2,050 us in Swift); the corpus median over the 722 stages charging 256 units or more, the same in every run; what a stage returns freed after its time is taken. K = 50 and G = 10 ms stay: in over twenty runs of each language here and four on CI, inputs reach 24 and 22 times the median a unit and a stretch of 5.2 ms here and 7.3 ms on CI (docs/testing.md, "Performance gate"). The rest was real and is fixed in both cores: a scene's theme derivation charged a unit an override, with one per override for each derivation again after a colour khroma cannot read and a check every 256 (the five theme lists' scenes 5 → 24,005 units, 6,000 → 1.5 times the median a unit); an ids × items store made its final size first (on the JVM a flowchart class's declarations in chunks of 65,536) and checked as it grows, with a check every 64 declarations read (`flowchart-classdef-repeated-ids` 31 to 91 ms without a check → 1.7 / 3.6 ms, `requirement-class-scan` up to 50 ms → 1.0 / 1.3 ms; section "The budget bounds memory too": 16 bytes a unit in such a store in Swift, 4 on the JVM, a render's peak up to about 1 KB a unit); a Gantt scene checks once its ops are put together and frees its tick lists between two checks. The gate runs in 37 to 41 s (Kotlin) and 64 to 66 s (Swift) here, from 67 and 85 s; units are the same in Kotlin and Swift on every input, and no fixture changes.
+- 2026-12-01T17:40-08:00 — Sizing the budget (section of that name; status unchanged, the budget still 50,000,000): units per view render over the Mermaid-harvested corpus, every fixture and a new set of 36 chat-reply diagrams (`tools/perf/budget/chat/`); time per unit on the API 24 emulator at one core (compiled, a fresh process's first render, interpreted) and the iOS Simulator, with A53 and iPhone 8 estimates from Geekbench 6 ratios; peak memory per unit in Swift, on the JVM and on Android's runtime; five budgets compared. 1,000,000 units recommended, with the headroom rule restated (the harvested corpus and the chat set at most a twentieth, every fixture at most a third). Scripts: `sizing.py`, `memory.py`, `Peak.java`; `android.sh` passes `MERFOLK_BUDGET_QUICK` on.

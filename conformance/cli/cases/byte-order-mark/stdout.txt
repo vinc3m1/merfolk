@@ -1,1 +1,1 @@
-{"file":"inputs/bom.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","diagnostics":[]}
+{"file":"inputs/bom.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","workUsed":35,"diagnostics":[]}

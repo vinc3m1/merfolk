@@ -50,7 +50,7 @@ class ControlTest {
         val d = result.diagnostics.single()
         assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, d.code)
         assertEquals(Severity.ERROR, d.severity)
-        assertEquals("Stopped after using the work budget of 3 units", d.message)
+        assertEquals("This diagram is too complex to draw: it needs more than the work budget of 3 units", d.message)
     }
 
     @Test

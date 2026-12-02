@@ -1,3 +1,3 @@
-{"file":"inputs/valid-flowchart.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","diagnostics":[]}
-{"file":"inputs/valid-sequence.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"sequence","mermaidVersion":"12.2.0","diagnostics":[]}
-{"file":"inputs/valid-pie.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"pie","mermaidVersion":"12.2.0","diagnostics":[]}
+{"file":"inputs/valid-flowchart.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"flowchart-v2","mermaidVersion":"12.2.0","workUsed":259,"diagnostics":[]}
+{"file":"inputs/valid-sequence.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"sequence","mermaidVersion":"12.2.0","workUsed":19,"diagnostics":[]}
+{"file":"inputs/valid-pie.mmd","verdict":"draws","mermaidAccepts":true,"diagramType":"pie","mermaidVersion":"12.2.0","workUsed":19,"diagnostics":[]}

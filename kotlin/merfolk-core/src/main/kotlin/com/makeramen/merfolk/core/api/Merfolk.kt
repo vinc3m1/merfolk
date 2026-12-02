@@ -75,9 +75,9 @@ public class Merfolk(public val limits: Limits = Limits()) {
      * phase it came from and a fix hint for the common mistakes. Never throws.
      *
      * It runs the strict parse, the lenient parse the views run, the views' rule, and the layout with
-     * the deterministic [TestTextMeasurer] and the views' default work budget of 50,000,000 units,
-     * which stands in for their 2-second deadline (a wall-clock limit `validate` cannot see), laid out
-     * as a phone view does by default (adaptive, at the 360-point width class). See
+     * the deterministic [TestTextMeasurer] and the views' work budget ([Control.DEFAULT_WORK_BUDGET]),
+     * the one limit that fails a diagram in a view too, laid out as a phone view does by default
+     * (adaptive, at the 360-point width class); [Validation.workUsed] is the units it used. See
      * docs/design/2026-11-29-validation.md.
      */
     public fun validate(source: String): Validation {
@@ -156,7 +156,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
         internal fun stopDiagnostic(control: Control): Diagnostic = when (control.stopReason) {
             StopReason.WORK_BUDGET -> Diagnostic(
                 DiagnosticCode.WORK_BUDGET_EXCEEDED, Severity.ERROR,
-                "Stopped after using the work budget of ${control.workBudget} units", NO_RANGE,
+                "This diagram is too complex to draw: it needs more than the work budget of ${control.workBudget} units", NO_RANGE,
             )
             else -> Diagnostic(DiagnosticCode.CANCELLED, Severity.ERROR, "Cancelled by the host", NO_RANGE)
         }

@@ -219,6 +219,44 @@ class ValidationTest {
         }
     }
 
+    /** The units a view's render uses: the lenient parse and the phone's layout on one Control, as validate charges them. */
+    @Test
+    fun workUsedIsTheRendersUnits() {
+        val source = "flowchart LR\n  A[Start] --> B{Ok?}\n  B -->|yes| C[Done]\n  B -->|no| A\n"
+        val v = Merfolk().validate(source)
+        val control = Control(Control.DEFAULT_WORK_BUDGET)
+        val model = Merfolk().parse(source, ParseMode.LENIENT, control).model
+        assertTrue(model != null)
+        Merfolk().scene(model, TestTextMeasurer(), Theme.NEO_LITE, control, Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)
+        assertTrue(v.workUsed > 0)
+        assertEquals(control.workUsed, v.workUsed)
+        assertTrue(v.toJson().contains(",\"workUsed\":${v.workUsed},\"diagnostics\":"), v.toJson())
+        assertEquals(0L, Validation("", Verdict.FAILS, false, null, emptyList()).workUsed)
+    }
+
+    /** Past a quarter of the budget, the diagram draws with an `MF5003` warning: a larger one may not. */
+    @Test
+    fun aRenderPastAQuarterOfTheBudgetWarns() {
+        // An early activation ended after 2,270 later ones, 1,040 times: about 14 million units.
+        val source = ("sequenceDiagram\nparticipant a\nparticipant b\n" + "activate a\n".repeat(1_040) + "activate b\n".repeat(2_270) +
+            "deactivate a\n".repeat(1_040)).take(50_000)
+        val v = Merfolk().validate(source)
+        assertTrue(v.workUsed > Control.DEFAULT_WORK_BUDGET / 4 && v.workUsed <= Control.DEFAULT_WORK_BUDGET, "${v.workUsed}")
+        assertEquals(Verdict.DRAWS_WITH_WARNINGS, v.verdict)
+        assertEquals(listOf("MF5003"), codes(v))
+        val d = v.diagnostics.single()
+        assertEquals(Severity.WARNING, d.severity)
+        assertEquals(DiagnosticPhase.LIMIT, d.phase)
+        assertEquals(0, d.range.start)
+        assertEquals(
+            "The diagram uses ${v.workUsed} work units, more than a quarter of the work budget of 50000000; a larger one like it may be too complex to draw",
+            d.message,
+        )
+        assertEquals("Make the diagram smaller, or split it into several: fewer elements, links and statements, or shorter labels", d.hint)
+        // Well under a quarter: no warning.
+        assertEquals(emptyList(), codes(Merfolk().validate("flowchart TD\n  A --> B\n")))
+    }
+
     @Test
     fun diagramTypes() {
         assertEquals("info", Merfolk().validate("info\n").mermaidDiagramType)

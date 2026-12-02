@@ -113,7 +113,11 @@ public class DiagnosticCode private constructor(
         /** The diagram has more edges than [Limits.maxEdges]. */
         public val TOO_MANY_EDGES: DiagnosticCode = DiagnosticCode("MF3003")
 
-        /** The render used more than its [Control.workBudget]. Nothing is drawn and nothing is cached. */
+        /**
+         * The render used more than its [Control.workBudget]: the diagram is too complex to draw, on any
+         * device. Nothing is drawn; the views remember the failure for that budget, so the same source
+         * is not worked on again.
+         */
         public val WORK_BUDGET_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3004")
 
         /** The host cancelled the render through its [Control]. Nothing is drawn and nothing is cached. */
@@ -176,6 +180,12 @@ public class DiagnosticCode private constructor(
          */
         public val NOTHING_TO_DRAW: DiagnosticCode = DiagnosticCode("MF5002")
 
+        /**
+         * The render used more than a quarter of [Control.DEFAULT_WORK_BUDGET], the views' budget: it
+         * draws, but a larger diagram like it may not. A warning from [Merfolk.validate] only.
+         */
+        public val NEAR_WORK_BUDGET: DiagnosticCode = DiagnosticCode("MF5003")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -191,7 +201,7 @@ public class DiagnosticCode private constructor(
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
                 CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
                 DEADLINE_EXCEEDED, LAYOUT_CUT_SHORT,
-                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, CODE_FENCE, NOTHING_TO_DRAW, INTERNAL_ERROR,
+                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, CODE_FENCE, NOTHING_TO_DRAW, NEAR_WORK_BUDGET, INTERNAL_ERROR,
             ) + Families.familyCodes
         }
 

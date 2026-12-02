@@ -36,8 +36,8 @@ import java.io.File
 // JVM and android.os.Debug.threadCpuTimeNanos on Android, found by reflection.
 
 internal object Budget {
-    /** The views' default work budget (RenderLimits.WORK_BUDGET). */
-    const val VIEW_BUDGET = 50_000_000L
+    /** The views' default work budget, and validate's. */
+    const val VIEW_BUDGET = Control.DEFAULT_WORK_BUDGET
 
     private val merfolk = Merfolk()
     private val phone = Viewport(WidthClass.of(390.0))

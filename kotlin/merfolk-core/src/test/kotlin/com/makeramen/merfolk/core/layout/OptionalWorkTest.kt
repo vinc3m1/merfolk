@@ -31,14 +31,14 @@ class OptionalWorkTest {
     fun aFlowchartOf480EdgesDrawsWithinTheViewsBudget() {
         // It reached the views' budget of 50,000,000 units in 9 ms before Pele's units were weighed by
         // their cost: the track assignment charged 256 units for every pair of pieces it looked at.
-        val control = Control(Validator.WORK_BUDGET)
+        val control = Control(Control.DEFAULT_WORK_BUDGET)
         val result = render(THREE_RANKS, control, Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)
         assertNotNull(result.scene)
         assertEquals(emptyList(), codes(result))
         assertEquals(THREE_RANKS_VIEW_UNITS, control.workUsed)
         assertFalse(control.optionalCut)
         // Stable: the same layout every time, and the same as with no budget at all.
-        val again = render(THREE_RANKS, Control(Validator.WORK_BUDGET), Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)
+        val again = render(THREE_RANKS, Control(Control.DEFAULT_WORK_BUDGET), Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)
         assertEquals(json(result), json(again))
         assertEquals(json(result), json(render(THREE_RANKS, Control(), Validator.VIEWPORT, LayoutPolicy.ADAPTIVE)))
     }

@@ -24,13 +24,13 @@ public enum class Verdict {
 
 /** Where a [ValidationDiagnostic] came from. */
 public enum class DiagnosticPhase {
-    /** The parse, strict or lenient, or one of [Merfolk.validate]'s own checks of the source (`MF5xxx`). */
+    /** The parse, strict or lenient, or one of [Merfolk.validate]'s own checks of the source (`MF5001`, `MF5002`). */
     PARSE,
 
     /** The layout ([Merfolk.scene]), and what merfolk does not draw (`MF2009`). */
     LAYOUT,
 
-    /** A limit or a host stop: every `MF3xxx`, from the parse or the layout. */
+    /** A limit or a host stop: every `MF3xxx`, from the parse or the layout, and `MF5003` (near the work budget). */
     LIMIT,
 }
 
@@ -96,11 +96,18 @@ public class Validation internal constructor(
     public val mermaidDiagramType: String?,
     /** Every problem, sorted by where it starts. */
     public val diagnostics: List<ValidationDiagnostic>,
+    /**
+     * The work units the render used, the lenient parse and the layout together, as a view's render
+     * charges them ([Control.workUsed]): the same in Kotlin and Swift and on every device. A diagram
+     * over [Control.DEFAULT_WORK_BUDGET] fails with `MF3004`; one over a quarter of it draws, with an
+     * `MF5003` warning. 0 when nothing was rendered (an internal error).
+     */
+    public val workUsed: Long = 0L,
 ) {
     /**
      * This validation as one line of JSON, the same bytes in Kotlin and Swift: `verdict`
      * (`"draws"`, `"drawsWithWarnings"`, `"fails"`), `mermaidAccepts`, `diagramType` (Mermaid's id, or
-     * null), `mermaidVersion` and `diagnostics`, each a Language Server Protocol `Diagnostic`: `range`
+     * null), `mermaidVersion`, `workUsed` and `diagnostics`, each a Language Server Protocol `Diagnostic`: `range`
      * (0-based `line`, UTF-16 `character`), `severity` (1 error, 2 warning, 3 information), `code`,
      * `codeDescription.href` (the code's row in conformance/diagnostics.md on GitHub), `source`
      * (`"merfolk"`), `message`, and `data` with `phase`, `hint` (or null) and merfolk's own 1-based
@@ -116,7 +123,7 @@ public class Validation internal constructor(
     public fun toPromptText(): String = ValidationForms.promptText(this)
 
     override fun toString(): String =
-        "Validation($verdict, mermaidAccepts=$mermaidAccepts, mermaidDiagramType=$mermaidDiagramType, ${diagnostics.size} diagnostics)"
+        "Validation($verdict, mermaidAccepts=$mermaidAccepts, mermaidDiagramType=$mermaidDiagramType, workUsed=$workUsed, ${diagnostics.size} diagnostics)"
 }
 
 /** What a view does with a render request before laying it out: the views' rule, which [Merfolk.validate] shares. */
@@ -153,9 +160,6 @@ public val StreamRequest.drawStep: DrawStep
 
 /** [Merfolk.validate]'s work. */
 internal object Validator {
-    /** The views' default work budget for one render (`RenderLimits.WORK_BUDGET` in both view modules). */
-    const val WORK_BUDGET: Long = 50_000_000L
-
     /** The views' default layout on a phone: adaptive, at the 360-point width class, readable at 11 points. */
     val VIEWPORT: Viewport = Viewport(WidthClass.of(360.0))
 
@@ -172,7 +176,7 @@ internal object Validator {
 
     fun validate(merfolk: Merfolk, source: String): Validation {
         val strict = merfolk.parse(source, ParseMode.STRICT)
-        val control = Control(WORK_BUDGET)
+        val control = Control(Control.DEFAULT_WORK_BUDGET)
         val lenient = merfolk.parse(source, ParseMode.LENIENT, control)
         val found = ArrayList<Found>()
         // Lenient's complete list, as the views would report it.
@@ -199,6 +203,8 @@ internal object Validator {
                 drawn = result.scene != null
             }
         }
+        // Drawn, with less than three quarters of the budget to spare: a larger one like it may not draw.
+        if (drawn && control.workUsed > Control.DEFAULT_WORK_BUDGET / 4) found.add(Found(nearBudget(control.workUsed), DiagnosticPhase.LIMIT, found.size))
         if (model != null) {
             for (d in Families.notDrawn(model)) found.add(Found(d, DiagnosticPhase.LAYOUT, found.size))
             for (d in codeFences(source, model, lenient.diagnostics)) found.add(Found(d, DiagnosticPhase.PARSE, found.size))
@@ -220,8 +226,15 @@ internal object Validator {
             warned -> Verdict.DRAWS_WITH_WARNINGS
             else -> Verdict.DRAWS
         }
-        return Validation(source, verdict, !strict.hasErrors, type, out)
+        return Validation(source, verdict, !strict.hasErrors, type, out, control.workUsed)
     }
+
+    /** `MF5003`: the render used [used] units, more than a quarter of the views' budget. Over `0..0`, as `MF3004`. */
+    private fun nearBudget(used: Long): Diagnostic = Diagnostic(
+        DiagnosticCode.NEAR_WORK_BUDGET, Severity.WARNING,
+        "The diagram uses $used work units, more than a quarter of the work budget of ${Control.DEFAULT_WORK_BUDGET}; a larger one like it may be too complex to draw",
+        SourceRange(0, 0, 1, 1, 1, 1),
+    )
 
     /** `limit` for every `MF3xxx`; `layout` for the layout's others; `parse` for the rest. */
     private fun phaseOf(code: DiagnosticCode, fromLayout: Boolean): DiagnosticPhase = when {

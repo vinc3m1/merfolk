@@ -158,5 +158,12 @@ public class Control(
     public companion object {
         /** No work cap. */
         public const val UNLIMITED: Long = Long.MAX_VALUE
+
+        /**
+         * The work budget of one render in merfolk's views, unless the host sets another
+         * (`MermaidConfiguration.workBudget`), and of [Merfolk.validate]: the one limit that decides
+         * whether a diagram fails (`MF3004`), the same on every device (docs/design/2026-12-01-render-limits.md).
+         */
+        public const val DEFAULT_WORK_BUDGET: Long = 50_000_000L
     }
 }

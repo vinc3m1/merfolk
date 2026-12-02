@@ -29,6 +29,7 @@ internal object ValidationForms {
         if (type == null) out.append("null") else quote(type, out)
         out.append(",\"mermaidVersion\":")
         quote(Merfolk.MERMAID_VERSION, out)
+        out.append(",\"workUsed\":").append(v.workUsed)
         out.append(",\"diagnostics\":[")
         var first = true
         for (d in v.diagnostics) {

@@ -416,6 +416,7 @@ public final class com/makeramen/merfolk/core/ContrastFloor {
 
 public final class com/makeramen/merfolk/core/Control {
 	public static final field Companion Lcom/makeramen/merfolk/core/Control$Companion;
+	public static final field DEFAULT_WORK_BUDGET J
 	public static final field UNLIMITED J
 	public fun <init> ()V
 	public fun <init> (JLkotlin/jvm/functions/Function0;)V
@@ -465,6 +466,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getLABEL_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLAYOUT_CUT_SHORT ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getLINK_STYLE_OUT_OF_RANGE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getNEAR_WORK_BUDGET ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getNOTHING_TO_DRAW ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getNOT_DRAWN ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -3410,6 +3412,7 @@ public final class com/makeramen/merfolk/core/Validation {
 	public final fun getMermaidDiagramType ()Ljava/lang/String;
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getVerdict ()Lcom/makeramen/merfolk/core/Verdict;
+	public final fun getWorkUsed ()J
 	public final fun toJson ()Ljava/lang/String;
 	public final fun toPromptText ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;

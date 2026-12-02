@@ -94,6 +94,8 @@ internal object ValidationHints {
                 else -> "Leave the icon out: merfolk has no icon fonts or icon packs"
             }
             DiagnosticCode.CODE_FENCE -> return "Remove the code fence line: it is Markdown, not part of the diagram"
+            DiagnosticCode.WORK_BUDGET_EXCEEDED, DiagnosticCode.NEAR_WORK_BUDGET ->
+                return "Make the diagram smaller, or split it into several: fewer elements, links and statements, or shorter labels"
             DiagnosticCode.NOTHING_TO_DRAW -> {
                 val example = example(type)
                 return if (example == null) "Add the diagram's statements after the header" else "Add the diagram's statements after the header, such as $example"

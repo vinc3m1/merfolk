@@ -443,6 +443,10 @@ enum GanttScene {
             ops.append(contentsOf: todayOps)
             ops.append(contentsOf: titleOps)
         }
+        // The ops are put together from up to 20,000 tick labels and grid lines: a check once they are, and
+        // another before the scene is made, so neither copying them nor freeing what they were made from
+        // runs on for milliseconds without one.
+        if !control.charge(0) { return nil }
 
         // The element table: tasks in model order, then sections; reading order by section, then markers.
         var elements: [SceneElement] = []
@@ -523,6 +527,7 @@ enum GanttScene {
             accTitle = t?.isEmpty ?? true ? model.title : t
         }
         let accDescr = model.accDescr?.isEmpty ?? true ? nil : model.accDescr
+        if !control.charge(0) { return nil }
         return Scene(
             g.width, g.height, light, dark, ops, orderedElements, report, accessibilityTitle: accTitle, accessibilityDescription: accDescr,
             sourceTheme: source, stickyHeader: sticky, stickyColumn: column

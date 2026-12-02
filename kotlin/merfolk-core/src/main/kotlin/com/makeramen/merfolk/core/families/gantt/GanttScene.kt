@@ -459,6 +459,10 @@ internal object GanttScene {
             ops.addAll(todayOps)
             ops.addAll(titleOps)
         }
+        // The ops are put together from up to 20,000 tick labels and grid lines: a check once they are, and
+        // another before the scene is made, so neither copying them nor freeing what they were made from
+        // runs on for milliseconds without one.
+        if (!control.charge(0)) return null
 
         // The element table: tasks in model order, then sections; reading order by section, then markers.
         val elements = ArrayList<SceneElement>(tasks.size + categories.size)
@@ -542,6 +546,7 @@ internal object GanttScene {
         }
         val column = if (g.pinned) StickyColumn(0.0, g.column, columnOps, corner) else null
         val accTitle = model.accTitle?.ifEmpty { null } ?: model.diagramTitle?.let { MermaidLexing.jsTrim(it) }?.ifEmpty { null } ?: model.title
+        if (!control.charge(0)) return null
         return Scene(g.width, g.height, light, dark, ops, ordered, report, accTitle, model.accDescr?.ifEmpty { null }, source, sticky, column)
     }
 

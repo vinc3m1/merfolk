@@ -145,7 +145,8 @@ internal object GanttAxis {
             return t
         }
 
-        fun ceil(t: Double, work: GanttWork? = null): Double = floor(offset(floor(t - 1.0, work), 1, work), work)
+        /** `interval.ceil`: d3 floors `new Date(t - 1)`, which is no date a millisecond before the first one there is, so that has no ceiling (and a range from it no ticks). */
+        fun ceil(t: Double, work: GanttWork? = null): Double = floor(offset(floor(GanttDates.timeClip(t - 1.0), work), 1, work), work)
 
         /**
          * `interval.range(start, stop)`: every tick from the first at or after [start] to before [stop].

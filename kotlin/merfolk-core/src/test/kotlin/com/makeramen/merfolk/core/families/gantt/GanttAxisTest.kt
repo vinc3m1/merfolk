@@ -40,6 +40,8 @@ class GanttAxisTest {
     }
 
     private val y = 31536000000.0
+    private val last = 8.64e15
+    private val day = 86400000.0
 
     @Test
     fun aCountBelowTwoWithNoTickTriesTwiceTheCount() {
@@ -56,5 +58,23 @@ class GanttAxisTest {
         // Count 0.5 picks the 2-second interval, which has no tick here; below 0.5 there is no second try.
         assertEquals(0, GanttAxis.autoTicks(1001.0, 1999.0, 0.5).size)
         assertEquals(0, GanttAxis.autoTicks(1001.0, 1999.0, 0.4).size)
+    }
+
+    @Test
+    fun ticksAtTheEndsOfTime() {
+        // The last date there is takes a tick; a range from the first has none (d3's ceiling floors the
+        // invalid date a millisecond before it).
+        assertContentEquals(doubleArrayOf(last), GanttAxis.autoTicks(last, last, 10.0))
+        assertContentEquals(doubleArrayOf(last - 1.0, last), GanttAxis.autoTicks(last - 1.0, last, 10.0))
+        assertContentEquals(DoubleArray(11) { last - 5000.0 + 500.0 * it }, GanttAxis.autoTicks(last - 5000.0, last, 10.0))
+        assertContentEquals(DoubleArray(11) { last - 10.0 * day + day * it }, GanttAxis.autoTicks(last - 10.0 * day, last, 10.0))
+        val days = assertNotNull(GanttAxis.every(GanttAxis.DAY, 1.0, 0))
+        assertContentEquals(doubleArrayOf(last - 3.0 * day, last - 2.0 * day, last - day, last), GanttAxis.ticks(days, last - 3.0 * day, last))
+        val hours = assertNotNull(GanttAxis.every(GanttAxis.HOUR, 1.0, 0))
+        assertContentEquals(DoubleArray(25) { last - day + 3600000.0 * it }, GanttAxis.ticks(hours, last - day, last))
+        assertEquals(0, GanttAxis.autoTicks(-last, -last + 5000.0, 10.0).size)
+        assertEquals(0, GanttAxis.ticks(days, -last, -last + 3.0 * day).size)
+        assertContentEquals(doubleArrayOf(-last + day, -last + 2.0 * day, -last + 3.0 * day), GanttAxis.ticks(days, -last + 1.0, -last + 3.0 * day))
+        assertContentEquals(DoubleArray(10) { -last + 500.0 + 500.0 * it }, GanttAxis.autoTicks(-last + 1.0, -last + 5000.0, 10.0))
     }
 }

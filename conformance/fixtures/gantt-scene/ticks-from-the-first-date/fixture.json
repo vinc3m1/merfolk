@@ -1,0 +1,12 @@
+{
+  "description": "A chart starting at the first date there is (-8.64e15 ms) has no axis ticks: d3's interval.ceil floors new Date(t - 1), which is no date, so the range is empty (Mermaid 12.2.0 in Chromium draws none; from a millisecond later, ten).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

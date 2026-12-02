@@ -36,6 +36,8 @@ struct GanttAxisTests {
     }
 
     private let y = 31536000000.0
+    private let last = 8.64e15
+    private let day = 86400000.0
 
     @Test func aCountBelowTwoWithNoTickTriesTwiceTheCount() {
         // d3-array's tickSpec: with count 1 no multiple of 1000 lies in 1001..1999, so it takes count 2 (500).
@@ -51,5 +53,22 @@ struct GanttAxisTests {
         // Count 0.5 picks the 2-second interval, which has no tick here; below 0.5 there is no second try.
         #expect(GanttAxis.autoTicks(1001.0, 1999.0, 0.5).isEmpty)
         #expect(GanttAxis.autoTicks(1001.0, 1999.0, 0.4).isEmpty)
+    }
+
+    @Test func ticksAtTheEndsOfTime() throws {
+        // The last date there is takes a tick; a range from the first has none (d3's ceiling floors the
+        // invalid date a millisecond before it).
+        #expect(GanttAxis.autoTicks(last, last, 10.0) == [last])
+        #expect(GanttAxis.autoTicks(last - 1.0, last, 10.0) == [last - 1.0, last])
+        #expect(GanttAxis.autoTicks(last - 5000.0, last, 10.0) == (0..<11).map { last - 5000.0 + 500.0 * Double($0) })
+        #expect(GanttAxis.autoTicks(last - 10.0 * day, last, 10.0) == (0..<11).map { last - 10.0 * day + day * Double($0) })
+        let days = try #require(GanttAxis.every(GanttAxis.day, 1.0, 0))
+        #expect(GanttAxis.ticks(days, last - 3.0 * day, last) == [last - 3.0 * day, last - 2.0 * day, last - day, last])
+        let hours = try #require(GanttAxis.every(GanttAxis.hour, 1.0, 0))
+        #expect(GanttAxis.ticks(hours, last - day, last) == (0..<25).map { last - day + 3600000.0 * Double($0) })
+        #expect(GanttAxis.autoTicks(-last, -last + 5000.0, 10.0).isEmpty)
+        #expect(GanttAxis.ticks(days, -last, -last + 3.0 * day).isEmpty)
+        #expect(GanttAxis.ticks(days, -last + 1.0, -last + 3.0 * day) == [-last + day, -last + 2.0 * day, -last + 3.0 * day])
+        #expect(GanttAxis.autoTicks(-last + 1.0, -last + 5000.0, 10.0) == (0..<10).map { -last + 500.0 + 500.0 * Double($0) })
     }
 }

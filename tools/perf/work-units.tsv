@@ -674,6 +674,7 @@ gantt-scene/tick-interval-far-weeks	32	15	15	12/10/10	0/2/2	0/3/2
 gantt-scene/tick-steps-milliseconds	41	67	45	14/10/11	0/11/7	0/63/37
 gantt-scene/tick-steps-weeks	54	39	39	18/10/11	0/6/6	0/30/28
 gantt-scene/tick-steps-years	40	78	159	14/10/11	0/16/35	0/65/139
+gantt-scene/ticks-from-the-first-date	27	15	18	10/10/13	0/2/5	0/2/4
 gantt-scene/title-only-white-space	34	203	45	12/10/11	0/15/6	0/142/51
 gantt-scene/title-white-space	44	264	55	14/10/11	0/15/7	0/143/61
 gantt-scene/today-from-the-clock	43	181	180	14/10/11	0/24/24	0/225/222

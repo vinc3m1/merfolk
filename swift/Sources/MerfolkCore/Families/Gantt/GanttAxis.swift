@@ -153,7 +153,8 @@ enum GanttAxis {
             return t
         }
 
-        func ceil(_ t: Double, _ work: GanttWork? = nil) -> Double { floor(offset(floor(t - 1.0, work), 1, work), work) }
+        /// `interval.ceil`: d3 floors `new Date(t - 1)`, which is no date a millisecond before the first one there is, so that has no ceiling (and a range from it no ticks).
+        func ceil(_ t: Double, _ work: GanttWork? = nil) -> Double { floor(offset(floor(GanttDates.timeClip(t - 1.0), work), 1, work), work) }
 
         /// `interval.range(start, stop)`: every tick from the first at or after `start` to before `stop`.
         /// `work`, when given, is charged a unit a tick and the walks' steps, and ends the ticks once it

@@ -43,11 +43,35 @@ enum InvariantExceptions {
 
     /// The part of `el` that must be on the canvas: its bounds; for a Gantt chart the part right of the
     /// canvas's left edge, since a task's label drawn outside left of its bar can run past that edge,
-    /// where Mermaid's view box cuts it too (and its section's box with it).
+    /// where Mermaid's view box cuts it too (and its section's box with it); for a sequence message between
+    /// participants that are not neighbours, its line (`messageLine`).
     static func onCanvas(_ model: DiagramModel?, _ el: SceneElement) -> Box {
         let b = el.bounds
+        if case .sequence(let m) = model { return messageLine(m, el) ?? b }
         guard case .gantt = model, b.x < 0.0 else { return b }
         return Box(0.0, b.y, b.x + b.width > 0.0 ? b.x + b.width : 0.0, b.height)
+    }
+
+    /// A sequence message between two participants that are not neighbours: its line across, not its label.
+    /// Mermaid makes room for a message's label only between neighbours (getMaxMessageWidthPerActor widens the
+    /// gap after a participant for a message to the one declared next to it, or to itself) and bounds the
+    /// diagram by a message's line (boundMessage), so a label wider than the lifelines it spans can run past
+    /// the canvas's edge, where Mermaid's view box cuts it too (Mermaid 12.2.0 in Chromium, 2026-12-01). Nil
+    /// for every other element.
+    private static func messageLine(_ model: SequenceModel, _ el: SceneElement) -> Box? {
+        if !el.id.hasPrefix("message:") { return nil }
+        guard let e = model.events.first(where: { $0.elementId == el.id }), let from = e.from, let toId = e.to,
+            let to = model.participant(toId) else { return nil }
+        if from == to.id || from == to.prevActor || from == to.nextActor { return nil }
+        guard case .polyline(let line) = el.hitShape else { return nil }
+        var x0 = Double.infinity
+        var x1 = -Double.infinity
+        for p in line.points {
+            if p.x < x0 { x0 = p.x }
+            if p.x > x1 { x1 = p.x }
+        }
+        if x0 > x1 { return nil }
+        return Box(x0, el.bounds.y, x1 - x0, el.bounds.height)
     }
 
     /// Whether a phone-fitted `scene`'s nodes must not overlap (PhoneFitInvariantsTests.swift). Not in families whose

@@ -7,6 +7,7 @@ import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GitGraphModel
+import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.KanbanModel
 import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PacketModel
@@ -68,12 +69,39 @@ internal object InvariantExceptions {
     /**
      * The part of [el] that must be on the canvas: its bounds; for a Gantt chart the part right of the
      * canvas's left edge, since a task's label drawn outside left of its bar can run past that edge,
-     * where Mermaid's view box cuts it too (and its section's box with it).
+     * where Mermaid's view box cuts it too (and its section's box with it); for a sequence message between
+     * participants that are not neighbours, its line ([messageLine]).
      */
     fun onCanvas(model: DiagramModel?, el: SceneElement): Box {
         val b = el.bounds
+        if (model is SequenceModel) return messageLine(model, el) ?: b
         if (model !is GanttModel || b.x >= 0.0) return b
         return Box(0.0, b.y, if (b.x + b.width > 0.0) b.x + b.width else 0.0, b.height)
+    }
+
+    /**
+     * A sequence message between two participants that are not neighbours: its line across, not its label.
+     * Mermaid makes room for a message's label only between neighbours (getMaxMessageWidthPerActor widens the
+     * gap after a participant for a message to the one declared next to it, or to itself) and bounds the
+     * diagram by a message's line (boundMessage), so a label wider than the lifelines it spans can run past
+     * the canvas's edge, where Mermaid's view box cuts it too (Mermaid 12.2.0 in Chromium, 2026-12-01). Null
+     * for every other element.
+     */
+    private fun messageLine(model: SequenceModel, el: SceneElement): Box? {
+        if (!el.id.startsWith("message:")) return null
+        val e = model.events.firstOrNull { it.elementId == el.id } ?: return null
+        val from = e.from ?: return null
+        val to = model.participant(e.to ?: return null) ?: return null
+        if (from == to.id || from == to.prevActor || from == to.nextActor) return null
+        val line = el.hitShape as? HitShape.Polyline ?: return null
+        var x0 = Double.POSITIVE_INFINITY
+        var x1 = Double.NEGATIVE_INFINITY
+        for (p in line.points) {
+            if (p.x < x0) x0 = p.x
+            if (p.x > x1) x1 = p.x
+        }
+        if (x0 > x1) return null
+        return Box(x0, el.bounds.y, x1 - x0, el.bounds.height)
     }
 
     /**

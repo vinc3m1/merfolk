@@ -743,9 +743,13 @@ enum BlockScene {
             let spoken = speakable(node.label ?? "")
             labelOf[node.id.map { Array($0.utf16) }] = !spoken.isEmpty ? spoken : composite ? "group" : node.id ?? "block"
             let words = composite ? (spoken.isEmpty ? "Group" : "Group: \(spoken)") : (spoken.isEmpty ? node.id ?? "block" : spoken)
+            // A circle is hit as the circle it is, where its links end: its outline's chords cut inside it by up
+            // to half a percent of its radius, over a point for a circle sized by a long label.
+            let ring = s.geometry.intersect
+            let hit: HitShape = ring.kind == BlockIntersect.circle ? .ellipse(HitShape.Ellipse(cx, cy, ring.rx, ring.ry)) : .polygon(HitShape.Polygon(outline))
             elements.append(
                 SceneElement(
-                    node.elementId, composite ? .cluster : .node, box, .polygon(HitShape.Polygon(outline)), nil,
+                    node.elementId, composite ? .cluster : .node, box, hit, nil,
                     node.type == .blockArrow ? "\(words), arrow" : words, elements.count, parent[s.node], node.range
                 )
             )

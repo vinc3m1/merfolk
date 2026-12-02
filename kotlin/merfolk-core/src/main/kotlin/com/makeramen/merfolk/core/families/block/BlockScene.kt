@@ -713,9 +713,13 @@ internal object BlockScene {
             val spoken = spokenLabel(node)
             labelOf[node.id] = if (spoken.isNotEmpty()) spoken else if (composite) "group" else node.id ?: "block"
             val words = if (composite) (if (spoken.isEmpty()) "Group" else "Group: $spoken") else spoken.ifEmpty { node.id ?: "block" }
+            // A circle is hit as the circle it is, where its links end: its outline's chords cut inside it by up
+            // to half a percent of its radius, over a point for a circle sized by a long label.
+            val ring = s.geometry.intersect
+            val hit = if (ring.kind == BlockIntersect.CIRCLE) HitShape.Ellipse(cx, cy, ring.rx, ring.ry) else HitShape.Polygon(outline)
             elements.add(
                 SceneElement(
-                    node.elementId, if (composite) ElementKind.CLUSTER else ElementKind.NODE, box, HitShape.Polygon(outline), null,
+                    node.elementId, if (composite) ElementKind.CLUSTER else ElementKind.NODE, box, hit, null,
                     if (node.type == BlockType.BLOCK_ARROW) "$words, arrow" else words, elements.size, parent[s.node], node.range,
                 ),
             )

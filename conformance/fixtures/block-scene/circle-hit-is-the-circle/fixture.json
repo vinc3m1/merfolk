@@ -1,0 +1,13 @@
+{
+  "description": "A circle sized by a long label is hit as the circle itself (an ellipse), where Mermaid's intersect ends its link: its outline polygon's chords lie up to 1.1 inside it, past the invariant's 1-point allowance (block #441 at invariant offset 7).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from an invariant test finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

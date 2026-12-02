@@ -185,4 +185,20 @@ class BlockSceneTest {
             assertTrue(apart, "$width: block:B0 $a overlaps block:g1 $b")
         }
     }
+
+    @Test
+    fun aCircleIsHitAsTheCircleItsLinksEndOn() {
+        // A circle sized by a long label: its link ends on the circle (Mermaid's intersect-circle), and the
+        // hit shape is that circle, not its outline polygon, whose chords lie 1.1 inside it here.
+        val s = scene("block-beta\n  columns 1\n  b7((\"a long-word Order iota kappa epsilon Cache a long-word epsilon\"))\n  g[\"delta Payment\"]\n  b7 ==> g\n", null)
+        val circle = s.elements.first { it.id == "block:b7" }
+        val hit = circle.hitShape as HitShape.Ellipse
+        assertEquals(hit.radiusX, hit.radiusY)
+        assertEquals(centre(circle.bounds).x, hit.centerX, 1e-9)
+        val points = (s.elements.first { it.kind == ElementKind.EDGE }.hitShape as HitShape.Polyline).points
+        val dx = points[0].x - hit.centerX
+        val dy = points[0].y - hit.centerY
+        assertEquals(hit.radiusX, kotlin.math.sqrt(dx * dx + dy * dy), 1e-9)
+        assertEquals(0.0, HitTest.distance(hit, points[0].x, points[0].y), 1e-9)
+    }
 }

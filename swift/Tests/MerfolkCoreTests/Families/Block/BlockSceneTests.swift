@@ -187,4 +187,20 @@ struct BlockSceneTests {
             #expect(apart, "\(width): block:B0 \(a) overlaps block:g1 \(b)")
         }
     }
+
+    @Test
+    func aCircleIsHitAsTheCircleItsLinksEndOn() throws {
+        // A circle sized by a long label: its link ends on the circle (Mermaid's intersect-circle), and the
+        // hit shape is that circle, not its outline polygon, whose chords lie 1.1 inside it here.
+        let s = try scene("block-beta\n  columns 1\n  b7((\"a long-word Order iota kappa epsilon Cache a long-word epsilon\"))\n  g[\"delta Payment\"]\n  b7 ==> g\n", nil)
+        guard let circle = s.elements.first(where: { $0.id == "block:b7" }), case .ellipse(let hit) = circle.hitShape,
+            let edge = s.elements.first(where: { $0.kind == .edge }), case .polyline(let line) = edge.hitShape, let p = line.points.first
+        else { throw Failure(description: "no circle hit as an ellipse, or no link") }
+        #expect(hit.radiusX == hit.radiusY)
+        #expect(abs(hit.centerX - centre(circle.bounds).x) < 1e-9)
+        let dx = p.x - hit.centerX
+        let dy = p.y - hit.centerY
+        #expect(abs((dx * dx + dy * dy).squareRoot() - hit.radiusX) < 1e-9)
+        #expect(abs(HitTest.distance(.ellipse(hit), p.x, p.y)) < 1e-9)
+    }
 }

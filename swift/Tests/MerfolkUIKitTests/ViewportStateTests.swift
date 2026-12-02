@@ -72,6 +72,38 @@ struct ViewportStateTests {
         #expect(later.viewportSnapshot == snapshot)
     }
 
+    /// A restore whose centre an edge moves, then a zoom, before the diagram: the zoom goes about the
+    /// centre the restore was clamped to, as the same calls on a laid-out view do. The view used to put
+    /// the snapshot's own centre back at the zoom's scale, which other edges clamp, so it ended
+    /// elsewhere (here near the top left corner instead of the middle of the left edge).
+    @Test(arguments: [
+        MermaidViewportSnapshot(scale: 1, centerX: 0, centerY: 0),
+        MermaidViewportSnapshot(scale: 0.8, centerX: 5000, centerY: 9),
+        MermaidViewportSnapshot(scale: 1.2, centerX: 300, centerY: -400),
+    ])
+    func aZoomAfterARestoreTheEdgesClampEndsAsOnALaidOutView(_ snapshot: MermaidViewportSnapshot) async throws {
+        let (onScreen, window) = try await support.ready(Self.wide)
+        onScreen.restoreViewport(snapshot)
+        onScreen.zoom(to: 3, animated: false)
+        let expected = try centre(onScreen)
+        let scale = onScreen.scale
+        window.isHidden = true
+
+        let early = MermaidUIView()
+        early.options.adaptation = .asAuthored
+        early.restoreViewport(snapshot)
+        early.zoom(to: 3, animated: false)
+        early.setSource(Self.wide)
+        let window2 = support.host(early)
+        defer { window2.isHidden = true }
+        #expect(await support.waitUntil { early.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(early.scale, scale))
+        let got = try centre(early)
+        #expect(close(got.x, expected.x, 0.5) && close(got.y, expected.y, 0.5), "\(snapshot): \(got) vs \(expected)")
+        #expect(early.isTransformed)
+    }
+
     @Test func aNewSourceDropsAWaitingZoom() async throws {
         let view = MermaidUIView()
         view.options.adaptation = .asAuthored
@@ -195,14 +227,20 @@ struct ViewportStateTests {
     /// zoom was centred on what the first size showed. Here the view starts 390 points wide, where the
     /// readable fit shows the diagram's left part, and ends wide enough to show it whole at rest.
     @Test func aZoomOrRestoreAskedBeforeTheFinalSizeIsAppliedAtIt() async throws {
-        // A centre no edge clamps, at either scale and either size: the same calls then end alike.
+        // A centre no edge clamps, at either scale and either size, and one the edges clamp at the
+        // restore's scale: the zoom after it goes about where the restore put the centre.
         let snapshot = MermaidViewportSnapshot(scale: 1.5, centerX: 600, centerY: 100)
+        let corner = MermaidViewportSnapshot(scale: 1, centerX: 0, centerY: 0)
         let cases: [(String, (MermaidUIView) -> Void)] = [
             ("a zoom", { $0.zoom(to: 2, animated: false) }),
             ("a restore", { $0.restoreViewport(snapshot) }),
             ("a restore, then a zoom", {
                 $0.restoreViewport(snapshot)
                 $0.zoom(to: 2, animated: false)
+            }),
+            ("a restore the edges clamp, then a zoom", {
+                $0.restoreViewport(corner)
+                $0.zoom(to: 3, animated: false)
             }),
         ]
         let (probe, probeWindow) = try await support.ready(Self.wide)

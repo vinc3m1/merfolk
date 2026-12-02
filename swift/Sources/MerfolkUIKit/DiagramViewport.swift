@@ -393,8 +393,9 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     // MARK: Zoom from code before a diagram is on screen, and snapshots
 
-    /// Applies ``pending`` now that the views are set up (``DeferredViewport``): a restore at the
-    /// scale of a zoom asked after it, or else the zoom. With gestures `.none` no touch moves the
+    /// Applies ``pending`` now that the views are set up (``DeferredViewport``), as the same calls on
+    /// a laid-out view: the restore, then the zoom asked after it, about the centre the restore left
+    /// (which an edge may have moved from the snapshot's). With gestures `.none` no touch moves the
     /// diagram, so it is dropped; without zoom the scale is clamped to the rest scale. As on Android,
     /// a snapshot that lands on the initial fit leaves the view untransformed.
     private func applyPending() {
@@ -402,23 +403,46 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         let p = pending
         pending = DeferredViewport()
         guard owner.zoom.pans else { return }
-        if let snapshot = p.snapshot {
-            place(snapshot)
-            replayed = isUserTransformed ? p : DeferredViewport()
-        } else if let scale = p.zoom {
-            setZoom(scale, animated: false, fromCode: true)
-        }
+        if let snapshot = p.restore { applyRestore(snapshot) }
+        if let scale = p.zoom { setZoom(scale, animated: false, fromCode: true) }
     }
 
-    /// Applies ``replayed`` again at the current size: a restore at its centre (at the scale of a
-    /// zoom asked after it), or a zoom alone from the initial fit, about the centre of the view.
+    /// Puts `snapshot` back on the laid-out view, to be applied again at each new size until the next
+    /// gesture (unless it lands on the initial fit).
+    private func applyRestore(_ snapshot: MermaidViewportSnapshot) {
+        place(snapshot)
+        var r = DeferredViewport()
+        if isUserTransformed { r.restore(snapshot) }
+        replayed = r
+    }
+
+    /// Applies ``replayed`` again at the current size, as the same calls asked there: a restore at its
+    /// centre, then a zoom asked after it about the centre the restore left; or a zoom alone from the
+    /// initial fit, about the centre of the view.
     private func replay() {
-        if let snapshot = replayed.snapshot {
+        if let snapshot = replayed.restore {
             place(snapshot)
+            if let scale = replayed.zoom {
+                let centre = viewCentre
+                place(MermaidViewportSnapshot(scale: Double(scale), centerX: Double(centre.x), centerY: Double(centre.y)))
+            }
         } else if let scale = replayed.zoom {
             let centre = initialCentre
             place(MermaidViewportSnapshot(scale: Double(scale), centerX: Double(centre.x), centerY: Double(centre.y)))
         }
+    }
+
+    /// The diagram point at the centre of the view now.
+    private var viewCentre: CGPoint {
+        owner.convert(CGPoint(x: owner.bounds.midX, y: owner.bounds.midY), to: contentView)
+    }
+
+    /// Stops a fling (the scroll view decelerating after a drag) or an animated scroll where it is: a
+    /// call from code, and new content, put the diagram where they say, as on Android, where a call
+    /// stops the fling too. A drag still under way goes on.
+    private func stopMotion() {
+        guard !scrollView.isTracking else { return }
+        scrollView.setContentOffset(scrollView.contentOffset, animated: false)
     }
 
     /// The diagram point at the centre of the view at the initial fit (the anchor, unless an edge
@@ -463,6 +487,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func contentChanged() {
         forgetTransform(dropPending: true)
         reportOwed = true
+        stopMotion()
     }
 
     /// The scale and the diagram point at the view's centre, or nil at the initial fit (nothing to
@@ -471,7 +496,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     var snapshot: MermaidViewportSnapshot? {
         if let waiting = pending.snapshot { return waiting }
         guard shown != nil, levels != nil, isUserTransformed else { return nil }
-        let centre = owner.convert(CGPoint(x: owner.bounds.midX, y: owner.bounds.midY), to: contentView)
+        let centre = viewCentre
         return MermaidViewportSnapshot(scale: Double(scrollView.zoomScale), centerX: Double(centre.x), centerY: Double(centre.y))
     }
 
@@ -541,6 +566,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
             pending.zoom(to: scale)
             return false
         }
+        if fromCode { stopMotion() }
         let target = min(max(scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
         guard abs(target - scrollView.zoomScale) > 0.0001 else { return false }
         var replay = DeferredViewport()
@@ -576,6 +602,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     func reset(animated: Bool) {
         forgetTransform(dropPending: true)
         guard let lv = levels else { return }
+        stopMotion()
         if animated {
             let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
             zoom(to: lv.rest, keeping: anchor, at: centre, animated: true)
@@ -752,6 +779,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard snapshot.isValid else { return }
         pending.restore(snapshot)
         if levels != nil {
+            stopMotion()
             applyPending()
             updateBacking()
             settle()
@@ -763,9 +791,12 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 /// the SwiftUI state (with no view, or a view that went) keep them by, as Android's views do. The
 /// outcome is what the same calls give with the diagram on screen, where a zoom goes about the
 /// centre of the view: a restore replaces whatever waits (it sets the scale and the centre both); a
-/// zoom replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre. The
-/// view then applies what was asked again at each new size until the next gesture, by the same rule
-/// (`DiagramViewport.replayed`): a restore at its centre, a zoom alone from the initial fit.
+/// zoom replaces a waiting zoom, and a waiting restore takes its scale and keeps its centre. The view
+/// applies them as those calls (`DiagramViewport.applyPending`): the restore, then the zoom about the
+/// centre the restore left, which an edge may have moved from the snapshot's. It then applies what
+/// was asked again at each new size until the next gesture, the same way (`DiagramViewport.replayed`):
+/// a restore at its centre and a zoom after it about the centre it left, a zoom alone from the
+/// initial fit.
 package struct DeferredViewport: Equatable {
     package private(set) var restore: MermaidViewportSnapshot?
     package private(set) var zoom: CGFloat?
@@ -783,9 +814,10 @@ package struct DeferredViewport: Equatable {
         zoom = scale
     }
 
-    /// What waits, as a snapshot, and what is applied: the restore at the scale of the zoom asked
-    /// after it (clamped to a finite scale above 0, as the view clamps it to its range), or nil with
-    /// no restore (a zoom alone has no centre).
+    /// What waits, as a snapshot (``MermaidUIView/viewportSnapshot`` before the diagram): the restore
+    /// at the scale of the zoom asked after it (clamped to a finite scale above 0, as the view clamps
+    /// it to its range), or nil with no restore (a zoom alone has no centre). Not what is applied: no
+    /// edge has clamped the restore's centre yet.
     package var snapshot: MermaidViewportSnapshot? {
         guard var s = restore else { return nil }
         if let zoom { s.scale = min(max(Double(zoom), .leastNonzeroMagnitude), .greatestFiniteMagnitude) }

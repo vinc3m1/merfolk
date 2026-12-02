@@ -833,17 +833,23 @@ struct RenderPipelineTests {
             }
             return false
         }
+        defer { release.signal() }  // a parse that reaches its check after a failed wait below does not hang
         let done = DispatchSemaphore(value: 0)
-        DispatchQueue.global().async {
+        // The render's update on a thread of its own, as merfolk-android's test does. Not on
+        // DispatchQueue.global(): GCD gives its blocks no thread while the other threads of Swift's
+        // cooperative pool are busy, and the suite's other tests run on them, one after another. On CI's
+        // three-CPU runner the update had not started 20 s on: both waits below ran out, and the main
+        // thread's peek, with nothing holding the stream, took the source.
+        Thread {
             _ = stream.update("flowchart TD\n  mt0 --> mt1\n%% \(UUID().uuidString)\n", isComplete: true, control: holding, afterComplete: false)
             done.signal()
-        }
-        #expect(inParse.wait(timeout: .now() + 10) == .success)
+        }.start()
+        try #require(inParse.wait(timeout: .now() + TestSupport.patience) == .success, "the render's parse never reached its first check")
         // The main thread's peek does not wait: it leaves the source to the render; `current` does not wait either.
         #expect(stream.take(source, parsed: parsed, afterComplete: false) == nil)
         #expect(stream.current == nil)
         release.signal()
-        #expect(done.wait(timeout: .now() + 10) == .success)
+        try #require(done.wait(timeout: .now() + TestSupport.patience) == .success, "the render's update never ended")
         // Free again: it takes the given parse, with no parse of its own.
         let runs = stream.parsesRun
         guard case .render(let r) = stream.take(source, parsed: parsed, afterComplete: false) else {

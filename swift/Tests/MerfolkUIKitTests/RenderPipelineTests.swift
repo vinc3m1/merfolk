@@ -641,6 +641,35 @@ struct RenderPipelineTests {
         #expect(RenderPipeline.cachedParse(source, budget: 20, in: parses)?.model != nil)
     }
 
+    @Test func aParseTheBudgetStoppedIsKeptApartFromTheWholeParses() throws {
+        let cache = ParseCache(capacity: 4, maxUnits: 100)
+        func key(_ s: String) -> SourceKey { SourceKey(source: s.padding(toLength: 30, withPad: ".", startingAt: 0)) }
+        let stopped = Merfolk().parse("flowchart TD\n  sA --> sB\n", control: Control(workBudget: 1))
+        #expect(stopped.model == nil)
+        cache.set(SourceKey(source: "over"), stopped, stoppedAt: 1)
+        // Whole parses, more than the cache holds, of more units than it holds: the stopped one stays.
+        let whole = Merfolk().parse("flowchart TD\n  A\n")
+        for i in 0..<10 { cache[key("row \(i)")] = whole }
+        #expect(cache.get(SourceKey(source: "over"), budget: 1) != nil)
+        #expect(cache.get(SourceKey(source: "over"), budget: 2) == nil)
+        #expect(!cache.contains(SourceKey(source: "over")))
+        // ...and the stopped ones never push the whole ones out.
+        for i in 0..<10 { cache.set(key("over \(i)"), stopped, stoppedAt: 1) }
+        #expect(cache.contains(key("row 9")))
+        #expect(cache.contains(key("row 7")))
+        #expect(!cache.contains(key("row 6")))
+        // Within their own bounds: four, and 100 units.
+        #expect(cache.get(SourceKey(source: "over"), budget: 1) == nil)
+        #expect(cache.get(key("over 6"), budget: 1) == nil)
+        #expect(cache.get(key("over 7"), budget: 1) != nil)
+        // A whole parse serves every budget, and replaces the stopped one.
+        cache[key("over 9")] = whole
+        #expect(cache.contains(key("over 9")))
+        #expect(cache.get(key("over 9"), budget: 1)?.model != nil)
+        cache.removeAll()
+        #expect(cache.get(key("over 8"), budget: 1) == nil)
+    }
+
     /// The render-limits design's test plan item 7: for every conformance fixture, `Merfolk.validate`'s
     /// verdict and its `MF3004` are the views': a view's render (its parse and the phone's layout at the
     /// 360-point width class, on one Control with the views' budget, with the test measurer) fails or

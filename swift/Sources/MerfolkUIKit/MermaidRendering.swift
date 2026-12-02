@@ -1040,15 +1040,55 @@ final class SceneCache: Sendable {
 }
 
 /// A small thread-safe LRU of lenient parses by source, at most `capacity` of them and `maxUnits`
-/// source code units in all (a parse's size follows its source's). Parses no ``Control`` cut short, and
-/// parses a work budget stopped, each kept with that budget and given only for it.
+/// source code units in all (a parse's size follows its source's), and beside it an LRU of the same
+/// bounds of parses a work budget stopped, each kept with that budget and given only for it. A
+/// stopped parse holds no model, only its `MF3004`: a negative entry, which the whole parses of
+/// ordinary diagrams never push out (a list row scrolled back after many others fails at once, with
+/// no parse) and which never pushes them out.
 final class ParseCache: Sendable {
-    private struct Storage {
-        /// Each parse, whole when `stoppedAt` is nil, else stopped by a work budget of that many units.
-        var map: [SourceKey: (result: ParseResult, units: Int, stoppedAt: Int?)] = [:]
-        /// Least recently used first.
+    /// Least recently used first, by count and by source code units.
+    private struct LRU<Value: Sendable>: Sendable {
+        var map: [SourceKey: (value: Value, units: Int)] = [:]
         var order: [SourceKey] = []
         var total = 0
+
+        /// `key`'s value, now the most recently used.
+        mutating func get(_ key: SourceKey) -> Value? {
+            guard let hit = map[key] else { return nil }
+            if let i = order.firstIndex(of: key) { order.remove(at: i) }
+            order.append(key)
+            return hit.value
+        }
+
+        mutating func remove(_ key: SourceKey) {
+            if let i = order.firstIndex(of: key) { order.remove(at: i) }
+            if let old = map.removeValue(forKey: key) { total -= old.units }
+        }
+
+        /// Keeps `value` for `key`, dropping the least recently used until both bounds hold.
+        mutating func put(_ key: SourceKey, _ value: Value, units: Int, capacity: Int, maxUnits: Int) {
+            remove(key)
+            map[key] = (value, units)
+            total += units
+            order.append(key)
+            while order.count > capacity || total > maxUnits, !order.isEmpty {
+                let eldest = order.removeFirst()
+                if let old = map.removeValue(forKey: eldest) { total -= old.units }
+            }
+        }
+
+        mutating func removeAll() {
+            map.removeAll()
+            order.removeAll()
+            total = 0
+        }
+    }
+
+    private struct Storage {
+        /// Whole parses.
+        var whole = LRU<ParseResult>()
+        /// Parses a work budget stopped, each with that budget.
+        var stopped = LRU<(result: ParseResult, budget: Int)>()
     }
 
     /// Twice the core's longest source (50,000 code units).
@@ -1070,40 +1110,36 @@ final class ParseCache: Sendable {
     /// True when `key`'s whole parse is kept.
     func contains(_ key: SourceKey) -> Bool {
         guard Self.fits(key.source, maxUnits) else { return false }
-        return storage.withLock { s in
-            guard let hit = s.map[key] else { return false }
-            return hit.stoppedAt == nil
-        }
+        return storage.withLock { $0.whole.map[key] != nil }
     }
 
     /// `key`'s whole parse, or the one a work budget of `budget` stopped; nil otherwise.
     func get(_ key: SourceKey, budget: Int) -> ParseResult? {
         guard Self.fits(key.source, maxUnits) else { return nil }
         return storage.withLock { s in
-            guard let hit = s.map[key], hit.stoppedAt == nil || hit.stoppedAt == budget else { return nil }
-            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-            s.order.append(key)
-            return hit.result
+            if let whole = s.whole.get(key) { return whole }
+            guard let stopped = s.stopped.map[key]?.value, stopped.budget == budget else { return nil }
+            return s.stopped.get(key)?.result
         }
     }
 
-    /// Keeps `result`, `key`'s whole parse, or with `stoppedAt` the parse a work budget of that many units
-    /// stopped; nil forgets it.
+    /// Keeps `result`, `key`'s whole parse, which serves every budget (a stopped one is dropped), or
+    /// with `stoppedAt` the parse a work budget of that many units stopped; nil forgets both.
     func set(_ key: SourceKey, _ result: ParseResult?, stoppedAt: Int?) {
         guard Self.fits(key.source, maxUnits) else { return }
         let units = key.source.utf16.count
         let capacity = self.capacity
         let maxUnits = self.maxUnits
         storage.withLock { s in
-            if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-            if let old = s.map.removeValue(forKey: key) { s.total -= old.units }
-            guard let result, units <= maxUnits else { return }
-            s.map[key] = (result, units, stoppedAt)
-            s.total += units
-            s.order.append(key)
-            while s.order.count > capacity || s.total > maxUnits, !s.order.isEmpty {
-                let eldest = s.order.removeFirst()
-                if let old = s.map.removeValue(forKey: eldest) { s.total -= old.units }
+            s.stopped.remove(key)
+            guard let result else {
+                s.whole.remove(key)
+                return
+            }
+            if let stoppedAt {
+                s.stopped.put(key, (result, stoppedAt), units: units, capacity: capacity, maxUnits: maxUnits)
+            } else {
+                s.whole.put(key, result, units: units, capacity: capacity, maxUnits: maxUnits)
             }
         }
     }
@@ -1116,9 +1152,8 @@ final class ParseCache: Sendable {
 
     func removeAll() {
         storage.withLock { s in
-            s.map.removeAll()
-            s.order.removeAll()
-            s.total = 0
+            s.whole.removeAll()
+            s.stopped.removeAll()
         }
     }
 

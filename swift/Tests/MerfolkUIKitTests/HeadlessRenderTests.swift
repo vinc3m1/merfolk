@@ -362,6 +362,67 @@ struct HeadlessRenderTests {
         }
     }
 
+    @Test func aRowOverTheBudgetScrolledBackAfterManyOrdinaryRowsIsNotWorkedOnAgain() async throws {
+        // A chat list: two rows over the budget, then more ordinary rows than the caches hold (64
+        // parses, 64 scenes), then the first two scrolled back. On caches of the test's own, the size
+        // of the shared ones.
+        let caches = TestSupport.ownCaches()
+        let (cache, parses) = (caches.scenes, caches.parses)
+        let tag = UUID().uuidString
+        // Over the budget in its parse: the budget stops the parse.
+        let overInParse = "flowchart TD\n" + (0..<30).map { "  lp\($0) --> lp\($0 + 1)\n" }.joined() + "%% \(tag)\n"
+        let small = RenderLimits(workBudget: 20)
+        guard case .failed(let failed) = await HeadlessRender.render(
+            overInParse, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: small, cache: cache, parses: parses
+        ) else {
+            Issue.record("expected a failure")
+            return
+        }
+        #expect(failed.last?.code == .workBudgetExceeded)
+        #expect(try #require(RenderPipeline.cachedParse(overInParse, budget: 20, in: parses)).model == nil)
+        // Over the budget in its layout: a budget one unit more than its parse.
+        let overInLayout = "flowchart TD\n  ll1 --> ll2 --> ll3\n%% \(tag)\n"
+        let parse = Control()
+        _ = RenderPipeline.merfolk.parse(overInLayout, control: parse)
+        let justTheParse = RenderLimits(workBudget: parse.workUsed + 1)
+        guard case .failed(let failedInLayout) = await HeadlessRender.render(
+            overInLayout, TestTextMeasurer(), Headless.style, Headless.asAuthored, limits: justTheParse, cache: cache, parses: parses
+        ) else {
+            Issue.record("expected a failure")
+            return
+        }
+        #expect(failedInLayout.last?.code == .workBudgetExceeded)
+        #expect(RenderPipeline.cachedParse(overInLayout, budget: justTheParse.workBudget, in: parses)?.model != nil)
+        for i in 0..<100 {
+            let row = "flowchart LR\n  row\(i)a --> row\(i)b\n%% \(tag)\n"
+            guard case .ready = HeadlessRender.renderSync(row, TestTextMeasurer(), Headless.style, Headless.asAuthored, cache: cache, parses: parses) else {
+                Issue.record("row \(i) not ready")
+                return
+            }
+        }
+        // The parse the budget stopped is a negative entry, kept apart from the rows' parses, which
+        // do not push it out: the row fails at once, on the calling thread, with no parse and no layout.
+        guard case .failed(let known) = HeadlessRender.cached(
+            overInParse, UntouchableMeasurer(), Headless.style, Headless.asAuthored, cache: cache, parses: parses, budget: 20
+        ) else {
+            Issue.record("not remembered after the rows")
+            return
+        }
+        #expect(known == failed)
+        // The layout's failure is kept in the scene cache, whose scenes do not push it out either.
+        // Its parse is an ordinary whole one, parsed again once 64 others came after it (a small
+        // share of the budget: the layout is where it ran out), and then no layout.
+        let untouchable = UntouchableMeasurer()
+        guard case .failed(let again) = HeadlessRender.renderSync(
+            overInLayout, untouchable, Headless.style, Headless.asAuthored, limits: justTheParse, cache: cache, parses: parses
+        ) else {
+            Issue.record("expected a failure")
+            return
+        }
+        #expect(again == failedInLayout)
+        #expect(untouchable.calls == 0)
+    }
+
     @MainActor @Test func renderSyncOnTheMainThreadWarns() throws {
         let before = MermaidDebug.mainThreadBlockingCalls
         let diagram = try MermaidDiagram.renderSync("pie\n  \"warnA\" : 1\n")

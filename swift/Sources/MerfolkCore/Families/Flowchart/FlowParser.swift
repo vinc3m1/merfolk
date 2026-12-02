@@ -2229,10 +2229,10 @@ final class FlowParser: ProblemSink {
     /// The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
     /// stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
     /// before they are stored, and a check every `checkStored` stored (and every `checkTokens` declarations
-    /// read, twice). A class's lists are made the size
-    /// the statement leaves them before the first is added, so a class named thousands of times grows in
-    /// one allocation (charged with the rest), not in copies of millions between two checks. False once
-    /// the work budget stops the parse.
+    /// read, twice). A class's lists are made the size the statement leaves them before the first is added
+    /// (memory the system maps as it is filled; FlowParser.kt's `ChunkedList` grows a chunk at a time,
+    /// since the JVM zeroes a new array in one step), so a class named thousands of times does not grow in
+    /// copies of millions between two checks. False once the work budget stops the parse.
     private func addClassDef(_ st: StyleStatement) -> Bool {
         var declarations: [[UInt16]] = []
         var current: [UInt16] = []

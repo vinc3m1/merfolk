@@ -198,8 +198,8 @@ internal class FlowParser(
     private val edgeStyles = ArrayList<List<String>>()
     private val edgeInterpolate = ArrayList<String?>()
     private val classDefIds = ArrayList<String>()
-    private val classDefStyles = ArrayList<ArrayList<String>>()
-    private val classDefTextStyles = ArrayList<ArrayList<String>>()
+    private val classDefStyles = ArrayList<ChunkedList>()
+    private val classDefTextStyles = ArrayList<ChunkedList>()
     private val classDefIndex = HashMap<String, Int>() // lookup only, never iterated
     private var defaultEdgeStyles: List<String> = emptyList()
     private var defaultInterpolate: String? = null
@@ -2135,10 +2135,9 @@ internal class FlowParser(
      * The ids are one token and may repeat, and each takes every declaration again (`classDef a,a,… d1,…`
      * stores ids × declarations, as Mermaid does): one unit per id and per declaration it stores, charged
      * before they are stored, and a check every [CHECK_STORED] stored (and every [CHECK_TOKENS] declarations
-     * read, twice). A class's lists are made the size
-     * the statement leaves them before the first is added, so a class named thousands of times grows in
-     * one allocation (charged with the rest), not in copies of millions between two checks. False once
-     * the work budget stops the parse.
+     * read, twice). A class's lists grow a chunk at a time ([ChunkedList]; Swift's are made the size the
+     * statement leaves them), so a class named thousands of times does not grow in copies of millions
+     * between two checks. False once the work budget stops the parse.
      */
     private fun addClassDef(st: StyleStatement): Boolean {
         val declarations = ArrayList<String>()
@@ -2185,8 +2184,8 @@ internal class FlowParser(
             stopForControl()
             return false
         }
-        val named = HashMap<String, Int>() // lookup only, never iterated
-        for (id in ids) named[id] = (named[id] ?: 0) + 1
+        // Swift makes each class's lists the size the statement leaves them before the first is added;
+        // here a ChunkedList grows a chunk at a time instead, so neither makes millions of entries at once.
         var stored = 0L
         for (id in ids) {
             var k = classDefIndex[id]
@@ -2194,13 +2193,8 @@ internal class FlowParser(
                 k = classDefIds.size
                 classDefIndex[id] = k
                 classDefIds.add(id)
-                classDefStyles.add(ArrayList())
-                classDefTextStyles.add(ArrayList())
-            }
-            val times = named.remove(id)
-            if (times != null) {
-                classDefStyles[k].ensureCapacity(classDefStyles[k].size + times * declarations.size)
-                classDefTextStyles[k].ensureCapacity(classDefTextStyles[k].size + times * textStyles.size)
+                classDefStyles.add(ChunkedList())
+                classDefTextStyles.add(ChunkedList())
             }
             classDefStyles[k].addAll(declarations)
             classDefTextStyles[k].addAll(textStyles)
@@ -2595,6 +2589,41 @@ internal class FlowParser(
                 addStatement(statementStart, newline + 1, StatementKind.SKIPPED, false)
                 return
             }
+        }
+    }
+
+    /**
+     * A class's declarations, appended in chunks of [CHUNK] rather than one array: a class named thousands
+     * of times holds millions of them, and the JVM zeroes a new array in one step as it makes it (36
+     * million references, 144 MB, took 13 ms of CPU time on CI's runners without a check), where a chunk
+     * is made between two of the checks adding them makes. Swift's array is mapped as it is filled, so
+     * FlowParser.swift keeps one, made its final size first.
+     */
+    private class ChunkedList : AbstractList<String>(), RandomAccess {
+        private val chunks = ArrayList<ArrayList<String>>()
+        private var count = 0
+
+        override val size: Int get() = count
+
+        override fun get(index: Int): String {
+            if (index < 0 || index >= count) throw IndexOutOfBoundsException("Index $index, size $count")
+            return chunks[index ushr SHIFT][index and (CHUNK - 1)]
+        }
+
+        fun addAll(items: List<String>) {
+            var from = 0
+            while (from < items.size) {
+                if (count and (CHUNK - 1) == 0) chunks.add(if (count == 0) ArrayList() else ArrayList(CHUNK))
+                val n = minOf(items.size - from, CHUNK - (count and (CHUNK - 1)))
+                chunks[chunks.size - 1].addAll(items.subList(from, from + n))
+                count += n
+                from += n
+            }
+        }
+
+        private companion object {
+            const val SHIFT = 16
+            const val CHUNK = 1 shl SHIFT
         }
     }
 

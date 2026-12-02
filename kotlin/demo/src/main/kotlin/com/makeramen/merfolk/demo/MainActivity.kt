@@ -99,6 +99,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent?.getStringExtra(EXTRA_FIRST_RENDER)?.let { encoded ->
+            FirstRender.start(this, encoded, intent.getStringExtra(EXTRA_FIRST_RENDER_WIDTH)?.toDoubleOrNull() ?: 360.0)
+            return
+        }
         intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
         if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
         intent?.getStringExtra(EXTRA_FIT)?.let { id -> FITS.firstOrNull { it.id == id }?.let { fit = it } }
@@ -292,6 +296,10 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_FIT = "fit"
         const val EXTRA_ONLY = "only"
         const val EXTRA_ADAPTATION = "adaptation"
+
+        /** A source (Base64) to time the first render of instead of showing the screen ([FirstRender]). */
+        const val EXTRA_FIRST_RENDER = "firstRender"
+        const val EXTRA_FIRST_RENDER_WIDTH = "firstRenderWidthDp"
 
         /** The fits and adaptations the screen offers; an intent names one by its `id`. */
         val FITS: List<MermaidFit> = listOf(MermaidFit.WIDTH, MermaidFit.READABLE)

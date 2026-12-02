@@ -25,6 +25,11 @@ from Mermaid's JavaScript, in ways that compile and pass every test until an inp
                `utf16HasPrefix`, `utf16HasSuffix`, `utf16Split`, `utf16DropFirst`, `utf16DropLast`.
   case-map     `lowercased()`, `uppercased()`: Swift lowercases `Σ` at the end of a word to `σ`,
                Kotlin to `ς`. Fine for matching ASCII words; say so.
+  graph-copy   In Layout/Pele/PeleLayered.swift, one of the arrays the layered layout changes in place
+               (`g.EFD`, `g.ETD`, `g.succE`, `g.predE`, `g.order`, `g.pos`) taken whole: a Swift local
+               or argument is a snapshot where Kotlin's is the same array, so a helper that later
+               writes it would read the old values in Swift only. Read it through `g` at each use, or
+               say why a copy is meant (Kotlin copies too) or nothing can write it meanwhile.
 
 An annotation is a comment containing `parity:` on the line or the line before, with the reason.
 Usage: tools/check-parity.py (from anywhere; Python 3 standard library only). Run by CI.
@@ -43,6 +48,12 @@ RULES = [
     ("sort", re.compile(r"(?<!StableSort)\.sort(ed)?\s*(\(|\{)")),
     ("characters", re.compile(r"\.has(Prefix|Suffix)\(|\.split\(separator:|String\([^()]*\.(dropFirst|dropLast|prefix|suffix)\(")),
     ("case-map", re.compile(r"\.(lowercased|uppercased)\(\)")),
+]
+
+# Rules for one file: (the file under SWIFT, name, pattern).
+FILE_RULES = [
+    (os.path.join("Layout", "Pele", "PeleLayered.swift"), "graph-copy",
+     re.compile(r"(?<![&\w.])g\.(EFD|ETD|succE|predE|order|pos)\b(?!\s*\[)(?!\s*=[^=])")),
 ]
 
 CONVERSION = re.compile(r"(?<![A-Za-z0-9_.])(Int|Int32|Int64)\(")
@@ -82,6 +93,9 @@ def check_file(path):
             continue
         for name, pattern in RULES:
             if pattern.search(code):
+                problems.append("%s:%d: %s: %s" % (rel, i + 1, name, line.strip()))
+        for file, name, pattern in FILE_RULES:
+            if os.path.relpath(path, SWIFT) == file and pattern.search(code):
                 problems.append("%s:%d: %s: %s" % (rel, i + 1, name, line.strip()))
         for m in CONVERSION.finditer(code):
             arg = argument(code, m.end())

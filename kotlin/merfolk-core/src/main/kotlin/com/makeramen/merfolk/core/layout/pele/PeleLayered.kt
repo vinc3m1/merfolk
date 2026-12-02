@@ -908,6 +908,10 @@ private class Pieces {
     val wide = IntList()
 }
 
+// The arrays a phase changes in place (`EFD`, `ETD`, `succE`, `predE`, `order`, `pos`) are read
+// live by every helper, so one that writes an array reads its own change back: a local here
+// (`val pos = g.pos`) is the same array; Swift reads them through `g` at each use, since a local
+// there would be a snapshot. A copy meant as one is a `copyOf`.
 private class Graph(
     val n: Int,
     val real: Int,
@@ -2128,7 +2132,8 @@ private fun reduceCrossings(g: Graph, nodes: List<LNode>, work: Work): LongArray
     // Local offset indices and counts do not depend on node order.
     val placeIn = IntArray(if (place != null) EF.size else 0)
     val places = IntArray(if (place != null) n else 0)
-    val leaving = if (place != null) succE.copyOf() else succE
+    // A copy, sorted in place with offsets (Swift's is a copy either way).
+    val leaving = succE.copyOf()
     val mixed = BooleanArray(if (place != null) n else 0)
     if (place != null) {
         val arriving = predE.copyOf()

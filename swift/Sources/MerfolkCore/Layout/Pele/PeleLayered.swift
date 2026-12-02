@@ -684,6 +684,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
         let counts = try reduceCrossings(g, nodes, work)
         crossings = counts[0]
         declared = counts[1]
+        // parity: `order` is read and only `pos` is written.
         setPositions(g.order, &g.pos)
     }
     if opt.orderOnly {
@@ -1000,7 +1001,11 @@ private final class Pieces {
     var wide: [Int] = []
 }
 
-// Swift: the arrays upstream changes in place are `var`s here, read and written only through `g`.
+// The arrays a phase changes in place (`EFD`, `ETD`, `succE`, `predE`, `order`, `pos`) are read
+// live by every helper, so one that writes an array reads its own change back: Kotlin's locals
+// alias them; Swift's are `var`s read and written only through `g`, never through a local copy
+// (`let pos = g.pos` would be a snapshot). tools/check-parity.py flags such a copy here; a copy
+// meant as one (Kotlin's `copyOf`) is annotated.
 private final class Graph {
     let n: Int
     let real: Int
@@ -1237,12 +1242,13 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
 // Swift: `ids` and `room` are `inout`, since the caller reads back what this fills in.
 private func sideEnds(_ g: Graph, _ v: Int, _ side: Int, _ span: Double, _ kinds: [Int], _ ids: inout [Int], _ room: inout [Double]) -> Double {
     let start = side == 0 ? g.predStart : g.succStart
-    let list = side == 0 ? g.predE : g.succE
     let other = side == 0 ? g.EF : g.ET
-    let pos = g.pos
-    for k in start[v]..<start[v + 1] where kinds[list[k]] != End.HELD { ids.append(list[k]) }
+    for k in start[v]..<start[v + 1] {
+        let e = side == 0 ? g.predE[k] : g.succE[k]
+        if kinds[e] != End.HELD { ids.append(e) }
+    }
     if ids.count < 2 { return 0.0 }
-    StableSort.sort(&ids) { a, b in pos[other[a]] != pos[other[b]] ? pos[other[a]] - pos[other[b]] : a - b }
+    StableSort.sort(&ids) { a, b in g.pos[other[a]] != g.pos[other[b]] ? g.pos[other[a]] - g.pos[other[b]] : a - b }
     // `share(leaves, same)`: 0 gives every pair a full place, 1 half a place between ends that
     // leave side by side, 2 none between neighbours that run the same way.
     func fill(_ share: Int) -> Double {
@@ -1311,7 +1317,6 @@ private func follow(_ g: Graph, _ empty: [Int]?, _ e0: Int, _ side: Int) -> Int 
 // Leaves a rank alone unless every port can move without passing or meeting its neighbors.
 private func alignPorts(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?) {
     let KIND = g.KIND
-    let order = g.order
     for pair in 0..<2 {
         let r = pair == 0 ? 0 : g.maxRank
         let kind = pair == 0 ? Kind.START_PORT : Kind.END_PORT
@@ -1319,7 +1324,7 @@ private func alignPorts(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?) {
         let end = g.layerStart[r + 1]
         var to: [Double] = []
         for i in s..<end {
-            let v = order[i]
+            let v = g.order[i]
             let start = kind == Kind.START_PORT
             let degree = start ? g.succStart[v + 1] - g.succStart[v] : g.predStart[v + 1] - g.predStart[v]
             if KIND[v] != kind || degree != 1 { break }
@@ -1329,7 +1334,7 @@ private func alignPorts(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?) {
             to.append(at)
         }
         if to.count == 0 || to.count != end - s { continue }
-        for i in s..<end { xs[order[i]] = to[i - s] }
+        for i in s..<end { xs[g.order[i]] = to[i - s] }
     }
 }
 
@@ -1368,21 +1373,15 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
     let W = g.W
     let EF = g.EF
     let ET = g.ET
-    let EFD = g.EFD
-    let ETD = g.ETD
     let succStart = g.succStart
-    let succE = g.succE
     let predStart = g.predStart
-    let predE = g.predE
     let layerStart = g.layerStart
-    let order = g.order
-    let pos = g.pos
     func placed(_ v: Int) -> Bool { KIND[v] == Kind.LABEL || (KIND[v] == Kind.DUMMY && !((empty?[RANK[v]] ?? 0) == 1)) }
     // Where segment `e` ends on the way up (side 0) or down, and how many ends share that side of
     // the node there: none for a point that is not on a node. Upstream returns both as a pair.
     func endX(_ e: Int, _ side: Int) -> Double {
         let u = side == 0 ? EF[e] : ET[e]
-        return side == 0 ? xs[u] + EFD[e] : xs[u] + ETD[e]
+        return side == 0 ? xs[u] + g.EFD[e] : xs[u] + g.ETD[e]
     }
     func endShared(_ e: Int, _ side: Int) -> Int {
         let u = side == 0 ? EF[e] : ET[e]
@@ -1396,13 +1395,13 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
     }
     func roomLeast(_ v: Int) -> Double {
         let s = layerStart[RANK[v]]
-        let i = s + pos[v]
-        return i > s ? xs[order[i - 1]] + clear(v, order[i - 1]) : -Double.infinity
+        let i = s + g.pos[v]
+        return i > s ? xs[g.order[i - 1]] + clear(v, g.order[i - 1]) : -Double.infinity
     }
     func roomMost(_ v: Int) -> Double {
         let s = layerStart[RANK[v]]
-        let i = s + pos[v]
-        return i + 1 < layerStart[RANK[v] + 1] ? xs[order[i + 1]] - clear(v, order[i + 1]) : Double.infinity
+        let i = s + g.pos[v]
+        return i + 1 < layerStart[RANK[v] + 1] ? xs[g.order[i + 1]] - clear(v, g.order[i + 1]) : Double.infinity
     }
     // The place between `lo` and `hi` that is in line with one of two ends, or else nearest the first choice.
     func choose(_ x: Double, _ upX: Double, _ upShared: Int, _ downX: Double, _ downShared: Int, _ lo: Double, _ hi: Double) -> Double {
@@ -1418,10 +1417,10 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
     // Swift: a stride, since `1..<maxRank` traps when maxRank is 0.
     for r in stride(from: 1, to: maxRank, by: 1) {
         for i in layerStart[r]..<layerStart[r + 1] {
-            if !placed(order[i]) || done[order[i]] { continue }
+            if !placed(g.order[i]) || done[g.order[i]] { continue }
             // The edge's labels and bends from its first node to its last, and the room they share.
-            var top = order[i]
-            while isDummy(KIND[EF[predE[predStart[top]]]]) { top = EF[predE[predStart[top]]] }
+            var top = g.order[i]
+            while isDummy(KIND[EF[g.predE[predStart[top]]]]) { top = EF[g.predE[predStart[top]]] }
             var bottom = top
             var lo = -Double.infinity
             var hi = Double.infinity
@@ -1437,11 +1436,11 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
                     if least > lo { lo = least }
                     if most < hi { hi = most }
                 }
-                d = ET[succE[succStart[d]]]
+                d = ET[g.succE[succStart[d]]]
             }
             if lo <= hi {
-                let up = predE[predStart[top]]
-                let down = succE[succStart[bottom]]
+                let up = g.predE[predStart[top]]
+                let down = g.succE[succStart[bottom]]
                 let x = choose(xs[chain[0]], endX(up, 0), endShared(up, 0), endX(down, 1), endShared(down, 1), lo, hi)
                 for c in 0..<chain.count { xs[chain[c]] = x }
                 continue
@@ -1451,8 +1450,8 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
                 let least = roomLeast(v)
                 let most = roomMost(v)
                 if least > most { continue }
-                let up = follow(g, empty, predE[predStart[v]], 0)
-                let down = follow(g, empty, succE[succStart[v]], 1)
+                let up = follow(g, empty, g.predE[predStart[v]], 0)
+                let down = follow(g, empty, g.succE[succStart[v]], 1)
                 // Swift: the new place is worked out before `xs` is written, as Kotlin does.
                 let x = choose(xs[v], endX(up, 0), endShared(up, 0), endX(down, 1), endShared(down, 1), least, most)
                 xs[v] = x
@@ -1495,10 +1494,7 @@ private func settle(
     let EF = g.EF
     let ET = g.ET
     let succStart = g.succStart
-    let succE = g.succE
     let predStart = g.predStart
-    let predE = g.predE
-    let pos = g.pos
     // Where the end of segment `e` on node `v` should be, from the middle of its side. The edge is
     // followed up from the segment (side 0) or down, past the bends in ranks that hold nothing
     // else, to where it next comes to a point that is held in place or to another node's side.
@@ -1536,7 +1532,6 @@ private func settle(
         for side in 0..<2 {
             let other = side == 0 ? EF : ET
             let start = side == 0 ? predStart : succStart
-            let list = side == 0 ? predE : succE
             var ids: [Int] = []
             var room: [Double] = []
             _ = sideEnds(g, v, side, span, side == 0 ? ETK : EFK, &ids, &room)
@@ -1544,8 +1539,8 @@ private func settle(
             // Swift: DoubleList.put(0, 0.0); `room` is empty here, as sideEnds returns before filling it for one end.
             if ids.count == 1 { if room.count == 0 { room.append(0.0) } else { room[0] = 0.0 } }
             var all: [Int] = []
-            for k in start[v]..<start[v + 1] { all.append(list[k]) }
-            StableSort.sort(&all) { a, b in pos[other[a]] != pos[other[b]] ? pos[other[a]] - pos[other[b]] : a - b }
+            for k in start[v]..<start[v + 1] { all.append(side == 0 ? g.predE[k] : g.succE[k]) }
+            StableSort.sort(&all) { a, b in g.pos[other[a]] != g.pos[other[b]] ? g.pos[other[a]] - g.pos[other[b]] : a - b }
             sides.append(SettleSide(v, side, span, ids, room, all))
             ends += all.count
         }
@@ -1647,11 +1642,7 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
     let RANK = g.RANK
     let EF = g.EF
     let ET = g.ET
-    let EFD = g.EFD
-    let ETD = g.ETD
     let layerStart = g.layerStart
-    let order = g.order
-    let pos = g.pos
     func passed(_ u: Int) -> Bool { empty != nil && KIND[u] == Kind.DUMMY && empty?[RANK[u]] == 1 }
     // Each edge from one point that is held in place to the next, past the bends in ranks that hold nothing else.
     var a: [Int] = []
@@ -1663,8 +1654,8 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
         let f = follow(g, empty, e, 1)
         a.append(EF[e])
         b.append(ET[f])
-        da.append(EFD[e])
-        db.append(ETD[f])
+        da.append(g.EFD[e])
+        db.append(g.ETD[f])
     }
     try work.charge(EF.count + n, Weight.snap)
     func off(_ k: Int) -> Double { xs[b[k]] + db[k] - xs[a[k]] - da[k] }
@@ -1715,9 +1706,9 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
             let v = list[t]
             let s = layerStart[RANK[v]]
             let end = layerStart[RANK[v] + 1]
-            let i = s + pos[v]
-            if i > s && block[order[i - 1]] != id && xs[v] + shift - xs[order[i - 1]] < gap(v) + gap(order[i - 1]) - 0.01 { return false }
-            if i + 1 < end && block[order[i + 1]] != id && xs[order[i + 1]] - xs[v] - shift < gap(v) + gap(order[i + 1]) - 0.01 { return false }
+            let i = s + g.pos[v]
+            if i > s && block[g.order[i - 1]] != id && xs[v] + shift - xs[g.order[i - 1]] < gap(v) + gap(g.order[i - 1]) - 0.01 { return false }
+            if i + 1 < end && block[g.order[i + 1]] != id && xs[g.order[i + 1]] - xs[v] - shift < gap(v) + gap(g.order[i + 1]) - 0.01 { return false }
         }
         return true
     }
@@ -2287,12 +2278,8 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     let W = g.W
     let EF = g.EF
     let ET = g.ET
-    let EFD = g.EFD
-    let ETD = g.ETD
     let succStart = g.succStart
-    let succE = g.succE
     let predStart = g.predStart
-    let predE = g.predE
     let layerStart = g.layerStart
     let offsets = g.offsets
     let fixed = g.fixed
@@ -2306,11 +2293,12 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     // Local offset indices and counts do not depend on node order.
     var placeIn = [Int].filled(0, place != nil ? EF.count : 0)
     var places = [Int].filled(0, place != nil ? n : 0)
-    // Swift: a copy either way; without offsets `leaving` is never changed, so it matches `succE`.
-    var leaving = succE
+    // parity: a copy, as Kotlin's `copyOf`; sorted in place with offsets.
+    var leaving = g.succE
     var mixed = [Bool].filled(false, place != nil ? n : 0)
     if place != nil {
-        var arriving = predE
+        // parity: a copy, as Kotlin's `copyOf`.
+        var arriving = g.predE
         func byOffset(_ list: inout [Int], _ from: Int, _ to: Int, _ dx: [Double]) -> Bool {
             for k in stride(from: from + 1, to: to, by: 1) {
                 if dx[list[k]] == dx[list[from]] { continue }
@@ -2321,13 +2309,15 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
         }
         for v in 0..<n {
             places[v] = 1
-            if byOffset(&arriving, predStart[v], predStart[v + 1], ETD) {
+            // parity: `byOffset` reads the offsets and has no `g` to write them through.
+            if byOffset(&arriving, predStart[v], predStart[v + 1], g.ETD) {
                 for k in stride(from: predStart[v] + 1, to: predStart[v + 1], by: 1) {
-                    if ETD[arriving[k]] != ETD[arriving[k - 1]] { places[v] += 1 }
+                    if g.ETD[arriving[k]] != g.ETD[arriving[k - 1]] { places[v] += 1 }
                     placeIn[arriving[k]] = places[v] - 1
                 }
             }
-            if byOffset(&leaving, succStart[v], succStart[v + 1], EFD) { mixed[v] = true }
+            // parity: `byOffset` reads the offsets and has no `g` to write them through.
+            if byOffset(&leaving, succStart[v], succStart[v + 1], g.EFD) { mixed[v] = true }
         }
     }
     var size = 1
@@ -2346,7 +2336,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 var next = 0
                 for i in layerStart[r + 1]..<layerStart[r + 2] {
                     let v = g.order[i]
-                    for k in predStart[v]..<predStart[v + 1] { place?[predE[k]] = next + placeIn[predE[k]] }
+                    for k in predStart[v]..<predStart[v + 1] { place?[g.predE[k]] = next + placeIn[g.predE[k]] }
                     next += places[v]
                 }
                 southLen = next
@@ -2359,7 +2349,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 let to = succStart[v + 1]
                 let t0 = t
                 for k in from..<to {
-                    targets[t] = place?[leaving[k]] ?? g.pos[ET[succE[k]]]
+                    targets[t] = place?[leaving[k]] ?? g.pos[ET[g.succE[k]]]
                     t += 1
                 }
                 let d = t - t0
@@ -2368,9 +2358,9 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                     // Sort equal-offset edges by destination to avoid counting shared endpoints as crossings.
                     for a in stride(from: t0 + 1, to: t, by: 1) {
                         let item = targets[a]
-                        let dx = EFD[leaving[from + a - t0]]
+                        let dx = g.EFD[leaving[from + a - t0]]
                         var b = a - 1
-                        while b >= t0 && EFD[leaving[from + b - t0]] == dx && targets[b] > item {
+                        while b >= t0 && g.EFD[leaving[from + b - t0]] == dx && targets[b] > item {
                             targets[b + 1] = targets[b]
                             b -= 1
                         }
@@ -2492,6 +2482,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     }
     var best = try GRP != nil ? count() : declared
     if best == 0 { return [0, declared] }
+    // parity: a copy, as Kotlin's `copyOf`.
     var bestOrder = g.order
     // Require improvements over both the grouped and ungrouped starting orders.
     let start = Swift.min(best, declared)
@@ -2506,9 +2497,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
 
     func sweep(_ down: Bool, _ biasRight: Bool) {
         let first = down ? predStart : succStart
-        let list = down ? predE : succE
         let other = down ? EF : ET
-        let otherDx = down ? EFD : ETD
         // Swift: Kotlin's `1..maxRank` is empty when maxRank is 0; a Swift closed range would trap.
         for step in stride(from: 1, through: maxRank, by: 1) {
             let r = down ? step : maxRank - step
@@ -2539,9 +2528,10 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 }
                 var sum = 0.0
                 for k in from..<to {
-                    let u = other[list[k]]
+                    let ek = down ? g.predE[k] : g.succE[k]
+                    let u = other[ek]
                     sum += Double(g.pos[u])
-                    if offsets && W[u] > 0 { sum += otherDx[list[k]] / W[u] }
+                    if offsets && W[u] > 0 { sum += (down ? g.EFD[ek] : g.ETD[ek]) / W[u] }
                 }
                 bary[v] = sum / Double(to - from)
                 moving[movable] = v
@@ -2552,6 +2542,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 continue
             }
             if movable < 2 { continue }
+            // parity: `sortByBary` reads the positions and has no `g` to write them through.
             sortByBary(&moving, movable, bary, g.pos, biasRight, &spare)
             var k = 0
             for i in s..<e {
@@ -2583,18 +2574,18 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     func pinOf(_ v: Int) -> Int { v < real ? nodes[v].pin : 0 }
     func at(_ e: Int, _ up: Bool) -> Double {
         let u = up ? EF[e] : ET[e]
-        return offsets && W[u] > 0 ? Double(g.pos[u]) + (up ? EFD[e] : ETD[e]) / W[u] : Double(g.pos[u])
+        return offsets && W[u] > 0 ? Double(g.pos[u]) + (up ? g.EFD[e] : g.ETD[e]) / W[u] : Double(g.pos[u])
     }
     // Crossings between a and b, assuming a is left of b.
     func between(_ a: Int, _ b: Int) -> Int {
         var c = 0
         for k in predStart[a]..<predStart[a + 1] {
-            let x = at(predE[k], true)
-            for j in predStart[b]..<predStart[b + 1] where x > at(predE[j], true) { c += 1 }
+            let x = at(g.predE[k], true)
+            for j in predStart[b]..<predStart[b + 1] where x > at(g.predE[j], true) { c += 1 }
         }
         for k in succStart[a]..<succStart[a + 1] {
-            let x = at(succE[k], false)
-            for j in succStart[b]..<succStart[b + 1] where x > at(succE[j], false) { c += 1 }
+            let x = at(g.succE[k], false)
+            for j in succStart[b]..<succStart[b + 1] where x > at(g.succE[j], false) { c += 1 }
         }
         return c
     }
@@ -2639,6 +2630,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     // often end with as few crossings either way but a different order, and then the one that
     // keeps more of the nodes in the order they were given is the less surprising.
     // Only for graphs small enough to be read node by node: a second run costs as much as the first.
+    // parity: a copy, as Kotlin's `copyOf`.
     let initial = g.order
     let small = n <= 600
     var chosen = bestOrder
@@ -2662,6 +2654,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
             let c = try count(charged: false)
             if c < found {
                 found = c
+                // parity: a copy, as Kotlin's `copyInto`.
                 foundOrder = g.order
                 stale = 0
                 if c == 0 { break }
@@ -2679,6 +2672,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
                 let c = try count(charged: false)
                 if c < found {
                     found = c
+                    // parity: a copy, as Kotlin's `copyInto`.
                     foundOrder = g.order
                 }
             } else {
@@ -2739,13 +2733,9 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
     let KIND = g.KIND
     let EF = g.EF
     let ET = g.ET
-    let EFD = g.EFD
-    let ETD = g.ETD
     let succStart = g.succStart
     let predStart = g.predStart
     let layerStart = g.layerStart
-    let order = g.order
-    let pos = g.pos
     let segments = EF.count
     let units = n + segments
     try work.charge(units, Weight.position)
@@ -2754,13 +2744,10 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
 
     // Neighbours in left-to-right order, so the medians can be read off directly.
     var key = [Int].filled(0, segments)
-    for e in 0..<segments { key[e] = pos[ET[e]] }
+    for e in 0..<segments { key[e] = g.pos[ET[e]] }
     for v in 0..<n where succStart[v + 1] - succStart[v] > 1 { sortRange(&g.succE, succStart[v], succStart[v + 1], key) }
-    for e in 0..<segments { key[e] = pos[EF[e]] }
+    for e in 0..<segments { key[e] = g.pos[EF[e]] }
     for v in 0..<n where predStart[v + 1] - predStart[v] > 1 { sortRange(&g.predE, predStart[v], predStart[v + 1], key) }
-    // Swift: the sorted adjacency is read only after it is sorted in place through `g`.
-    let succE = g.succE
-    let predE = g.predE
 
     // An edge between two real nodes may not cross a dummy-to-dummy segment; mark those that would.
     var conflict = [Bool].filled(false, segments)
@@ -2772,20 +2759,20 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
         var k0 = 0
         var scan = s
         for i in s..<end {
-            let v = order[i]
+            let v = g.order[i]
             var inner = -1
             if isDummy(KIND[v]) {
-                let u = EF[predE[predStart[v]]]
+                let u = EF[g.predE[predStart[v]]]
                 if isDummy(KIND[u]) { inner = u }
             }
-            let k1 = inner >= 0 ? pos[inner] : prevLen
+            let k1 = inner >= 0 ? g.pos[inner] : prevLen
             if inner >= 0 || i == end - 1 {
                 for j in stride(from: scan, through: i, by: 1) {
-                    let w = order[j]
+                    let w = g.order[j]
                     let wDummy = isDummy(KIND[w])
                     for k in predStart[w]..<predStart[w + 1] {
-                        let e = predE[k]
-                        let up = pos[EF[e]]
+                        let e = g.predE[k]
+                        let up = g.pos[EF[e]]
                         if (up < k0 || k1 < up) && !(wDummy && isDummy(KIND[EF[e]])) { conflict[e] = true }
                     }
                 }
@@ -2816,10 +2803,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
         let up = variant < 2
         let right = (variant & 1) == 1
         let start = up ? predStart : succStart
-        let list = up ? predE : succE
         let other = up ? EF : ET
-        let ownDx = up ? ETD : EFD
-        let otherDx = up ? EFD : ETD
         for i in 0..<n {
             root[i] = i
             align[i] = i
@@ -2838,7 +2822,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
             var prevIdx = -1
             var i = right ? end - 1 : s
             while right ? i >= s : i < end {
-                let v = order[i]
+                let v = g.order[i]
                 let from = start[v]
                 let d = start[v + 1] - from
                 if d != 0 {
@@ -2846,14 +2830,15 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
                     let hi = from + (d >> 1)
                     for pass in 0..<2 {
                         if pass == 1 && lo == hi { break }
-                        let e = list[(pass == 0) != right ? lo : hi]
+                        let at = (pass == 0) != right ? lo : hi
+                        let e = up ? g.predE[at] : g.succE[at]
                         let w = other[e]
-                        let idx = right ? adjacentLast - pos[w] : pos[w]
+                        let idx = right ? adjacentLast - g.pos[w] : g.pos[w]
                         if align[v] == v && prevIdx < idx && !conflict[e] {
                             align[w] = v
                             root[v] = root[w]
                             align[v] = root[v]
-                            shift[v] = shift[w] + otherDx[e] - ownDx[e]
+                            shift[v] = shift[w] + (up ? g.EFD[e] : g.ETD[e]) - (up ? g.ETD[e] : g.EFD[e])
                             prevIdx = idx
                         }
                     }
@@ -2867,8 +2852,8 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
             let s = layerStart[r]
             let end = layerStart[r + 1]
             for i in stride(from: s + 1, to: end, by: 1) {
-                let a = right ? order[i] : order[i - 1]
-                let b = right ? order[i - 1] : order[i]
+                let a = right ? g.order[i] : g.order[i - 1]
+                let b = right ? g.order[i - 1] : g.order[i]
                 let sep = gap[a] + gap[b]
                 eFrom[blockEdges] = root[a]
                 eTo[blockEdges] = root[b]

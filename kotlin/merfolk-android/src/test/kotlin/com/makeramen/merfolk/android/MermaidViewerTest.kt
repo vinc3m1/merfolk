@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.MermaidColorScheme
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
@@ -64,7 +65,7 @@ class MermaidViewerTest {
     @After
     fun tearDown() {
         MermaidConfiguration.strings = MermaidStrings()
-        MermaidConfiguration.workBudget = RenderLimits.WORK_BUDGET
+        MermaidConfiguration.workBudget = Control.DEFAULT_WORK_BUDGET
         RenderFaults.inject = null
     }
 
@@ -401,7 +402,7 @@ class MermaidViewerTest {
         viewer.mermaidView.zoomTo(3.0)
         assertNull(viewer.viewportSnapshot)
         // Another font that lays out: from the failure, the given diagram stays until it is ready.
-        MermaidConfiguration.workBudget = RenderLimits.WORK_BUDGET
+        MermaidConfiguration.workBudget = Control.DEFAULT_WORK_BUDGET
         viewer.style = viewer.style.withFontSize(20.0)
         assertSame(given, viewer.mermaidView.diagram)
         idleUntil("laid out again") { viewer.showsAuthored }

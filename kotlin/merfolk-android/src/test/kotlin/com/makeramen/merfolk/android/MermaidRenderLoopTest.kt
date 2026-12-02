@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
@@ -78,7 +79,7 @@ class MermaidRenderLoopTest {
 
     private fun timedOut(view: MermaidView) {
         idleUntil("out of time: ${view.state}") { view.state is MermaidState.Failed }
-        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, (view.state as MermaidState.Failed).diagnostics.single().code)
+        assertEquals(DiagnosticCode.TOOK_TOO_LONG, (view.state as MermaidState.Failed).diagnostics.single().code)
     }
 
     /** The view out of its window and back, as a list row scrolled away and back. */
@@ -93,9 +94,15 @@ class MermaidRenderLoopTest {
 
     private fun unique(source: String): String = source + "\n%% ${UUID.randomUUID()}\n"
 
-    private val goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]"
+    /** Long enough that its parse and its layout each make more checks than the backstop's one in 64. */
+    private val goodA = "flowchart TD\n  A[Alpha] --> B[Beta]\n  B --> C[Gamma]\n" + (0 until 40).joinToString("") { "  x$it --> x${it + 1}\n" }
 
-    private val noTime get() = RenderLimits(0L, RenderLimits.WORK_BUDGET)
+    /** A backstop whose CPU clock is 31 seconds on at every read: the first read at a check stops the render. */
+    private val noTime: RenderLimits
+        get() {
+            val now = AtomicLong(0L)
+            return RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = { now.getAndAdd(31_000_000_000L) })
+        }
 
     @Test
     fun aSourceThatRanOutOfTimeNeverComesBackOverANewerOne() {
@@ -146,7 +153,7 @@ class MermaidRenderLoopTest {
         view.setSource(source)
         timedOut(view)
         val renders = view.renderCount
-        // A host that sets the source on every bind: nothing new, so no new parse of up to 2 s.
+        // A host that sets the source on every bind: nothing new, so no new parse of up to 30 s.
         view.setSource(source)
         view.setSource(source)
         settle()
@@ -158,13 +165,13 @@ class MermaidRenderLoopTest {
         ready(view)
     }
 
-    /** A clock that jumps past the deadline at each check once [slow] is set: the layout runs out of time. */
+    /** A CPU clock that jumps past the backstop at each read once [slow] is set: the layout runs out of time. */
     private fun slowLayout(view: MermaidView, slow: AtomicBoolean) {
         val offset = AtomicLong(0L)
-        view.limits = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, RenderLimits.WORK_BUDGET) {
-            if (slow.get()) offset.addAndGet(3_000_000_000L)
-            System.nanoTime() + offset.get()
-        }
+        view.limits = RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = {
+            if (slow.get()) offset.addAndGet(31_000_000_000L)
+            ThreadCpuTime.now() + offset.get()
+        })
     }
 
     /** [source], rendered once in a view of its own, so its parse and scene are in the caches. */

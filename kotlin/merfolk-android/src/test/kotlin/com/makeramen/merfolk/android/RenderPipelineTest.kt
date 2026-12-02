@@ -17,6 +17,7 @@ import com.makeramen.merfolk.core.MermaidSourceStyles
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
+import com.makeramen.merfolk.core.StopReason
 import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
@@ -455,30 +456,80 @@ class RenderPipelineTest {
         assertEquals(streamed, MermaidDebug.parseCounter.get() - parses)
     }
 
-    // The deadline and the work budget.
+    // The work budget, the backstop and the clocks (docs/design/2026-12-01-render-limits.md).
+
+    /** A flowchart of [n] links: more checks of its Control than the backstop's one in 64. */
+    private fun chain(n: Int, tag: String): String = "flowchart TD\n" + (0 until n).joinToString("") { "  $tag$it --> $tag${it + 1}\n" }
+
+    /** A CPU clock that reads [step] nanoseconds more at each read: every read is past the backstop. */
+    private fun jumpingClock(step: Long = 31_000_000_000L): () -> Long {
+        val now = java.util.concurrent.atomic.AtomicLong()
+        return { now.getAndAdd(step) }
+    }
+
+    /** Runs [block] with the backstop's bug reports collected in the list it is given. */
+    private fun <T> withBackstopLog(block: (List<String>) -> T): T {
+        val lines = java.util.Collections.synchronizedList(ArrayList<String>())
+        val old = RenderLog.sink
+        RenderLog.sink = { lines.add(it) }
+        try {
+            return block(lines)
+        } finally {
+            RenderLog.sink = old
+        }
+    }
 
     @Test
-    fun aRenderPastItsDeadlineFailsWithMF3012AndIsNeverCached() {
-        val source = "flowchart TD\n  dl1 --> dl2\n"
+    fun theBackstopStopsARenderWithMF3014ReportsItAsABugAndCachesNothing() {
+        val source = chain(40, "bs")
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core
-        val expired = RenderLimits(0L, RenderLimits.WORK_BUDGET)
-        val result = runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = expired) }
-        result as RenderResult.Failed
-        assertEquals(listOf(DiagnosticCode.DEADLINE_EXCEEDED), result.diagnostics.map { it.code })
-        assertEquals("Stopped after the render deadline of 0 ms", result.diagnostics[0].message)
+        val limits = RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = jumpingClock())
+        withBackstopLog { log ->
+            val result = runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = limits) }
+            result as RenderResult.Failed
+            assertEquals(listOf(DiagnosticCode.TOOK_TOO_LONG), result.diagnostics.map { it.code })
+            assertEquals("This diagram took too long to draw on this device: it was stopped after 30 seconds of work", result.diagnostics[0].message)
+            // Reported as a bug, naming the source by its length and hash, never its text.
+            val line = log.single()
+            assertTrue(line, line.startsWith("MF3014: ") && line.contains("This is a bug in merfolk"))
+            assertTrue(line, line.contains("${source.length} UTF-16 units, FNV-1a ${java.lang.Long.toHexString(SavedZoom.hash(source, source.length))}"))
+            assertFalse(line, line.contains("bs1"))
+        }
+        // Nothing kept: the device's time, not the diagram's. With the real clock the same render draws.
         assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
-        // With time to spare, the same render is drawn.
         assertTrue(runBlocking { MermaidRendering.renderResult(request, measurer, style) } is RenderResult.Ready)
     }
 
     @Test
+    fun theBackstopHoldsWithNoWorkBudgetAndReadsTheClockAtOneCheckIn64() {
+        var reads = 0
+        val clock = jumpingClock()
+        val rc = RenderControl(RenderLimits(Control.UNLIMITED, cpuClock = { reads++; clock() })) { false }
+        rc.phase {
+            for (i in 1 until RenderLimits.CPU_CHECK_INTERVAL) assertTrue(rc.control.charge(1L))
+            // The phase's start was the only read so far.
+            assertEquals(1, reads)
+            assertFalse(rc.control.charge(1L))
+            assertEquals(2, reads)
+        }
+        assertTrue(rc.backstopped)
+        assertEquals(StopReason.CANCELLED, rc.control.stopReason)
+        // The host's cancellation is not the backstop.
+        val cancelled = RenderControl(RenderLimits(Control.UNLIMITED, cpuClock = jumpingClock())) { true }
+        assertFalse(cancelled.control.charge(1L))
+        assertFalse(cancelled.backstopped)
+    }
+
+    @Test
     fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() {
-        val source = "flowchart TD\n" + (0 until 30).joinToString("\n") { "  wb$it --> wb${it + 1}" } + "\n"
+        val source = chain(30, "wb")
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core
-        val small = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, 50L)
+        val small = RenderLimits(50L)
         val result = runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = small) }
         result as RenderResult.Failed
-        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, result.diagnostics.last().code)
+        val over = result.diagnostics.last()
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, over.code)
+        assertEquals("This diagram is too complex to draw: it needs more than the work budget of 50 units", over.message)
         assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
     }
 
@@ -505,8 +556,13 @@ class RenderPipelineTest {
             }
         }
         assertTrue("$rows legitimate inputs in ${file.path}", rows > 6_000)
-        assertTrue("$largestKey uses $largest units, more than a twentieth of ${RenderLimits.WORK_BUDGET}", largest * 20 <= RenderLimits.WORK_BUDGET)
-        assertEquals(2_000_000_000L, RenderLimits.DEFAULT.deadlineNanos)
+        assertTrue("$largestKey uses $largest units, more than a twentieth of ${Control.DEFAULT_WORK_BUDGET}", largest * 20 <= Control.DEFAULT_WORK_BUDGET)
+        // The views', the configuration's and validate's budget is one constant; the clock only stops what it missed.
+        assertEquals(Control.DEFAULT_WORK_BUDGET, MermaidConfiguration.workBudget)
+        assertEquals(Control.DEFAULT_WORK_BUDGET, RenderLimits.DEFAULT.workBudget)
+        assertEquals(30L, RenderLimits.BACKSTOP_SECONDS)
+        assertEquals(30_000_000_000L, RenderLimits.DEFAULT.backstopNanos)
+        assertEquals(64, RenderLimits.CPU_CHECK_INTERVAL)
     }
 
     @Test
@@ -536,47 +592,59 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun aParseStoppedByTheDeadlineStartsTheStreamAgain() {
-        val source = "flowchart TD\n  sp1 --> sp2\n  sp2 --> sp3\n"
+    fun aParseStoppedByTheBackstopStartsTheStreamAgain() {
+        val source = chain(80, "sp")
         val stream = MermaidStream()
-        val expired = RenderControl(RenderLimits(0L, RenderLimits.WORK_BUDGET)) { false }
+        val stopped = RenderControl(RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = jumpingClock())) { false }
         // A complete source stopped mid-parse: nothing to show, nothing cached.
-        assertSame(MermaidStream.Step.Stopped, stream.update(source + "%% stopped\n", true, expired.control, false))
-        assertTrue(expired.expired)
+        assertSame(MermaidStream.Step.Stopped, stream.update(source + "%% stopped\n", true, stopped.control, false))
+        assertTrue(stopped.backstopped)
         assertFalse(RenderPipeline.hasParse(source + "%% stopped\n"))
+        assertNull(RenderPipeline.cachedParse(source + "%% stopped\n"))
         // The next update parses it all again and draws.
         assertTrue(stream.update(source + "%% stopped\n", true, Control(), false) is MermaidStream.Step.Render)
         // Streaming, a stopped parse holds what is shown.
-        val partial = RenderControl(RenderLimits(0L, RenderLimits.WORK_BUDGET)) { false }
-        assertSame(MermaidStream.Step.Stopped, MermaidStream().update("flowchart TD\n  sq1 --> sq2\n", false, partial.control, false))
+        val partial = RenderControl(RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = jumpingClock())) { false }
+        assertSame(MermaidStream.Step.Stopped, MermaidStream().update(chain(80, "sq"), false, partial.control, false))
     }
 
     @Test
-    fun timeSpentWaitingBetweenTheParseAndTheLayoutDoesNotCountTowardTheDeadline() {
+    fun theBackstopCountsTheRenderThreadsCpuTimeNotWaits() {
+        // A backstop of one second of CPU time: the render goes back to the main thread and waits
+        // behind other views' renders longer than that, which uses no CPU time of its own.
         val stream = MermaidStream()
-        val rc = RenderControl(RenderLimits(1_000_000_000L, RenderLimits.WORK_BUDGET)) { false }
-        val update = MermaidRendering.SourceUpdate("flowchart TD\n  dw1 --> dw2\n", true, false)
+        val rc = RenderControl(RenderLimits(Control.DEFAULT_WORK_BUDGET, backstopNanos = 1_000_000_000L)) { false }
+        val update = MermaidRendering.SourceUpdate(chain(80, "dw"), true, false)
         val step = runBlocking { MermaidRendering.updateStream(stream, update, rc) } as MermaidStream.Step.Render
-        // The render goes back to the main thread and waits behind other views' renders, longer than the deadline.
         Thread.sleep(1_500)
         val result = runBlocking { MermaidRendering.renderResult(step.request.core, measurer, style, rc = rc) }
         assertTrue("$result", result is RenderResult.Ready)
-        assertFalse(rc.expired)
+        assertFalse(rc.backstopped)
+        // The thread's CPU time moves with work on it, not with sleep.
+        val before = ThreadCpuTime.now()
+        Thread.sleep(200)
+        val slept = ThreadCpuTime.now() - before
+        var sink = 0L
+        val start = ThreadCpuTime.now()
+        while (ThreadCpuTime.now() - start < 50_000_000L) sink += System.nanoTime() and 1L
+        assertTrue("$slept ns of CPU time in 200 ms of sleep", slept < 100_000_000L)
+        assertTrue(sink >= 0L)
     }
 
     @Test
     fun onlyTheTimeInsideThePhasesCounts() {
         var now = 0L
-        val rc = RenderControl(RenderLimits(100L, RenderLimits.WORK_BUDGET, clock = { now })) { false }
+        val rc = RenderControl(RenderLimits(Control.DEFAULT_WORK_BUDGET, backstopNanos = 100L, cpuClock = { now })) { false }
         rc.phase { now += 60L }
         now += 1_000L // between the phases
         rc.phase {
             now += 30L
-            assertTrue(rc.control.charge(1L))
+            repeat(RenderLimits.CPU_CHECK_INTERVAL) { assertTrue(rc.control.charge(1L)) }
             now += 20L
+            repeat(RenderLimits.CPU_CHECK_INTERVAL - 1) { assertTrue(rc.control.charge(1L)) }
             assertFalse(rc.control.charge(1L))
         }
-        assertTrue(rc.expired)
+        assertTrue(rc.backstopped)
     }
 
     @Test
@@ -629,7 +697,7 @@ class RenderPipelineTest {
         val inParse = java.util.concurrent.CountDownLatch(1)
         val release = java.util.concurrent.CountDownLatch(1)
         // A render's parse that holds the stream (a cancelled one, until its next check).
-        val holding = Control(RenderLimits.WORK_BUDGET) {
+        val holding = Control(Control.DEFAULT_WORK_BUDGET) {
             inParse.countDown()
             release.await()
             false

@@ -455,7 +455,6 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getALL ()Ljava/util/List;
 	public final fun getCANCELLED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getCODE_FENCE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
-	public final fun getDEADLINE_EXCEEDED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getIGNORED_CONFIG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINTERNAL_ERROR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_DIRECTION ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -473,6 +472,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getSOURCE_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSUBGRAPHS_TOO_DEEP ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSUBGRAPH_CYCLE ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getTOOK_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getTOO_LARGE_TO_LAY_OUT ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getTOO_MANY_EDGES ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getTOO_MANY_MEMBERS ()Lcom/makeramen/merfolk/core/DiagnosticCode;

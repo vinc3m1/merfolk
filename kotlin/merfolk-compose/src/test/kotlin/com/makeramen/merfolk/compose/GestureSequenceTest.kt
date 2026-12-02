@@ -102,7 +102,7 @@ class GestureSequenceTest {
 
     /** One composition for the whole test; every stream's prefixes shown once, so each comes from the caches. */
     private fun warmUp() {
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         given = (0 until 2).map { MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), chart(10 + it, 6, "$tag given"), options = asAuthored) }
         streams = (0 until 3).map { k ->
             // Each prefix complete and ending in a newline, so the next continues it.

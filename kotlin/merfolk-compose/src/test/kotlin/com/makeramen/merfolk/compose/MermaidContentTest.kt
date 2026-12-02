@@ -231,7 +231,7 @@ class MermaidContentTest {
     @Test
     fun aGivenDiagramAfterASourceIsNewContentForTheViewportState() {
         val wide = unique("flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]")
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), wide, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
         val viewport = MermaidViewportState()
         var given by mutableStateOf<MermaidDiagram?>(null)
@@ -350,7 +350,7 @@ class MermaidContentTest {
     fun aRestoreAskedWithANewSourceIsForThatSource() {
         val wide = "flowchart LR\n  A[One] --> B[Two] --> C[Three] --> D[Four] --> E[Five] --> F[Six] --> G[Seven]"
         val asAuthored = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique(wide), options = asAuthored)
         var source by mutableStateOf(unique(wide))
         val states = ArrayList<MermaidState>()

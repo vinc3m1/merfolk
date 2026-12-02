@@ -52,7 +52,7 @@ class PressAfterNewContentTest {
      * it is given. Returns what sets it and checks a new diagram is on screen a few frames later.
      */
     private fun showCached(first: String, other: String): () -> Unit {
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), unique("flowchart LR\n  A --> B\n"), options = asAuthored)
         var source by mutableStateOf(other)
         val states = ArrayList<MermaidState>()

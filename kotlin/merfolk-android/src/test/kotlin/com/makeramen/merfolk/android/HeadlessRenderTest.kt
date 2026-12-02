@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.MermaidAdaptation
 import com.makeramen.merfolk.core.MermaidStyle
@@ -19,11 +20,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * `MermaidDiagram.render` and `renderBlocking` below the Android types (`HeadlessRender`), on the
  * JVM with the core's deterministic measurer: cancellation, the caches, identical requests at once,
- * the deadline and the budget. The Context-level API is in MermaidDiagramRenderTest (Robolectric).
+ * the budget and the backstop. The Context-level API is in MermaidDiagramRenderTest (Robolectric).
  */
 class HeadlessRenderTest {
     private val style = MermaidStyle()
@@ -82,9 +84,6 @@ class HeadlessRenderTest {
     private fun sequence(tag: String, messages: Int = 300): String =
         "sequenceDiagram\n" + (0 until messages).joinToString("") { "A->>B: $tag $it\n" }
 
-    /** A deadline no slow test reaches: only cancellation stops them. */
-    private val generous = RenderLimits(60_000_000_000L, RenderLimits.WORK_BUDGET)
-
     private fun sceneCached(source: String, measurer: TextMeasurer): Boolean {
         val parsed = RenderPipeline.cachedParse(source) ?: return false
         return HeadlessRender.cached(source, measurer, style, target) is RenderResult.Ready && parsed.model != null
@@ -104,7 +103,7 @@ class HeadlessRenderTest {
         val slow = Slow(4, "cancelled", holdAt = 10)
         val cancelled = MermaidDebug.cancelledRenders
         runBlocking {
-            val render = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, transcript) { generous } }
+            val render = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, transcript) { RenderLimits.DEFAULT } }
             try {
                 waitFor("the layout to reach its tenth measure") { slow.isHeld }
             } finally {
@@ -133,7 +132,7 @@ class HeadlessRenderTest {
         // Nothing of it is cached: the next render lays it out again, in full.
         assertNull(HeadlessRender.cached(source, slow, style, transcript))
         val builds = MermaidDebug.sceneBuilds
-        val again = runBlocking { HeadlessRender.render(source, Slow(0, "cancelled"), style, transcript) { generous } }
+        val again = runBlocking { HeadlessRender.render(source, Slow(0, "cancelled"), style, transcript) { RenderLimits.DEFAULT } }
         assertTrue(again is RenderResult.Ready)
         assertEquals(builds + 1, MermaidDebug.sceneBuilds)
     }
@@ -145,7 +144,7 @@ class HeadlessRenderTest {
         var result: RenderResult? = RenderResult.Cancelled
         var interruptedAfter = false
         val worker = Thread {
-            result = HeadlessRender.renderBlocking(source, slow, style, transcript, generous)
+            result = HeadlessRender.renderBlocking(source, slow, style, transcript, RenderLimits.DEFAULT)
             interruptedAfter = Thread.currentThread().isInterrupted
         }
         worker.start()
@@ -183,7 +182,7 @@ class HeadlessRenderTest {
         val caller = Thread.currentThread()
         var answeredOn: Thread? = null
         val second = runBlocking {
-            HeadlessRender.render(source, measurer, style, target) { answeredOn = Thread.currentThread(); generous }
+            HeadlessRender.render(source, measurer, style, target) { answeredOn = Thread.currentThread(); RenderLimits.DEFAULT }
         }
         assertTrue(second is RenderResult.Ready)
         assertNull("a render was started", answeredOn)
@@ -222,7 +221,7 @@ class HeadlessRenderTest {
         val parses = MermaidDebug.parses
         val joined = HeadlessRender.joined.get()
         val results = runBlocking {
-            (0 until 4).map { async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { generous } } }.awaitAll()
+            (0 until 4).map { async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { RenderLimits.DEFAULT } } }.awaitAll()
         }
         val diagrams = results.map { (it as RenderResult.Ready).diagram }
         assertEquals(builds + 1, MermaidDebug.sceneBuilds)
@@ -241,9 +240,9 @@ class HeadlessRenderTest {
         val slow = Slow(3, "orphaned")
         val joined = HeadlessRender.joined.get()
         runBlocking {
-            val first = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { generous } }
+            val first = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { RenderLimits.DEFAULT } }
             waitFor("the first render to start") { slow.calls.get() >= 5 }
-            val second = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { generous } }
+            val second = async(Dispatchers.Default) { HeadlessRender.render(source, slow, style, target) { RenderLimits.DEFAULT } }
             waitFor("the second to wait") { HeadlessRender.joined.get() > joined }
             first.cancel()
             assertTrue(second.await() is RenderResult.Ready)
@@ -254,22 +253,33 @@ class HeadlessRenderTest {
     }
 
     @Test
-    fun aRenderPastItsDeadlineFailsWithMF3012AndCachesNothing() {
-        val source = sequence("deadline", messages = 50)
-        val slow = Slow(2, "deadline")
-        val expired = RenderLimits(30_000_000L, RenderLimits.WORK_BUDGET)
-        val result = runBlocking { HeadlessRender.render(source, slow, style, target) { expired } }
-        result as RenderResult.Failed
-        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, result.diagnostics.single().code)
-        assertNull(HeadlessRender.cached(source, slow, style, target))
-        val blocking = HeadlessRender.renderBlocking(source, slow, style, target, expired) as RenderResult.Failed
-        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, blocking.diagnostics.single().code)
+    fun aRenderTheBackstopStopsFailsWithMF3014AndCachesNothing() {
+        val source = sequence("backstop", messages = 100)
+        // A CPU clock 31 seconds on at every read: the backstop's first read stops the render.
+        val now = AtomicLong()
+        val stopped = RenderLimits(Control.DEFAULT_WORK_BUDGET, cpuClock = { now.getAndAdd(31_000_000_000L) })
+        val log = java.util.Collections.synchronizedList(ArrayList<String>())
+        val old = RenderLog.sink
+        RenderLog.sink = { log.add(it) }
+        try {
+            val result = runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) { stopped } }
+            result as RenderResult.Failed
+            assertEquals(DiagnosticCode.TOOK_TOO_LONG, result.diagnostics.single().code)
+            assertNull(HeadlessRender.cached(source, TestTextMeasurer(), style, target))
+            val blocking = HeadlessRender.renderBlocking(source, TestTextMeasurer(), style, target, stopped) as RenderResult.Failed
+            assertEquals(DiagnosticCode.TOOK_TOO_LONG, blocking.diagnostics.single().code)
+            assertEquals(2, log.size)
+        } finally {
+            RenderLog.sink = old
+        }
+        // Tried again, it draws: the backstop is the device's time, not the diagram's.
+        assertNotNull(runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) } as? RenderResult.Ready)
     }
 
     @Test
     fun aRenderOverItsWorkBudgetFailsWithMF3004AndCachesNothing() {
         val source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n"
-        val small = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, 20L)
+        val small = RenderLimits(20L)
         val result = runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) { small } }
         result as RenderResult.Failed
         assertTrue(result.diagnostics.any { it.code == DiagnosticCode.WORK_BUDGET_EXCEEDED })

@@ -51,7 +51,8 @@ import java.util.concurrent.TimeUnit
 /**
  * MermaidView's render loop on Robolectric (the real StaticLayout measurer and canvas): content
  * identity (a rebound row never shows, reads out or taps the previous diagram; an edit keeps its last
- * good one), the parse off the main thread with a cached first frame, the deadline, taps on pinned
+ * good one), the parse off the main thread with a cached first frame, the work budget and the
+ * backstop (docs/design/2026-12-01-render-limits.md), taps on pinned
  * labels, the saved zoom, culling, the bounded error message, and a given diagram (setDiagram: ready
  * at once, replaced by a later source, never by an older source's render). The same cases run on the iOS
  * Simulator in swift/Tests/MerfolkUIKitTests/ContentIdentityTests.swift.
@@ -271,15 +272,30 @@ class MermaidViewContentTest {
         assertEquals(drawn.elements.map { it.id }, second.diagram!!.elements.map { it.id })
     }
 
+    /** A flowchart of [n] links: its parse and its layout each make more checks than the backstop's one in 64. */
+    private fun chain(n: Int, tag: String): String = "flowchart TD\n" + (0 until n).joinToString("") { "  $tag$it --> $tag${it + 1}\n" }
+
+    /** A backstop whose CPU clock is 31 seconds on at every read once [slow] holds: the next read at a check stops the render. */
+    private fun backstop(slow: () -> Boolean = { true }): RenderLimits {
+        val offset = java.util.concurrent.atomic.AtomicLong(0L)
+        return RenderLimits(com.makeramen.merfolk.core.Control.DEFAULT_WORK_BUDGET, cpuClock = {
+            if (slow()) offset.addAndGet(31_000_000_000L)
+            ThreadCpuTime.now() + offset.get()
+        })
+    }
+
     @Test
-    fun aRenderPastItsDeadlineFailsWithMF3012() {
+    fun aRenderTheBackstopStopsFailsWithMF3014AndIsTriedAgainOnARestart() {
         val view = view()
-        view.limits = RenderLimits(0L, RenderLimits.WORK_BUDGET)
-        view.setSource(unique(goodA))
+        view.limits = backstop()
+        val source = unique(chain(80, "bk"))
+        view.setSource(source)
         idleUntil("failed") { view.state is MermaidState.Failed }
         val failed = view.state as MermaidState.Failed
-        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, failed.diagnostics.single().code)
-        assertTrue(failed.message.startsWith("MF3012: Stopped after the render deadline of 0 ms"))
+        assertEquals(DiagnosticCode.TOOK_TOO_LONG, failed.diagnostics.single().code)
+        assertTrue(failed.message, failed.message.startsWith("MF3014: This diagram took too long to draw on this device"))
+        // Never cached: the device's time, not the diagram's.
+        assertFalse(RenderPipeline.hasParse(source))
         // With time again, a new font size (a restart) draws it.
         view.limits = RenderLimits.DEFAULT
         view.style = MermaidStyle(fontSize = 15.0)
@@ -447,18 +463,14 @@ class MermaidViewContentTest {
     @Test
     fun aLayoutThatRanOutOfTimeIsLaidOutAgainWhenTheViewIsBack() {
         val view = view()
-        // The device is slow once the parse is done: the layout's own time passes the deadline.
+        // The device is slow once the parse is done: the layout's own CPU time passes the backstop.
         val slow = java.util.concurrent.atomic.AtomicBoolean(false)
-        val offset = java.util.concurrent.atomic.AtomicLong(0L)
-        view.limits = RenderLimits(RenderLimits.DEFAULT.deadlineNanos, RenderLimits.WORK_BUDGET) {
-            if (slow.get()) offset.addAndGet(3_000_000_000L)
-            System.nanoTime() + offset.get()
-        }
+        view.limits = backstop { slow.get() }
         // The placeholder with the parse's estimate shows between the parse and the layout.
         view.onStateChange = { if (it is MermaidState.Placeholder) slow.set(true) }
-        view.setSource(unique(goodA))
+        view.setSource(unique(chain(80, "lo")))
         idleUntil("failed") { view.state is MermaidState.Failed }
-        assertEquals(DiagnosticCode.DEADLINE_EXCEEDED, (view.state as MermaidState.Failed).diagnostics.single().code)
+        assertEquals(DiagnosticCode.TOOK_TOO_LONG, (view.state as MermaidState.Failed).diagnostics.single().code)
         // Back in a window (a list row scrolled back) with time to spare: laid out again, and drawn.
         slow.set(false)
         view.onStateChange = null

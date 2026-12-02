@@ -88,16 +88,6 @@ class RowHeightTest {
         return gate
     }
 
-    /**
-     * A MermaidView with a render deadline no busy machine reaches. These tests are about row heights:
-     * a render past the 2-second deadline shows `MF3012` until its row is attached again, so a CI
-     * runner busy enough that a few small flowcharts' renders took over 2 seconds (the first renders
-     * in the JVM, beside lint and the other module's tests) left rows failed and timed out waiting
-     * for them. The deadline has its own tests (MermaidRenderLoopTest, RenderPipelineTest).
-     */
-    private fun mermaidView(context: android.content.Context): MermaidView =
-        MermaidView(context).also { it.limits = RenderLimits(60_000_000_000L, RenderLimits.WORK_BUDGET) }
-
     /** A flowchart of [nodes] boxes one under the other: taller with more. New to the caches. */
     private fun chain(nodes: Int): String {
         val sb = StringBuilder("flowchart TD\n")
@@ -114,7 +104,7 @@ class RowHeightTest {
         override fun getItemCount(): Int = sources.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val view = mermaidView(parent.context)
+            val view = MermaidView(parent.context)
             view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             return object : RecyclerView.ViewHolder(view) {}
         }
@@ -216,7 +206,7 @@ class RowHeightTest {
 
     /** Lays [source] out in a view as wide as the list's rows, so the caches hold its diagram for that width. */
     private fun warm(source: String): MermaidDiagram {
-        val probe = mermaidView(activity)
+        val probe = MermaidView(activity)
         root.addView(probe, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         probe.setSource(source)
         idleUntil("the probe's diagram") { probe.state is MermaidState.Ready && probe.height > 0 }
@@ -401,7 +391,7 @@ class RowHeightTest {
         root.addView(container, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val holder = FrameLayout(activity)
         container.addView(holder, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val view = mermaidView(activity)
+        val view = MermaidView(activity)
         holder.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         looper.idle()
         assertTrue(holder.isLaidOut)

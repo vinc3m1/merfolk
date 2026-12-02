@@ -44,13 +44,15 @@ public object MermaidConfiguration {
 
     /**
      * The most work one render of a view may do (its parse, then measure, layout and scene), in the
-     * core's work units ([Control.workBudget]), or null for no limit. By default 50,000,000, about 90
-     * times what the largest of the Mermaid corpus's diagrams uses. A complete source whose render
-     * goes over fails with `MF3004` and caches nothing; a streaming one keeps what is on screen. Every
-     * render also has a 2-second deadline (`MF3012`), whatever the budget.
+     * core's work units ([Control.workBudget]), or null for no limit. By default
+     * [Control.DEFAULT_WORK_BUDGET] (50,000,000), the budget `Merfolk.validate` checks against, at
+     * least twenty times what the largest of the Mermaid corpus's diagrams uses. It is the one limit
+     * that fails a diagram, the same on every device: a complete source whose render goes over fails
+     * with `MF3004`; a streaming one keeps what is on screen. A backstop of 30 seconds of the render
+     * thread's CPU time (`MF3014`), whatever the budget, stops only work the budget did not count, a bug.
      */
     @Volatile
-    public var workBudget: Long? = RenderLimits.WORK_BUDGET
+    public var workBudget: Long? = Control.DEFAULT_WORK_BUDGET
         set(value) {
             require(value == null || value >= 0) { "workBudget must not be negative, was $value" }
             field = value

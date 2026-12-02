@@ -123,15 +123,16 @@ public fun MermaidDiagram.bitmapBlocking(
  * Call it from any thread, the main one included: the work runs where the views render, on
  * [Dispatchers.Default], with their parse and scene caches, so a diagram already cached (one a view
  * shows at the same width class, style and density) returns at once, on the caller's thread, with no
- * parse or layout. Each render has the views' limits: a 2-second deadline for its own work
- * (`MF3012`) and [MermaidConfiguration.workBudget] (`MF3004`). Concurrent calls for the same diagram
- * render it once.
+ * parse or layout. Each render has the views' limits: [MermaidConfiguration.workBudget] (`MF3004`,
+ * the same on every device and what `Merfolk.validate` checks) and the backstop for work the budget
+ * did not count, 30 seconds of the render's own CPU time (`MF3014`, a bug). Concurrent calls for the
+ * same diagram render it once.
  *
  * Cancelling the coroutine stops the work at the core's next check and throws
  * `CancellationException`; nothing of a cancelled render is cached.
  *
  * @throws MermaidRenderException when the source cannot be drawn: its [MermaidFailure] has the
- *   diagnostics (`MF1001`, `MF3004`, `MF3012`, …), none when there is nothing to draw.
+ *   diagnostics (`MF1001`, `MF3004`, `MF3014`, …), none when there is nothing to draw.
  */
 public suspend fun MermaidDiagram.Companion.render(
     context: Context,
@@ -148,7 +149,7 @@ public suspend fun MermaidDiagram.Companion.render(
 /**
  * [render] on this thread, blocking it until the diagram is ready: for a caller already on a
  * background thread of its own (a worker, an executor, Java). Never call it on the main thread: a
- * large diagram can take up to its 2-second deadline. On the main thread it notes a slow call for
+ * large diagram can take seconds on a slow phone. On the main thread it notes a slow call for
  * `StrictMode` (`detectCustomSlowCalls`) and, in a debuggable app, logs a warning. The same caches,
  * limits and failures as [render]; an identical render in progress elsewhere is waited for.
  *

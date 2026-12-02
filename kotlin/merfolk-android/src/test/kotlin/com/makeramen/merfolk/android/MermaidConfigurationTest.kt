@@ -28,7 +28,7 @@ class MermaidConfigurationTest {
     fun restore() {
         MermaidConfiguration.limits = Limits()
         MermaidConfiguration.cacheSize = 64
-        MermaidConfiguration.workBudget = RenderLimits.WORK_BUDGET
+        MermaidConfiguration.workBudget = Control.DEFAULT_WORK_BUDGET
         MermaidConfiguration.strings = MermaidStrings()
     }
 
@@ -64,6 +64,7 @@ class MermaidConfigurationTest {
     fun theDefaultWorkBudgetIsTheViewsRenderBudget() {
         assertEquals(50_000_000L, MermaidConfiguration.workBudget)
         assertEquals(50_000_000L, RenderLimits.DEFAULT.workBudget)
+        assertEquals(Control.DEFAULT_WORK_BUDGET, MermaidConfiguration.workBudget)
         MermaidConfiguration.workBudget = null
         assertEquals(Control.UNLIMITED, RenderLimits.DEFAULT.workBudget)
         MermaidConfiguration.workBudget = 7L

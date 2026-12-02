@@ -216,7 +216,7 @@ class GestureContentTest {
      * the next source and checks a new diagram is on screen a few frames later.
      */
     private fun showCached(first: String, grown: String, other: String): (String) -> Unit {
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         MermaidDiagram.renderBlocking(RuntimeEnvironment.getApplication(), wide(), options = asAuthored)
         var source by mutableStateOf(grown)
         val states = ArrayList<MermaidState>()
@@ -395,7 +395,7 @@ class GestureContentTest {
         val faults = Class.forName("com.makeramen.merfolk.android.RenderFaults").getField("inject")
         val latch = CountDownLatch(1)
         val held: (String) -> Unit = { if (it == "parse" || it == "layout") latch.await(20, TimeUnit.SECONDS) }
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         given()
         val viewport = MermaidViewportState()
         val states = ArrayList<MermaidState>()
@@ -520,7 +520,7 @@ class GestureContentTest {
 
     @Test
     fun newContentStopsAFling() {
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         given()
         val viewport = MermaidViewportState()
         val states = ArrayList<MermaidState>()

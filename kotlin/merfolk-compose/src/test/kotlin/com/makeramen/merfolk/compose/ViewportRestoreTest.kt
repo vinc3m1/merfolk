@@ -86,7 +86,7 @@ class ViewportRestoreTest {
     /** README's `source = b; restore(saved[b])` with a hoisted state, `b` not in the caches. */
     @Test
     fun aRestoreAskedWithANewSourceOfAHoistedStateIsForThatSource() {
-        // A cold first render on Robolectric can run past the render deadline: warm up first.
+        // A cold first render on Robolectric is slow (the JIT, the first fonts): warm up first.
         render()
         var source by mutableStateOf(unique(wide))
         val states = ArrayList<MermaidState>()

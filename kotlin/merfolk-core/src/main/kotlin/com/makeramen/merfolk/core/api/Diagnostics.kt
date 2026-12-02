@@ -149,10 +149,11 @@ public class DiagnosticCode private constructor(
         public val TOO_MANY_MEMBERS: DiagnosticCode = DiagnosticCode("MF3010")
 
         /**
-         * A view stopped a render that ran past its deadline (wall time, set by the view; the core
-         * never reads a clock). Nothing is drawn and nothing is cached; a later render may finish.
+         * A view stopped a render after 30 seconds of its thread's CPU time: work the [Control.workBudget]
+         * did not see, a bug in merfolk (the core never reads a clock; the views make this code). Nothing
+         * is drawn and nothing is cached; the next attach or restart tries again.
          */
-        public val DEADLINE_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3012")
+        public val TOOK_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3014")
 
         /**
          * Optional layout work (crossing reduction, the phone fit's later layouts) stopped at its share
@@ -200,7 +201,7 @@ public class DiagnosticCode private constructor(
                 UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
                 SUBGRAPH_CYCLE, IGNORED_CONFIG, NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
                 CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS, LABEL_TOO_LONG,
-                DEADLINE_EXCEEDED, LAYOUT_CUT_SHORT,
+                LAYOUT_CUT_SHORT, TOOK_TOO_LONG,
                 INVALID_THEME_COLOR, INVALID_STYLE_VALUE, CODE_FENCE, NOTHING_TO_DRAW, NEAR_WORK_BUDGET, INTERNAL_ERROR,
             ) + Families.familyCodes
         }

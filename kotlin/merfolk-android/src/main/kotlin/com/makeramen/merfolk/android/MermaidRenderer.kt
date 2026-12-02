@@ -58,7 +58,7 @@ public object MermaidDebug {
     /** Parses run by the views' streams (not answered from the parse cache). */
     internal val parseCounter = AtomicInteger()
 
-    /** Renders stopped at their deadline or over their work budget. */
+    /** Renders stopped over their work budget or by the backstop. */
     internal val stoppedCounter = AtomicInteger()
 
     /** `MermaidDiagram.renderBlocking` calls made on the main thread. */
@@ -151,7 +151,7 @@ public class MermaidStream {
     /**
      * As the public [update], charging [control] for the parse. [afterComplete]: an update the caller
      * skipped (a newer one came first) was complete, so this one starts a new stream. A parse the
-     * control stopped (cancelled, past the deadline or over the budget while streaming) leaves the
+     * control stopped (cancelled, by the backstop, or over the budget while streaming) leaves the
      * session as new: the next update parses everything again.
      *
      * [cancelled], read once the update holds the stream: true when its render was cancelled before
@@ -277,60 +277,120 @@ internal object RenderFaults {
 }
 
 /**
- * How long and how much one render of a view may take: the parse of what changed, then measure,
- * layout and scene. Past either, the render stops (inside the core, at its next check) and the view
- * shows a failure with `MF3012` (the deadline) or `MF3004` (the budget). The budget is the host's
- * [MermaidConfiguration.workBudget], by default [WORK_BUDGET], about 90 times the most any Mermaid
- * corpus diagram uses; the deadline is time spent working on the render thread ([RenderControl.phase]),
- * never time spent waiting for it. [clock] is [System.nanoTime] but in tests.
+ * How much one render of a view may do: the parse of what changed, then measure, layout and scene.
+ * The work budget alone decides whether a diagram fails (`MF3004`, as `Merfolk.validate` says, the
+ * same on every device): the host's [MermaidConfiguration.workBudget], by default
+ * [Control.DEFAULT_WORK_BUDGET]. The clock does not fail a diagram (docs/design/2026-12-01-render-limits.md):
+ * after [backstopNanos] of the render thread's CPU time a backstop stops work the budget did not see,
+ * a bug, with `MF3014`, whatever the budget, with none too. [cpuClock] is the thread's CPU time
+ * ([ThreadCpuTime]) but in tests.
  */
-internal class RenderLimits(val deadlineNanos: Long, val workBudget: Long, val clock: () -> Long = System::nanoTime) {
+internal class RenderLimits(
+    val workBudget: Long,
+    val backstopNanos: Long = BACKSTOP_SECONDS * 1_000_000_000L,
+    val cpuClock: () -> Long = ThreadCpuTime::now,
+) {
     companion object {
-        const val DEADLINE_MS: Long = 2_000L
-        const val WORK_BUDGET: Long = 50_000_000L
+        /** The backstop: a render stops after this much of its thread's CPU time (`MF3014`). */
+        const val BACKSTOP_SECONDS: Long = 30L
 
-        /** The deadline, and [MermaidConfiguration.workBudget] as it is now (no limit when null). */
+        /** The backstop's clock is read at one check of the render's [Control] in this many. */
+        const val CPU_CHECK_INTERVAL: Int = 64
+
+        /** [MermaidConfiguration.workBudget] as it is now (no limit when null), and the backstop. */
         val DEFAULT: RenderLimits
-            get() = RenderLimits(DEADLINE_MS * 1_000_000L, MermaidConfiguration.workBudget ?: Control.UNLIMITED)
+            get() = RenderLimits(MermaidConfiguration.workBudget ?: Control.UNLIMITED)
     }
 }
 
 /**
- * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or once its work
- * has taken [RenderLimits.deadlineNanos], which sets [expired]. Only time inside a [phase] counts (the
- * parse, then the layout, each on the render thread): the hop back to the main thread between them,
- * and any wait for a thread, do not. A check outside any phase starts one that runs to the end.
+ * The render thread's CPU time, in nanoseconds: `Debug.threadCpuTimeNanos` on Android, the
+ * `ThreadMXBean`'s on a JVM (unit tests), 0 where neither can be read (the backstop then never
+ * stops a render). Reading it is a system call, so a render reads it at one check in
+ * [RenderLimits.CPU_CHECK_INTERVAL] (`RenderClockDeviceTest` logs what a read costs on a device).
+ */
+internal object ThreadCpuTime {
+    private val onAndroid: Boolean = System.getProperty("java.vm.name").orEmpty().startsWith("Dalvik")
+
+    /** A JVM's `ThreadMXBean.getCurrentThreadCpuTime`, through reflection (an Android app has no `java.lang.management`). */
+    private val jvm: (() -> Long)? = if (onAndroid) {
+        null
+    } else {
+        try {
+            val bean = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean").invoke(null)
+            val read = Class.forName("java.lang.management.ThreadMXBean").getMethod("getCurrentThreadCpuTime")
+            read.invoke(bean)
+            ({ read.invoke(bean) as Long })
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun now(): Long {
+        val t = if (onAndroid) android.os.Debug.threadCpuTimeNanos() else jvm?.invoke() ?: 0L
+        return if (t < 0L) 0L else t
+    }
+}
+
+/** Where the views report a render the backstop stopped, as a bug: logcat, but in tests. */
+internal object RenderLog {
+    const val TAG: String = "merfolk"
+
+    @Volatile
+    @JvmField
+    var sink: (String) -> Unit = { android.util.Log.w(TAG, it) }
+
+    /** A render of [source] the backstop stopped after [seconds] of CPU time: work the budget did not see. */
+    fun backstop(source: String, seconds: Long) {
+        val hash = java.lang.Long.toHexString(SavedZoom.hash(source, source.length))
+        sink(
+            "MF3014: a render was stopped after $seconds seconds of CPU time, work its budget did not count. This is a bug in " +
+                "merfolk: please report it with the diagram's source (${source.length} UTF-16 units, FNV-1a $hash).",
+        )
+    }
+}
+
+/**
+ * One render's [Control]: cancelled when [cancelled] says so (the coroutine's job), or by the
+ * backstop once its work has taken [RenderLimits.backstopNanos] of CPU time, which sets
+ * [backstopped]. Only time inside a [phase] counts (the parse, then the layout, each on one render
+ * thread, whose CPU time is read): the hop back to the main thread between them, and any wait for a
+ * thread, do not. A check outside any phase starts one that runs to the end. The clock is read at one
+ * check in [RenderLimits.CPU_CHECK_INTERVAL].
  */
 internal class RenderControl(private val limits: RenderLimits, private val cancelled: () -> Boolean) {
     /** True once the render was cancelled (its coroutine's job, for a view's). */
     val isCancelled: Boolean get() = cancelled()
 
-    /** Time spent in the phases that have ended, in nanoseconds. */
+    /** CPU time spent in the phases that have ended, in nanoseconds. */
     private val spent = AtomicLong(0L)
 
-    /** When the phase in progress began ([RenderLimits.clock]); [NOT_STARTED] between phases. */
+    /** The phase's thread's CPU time when the phase in progress began; [NOT_STARTED] between phases. */
     private val phaseStart = AtomicLong(NOT_STARTED)
-    private val expiredFlag = AtomicBoolean(false)
+    private val backstopFlag = AtomicBoolean(false)
+
+    /** The checks so far, made on the render thread, one phase at a time. */
+    private var checks = 0
 
     val control = Control(limits.workBudget) {
         when {
             cancelled() -> true
-            active() >= limits.deadlineNanos -> {
-                expiredFlag.set(true)
+            ++checks % RenderLimits.CPU_CHECK_INTERVAL == 0 && worked() >= limits.backstopNanos -> {
+                backstopFlag.set(true)
                 true
             }
             else -> false
         }
     }
 
-    /** Time worked so far: the ended phases and the one in progress. */
-    private fun active(): Long {
-        val now = limits.clock()
+    /** CPU time worked so far: the ended phases and the one in progress, on this thread. */
+    private fun worked(): Long {
+        val now = limits.cpuClock()
         phaseStart.compareAndSet(NOT_STARTED, now)
         return spent.get() + (now - phaseStart.get())
     }
 
-    /** Runs [block] (one phase of the render, on the render thread), counting its time toward the deadline. */
+    /** Runs [block] (one phase of the render, on the render thread), counting its CPU time toward the backstop. */
     inline fun <T> phase(block: () -> T): T {
         begin()
         try {
@@ -340,29 +400,36 @@ internal class RenderControl(private val limits: RenderLimits, private val cance
         }
     }
 
-    /** A phase begins. */
+    /** A phase begins, on the thread it runs on. */
     fun begin() {
-        phaseStart.set(limits.clock())
+        phaseStart.set(limits.cpuClock())
     }
 
-    /** The phase ends: its time is added to what the render has spent. */
+    /** The phase ends, on the thread it ran on: its CPU time is added to what the render has spent. */
     fun end() {
         val started = phaseStart.getAndSet(NOT_STARTED)
-        if (started != NOT_STARTED) spent.addAndGet(limits.clock() - started)
+        if (started != NOT_STARTED) spent.addAndGet(limits.cpuClock() - started)
     }
 
     private companion object {
         const val NOT_STARTED = Long.MIN_VALUE
     }
 
-    /** True when the deadline, not the host, stopped the render. */
-    val expired: Boolean get() = expiredFlag.get()
+    /** True when the backstop, not the host, stopped the render. */
+    val backstopped: Boolean get() = backstopFlag.get()
 
-    /** The diagnostic for a render this control stopped at its deadline. */
-    fun deadlineDiagnostic(): Diagnostic = Diagnostic(
-        DiagnosticCode.DEADLINE_EXCEEDED, Severity.ERROR,
-        "Stopped after the render deadline of ${limits.deadlineNanos / 1_000_000L} ms", SourceRange(0, 0, 1, 1, 1, 1),
-    )
+    /**
+     * `MF3014` for a render of [source] the backstop stopped, never cached and tried again on the next
+     * attach or restart; reported as a bug ([RenderLog]).
+     */
+    fun backstopDiagnostic(source: String): Diagnostic {
+        val seconds = limits.backstopNanos / 1_000_000_000L
+        RenderLog.backstop(source, seconds)
+        return Diagnostic(
+            DiagnosticCode.TOOK_TOO_LONG, Severity.ERROR,
+            "This diagram took too long to draw on this device: it was stopped after $seconds seconds of work", SourceRange(0, 0, 1, 1, 1, 1),
+        )
+    }
 }
 
 /**
@@ -757,8 +824,9 @@ public object MermaidRendering {
     /**
      * Measures, lays out and builds the scene on [Dispatchers.Default], then returns the state that
      * follows [current]. Cancelling the caller stops the core's work at its next check (the core's
-     * `Control`), and nothing is cached. A render that runs past the deadline (2 seconds) or its work
-     * budget stops the same way and fails (`MF3012`, `MF3004`). [target] and [current] as for [peek].
+     * `Control`), and nothing is cached. A render over its work budget stops the same way and fails
+     * (`MF3004`), as does one the backstop stops after
+     * 30 seconds of CPU time (`MF3014`, never kept). [target] and [current] as for [peek].
      */
     public suspend fun render(
         request: MermaidRequest,
@@ -774,8 +842,8 @@ public object MermaidRendering {
     /**
      * [request] measured, laid out and drawn into a scene on [Dispatchers.Default]. [rc] is the
      * render's control when the caller made it (a view's, which also covered the parse); else one
-     * with [limits], cancelled with the caller. Cancelled by the caller: throws. Past the deadline: a
-     * failure with `MF3012`.
+     * with [limits], cancelled with the caller. Cancelled by the caller: throws. Stopped by the
+     * backstop: a failure with `MF3014`.
      */
     internal suspend fun renderResult(
         request: StreamRequest,
@@ -796,9 +864,9 @@ public object MermaidRendering {
             val result = control.phase { guarded { RenderPipeline.render(request, key, measurer, theme, control.control, stream, lineage) } }
             if (result === RenderResult.Cancelled) {
                 ensureActive()
-                if (control.expired) {
+                if (control.backstopped) {
                     MermaidDebug.stoppedCounter.incrementAndGet()
-                    return@withContext RenderResult.Failed(listOf(control.deadlineDiagnostic()))
+                    return@withContext RenderResult.Failed(listOf(control.backstopDiagnostic(request.source)))
                 }
             }
             result
@@ -843,7 +911,7 @@ public object MermaidRendering {
         return next(result, request.isComplete, current, request.lineage)
     }
 
-    /** The failed state for a complete source that could not be parsed (its deadline, out of memory) after [current]. */
+    /** The failed state for a complete source that could not be parsed (the backstop, out of memory) after [current]. */
     internal fun stopped(diagnostics: List<Diagnostic>, current: MermaidState, lineage: Long): MermaidState =
         MermaidState.Failed(diagnostics, lastGood(current, lineage))
 

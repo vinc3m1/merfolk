@@ -20,8 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * `MermaidDiagram.render` and `renderBlocking`: one complete source, with no view, on the views'
  * background path. The same caches as the views (a source whose parse and scene are cached, such as
- * one on screen, is answered on the calling thread with no work), the same deadline (2 seconds of
- * the render's own work) and [MermaidConfiguration.workBudget]. Cancelled (the coroutine, or the
+ * one on screen, is answered on the calling thread with no work), the same
+ * [MermaidConfiguration.workBudget] and backstop (30 seconds of the render's own CPU time, `MF3014`).
+ * Cancelled (the coroutine, or the
  * blocked thread interrupted): the core stops at its next check and nothing is cached. Concurrent
  * identical requests (the same source, measurer, font size and layout target) render once: the
  * others wait for it and are answered from the caches, or render themselves if it was cancelled or
@@ -119,7 +120,7 @@ internal object HeadlessRender {
 
     /**
      * The parse, then measure, layout and scene, each charged to [rc] and timed by it. Null when the
-     * host cancelled it; past the deadline, a failure with `MF3012`; over the budget, one with `MF3004`.
+     * host cancelled it; stopped by the backstop, a failure with `MF3014`; over the budget, one with `MF3004`.
      */
     private fun work(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget, rc: RenderControl): RenderResult? {
         val request = try {
@@ -128,19 +129,19 @@ internal object HeadlessRender {
             RenderPipeline.clearCache()
             return RenderResult.Failed(listOf(MermaidRendering.outOfMemory()))
         }
-        if (rc.control.stopReason == StopReason.CANCELLED) return stopped(rc)
+        if (rc.control.stopReason == StopReason.CANCELLED) return stopped(rc, source)
         if (request == null) return RenderResult.Empty(EstimatedSize.ZERO)
         val key = MermaidRendering.key(request, measurer, style, target)
         val theme = style.theme()
         val result = rc.phase { MermaidRendering.guarded { RenderPipeline.render(request, key, measurer, theme, rc.control) } }
-        return if (result === RenderResult.Cancelled) stopped(rc) else result
+        return if (result === RenderResult.Cancelled) stopped(rc, source) else result
     }
 
-    /** A render [rc] stopped: a failure at its deadline, else null (the host cancelled it). */
-    private fun stopped(rc: RenderControl): RenderResult? {
-        if (!rc.expired) return null
+    /** A render of [source] that [rc] stopped: a failure when the backstop stopped it, else null (the host cancelled it). */
+    private fun stopped(rc: RenderControl, source: String): RenderResult? {
+        if (!rc.backstopped) return null
         MermaidDebug.stoppedCounter.incrementAndGet()
-        return RenderResult.Failed(listOf(rc.deadlineDiagnostic()))
+        return RenderResult.Failed(listOf(rc.backstopDiagnostic(source)))
     }
 
     /** The complete [source]'s request, parsed by [parse]; null when there is nothing to draw. */

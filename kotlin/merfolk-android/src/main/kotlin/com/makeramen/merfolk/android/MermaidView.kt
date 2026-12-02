@@ -74,8 +74,8 @@ import kotlin.math.sqrt
  * diagram was drawn before (a list row scrolled back) is shown on the same frame from the parse and
  * scene caches. One render is in flight at a time; when it finishes, the newest source is rendered
  * and anything in between is skipped. A render is cancelled (inside the core, through its `Control`)
- * when the view leaves the window or its font changes, and restarts on re-attach; one that runs past
- * 2 seconds or its work budget fails (`MF3012`, `MF3004`). States are [MermaidState.Placeholder],
+ * when the view leaves the window or its font changes, and restarts on re-attach. One over its work
+ * budget fails (`MF3004`), the same on every device. States are [MermaidState.Placeholder],
  * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram
  * of the same content, never another's (see [setSource]).
  *
@@ -279,7 +279,7 @@ public class MermaidView @JvmOverloads constructor(
         },
     )
 
-    /** The render's deadline and work budget; tests lower them. */
+    /** The render's work budget and backstop; tests lower them and give the backstop a clock. */
     internal var limits: RenderLimits
         get() = loop.limits ?: RenderLimits.DEFAULT
         set(value) {

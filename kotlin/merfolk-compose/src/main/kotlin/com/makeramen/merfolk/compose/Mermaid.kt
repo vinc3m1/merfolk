@@ -111,8 +111,8 @@ import com.makeramen.merfolk.core.MermaidZoom
  * statement completes. The parse of what changed and the layout run off the main thread, one render
  * at a time, newest source next (a source drawn before is shown on its first frame from the parse
  * and scene caches); a render is cancelled (inside the core) when the composable leaves or the font
- * changes, and one that runs past 2 seconds or its work budget fails (`MF3012`, `MF3004`). A
- * colour-scheme change only redraws.
+ * changes, and one over its work budget fails (`MF3004`), the same on every device. A colour-scheme
+ * change only redraws.
  *
  * Pan and zoom follow `MermaidView` ([zoom]; `kotlin/merfolk-android/README.md`, "Pan and zoom"):
  * pinch, double tap, drag and fling move a view transform and never re-render. Horizontal drags pan a

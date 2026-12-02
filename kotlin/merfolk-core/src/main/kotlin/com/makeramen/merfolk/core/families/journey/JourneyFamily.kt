@@ -54,7 +54,7 @@ internal object JourneyFamily : DiagramFamily<JourneyModel> {
     fun elementIds(model: JourneyModel): List<String> {
         val ids = ArrayList<String>()
         for (t in model.tasks) ids.add(t.elementId)
-        for (a in model.actors) ids.add("actor:$a")
+        for (a in model.actors) if (JourneyScene.inLegend(a)) ids.add("actor:$a")
         var last = ""
         var number = 0
         for (i in model.tasks.indices) {

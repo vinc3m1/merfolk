@@ -1,0 +1,114 @@
+{
+  "model": {
+    "actors": [
+      "__proto__",
+      "alice",
+      "bob"
+    ],
+    "sections": [
+      "Shop"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Browse",
+        "people": [
+          "__proto__",
+          "bob"
+        ],
+        "range": {
+          "end": 69,
+          "endColumn": 30,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": "5",
+        "section": "Shop"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Pay",
+        "people": [
+          "alice",
+          "__proto__"
+        ],
+        "range": {
+          "end": 98,
+          "endColumn": 29,
+          "endLine": 5,
+          "start": 74,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "score": "3",
+        "section": "Shop"
+      }
+    ],
+    "title": "Checkout",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    }
+  ]
+}

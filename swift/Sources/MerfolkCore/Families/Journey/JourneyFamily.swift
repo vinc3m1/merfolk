@@ -45,7 +45,7 @@ enum JourneyFamily: DiagramFamily {
     static func elementIds(_ model: JourneyModel) -> [String] {
         var ids: [String] = []
         for t in model.tasks { ids.append(t.elementId) }
-        for a in model.actors { ids.append("actor:" + a) }
+        for a in model.actors where JourneyScene.inLegend(a) { ids.append("actor:" + a) }
         var last: [UInt16] = []
         var number = 0
         for i in model.tasks.indices {

@@ -454,18 +454,24 @@ internal object JourneyScene {
      * The legend's order, as indices into the sorted [actors]: Mermaid colours the names in sorted order
      * but draws the legend in `Object.keys` order of an object keyed by them, where names that are
      * array indices (digits without a leading zero, below 2³² − 1) come first, by value, then the
-     * others as inserted, sorted.
+     * others as inserted, sorted; `__proto__` is not among them ([inLegend]).
      */
     private fun legendOrder(actors: List<String>): IntArray {
         val indices = ArrayList<Int>()
         for (k in actors.indices) if (arrayIndex(actors[k]) >= 0L) indices.add(k)
         val byValue = indices.sortedBy { arrayIndex(actors[it]) }
-        val out = IntArray(actors.size)
-        var n = 0
-        for (k in byValue) out[n++] = k
-        for (k in actors.indices) if (arrayIndex(actors[k]) < 0L) out[n++] = k
-        return out
+        val out = ArrayList<Int>(actors.size)
+        for (k in byValue) out.add(k)
+        for (k in actors.indices) if (arrayIndex(actors[k]) < 0L && inLegend(actors[k])) out.add(k)
+        return out.toIntArray()
     }
+
+    /**
+     * Whether the actor [name] has a row in the legend: all but `__proto__`. Mermaid's `actors[name] = {…}`
+     * on a plain object sets the object's prototype for that name rather than a key, so `Object.keys`
+     * leaves it out of the legend; its dots on the tasks keep its colour, from its place among the sorted names.
+     */
+    fun inLegend(name: String): Boolean = name != "__proto__"
 
     /** [name]'s value when JavaScript holds it as an array index (`0`, `7`, `10`; not `07`, `-1` or 2³² − 1), else −1. */
     private fun arrayIndex(name: String): Long {
@@ -660,6 +666,7 @@ internal object JourneyScene {
         // tasks: guessed at NAME_ADVANCE and TITLE_ADVANCE ems a UTF-16 unit, a name at most 360.
         var maxName = 0.0
         for (a in model.actors) {
+            if (!inLegend(a)) continue
             var w = a.length * 14.0 * NAME_ADVANCE
             if (w > MAX_LABEL_WIDTH) w = MAX_LABEL_WIDTH
             if (w > maxName && w > LEFT_MARGIN - w) maxName = w
@@ -672,7 +679,7 @@ internal object JourneyScene {
             if (reach > width) width = reach
         }
         var legend = 0.0
-        for (a in model.actors.indices) legend += 20.0
+        for (a in model.actors) if (inLegend(a)) legend += 20.0
         val height = TOP + (if (legend + 60.0 > 465.0) legend + 60.0 else 465.0) + MARGIN_Y
         val budget = viewport.budget(14.0)
         if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && width > budget) {

@@ -1,0 +1,13 @@
+{
+  "description": "An actor named __proto__ has no row in the legend: Mermaid's `actors[name] = {…}` sets the object's prototype instead of a key, so Object.keys leaves it out (Mermaid 12.2.0 in Chromium draws alice and bob only); its dots keep the first colour, its place among the sorted names.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

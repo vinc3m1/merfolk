@@ -490,7 +490,7 @@ enum JourneyScene {
     /// The legend's order, as indices into the sorted `actors`: Mermaid colours the names in sorted order
     /// but draws the legend in `Object.keys` order of an object keyed by them, where names that are
     /// array indices (digits without a leading zero, below 2³² − 1) come first, by value, then the
-    /// others as inserted, sorted.
+    /// others as inserted, sorted; `__proto__` is not among them (`inLegend`).
     private static func legendOrder(_ actors: [String]) -> [Int] {
         var indices: [Int] = []
         for k in actors.indices where arrayIndex(actors[k]) >= 0 { indices.append(k) }
@@ -499,9 +499,14 @@ enum JourneyScene {
         var out: [Int] = []
         out.reserveCapacity(actors.count)
         for k in byValue { out.append(k) }
-        for k in actors.indices where arrayIndex(actors[k]) < 0 { out.append(k) }
+        for k in actors.indices where arrayIndex(actors[k]) < 0 && inLegend(actors[k]) { out.append(k) }
         return out
     }
+
+    /// Whether the actor `name` has a row in the legend: all but `__proto__`. Mermaid's `actors[name] = {…}`
+    /// on a plain object sets the object's prototype for that name rather than a key, so `Object.keys`
+    /// leaves it out of the legend; its dots on the tasks keep its colour, from its place among the sorted names.
+    static func inLegend(_ name: String) -> Bool { name != "__proto__" }
 
     /// `name`'s value when JavaScript holds it as an array index (`0`, `7`, `10`; not `07`, `-1` or 2³² − 1), else −1.
     private static func arrayIndex(_ name: String) -> Int64 {
@@ -725,6 +730,7 @@ enum JourneyScene {
         // tasks: guessed at nameAdvance and titleAdvance ems a UTF-16 unit, a name at most 360.
         var maxName = 0.0
         for a in model.actors {
+            if !inLegend(a) { continue }
             var w = Double(a.utf16.count) * 14.0 * nameAdvance
             if w > maxLabelWidth { w = maxLabelWidth }
             if w > maxName && w > leftMargin - w { maxName = w }
@@ -737,7 +743,7 @@ enum JourneyScene {
             if reach > width { width = reach }
         }
         var legend = 0.0
-        for _ in model.actors.indices { legend += 20.0 }
+        for a in model.actors where inLegend(a) { legend += 20.0 }
         let height = top + (legend + 60.0 > 465.0 ? legend + 60.0 : 465.0) + marginY
         let budget = viewport.budget(14.0)
         if policy == .adaptive && budget != Double.infinity && width > budget {

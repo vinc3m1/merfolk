@@ -466,8 +466,8 @@ struct MarkdownFences {
     /// diagram (their block quotes' markers stay). Once indentation is gone a tab after it may span other columns,
     /// so on such a line the tabs before `textColumn`, where its leaf block's text starts (all of a tab that runs
     /// past it), are written as the spaces they span in the message. A lazy line that would start a block without
-    /// that indentation is written `shield` columns further in, where it is the paragraph's text again (see
-    /// `shieldColumns`).
+    /// that indentation is written `shield` columns further in (one more after a `>` with no space, which takes
+    /// one), where it is the paragraph's text again (see `shieldColumns`).
     private mutating func appendText(_ start: Int, _ next: Int, _ matched: Int, _ textColumn: Int, _ shield: Int) {
         let k = min(stripDepth, matched)
         var strips = shield > 0
@@ -490,7 +490,9 @@ struct MarkdownFences {
             outColumn = containers[i].markersColumn
             i += 1
         }
-        textOut.append(contentsOf: repeatElement(0x20, count: shield))
+        // A `>` with no space after it would take the first of those columns as its own.
+        let pad = shield > 0 && textOut.count > before && textOut.last == 0x3E ? shield + 1 : shield
+        textOut.append(contentsOf: repeatElement(0x20, count: pad))
         writeColumns(textColumn, true)
         Self.appendLine(&textOut, text, outPos, next)
         if textOut.count == before && next == lineEnd { Self.appendBreak(&textOut) }

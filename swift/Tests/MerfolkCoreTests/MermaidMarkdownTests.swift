@@ -104,6 +104,9 @@ struct MermaidMarkdownTests {
         // diagram stays lazy in the text, so it is written as it is.
         let quoted = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n> ===\n")
         #expect(texts(quoted).map(\.markdown) == ["> Quoted\n>     ===\n"])
+        // After a `>` with no space, one column more: the marker takes the first as its own.
+        let unspaced = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n>===\n")
+        #expect(texts(unspaced).map(\.markdown) == ["> Quoted\n>     ===\n"])
         let nested = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  1. Step\n--\n")
         #expect(texts(nested).map(\.markdown) == ["1. Step\n--\n"])
         // Indented 4, a lazy line starts no block in the message; past that item's 3 columns it would open a fence.

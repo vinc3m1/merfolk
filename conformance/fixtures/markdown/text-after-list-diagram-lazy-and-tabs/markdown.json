@@ -146,9 +146,9 @@
     },
     {
       "kind": "text",
-      "markdown": "\nTabs:\n\n",
+      "markdown": "\nAnd:\n\n",
       "range": {
-        "end": 163,
+        "end": 162,
         "endColumn": 1,
         "endLine": 26,
         "start": 155,
@@ -162,38 +162,50 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 4,
+          "column": 5,
           "line": 27,
-          "offset": 180,
+          "offset": 181,
           "source": 0
         },
         {
           "column": 1,
           "line": 28,
-          "offset": 182,
-          "source": 2
+          "offset": 184,
+          "source": 3
         }
       ],
       "range": {
-        "end": 189,
+        "end": 192,
         "endColumn": 1,
         "endLine": 29,
-        "start": 163,
+        "start": 162,
         "startColumn": 1,
         "startLine": 26
       },
-      "source": "D\n"
+      "source": "C2\n"
     },
     {
       "kind": "text",
-      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
+      "markdown": "> Quoted text\n>     ===\n",
       "range": {
-        "end": 252,
+        "end": 213,
         "endColumn": 1,
-        "endLine": 33,
-        "start": 189,
+        "endLine": 31,
+        "start": 192,
         "startColumn": 1,
         "startLine": 29
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "\nTabs:\n\n",
+      "range": {
+        "end": 221,
+        "endColumn": 1,
+        "endLine": 34,
+        "start": 213,
+        "startColumn": 1,
+        "startLine": 31
       }
     },
     {
@@ -202,38 +214,38 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 3,
-          "line": 34,
-          "offset": 267,
+          "column": 4,
+          "line": 35,
+          "offset": 238,
           "source": 0
         },
         {
           "column": 1,
-          "line": 35,
-          "offset": 269,
+          "line": 36,
+          "offset": 240,
           "source": 2
         }
       ],
       "range": {
-        "end": 275,
+        "end": 247,
         "endColumn": 1,
-        "endLine": 36,
-        "start": 252,
+        "endLine": 37,
+        "start": 221,
         "startColumn": 1,
-        "startLine": 33
+        "startLine": 34
       },
-      "source": "E\n"
+      "source": "D\n"
     },
     {
       "kind": "text",
-      "markdown": "~~~\n  x\n~~~\n",
+      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
       "range": {
-        "end": 290,
+        "end": 310,
         "endColumn": 1,
-        "endLine": 39,
-        "start": 275,
+        "endLine": 41,
+        "start": 247,
         "startColumn": 1,
-        "startLine": 36
+        "startLine": 37
       }
     },
     {
@@ -242,50 +254,38 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 4,
-          "line": 40,
-          "offset": 307,
+          "column": 3,
+          "line": 42,
+          "offset": 325,
           "source": 0
         },
         {
           "column": 1,
-          "line": 41,
-          "offset": 309,
+          "line": 43,
+          "offset": 327,
           "source": 2
         }
       ],
       "range": {
-        "end": 316,
+        "end": 333,
         "endColumn": 1,
-        "endLine": 42,
-        "start": 290,
+        "endLine": 44,
+        "start": 310,
         "startColumn": 1,
-        "startLine": 39
+        "startLine": 41
       },
-      "source": "F\n"
+      "source": "E\n"
     },
     {
       "kind": "text",
-      "markdown": "\n     code\n\n",
+      "markdown": "~~~\n  x\n~~~\n",
       "range": {
-        "end": 328,
-        "endColumn": 1,
-        "endLine": 45,
-        "start": 316,
-        "startColumn": 1,
-        "startLine": 42
-      }
-    },
-    {
-      "kind": "text",
-      "markdown": "Last:\n\n",
-      "range": {
-        "end": 335,
+        "end": 348,
         "endColumn": 1,
         "endLine": 47,
-        "start": 328,
+        "start": 333,
         "startColumn": 1,
-        "startLine": 45
+        "startLine": 44
       }
     },
     {
@@ -294,25 +294,77 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 6,
+          "column": 4,
           "line": 48,
-          "offset": 356,
+          "offset": 365,
           "source": 0
         },
         {
           "column": 1,
           "line": 49,
-          "offset": 358,
+          "offset": 367,
           "source": 2
         }
       ],
       "range": {
-        "end": 367,
+        "end": 374,
         "endColumn": 1,
         "endLine": 50,
-        "start": 335,
+        "start": 348,
         "startColumn": 1,
         "startLine": 47
+      },
+      "source": "F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n     code\n\n",
+      "range": {
+        "end": 386,
+        "endColumn": 1,
+        "endLine": 53,
+        "start": 374,
+        "startColumn": 1,
+        "startLine": 50
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Last:\n\n",
+      "range": {
+        "end": 393,
+        "endColumn": 1,
+        "endLine": 55,
+        "start": 386,
+        "startColumn": 1,
+        "startLine": 53
+      }
+    },
+    {
+      "index": 7,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 56,
+          "offset": 414,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 57,
+          "offset": 416,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 425,
+        "endColumn": 1,
+        "endLine": 58,
+        "start": 393,
+        "startColumn": 1,
+        "startLine": 55
       },
       "source": "G\n"
     },
@@ -320,12 +372,12 @@
       "kind": "text",
       "markdown": "-  Nested\n        ```js\n",
       "range": {
-        "end": 392,
+        "end": 450,
         "endColumn": 1,
-        "endLine": 52,
-        "start": 367,
+        "endLine": 60,
+        "start": 425,
         "startColumn": 1,
-        "startLine": 50
+        "startLine": 58
       }
     }
   ],
@@ -476,9 +528,9 @@
     },
     {
       "kind": "text",
-      "markdown": "\nTabs:\n\n",
+      "markdown": "\nAnd:\n\n",
       "range": {
-        "end": 163,
+        "end": 162,
         "endColumn": 1,
         "endLine": 26,
         "start": 155,
@@ -492,38 +544,50 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 4,
+          "column": 5,
           "line": 27,
-          "offset": 180,
+          "offset": 181,
           "source": 0
         },
         {
           "column": 1,
           "line": 28,
-          "offset": 182,
-          "source": 2
+          "offset": 184,
+          "source": 3
         }
       ],
       "range": {
-        "end": 189,
+        "end": 192,
         "endColumn": 1,
         "endLine": 29,
-        "start": 163,
+        "start": 162,
         "startColumn": 1,
         "startLine": 26
       },
-      "source": "D\n"
+      "source": "C2\n"
     },
     {
       "kind": "text",
-      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
+      "markdown": "> Quoted text\n>     ===\n",
       "range": {
-        "end": 252,
+        "end": 213,
         "endColumn": 1,
-        "endLine": 33,
-        "start": 189,
+        "endLine": 31,
+        "start": 192,
         "startColumn": 1,
         "startLine": 29
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "\nTabs:\n\n",
+      "range": {
+        "end": 221,
+        "endColumn": 1,
+        "endLine": 34,
+        "start": 213,
+        "startColumn": 1,
+        "startLine": 31
       }
     },
     {
@@ -532,38 +596,38 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 3,
-          "line": 34,
-          "offset": 267,
+          "column": 4,
+          "line": 35,
+          "offset": 238,
           "source": 0
         },
         {
           "column": 1,
-          "line": 35,
-          "offset": 269,
+          "line": 36,
+          "offset": 240,
           "source": 2
         }
       ],
       "range": {
-        "end": 275,
+        "end": 247,
         "endColumn": 1,
-        "endLine": 36,
-        "start": 252,
+        "endLine": 37,
+        "start": 221,
         "startColumn": 1,
-        "startLine": 33
+        "startLine": 34
       },
-      "source": "E\n"
+      "source": "D\n"
     },
     {
       "kind": "text",
-      "markdown": "~~~\n  x\n~~~\n",
+      "markdown": "-    Nested\n    still nested\n\n     more of the nested item\n",
       "range": {
-        "end": 290,
+        "end": 310,
         "endColumn": 1,
-        "endLine": 39,
-        "start": 275,
+        "endLine": 41,
+        "start": 247,
         "startColumn": 1,
-        "startLine": 36
+        "startLine": 37
       }
     },
     {
@@ -572,50 +636,38 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 4,
-          "line": 40,
-          "offset": 307,
+          "column": 3,
+          "line": 42,
+          "offset": 325,
           "source": 0
         },
         {
           "column": 1,
-          "line": 41,
-          "offset": 309,
+          "line": 43,
+          "offset": 327,
           "source": 2
         }
       ],
       "range": {
-        "end": 316,
+        "end": 333,
         "endColumn": 1,
-        "endLine": 42,
-        "start": 290,
+        "endLine": 44,
+        "start": 310,
         "startColumn": 1,
-        "startLine": 39
+        "startLine": 41
       },
-      "source": "F\n"
+      "source": "E\n"
     },
     {
       "kind": "text",
-      "markdown": "\n     code\n\n",
+      "markdown": "~~~\n  x\n~~~\n",
       "range": {
-        "end": 328,
-        "endColumn": 1,
-        "endLine": 45,
-        "start": 316,
-        "startColumn": 1,
-        "startLine": 42
-      }
-    },
-    {
-      "kind": "text",
-      "markdown": "Last:\n\n",
-      "range": {
-        "end": 335,
+        "end": 348,
         "endColumn": 1,
         "endLine": 47,
-        "start": 328,
+        "start": 333,
         "startColumn": 1,
-        "startLine": 45
+        "startLine": 44
       }
     },
     {
@@ -624,25 +676,77 @@
       "kind": "diagram",
       "map": [
         {
-          "column": 6,
+          "column": 4,
           "line": 48,
-          "offset": 356,
+          "offset": 365,
           "source": 0
         },
         {
           "column": 1,
           "line": 49,
-          "offset": 358,
+          "offset": 367,
           "source": 2
         }
       ],
       "range": {
-        "end": 367,
+        "end": 374,
         "endColumn": 1,
         "endLine": 50,
-        "start": 335,
+        "start": 348,
         "startColumn": 1,
         "startLine": 47
+      },
+      "source": "F\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "\n     code\n\n",
+      "range": {
+        "end": 386,
+        "endColumn": 1,
+        "endLine": 53,
+        "start": 374,
+        "startColumn": 1,
+        "startLine": 50
+      }
+    },
+    {
+      "kind": "text",
+      "markdown": "Last:\n\n",
+      "range": {
+        "end": 393,
+        "endColumn": 1,
+        "endLine": 55,
+        "start": 386,
+        "startColumn": 1,
+        "startLine": 53
+      }
+    },
+    {
+      "index": 7,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 6,
+          "line": 56,
+          "offset": 414,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 57,
+          "offset": 416,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 425,
+        "endColumn": 1,
+        "endLine": 58,
+        "start": 393,
+        "startColumn": 1,
+        "startLine": 55
       },
       "source": "G\n"
     },
@@ -650,12 +754,12 @@
       "kind": "text",
       "markdown": "-  Nested\n        ```js\n",
       "range": {
-        "end": 392,
+        "end": 450,
         "endColumn": 1,
-        "endLine": 52,
-        "start": 367,
+        "endLine": 60,
+        "start": 425,
         "startColumn": 1,
-        "startLine": 50
+        "startLine": 58
       }
     }
   ]

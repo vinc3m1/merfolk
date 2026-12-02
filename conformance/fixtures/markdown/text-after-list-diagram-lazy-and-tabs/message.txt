@@ -21,6 +21,14 @@ Then:
 >   Quoted text
 > ===
 
+And:
+
+> - ```mermaid
+>   C2
+>   ```
+>   Quoted text
+>===
+
 Tabs:
 
 1. ```mermaid

@@ -454,8 +454,8 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
      * diagram (their block quotes' markers stay). Once indentation is gone a tab after it may span other columns,
      * so on such a line the tabs before [textColumn], where its leaf block's text starts (all of a tab that runs
      * past it), are written as the spaces they span in the message. A lazy line that would start a block without
-     * that indentation is written [shield] columns further in, where it is the paragraph's text again (see
-     * [shieldColumns]).
+     * that indentation is written [shield] columns further in (one more after a `>` with no space, which takes
+     * one), where it is the paragraph's text again (see [shieldColumns]).
      */
     private fun appendText(start: Int, next: Int, matched: Int, textColumn: Int, shield: Int) {
         val k = minOf(stripDepth, matched)
@@ -475,7 +475,9 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             outPos = containers[i].markersPos
             outColumn = containers[i].markersColumn
         }
-        for (i in 0 until shield) textOut.append(' ')
+        // A `>` with no space after it would take the first of those columns as its own.
+        val pad = if (shield > 0 && textOut.length > before && textOut[textOut.length - 1] == '>') shield + 1 else shield
+        for (i in 0 until pad) textOut.append(' ')
         writeColumns(textColumn, true)
         appendLine(textOut, outPos, next)
         if (textOut.length == before && next == lineEnd) appendBreak(textOut)

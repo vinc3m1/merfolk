@@ -94,6 +94,9 @@ class MermaidMarkdownTest {
         // diagram stays lazy in the text, so it is written as it is.
         val quoted = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n> ===\n")
         assertEquals(listOf("> Quoted\n>     ===\n"), quoted.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // After a `>` with no space, one column more: the marker takes the first as its own.
+        val unspaced = MermaidMarkdown.split("> - ```mermaid\n>   A\n>   ```\n>   Quoted\n>===\n")
+        assertEquals(listOf("> Quoted\n>     ===\n"), unspaced.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
         val nested = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  1. Step\n--\n")
         assertEquals(listOf("1. Step\n--\n"), nested.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
         // Indented 4, a lazy line starts no block in the message; past that item's 3 columns it would open a fence.

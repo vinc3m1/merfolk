@@ -218,20 +218,40 @@ enum GanttAxis {
         return k
     }
 
-    /// d3-array's tickStep for an increasing range.
-    private static func tickStep(_ start: Double, _ stop: Double, _ count: Double) -> Double {
-        let step = (stop - start) / (count > 0.0 ? count : 0.0)
-        // An empty range: d3's log10 of 0 is -Infinity, which ends in a step of 0.
-        if step == 0.0 { return 0.0 }
-        if !(step > 0.0) || step.isInfinite { return .nan }
-        let power = floorLog10(step)
-        let error = step / pow10(power)
-        let factor = error >= (50.0).squareRoot() ? 10.0 : (error >= (10.0).squareRoot() ? 5.0 : (error >= (2.0).squareRoot() ? 2.0 : 1.0))
-        if power < 0 {
-            let inc = pow10(-power) / factor
-            return 1.0 / inc
+    /// d3-array's tickStep for an increasing range: tickSpec's increment, which tickSpec works out again
+    /// with twice the count when no tick of the first fits in the range and the count is from 0.5 to 2.
+    private static func tickStep(_ start: Double, _ stop: Double, _ count0: Double) -> Double {
+        var count = count0
+        while true {
+            let step = (stop - start) / (count > 0.0 ? count : 0.0)
+            // An empty range: d3's log10 of 0 is -Infinity, which ends in a step of 0.
+            if step == 0.0 { return 0.0 }
+            if !(step > 0.0) || step.isInfinite { return .nan }
+            let power = floorLog10(step)
+            let error = step / pow10(power)
+            let factor = error >= (50.0).squareRoot() ? 10.0 : (error >= (10.0).squareRoot() ? 5.0 : (error >= (2.0).squareRoot() ? 2.0 : 1.0))
+            let inc: Double
+            var i1: Double
+            var i2: Double
+            if power < 0 {
+                inc = pow10(-power) / factor
+                i1 = GanttDates.jsRound(start * inc)
+                i2 = GanttDates.jsRound(stop * inc)
+                if i1 / inc < start { i1 += 1.0 }
+                if i2 / inc > stop { i2 -= 1.0 }
+            } else {
+                inc = pow10(power) * factor
+                i1 = GanttDates.jsRound(start / inc)
+                i2 = GanttDates.jsRound(stop / inc)
+                if i1 * inc < start { i1 += 1.0 }
+                if i2 * inc > stop { i2 -= 1.0 }
+            }
+            if i2 < i1 && 0.5 <= count && count < 2.0 {
+                count *= 2.0
+                continue
+            }
+            return power < 0 ? 1.0 / inc : inc
         }
-        return pow10(power) * factor
     }
 
     /// d3's time scale `ticks(count)` from `start` to `stop` (increasing), with its choice of interval; `work` as `Interval.range`.

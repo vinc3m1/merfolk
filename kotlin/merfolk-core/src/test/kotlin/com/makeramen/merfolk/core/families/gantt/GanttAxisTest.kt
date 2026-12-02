@@ -5,8 +5,10 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-// The tick interval of whole weeks, against d3-time 3.1's `timeSunday.every(n)` under TZ=UTC. Same cases,
-// in the same order, as swift/Tests/MerfolkCoreTests/Families/Gantt/GanttAxisTests.swift.
+// The tick interval of whole weeks, against d3-time 3.1's `timeSunday.every(n)` under TZ=UTC, and the time
+// scale's own ticks against d3-scale 4.0.3's `scaleTime().domain([a, b]).ticks(count)` (d3-array 3.2.5, d3-time
+// 3.1.1, as Mermaid 12.2.0 installs them) under TZ=UTC. Same cases, in the same order, as
+// swift/Tests/MerfolkCoreTests/Families/Gantt/GanttAxisTests.swift.
 class GanttAxisTest {
     private fun d(y: Int, mo: Int, day: Int, h: Int = 0, mi: Int = 0): Double =
         GanttDates.date(y.toDouble(), mo.toDouble(), day.toDouble(), h.toDouble(), mi.toDouble(), 0.0, 0.0)
@@ -35,5 +37,24 @@ class GanttAxisTest {
         val interval = weeks(3.0)
         assertEquals(d(1960, 4, 22), interval.floor(d(1960, 5, 1)))
         assertEquals(d(1960, 5, 15, 7), interval.offset(d(1960, 5, 1, 7), 1))
+    }
+
+    private val y = 31536000000.0
+
+    @Test
+    fun aCountBelowTwoWithNoTickTriesTwiceTheCount() {
+        // d3-array's tickSpec: with count 1 no multiple of 1000 lies in 1001..1999, so it takes count 2 (500).
+        assertContentEquals(doubleArrayOf(1500.0), GanttAxis.autoTicks(1001.0, 1999.0, 1.0))
+        assertContentEquals(doubleArrayOf(1500.0), GanttAxis.autoTicks(1001.0, 1999.0, 1.5))
+        assertContentEquals(doubleArrayOf(1500.0), GanttAxis.autoTicks(1201.0, 1799.0, 1.0))
+        assertContentEquals(doubleArrayOf(0.0, 1000.0), GanttAxis.autoTicks(0.0, 1600.0, 1.0))
+        // Years 2071 to 2169: count 1's step of 100 years has no multiple in them, so count 2's step of 50.
+        assertContentEquals(doubleArrayOf(4102444800000.0, 5680281600000.0), GanttAxis.autoTicks(y * 101.0, y * 199.0, 1.0))
+        assertContentEquals(doubleArrayOf(4102444800000.0, 5680281600000.0), GanttAxis.autoTicks(y * 101.0, y * 199.0, 0.7))
+        assertContentEquals(doubleArrayOf(946684800000.0), GanttAxis.autoTicks(y * 30.0, y * 39.0, 1.0))
+        assertContentEquals(doubleArrayOf(-946771200000.0), GanttAxis.autoTicks(y * -39.0, y * -30.0, 1.0))
+        // Count 0.5 picks the 2-second interval, which has no tick here; below 0.5 there is no second try.
+        assertEquals(0, GanttAxis.autoTicks(1001.0, 1999.0, 0.5).size)
+        assertEquals(0, GanttAxis.autoTicks(1001.0, 1999.0, 0.4).size)
     }
 }

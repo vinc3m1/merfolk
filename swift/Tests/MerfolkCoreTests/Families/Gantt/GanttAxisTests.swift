@@ -1,8 +1,10 @@
 import Testing
 @testable import MerfolkCore
 
-// The tick interval of whole weeks, against d3-time 3.1's `timeSunday.every(n)` under TZ=UTC. Same cases,
-// in the same order, as kotlin/merfolk-core/src/test/.../families/gantt/GanttAxisTest.kt.
+// The tick interval of whole weeks, against d3-time 3.1's `timeSunday.every(n)` under TZ=UTC, and the time
+// scale's own ticks against d3-scale 4.0.3's `scaleTime().domain([a, b]).ticks(count)` (d3-array 3.2.5, d3-time
+// 3.1.1, as Mermaid 12.2.0 installs them) under TZ=UTC. Same cases, in the same order, as
+// kotlin/merfolk-core/src/test/.../families/gantt/GanttAxisTest.kt.
 struct GanttAxisTests {
     private func d(_ y: Int, _ mo: Int, _ day: Int, _ h: Int = 0, _ mi: Int = 0) -> Double {
         GanttDates.date(Double(y), Double(mo), Double(day), Double(h), Double(mi), 0.0, 0.0)
@@ -31,5 +33,23 @@ struct GanttAxisTests {
         let interval = try weeks(3.0)
         #expect(interval.floor(d(1960, 5, 1)) == d(1960, 4, 22))
         #expect(interval.offset(d(1960, 5, 1, 7), 1) == d(1960, 5, 15, 7))
+    }
+
+    private let y = 31536000000.0
+
+    @Test func aCountBelowTwoWithNoTickTriesTwiceTheCount() {
+        // d3-array's tickSpec: with count 1 no multiple of 1000 lies in 1001..1999, so it takes count 2 (500).
+        #expect(GanttAxis.autoTicks(1001.0, 1999.0, 1.0) == [1500.0])
+        #expect(GanttAxis.autoTicks(1001.0, 1999.0, 1.5) == [1500.0])
+        #expect(GanttAxis.autoTicks(1201.0, 1799.0, 1.0) == [1500.0])
+        #expect(GanttAxis.autoTicks(0.0, 1600.0, 1.0) == [0.0, 1000.0])
+        // Years 2071 to 2169: count 1's step of 100 years has no multiple in them, so count 2's step of 50.
+        #expect(GanttAxis.autoTicks(y * 101.0, y * 199.0, 1.0) == [4102444800000.0, 5680281600000.0])
+        #expect(GanttAxis.autoTicks(y * 101.0, y * 199.0, 0.7) == [4102444800000.0, 5680281600000.0])
+        #expect(GanttAxis.autoTicks(y * 30.0, y * 39.0, 1.0) == [946684800000.0])
+        #expect(GanttAxis.autoTicks(y * -39.0, y * -30.0, 1.0) == [-946771200000.0])
+        // Count 0.5 picks the 2-second interval, which has no tick here; below 0.5 there is no second try.
+        #expect(GanttAxis.autoTicks(1001.0, 1999.0, 0.5).isEmpty)
+        #expect(GanttAxis.autoTicks(1001.0, 1999.0, 0.4).isEmpty)
     }
 }

@@ -480,7 +480,7 @@ private fun rememberMermaidHolder(
 
 /** The measurer for the current display, font scale and locale; a new one when they change. */
 @Composable
-private fun rememberMeasurer(style: MermaidStyle): StaticLayoutTextMeasurer {
+internal fun rememberMeasurer(style: MermaidStyle): StaticLayoutTextMeasurer {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val locales = configuration.locales.toLanguageTags()

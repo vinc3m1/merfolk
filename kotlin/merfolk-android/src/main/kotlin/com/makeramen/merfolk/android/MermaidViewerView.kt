@@ -133,6 +133,12 @@ public class MermaidViewerView @JvmOverloads constructor(
     /** The latest render as authored: one that is not, when it ends, changes nothing. */
     private var authoredToken: Any? = null
 
+    /**
+     * What the latest render as authored was measured with (the measurer's fingerprint: font, font
+     * scale, Bold Text, density, locale): a configuration change to any of them lays it out again.
+     */
+    private var authoredMeasure: String? = null
+
     /** A [restoreViewport] before the first [setDiagram]: passed on with the diagram unless it is laid out as authored. */
     private var heldRestore: MermaidViewportSnapshot? = null
 
@@ -184,9 +190,10 @@ public class MermaidViewerView @JvmOverloads constructor(
      * [asAuthored] and a source, the source is rendered again laid out as authored
      * ([MermaidAdaptation.AS_AUTHORED], through `MermaidDiagram.render` and its caches) and shown
      * once ready, at its initial fit; until then, and if it fails, the given diagram stays. A [style]
-     * with another font, font size, source styles or minimum font size lays it out again, the last
-     * layout as authored staying on screen (and going to [onShare]) until the new one is ready; if
-     * that fails, the given diagram shows. A layout as authored takes no snapshot in and gives none
+     * with another font, font size, source styles or minimum font size, or a configuration change
+     * that measures text anew (the system's font scale, Bold Text, density, locale), lays it out
+     * again, the last layout as authored staying on screen (and going to [onShare]) until the new
+     * one is ready; if that fails, the given diagram shows. A layout as authored takes no snapshot in and gives none
      * back, after a failure too. Call [restoreViewport] after this.
      */
     @JvmOverloads
@@ -260,6 +267,7 @@ public class MermaidViewerView @JvmOverloads constructor(
         val font = style
         val token = Any()
         authoredToken = token
+        authoredMeasure = measurement()
         authoredJob = s.launch {
             val rendered = try {
                 MermaidDiagram.render(context, text, style = font, options = MermaidOptions(MermaidAdaptation.AS_AUTHORED))
@@ -328,9 +336,19 @@ public class MermaidViewerView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        // A new font scale (the system's text size), Bold Text, density or locale measures text
+        // anew: a layout as authored is laid out again, the one on screen staying until the new one
+        // is ready, as for a new font (iOS: Dynamic Type).
+        if (authoredMode && authoredMeasure != null && measurement() != authoredMeasure) {
+            authored = authored.rendering()
+            startAuthoredRender()
+        }
         // Night mode: the bar follows the diagram's palette.
         refreshColors()
     }
+
+    /** The fingerprint of the measurer a render as authored would use now. */
+    private fun measurement(): String = StaticLayoutTextMeasurer.create(context, style.font).fingerprint
 
     /** A 48 dp button drawing one glyph, read as a button. */
     @SuppressLint("ViewConstructor")

@@ -72,7 +72,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * ([MermaidAdaptation.AS_AUTHORED], through `MermaidDiagram.render` and its caches) and shown once
  * ready; until then, and if it fails, [diagram] stays. A [style] with another font, font size,
  * source styles or minimum font size lays it out again, the last layout as authored staying on screen
- * (and in [share]) until the new one is ready; if that fails, [diagram] shows. Its layout differs from
+ * (and in [share]) until the new one is ready, and so does a configuration that measures text anew
+ * (the system's font scale, Bold Text, density, locale); if that fails, [diagram] shows. Its layout differs from
  * the row's, so the viewer then keeps a zoom of its own, starting at its initial fit, and
  * [viewportState] hands back no snapshot, after a failure too.
  *
@@ -107,7 +108,10 @@ public fun MermaidViewer(
     // AuthoredLayout, as MermaidViewerView's; the iOS viewers' is the same).
     var authored by remember(diagram, source, asAuthored) { mutableStateOf(AuthoredLayout.start(authoredMode)) }
     if (authoredMode) {
-        LaunchedEffect(diagram, source, style.font, style.fontSize, style.sourceStyles, style.minFontSize) {
+        // What text is measured with now, as `Mermaid()` measures it: a new font scale (the system's
+        // text size), Bold Text, density or locale lays the source out again (iOS: Dynamic Type).
+        val measure = rememberMeasurer(style).fingerprint
+        LaunchedEffect(diagram, source, style.font, style.fontSize, style.sourceStyles, style.minFontSize, measure) {
             // A new font: the layout on screen stays until the new one is ready.
             authored = authored.rendering()
             authored = try {

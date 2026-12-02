@@ -97,6 +97,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-01T20:10-08:00 (a given diagram of the same stream as the one shown keeps the zoom on `MermaidView` and `MermaidViewerView`, as on Compose: merfolk-android's `MermaidViewContentTest` and `MermaidViewerTest`, and steps in its `GestureSequenceTest` that give a stream's diagrams one by one)
 - **Revised**: 2026-12-01T20:25-08:00 (a second finger on the second press of a double tap drops the waiting first tap on Compose, as on the View: merfolk-compose's `MermaidPressTest`, merfolk-android's `GestureContentTest`, and a check in merfolk-compose's `GestureSequenceTest`, which found it at seed 10 within 3,000 sequences before the fix)
 - **Revised**: 2026-12-01T20:45-08:00 (a zoom after a waiting restore whose centre an edge clamps ends where the same calls end on screen, on `MermaidView` and `Mermaid()`: a corner restore in merfolk-android's `ViewportSnapshotTest` and merfolk-compose's `MermaidContentTest`, and both `GestureSequenceTest`s check the centre of a restore and the zoom after it; every call from code stops a fling, also a zoom with pan only: merfolk-android's `GestureContentTest`)
+- **Revised**: 2026-12-01T21:05-08:00 (the Android viewers lay the source out again as authored for a new font scale, under an activity that handles the change itself, and not for night mode: merfolk-android's and merfolk-compose's `MermaidViewerTest`)
 
 ## Overview
 

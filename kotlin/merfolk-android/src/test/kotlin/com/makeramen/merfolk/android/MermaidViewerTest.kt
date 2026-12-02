@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
@@ -407,6 +408,50 @@ class MermaidViewerTest {
         viewer.style = viewer.style.withColorScheme(MermaidColorScheme.DARK)
         assertSame("no new render", render, viewer.authoredRender)
         assertSame(second, viewer.mermaidView.diagram)
+    }
+
+    @Test
+    fun aNewFontScaleLaysTheSourceOutAgainAsAuthored() {
+        val row = row(unique(wide))
+        val (viewer, first) = authoredViewer(row)
+        val resources = activity.resources
+        val before = Configuration(resources.configuration)
+        try {
+            // Night mode alone measures nothing anew: no new render.
+            val night = Configuration(before)
+            night.uiMode = (night.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
+            val render = viewer.authoredRender
+            configure(viewer, night)
+            assertSame("no new render for night mode", render, viewer.authoredRender)
+            assertSame(first, viewer.mermaidView.diagram)
+            // The system's text size, as an activity that handles the change itself gets it.
+            val larger = Configuration(night)
+            larger.fontScale = 1.5f
+            val layout = CountDownLatch(1)
+            RenderFaults.inject = { stage -> if (stage == RenderFaults.LAYOUT) layout.await(20, TimeUnit.SECONDS) }
+            try {
+                configure(viewer, larger)
+                assertNotSame("laid out again", render, viewer.authoredRender)
+                assertSame("the last layout as authored stays on screen meanwhile", first, viewer.mermaidView.diagram)
+            } finally {
+                layout.countDown()
+                RenderFaults.inject = null
+            }
+            idleUntil("the new layout") { viewer.mermaidView.diagram !== first }
+            val second = viewer.mermaidView.diagram!!
+            assertTrue(viewer.showsAuthored)
+            assertTrue("larger text, taller boxes: ${second.height} against ${first.height}", second.height > first.height)
+        } finally {
+            configure(viewer, before)
+        }
+    }
+
+    /** [viewer]'s activity given [configuration], as an activity that handles the change itself is. */
+    private fun configure(viewer: MermaidViewerView, configuration: Configuration) {
+        @Suppress("DEPRECATION")
+        activity.resources.updateConfiguration(configuration, activity.resources.displayMetrics)
+        viewer.dispatchConfigurationChanged(configuration)
+        looper.idle()
     }
 
     @Test

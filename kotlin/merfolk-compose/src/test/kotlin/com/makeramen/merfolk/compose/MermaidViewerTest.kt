@@ -2,12 +2,14 @@ package com.makeramen.merfolk.compose
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -284,6 +286,46 @@ class MermaidViewerTest {
         val second = shown.last()
         assertNotSame(first, second)
         assertTrue("larger text, taller boxes: ${second.height} against ${first.height}", second.height > first.height)
+    }
+
+    @Test
+    fun aNewFontScaleLaysTheSourceOutAgainAsAuthored() {
+        val source = unique(wide)
+        val d = rowDiagram(source)
+        val shown = mutableListOf<MermaidDiagram>()
+        var view: android.view.View? = null
+        val renders = authoredRenders.get()
+        compose.setContent {
+            view = LocalView.current
+            MermaidViewer(d, onClose = {}, source = source, asAuthored = true, share = { shown += it })
+        }
+        compose.waitUntil(20_000) { authoredRenders.get() > renders }
+        compose.waitForIdle()
+        val first = shown.last()
+        assertNotSame(d, first)
+        val resources = view!!.context.resources
+        val before = Configuration(resources.configuration)
+        try {
+            // The system's text size, as an activity that handles the change itself gets it.
+            val again = authoredRenders.get()
+            val from = shown.size
+            val larger = Configuration(before).apply { fontScale = 1.5f }
+            compose.runOnIdle { configure(view!!, larger) }
+            awaitRendersPast(again)
+            assertTrue("the row's diagram came back", shown.drop(from).none { it === d })
+            val second = shown.last()
+            assertNotSame(first, second)
+            assertTrue("larger text, taller boxes: ${second.height} against ${first.height}", second.height > first.height)
+        } finally {
+            compose.runOnIdle { configure(view!!, before) }
+        }
+    }
+
+    /** [view]'s context given [configuration], as an activity that handles the change itself is. */
+    private fun configure(view: android.view.View, configuration: Configuration) {
+        @Suppress("DEPRECATION")
+        view.context.resources.updateConfiguration(configuration, view.context.resources.displayMetrics)
+        view.dispatchConfigurationChanged(configuration)
     }
 
     @Test

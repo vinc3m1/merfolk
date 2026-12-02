@@ -505,38 +505,58 @@ internal object RenderPipeline {
 
     /**
      * The lenient parse of [source], from the cache or charged to [control]. Kept in the cache when
-     * [share] (a complete source) and [control] did not cut it short.
+     * [share] (a complete source) and [control] did not cut it short, or cut it short at its work
+     * budget: that failure is the source's, remembered with the budget, so the same source under the
+     * same budget is not parsed again (a list row scrolled back).
      */
     fun parse(source: String, control: Control?, share: Boolean = true): ParseResult {
-        parses[source]?.let { return it }
+        val budget = control?.workBudget ?: Control.UNLIMITED
+        parses.get(source, budget)?.let { return it }
         MermaidDebug.parseCounter.incrementAndGet()
         val result = merfolk.parse(source, control = control)
-        if (share && control?.stopReason == null) parses[source] = result
+        if (share) {
+            when (control?.stopReason) {
+                null -> parses.set(source, result)
+                StopReason.WORK_BUDGET -> parses.set(source, result, stoppedAt = budget)
+                else -> Unit
+            }
+        }
         return result
     }
 
     /** Keeps a complete [source]'s [result], parsed earlier by its stream, in the process-wide cache. */
     fun share(source: String, result: ParseResult) {
-        if (!parses.contains(source)) parses[source] = result
+        if (!parses.contains(source)) parses.set(source, result)
     }
 
-    /** [source]'s parse when it is cached: a stream can take it on the main thread with no parse ([MermaidStream.take]). */
-    fun cachedParse(source: String): ParseResult? = parses[source]
+    /**
+     * [source]'s parse when it is cached, complete or stopped at [budget]: a stream can take it on the
+     * main thread with no parse ([MermaidStream.take]).
+     */
+    fun cachedParse(source: String, budget: Long = RenderLimits.DEFAULT.workBudget): ParseResult? = parses.get(source, budget)
 
-    /** True when [source]'s parse is cached. */
+    /** True when [source]'s whole parse is cached. */
     fun hasParse(source: String): Boolean = parses.contains(source)
 
     /**
-     * The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise.
-     * [stream] and [lineage] are the request's, which the diagram keeps.
+     * The answer when no layout is needed: nothing to draw, an error, a failure over [budget] seen
+     * before, or a cached scene. Null otherwise. [stream] and [lineage] are the request's, which the
+     * diagram keeps.
      */
-    fun quick(request: StreamRequest, key: RenderKey, stream: Long = 0L, lineage: Long = 0L): RenderResult? {
+    fun quick(
+        request: StreamRequest,
+        key: RenderKey,
+        stream: Long = 0L,
+        lineage: Long = 0L,
+        budget: Long = RenderLimits.DEFAULT.workBudget,
+    ): RenderResult? {
         // The core's rule, which Merfolk.validate shares, so the two never disagree.
         when (request.drawStep) {
             DrawStep.PLACEHOLDER -> return RenderResult.Empty(EstimatedSize.ZERO)
             DrawStep.FAIL -> return RenderResult.Failed(request.diagnostics)
             DrawStep.LAY_OUT -> Unit
         }
+        cache.failure(key, budget)?.let { return RenderResult.Failed(request.diagnostics + it) }
         val hit = cache[key] ?: return null
         MermaidDebug.cacheHitCounter.incrementAndGet()
         return RenderResult.Ready(diagram(hit.scene, request, stream, lineage, hit.prepared))
@@ -551,7 +571,7 @@ internal object RenderPipeline {
         stream: Long = 0L,
         lineage: Long = 0L,
     ): RenderResult {
-        quick(request, key, stream, lineage)?.let { return it }
+        quick(request, key, stream, lineage, control.workBudget)?.let { return it }
         val model = request.model ?: return RenderResult.Empty(EstimatedSize.ZERO)
         val started = System.nanoTime()
         RenderFaults.at(RenderFaults.LAYOUT)
@@ -560,13 +580,17 @@ internal object RenderPipeline {
         val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior, key.target.now)
         val scene = result.scene
         if (scene == null) {
-            // Stopped by the host: the view keeps what it shows. Over the work budget
-            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics.
+            // Stopped by the host (or the backstop): the view keeps what it shows. Over the work budget
+            // (MermaidConfiguration.workBudget) is a failure, MF3004 among the diagnostics, and the
+            // source's: kept with the budget, so the same render is not tried again.
             if (control.stopReason == StopReason.CANCELLED) {
                 MermaidDebug.cancelledCounter.incrementAndGet()
                 return RenderResult.Cancelled
             }
-            if (control.stopReason != null) MermaidDebug.stoppedCounter.incrementAndGet()
+            if (control.stopReason == StopReason.WORK_BUDGET) {
+                MermaidDebug.stoppedCounter.incrementAndGet()
+                cache.putFailure(key, result.diagnostics, control.workBudget)
+            }
             return RenderResult.Failed(request.diagnostics + result.diagnostics)
         }
         // Paths and text layouts for the renderer, here off the main thread, kept with the scene.
@@ -663,6 +687,12 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
     private val map = LinkedHashMap<RenderKey, Entry>(16, 0.75f, true)
     private var total = 0L
 
+    /** A render over its work budget: [diagnostics] (with `MF3004`), for that [budget] only. */
+    private class Failure(val diagnostics: List<Diagnostic>, val budget: Long)
+
+    /** Renders that ran out of their work budget, by key: at most [capacity], least recently used dropped first. */
+    private val failures = LinkedHashMap<RenderKey, Failure>(16, 0.75f, true)
+
     @Synchronized
     operator fun get(key: RenderKey): Entry? = map[key]
 
@@ -673,6 +703,7 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
     @Synchronized
     fun put(key: RenderKey, value: Scene, prepared: PreparedScene?) {
         remove(key)
+        failures.remove(key)
         val w = weight(value)
         if (w > maxWeight) return
         map[key] = Entry(value, prepared, w)
@@ -680,12 +711,28 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
         trim()
     }
 
-    /** Drops the least recently used scenes until both bounds hold. */
+    /** The diagnostics of [key]'s render over the work budget [budget], when one was kept; null otherwise. */
+    @Synchronized
+    fun failure(key: RenderKey, budget: Long): List<Diagnostic>? = failures[key]?.takeIf { it.budget == budget }?.diagnostics
+
+    /** Keeps [key]'s render over the work budget [budget], with its [diagnostics]: the same render stops there again. */
+    @Synchronized
+    fun putFailure(key: RenderKey, diagnostics: List<Diagnostic>, budget: Long) {
+        failures[key] = Failure(diagnostics, budget)
+        trim()
+    }
+
+    /** Drops the least recently used scenes until both bounds hold, and failures past [capacity]. */
     private fun trim() {
         val eldest = map.entries.iterator()
         while ((map.size > capacity || total > maxWeight) && eldest.hasNext()) {
             total -= eldest.next().value.weight
             eldest.remove()
+        }
+        val failed = failures.keys.iterator()
+        while (failures.size > capacity && failed.hasNext()) {
+            failed.next()
+            failed.remove()
         }
     }
 
@@ -696,6 +743,7 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
     @Synchronized
     fun clear() {
         map.clear()
+        failures.clear()
         total = 0L
     }
 
@@ -741,27 +789,45 @@ internal class SceneCache(capacity: Int, private val maxWeight: Long = MAX_WEIGH
 
 /**
  * A small thread-safe LRU of lenient parses by source, at most [capacity] of them and [maxUnits]
- * source code units in all (a parse's size follows its source's). Only parses no [Control] cut short.
+ * source code units in all (a parse's size follows its source's). Parses no [Control] cut short, and
+ * parses a work budget stopped, each kept with that budget and given only for it.
  */
 internal class ParseCache(private val capacity: Int, private val maxUnits: Long) {
-    private val map = LinkedHashMap<String, ParseResult>(16, 0.75f, true)
+    /** [result], whole when [stoppedAt] is null, else stopped by a work budget of [stoppedAt] units. */
+    private class Entry(val result: ParseResult, val stoppedAt: Long?)
+
+    private val map = LinkedHashMap<String, Entry>(16, 0.75f, true)
     private var total = 0L
 
     // A source longer than the cache holds is never looked up: hashing it would read all of it (on
     // the main thread, for a view's cached first frame), where the core rejects it reading no more
     // than its limit.
 
+    /** [source]'s whole parse, or the one a work budget of [budget] stopped; null otherwise. */
     @Synchronized
-    operator fun get(source: String): ParseResult? = if (source.length > maxUnits) null else map[source]
+    fun get(source: String, budget: Long): ParseResult? {
+        if (source.length > maxUnits) return null
+        val e = map[source] ?: return null
+        return if (e.stoppedAt == null || e.stoppedAt == budget) e.result else null
+    }
 
-    @Synchronized
-    fun contains(source: String): Boolean = source.length <= maxUnits && map.containsKey(source)
+    /** [source]'s whole parse, or null. */
+    operator fun get(source: String): ParseResult? = get(source, Control.UNLIMITED)
 
+    /** True when [source]'s whole parse is kept. */
     @Synchronized
+    fun contains(source: String): Boolean = source.length <= maxUnits && map[source]?.let { it.stoppedAt == null } == true
+
     operator fun set(source: String, result: ParseResult) {
+        set(source, result, null)
+    }
+
+    /** Keeps [result], [source]'s whole parse, or with [stoppedAt] the parse a work budget of that many units stopped. */
+    @Synchronized
+    fun set(source: String, result: ParseResult, stoppedAt: Long?) {
         if (source.length > maxUnits) return
         map.remove(source)?.let { total -= source.length }
-        map[source] = result
+        map[source] = Entry(result, stoppedAt)
         total += source.length
         val eldest = map.keys.iterator()
         while ((map.size > capacity || total > maxUnits) && eldest.hasNext()) {
@@ -805,9 +871,19 @@ public object MermaidRendering {
         style: MermaidStyle,
         current: MermaidState,
         target: MermaidLayoutTarget = MermaidLayoutTarget.AS_AUTHORED,
+    ): MermaidState? = peek(request, measurer, style, current, target, RenderLimits.DEFAULT.workBudget)
+
+    /** As the public [peek], with a render's work [budget]: a failure over it seen before is known too. */
+    internal fun peek(
+        request: MermaidRequest,
+        measurer: StaticLayoutTextMeasurer,
+        style: MermaidStyle,
+        current: MermaidState,
+        target: MermaidLayoutTarget,
+        budget: Long,
     ): MermaidState? {
         val key = key(request.core, measurer, style, target, prior(request, current))
-        val result = RenderPipeline.quick(request.core, key, request.stream, request.lineage) ?: return null
+        val result = RenderPipeline.quick(request.core, key, request.stream, request.lineage, budget) ?: return null
         return next(result, request.isComplete, current, request.lineage)
     }
 
@@ -829,7 +905,7 @@ public object MermaidRendering {
      * Measures, lays out and builds the scene on [Dispatchers.Default], then returns the state that
      * follows [current]. Cancelling the caller stops the core's work at its next check (the core's
      * `Control`), and nothing is cached. A render over its work budget stops the same way and fails
-     * (`MF3004`), as does one the backstop stops after
+     * (`MF3004`, kept with the budget so it is not tried again), as does one the backstop stops after
      * 30 seconds of CPU time (`MF3014`, never kept). [target] and [current] as for [peek].
      */
     public suspend fun render(

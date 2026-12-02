@@ -78,9 +78,13 @@ dependencies {
 
 // RenderPipelineTest's headroom: the largest legitimate render in the performance gate's work units.
 val workUnits: File = rootDir.resolve("../tools/perf/work-units.tsv").normalize()
+// RenderPipelineTest's agreement of validate with the views, over every conformance fixture's source.
+val fixtures: File = rootDir.resolve("../conformance/fixtures").normalize()
 tasks.withType<Test>().configureEach {
     systemProperty("merfolk.workUnits", workUnits.absolutePath)
     inputs.file(workUnits).withPathSensitivity(PathSensitivity.NONE).withPropertyName("workUnits")
+    systemProperty("merfolk.fixtures", fixtures.absolutePath)
+    inputs.files(fileTree(fixtures) { include("*/*/source.mmd") }).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixtureSources")
 }
 
 // The renderer golden images alone (docs/testing.md, "Golden images"): committed scenes from

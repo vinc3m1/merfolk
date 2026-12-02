@@ -124,9 +124,9 @@ public fun MermaidDiagram.bitmapBlocking(
  * [Dispatchers.Default], with their parse and scene caches, so a diagram already cached (one a view
  * shows at the same width class, style and density) returns at once, on the caller's thread, with no
  * parse or layout. Each render has the views' limits: [MermaidConfiguration.workBudget] (`MF3004`,
- * the same on every device and what `Merfolk.validate` checks) and the backstop for work the budget
- * did not count, 30 seconds of the render's own CPU time (`MF3014`, a bug). Concurrent calls for the
- * same diagram render it once.
+ * the same on every device and what `Merfolk.validate` checks; a failure over it is remembered, so the
+ * same diagram fails again at once) and the backstop for work the budget did not count, 30 seconds
+ * of the render's own CPU time (`MF3014`, a bug). Concurrent calls for the same diagram render it once.
  *
  * Cancelling the coroutine stops the work at the core's next check and throws
  * `CancellationException`; nothing of a cancelled render is cached.

@@ -20,13 +20,13 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * `MermaidDiagram.render` and `renderBlocking`: one complete source, with no view, on the views'
  * background path. The same caches as the views (a source whose parse and scene are cached, such as
- * one on screen, is answered on the calling thread with no work), the same
- * [MermaidConfiguration.workBudget] and backstop (30 seconds of the render's own CPU time, `MF3014`).
- * Cancelled (the coroutine, or the
- * blocked thread interrupted): the core stops at its next check and nothing is cached. Concurrent
- * identical requests (the same source, measurer, font size and layout target) render once: the
- * others wait for it and are answered from the caches, or render themselves if it was cancelled or
- * failed (failures are never cached).
+ * one on screen, is answered on the calling thread with no work; so is one over the work budget seen
+ * before), the same [MermaidConfiguration.workBudget] and backstop (30 seconds of the render's own CPU
+ * time, `MF3014`). Cancelled (the coroutine, or the blocked thread interrupted): the core stops at
+ * its next check and nothing is cached. Concurrent identical requests (the same source, measurer,
+ * font size and layout target) render once: the others wait for it and are answered from the
+ * caches, or render themselves if it was cancelled or failed (only failures over the budget are
+ * cached).
  */
 internal object HeadlessRender {
     /** What a request is before its parse: two equal keys render the same diagram. */
@@ -40,7 +40,8 @@ internal object HeadlessRender {
 
     /**
      * [source] for [target] as a coroutine: the work on [Dispatchers.Default], the wait for an
-     * identical render suspended. Cancelled: throws `CancellationException`.
+     * identical render suspended. Cancelled: throws `CancellationException`. [limits] is read only
+     * when a render starts; the caches are looked up with the views' budget.
      */
     suspend fun render(
         source: String,
@@ -81,14 +82,14 @@ internal object HeadlessRender {
         target: MermaidLayoutTarget,
         limits: RenderLimits = RenderLimits.DEFAULT,
     ): RenderResult? {
-        cached(source, measurer, style, target)?.let { return it }
+        cached(source, measurer, style, target, limits.workBudget)?.let { return it }
         val key = Key(source, measurer.fingerprint, style.fontSize, target, SourceFilter.of(style.sourceStyles, style.minFontSize))
         while (true) {
             val running = claim(key) ?: break
             joined.incrementAndGet()
             // An interrupt while waiting throws InterruptedException out of runBlocking.
             runBlocking { running.await() }
-            cached(source, measurer, style, target)?.let { return it }
+            cached(source, measurer, style, target, limits.workBudget)?.let { return it }
         }
         try {
             val thread = Thread.currentThread()
@@ -103,19 +104,19 @@ internal object HeadlessRender {
      * stopped by [rc]; nothing comes back. A source already cached costs a lookup. For [MermaidPrefetch].
      */
     fun prefetch(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget, rc: RenderControl) {
-        if (cached(source, measurer, style, target) != null) return
+        if (cached(source, measurer, style, target, rc.control.workBudget) != null) return
         work(source, measurer, style, target, rc)
     }
 
     /**
      * The answer when [source]'s parse and scene are both cached (or its parse says there is nothing
-     * to draw): on the calling thread, with no parse and no layout, as a view's first frame. Null
-     * when a render is needed.
+     * to draw, or it ran out of a work budget of [budget] before): on the calling thread, with no parse
+     * and no layout, as a view's first frame. Null when a render is needed.
      */
-    fun cached(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget): RenderResult? {
-        val parsed = RenderPipeline.cachedParse(source) ?: return null
+    fun cached(source: String, measurer: TextMeasurer, style: MermaidStyle, target: MermaidLayoutTarget, budget: Long = RenderLimits.DEFAULT.workBudget): RenderResult? {
+        val parsed = RenderPipeline.cachedParse(source, budget) ?: return null
         val request = request(source) { parsed } ?: return RenderResult.Empty(EstimatedSize.ZERO)
-        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target))
+        return RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style, target), budget = budget)
     }
 
     /**

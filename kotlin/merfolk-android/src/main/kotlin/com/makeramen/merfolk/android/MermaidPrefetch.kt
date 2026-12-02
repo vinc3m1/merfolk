@@ -24,9 +24,10 @@ import java.util.concurrent.atomic.AtomicInteger
  * Prefetches run one at a time, in the order they were started, on a thread of their own at
  * background priority, so they never take a thread a view's render would use (views render on
  * `Dispatchers.Default` as soon as they ask) and the scheduler favours the views' renders. Each has a
- * view's limits for its own work: [MermaidConfiguration.workBudget] and the backstop. A
- * source already cached costs a lookup; a failure, a stopped or a cancelled prefetch caches nothing
- * and is not reported (the row renders it as usual). The scene cache holds 64 diagrams, least recently
+ * view's limits for its own work: [MermaidConfiguration.workBudget] and the backstop. A source
+ * already cached costs a lookup; a failure, a stopped or a cancelled prefetch caches nothing (but a
+ * render over the work budget, which the row would fail the same way) and is not reported (the row
+ * renders it as usual). The scene cache holds 64 diagrams, least recently
  * used out first: prefetch what is about to show, not a whole history.
  */
 public class MermaidPrefetch private constructor(

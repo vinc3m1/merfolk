@@ -366,6 +366,67 @@ class MermaidViewContentTest {
     }
 
     @Test
+    fun aStreamStopsTryingPrefixesOverTheBudgetUntilItHasGrownByHalfOrIsComplete() {
+        val view = view()
+        // Enough for the first lines, not for the rest.
+        view.limits = RenderLimits(2_000L)
+        val head = unique("flowchart TD\n  s0 --> s1\n")
+        view.setSource(head, isComplete = false)
+        val first = ready(view)
+        var text = head
+        var i = 1
+        // Grow the stream until a prefix runs out of the budget: the last good diagram stays.
+        while (true) {
+            val before = view.renderCount
+            text += "  s$i --> s${i + 1}\n"
+            i++
+            view.setSource(text, isComplete = false)
+            idleUntil("rendered") { view.renderCount > before && !isRendering(view) }
+            assertTrue("streaming errors wait: ${view.state}", view.state is MermaidState.Ready)
+            if (view.diagram!!.elements.none { it.id == "node:s$i" }) break
+            assertTrue("never over the budget", i < 400)
+        }
+        val over = text.length
+        assertTrue(view.diagram !== first)
+        // Longer prefixes, short of half as long again, are not tried.
+        val renders = view.renderCount
+        while ((text.length + 20) * 2 < over * 3) {
+            text += "  s$i --> s${i + 1}\n"
+            i++
+            view.setSource(text, isComplete = false)
+        }
+        settle()
+        assertEquals(renders, view.renderCount)
+        assertTrue(view.state is MermaidState.Ready)
+        // Half as long again: tried, and still over, the last good diagram stays.
+        while (text.length * 2 < over * 3) {
+            text += "  s$i --> s${i + 1}\n"
+            i++
+        }
+        view.setSource(text, isComplete = false)
+        idleUntil("tried again") { view.renderCount > renders && !isRendering(view) }
+        assertTrue(view.state is MermaidState.Ready)
+        val tried = view.renderCount
+        // Complete: rendered, and over the budget it fails with MF3004.
+        view.setSource(text, isComplete = true)
+        idleUntil("failed") { view.state is MermaidState.Failed }
+        assertTrue(tried < view.renderCount)
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, (view.state as MermaidState.Failed).diagnostics.last().code)
+    }
+
+    /** True while [view] has a render in flight. */
+    private fun isRendering(view: MermaidView): Boolean = view.isRenderInFlight
+
+    /** Lets any render the view started run to its end. */
+    private fun settle() {
+        repeat(20) {
+            looper.idleFor(Duration.ofMillis(5))
+            Thread.sleep(5)
+        }
+        looper.idle()
+    }
+
+    @Test
     fun aTapOnThePinnedParticipantRowHitsTheParticipantNotWhatItCovers() {
         val messages = (1..40).joinToString("\n") { "  Alice->>Bob: message number $it" }
         val source = unique("sequenceDiagram\n  participant Alice\n  participant Bob\n$messages")

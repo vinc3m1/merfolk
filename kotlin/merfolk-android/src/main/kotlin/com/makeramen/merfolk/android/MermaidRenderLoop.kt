@@ -9,6 +9,7 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.MermaidDiagram
 import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
+import com.makeramen.merfolk.core.StopReason
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -26,11 +27,12 @@ import kotlinx.coroutines.withContext
  *   complete one skipped ends its stream.
  * - One render: the parse, then the placeholder's estimate on the main thread, then the layout, under
  *   one work budget ([RenderLimits]), the one limit that fails a diagram. Over it, a complete source
- *   fails (`MF3004`); a streaming one waits for more text, keeping what is on screen. The clock only
- *   reports: a render not back after a second shows [isDrawing] (a placeholder says so in its state),
- *   and the backstop stops one after 30 seconds of its threads' CPU time (`MF3014`, a bug), whose
- *   source is tried again on the next restart or attach, unless a newer source came first. The same
- *   source again is nothing new.
+ *   fails (`MF3004`, remembered with the budget, so not worked on again); a streaming one keeps what
+ *   is on screen, and the loop stops trying new prefixes until the text is complete or half as long
+ *   again. The clock only reports: a render not back after a second shows [isDrawing] (a placeholder
+ *   says so in its state), and the backstop stops one after 30 seconds of its threads' CPU time
+ *   (`MF3014`, a bug), whose source is tried again on the next restart or attach, unless a newer
+ *   source came first. The same source again is nothing new.
  * - New content (a new content id, or with none a source that does not continue the last) starts a
  *   new [MermaidStream]: the render in flight is dropped and the state is a placeholder at once, so
  *   nothing of the previous content is shown, read out or tapped, even if the new source fails.
@@ -98,6 +100,9 @@ public class MermaidRenderLoop(private val host: Host) {
     public var renderCount: Int = 0
         private set
 
+    /** True while a render is in flight. For tests. */
+    internal val isRendering: Boolean get() = job != null
+
     /**
      * True while a render this view asked for has not come back after [RenderLimits.DRAWING_AFTER_MS]
      * (wall time, waits for a thread included): what is shown stays, and the view shows it is still
@@ -108,6 +113,15 @@ public class MermaidRenderLoop(private val host: Host) {
 
     /** The render's work budget and backstop: [RenderLimits.DEFAULT] (the host's [MermaidConfiguration.workBudget], read at each render) unless a test sets its own. */
     internal var limits: RenderLimits? = null
+
+    /** The work budget renders and cache lookups use now. */
+    private val budget: Long get() = (limits ?: RenderLimits.DEFAULT).workBudget
+
+    /**
+     * A streamed prefix ran out of the work budget in a text this long (0: none): a newer streaming
+     * source waits, keeping what is on screen, until it is complete or half as long again.
+     */
+    private var overBudgetAt = 0
 
     /** Shows [isDrawing] once a render has been out [RenderLimits.DRAWING_AFTER_MS]; on the main looper, whose clock tests move. */
     private val drawingTimer = Runnable { drawingNow() }
@@ -209,6 +223,7 @@ public class MermaidRenderLoop(private val host: Host) {
         pending = Pending.Empty
         request = null
         applied = Applied.None
+        overBudgetAt = 0
     }
 
     /**
@@ -221,7 +236,7 @@ public class MermaidRenderLoop(private val host: Host) {
         // wait (unless a cancelled render still holds the stream), so a diagram seen before draws on
         // this frame. Anything else is the render's, off the main thread.
         val u = (pending as? Pending.Waiting)?.update
-        val parsed = if (u != null && u.isComplete) RenderPipeline.cachedParse(u.source) else null
+        val parsed = if (u != null && u.isComplete) RenderPipeline.cachedParse(u.source, budget) else null
         if (u != null && parsed != null) {
             val step = stream.take(u.source, parsed, u.afterComplete)
             if (step != null) {
@@ -229,7 +244,7 @@ public class MermaidRenderLoop(private val host: Host) {
                 (step as? MermaidStream.Step.Render)?.let { newRequest(it.request) }
             }
         }
-        if (pending !is Pending.Waiting && !showKnown()) return
+        if (!parses() && !showKnown()) return
         val str = stream
         val launched = host.launch { render(str) } ?: return // rendered on attach
         renderCount++
@@ -239,6 +254,16 @@ public class MermaidRenderLoop(private val host: Host) {
             startDrawing()
         }
     }
+
+    /** True when the next render parses a source: one waits, and it is not a streamed prefix held back over the budget. */
+    private fun parses(): Boolean {
+        val w = pending as? Pending.Waiting ?: return false
+        return !heldOverBudget(w.update)
+    }
+
+    /** [u] is a streaming source within half again the length of the text whose prefix ran out of the work budget. */
+    private fun heldOverBudget(u: SourceUpdate): Boolean =
+        !u.isComplete && overBudgetAt > 0 && u.source.length.toLong() * 2 < overBudgetAt.toLong() * 3
 
     /** A render is out: [isDrawing] in [RenderLimits.DRAWING_AFTER_MS] unless it comes back first. */
     private fun startDrawing() {
@@ -335,7 +360,7 @@ public class MermaidRenderLoop(private val host: Host) {
             return false
         }
         if (shown is Applied.Result && req.sequence <= shown.sequence && target == shown.target) return false
-        val known = MermaidRendering.peek(req, host.measurer, host.style, state, target)
+        val known = MermaidRendering.peek(req, host.measurer, host.style, state, target, budget)
         if (known != null) {
             apply(req, target, known, timedOut = false)
             return false
@@ -363,14 +388,18 @@ public class MermaidRenderLoop(private val host: Host) {
         val rc = RenderControl(limits ?: RenderLimits.DEFAULT) { self != null && !self.isActive }
         try {
             val waiting = pending
-            if (waiting is Pending.Waiting) {
+            if (waiting is Pending.Waiting && !heldOverBudget(waiting.update)) {
                 val taken = waiting.update
                 pending = Pending.Parsing(taken, null)
                 val step = backOnMain { MermaidRendering.updateStream(str, taken, rc) }
                 if (!isCurrent(self, str)) return
-                // Stopped by the backstop: a complete source fails; a streaming one waits for more. Over the
-                // budget, a complete source fails (its request says so); a streaming one waits for more.
+                // Stopped by the backstop: a complete source fails; a streaming one waits for more. Over
+                // the budget, a complete source fails (its request says so); a streaming prefix holds
+                // the next ones back until the text has grown by half.
                 val timedOut = step === MermaidStream.Step.Stopped && taken.isComplete && rc.backstopped
+                if (step === MermaidStream.Step.Stopped && !taken.isComplete && rc.control.stopReason == StopReason.WORK_BUDGET) {
+                    overBudgetAt = taken.source.length
+                }
                 var failure: Diagnostic? = if (timedOut) rc.backstopDiagnostic(taken.source) else null
                 when (step) {
                     is MermaidStream.Step.Render -> newRequest(step.request)
@@ -401,6 +430,14 @@ public class MermaidRenderLoop(private val host: Host) {
                     val st = host.style
                     val next = backOnMain { MermaidRendering.renderState(req, m, st, state, target, rc) }
                     if (!isCurrent(self, str)) return
+                    // A streamed prefix over the budget holds the next ones back; one within it lets them go.
+                    if (!req.isComplete) {
+                        when (rc.control.stopReason) {
+                            StopReason.WORK_BUDGET -> overBudgetAt = req.source.length
+                            null -> overBudgetAt = 0
+                            else -> Unit
+                        }
+                    }
                     // A render for a width class the view has left is dropped; the newest one follows.
                     if (next != null && m === host.measurer && !host.style.changesLayout(st) && target == host.target()) {
                         // Stopped by the backstop (the device's time, not the diagram): laid out again on the next restart or attach.

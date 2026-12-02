@@ -277,12 +277,15 @@ class HeadlessRenderTest {
     }
 
     @Test
-    fun aRenderOverItsWorkBudgetFailsWithMF3004AndCachesNothing() {
+    fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsRememberedForThatBudget() {
         val source = "flowchart TD\n  budgetA --> budgetB --> budgetC\n"
         val small = RenderLimits(20L)
         val result = runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) { small } }
         result as RenderResult.Failed
         assertTrue(result.diagnostics.any { it.code == DiagnosticCode.WORK_BUDGET_EXCEEDED })
+        // The same budget fails at once, on the calling thread; another budget renders.
+        val known = HeadlessRender.cached(source, TestTextMeasurer(), style, target, budget = 20L) as RenderResult.Failed
+        assertEquals(result.diagnostics, known.diagnostics)
         assertNull(HeadlessRender.cached(source, TestTextMeasurer(), style, target))
         assertNotNull(runBlocking { HeadlessRender.render(source, TestTextMeasurer(), style, target) } as? RenderResult.Ready)
     }

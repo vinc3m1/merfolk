@@ -389,6 +389,9 @@ public class MermaidView @JvmOverloads constructor(
     @MerfolkInternal
     public val renderCount: Int get() = loop.renderCount
 
+    /** True while a render is in flight. For tests. */
+    internal val isRenderInFlight: Boolean get() = loop.isRendering
+
     /** Times this view drew a diagram. For tests. */
     @MerfolkInternal
     public val drawCount: Int get() = renderer.drawCount

@@ -49,9 +49,10 @@ public object MermaidConfiguration {
      * [Control.DEFAULT_WORK_BUDGET] (50,000,000), the budget `Merfolk.validate` checks against, at
      * least twenty times what the largest of the Mermaid corpus's diagrams uses. It is the one limit
      * that fails a diagram, the same on every device: a complete source whose render goes over fails
-     * with `MF3004`; a streaming one keeps what is on screen. A slow device only shows that it is still
-     * drawing ([MermaidState.Placeholder.isDrawing]); a backstop of 30 seconds of the render thread's
-     * CPU time (`MF3014`), whatever the budget, stops only work the budget did not count, a bug.
+     * with `MF3004` (and is not worked on again under the same budget); a streaming one keeps what is
+     * on screen. A slow device only shows that it is still drawing ([MermaidState.Placeholder.isDrawing]);
+     * a backstop of 30 seconds of the render thread's CPU time (`MF3014`), whatever the budget, stops
+     * only work the budget did not count, a bug.
      */
     @Volatile
     public var workBudget: Long? = Control.DEFAULT_WORK_BUDGET

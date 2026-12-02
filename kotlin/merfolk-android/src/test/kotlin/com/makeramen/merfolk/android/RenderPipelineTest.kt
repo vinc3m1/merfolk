@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DiagramType
+import com.makeramen.merfolk.core.DrawStep
 import com.makeramen.merfolk.core.ElementRole
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.Line
@@ -18,6 +19,10 @@ import com.makeramen.merfolk.core.MermaidState
 import com.makeramen.merfolk.core.MermaidStyle
 import com.makeramen.merfolk.core.MermaidTapEvent
 import com.makeramen.merfolk.core.StopReason
+import com.makeramen.merfolk.core.StreamStep
+import com.makeramen.merfolk.core.StreamingSession
+import com.makeramen.merfolk.core.Verdict
+import com.makeramen.merfolk.core.drawStep
 import com.makeramen.merfolk.core.MermaidToken
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
@@ -496,7 +501,7 @@ class RenderPipelineTest {
             assertFalse(line, line.contains("bs1"))
         }
         // Nothing kept: the device's time, not the diagram's. With the real clock the same render draws.
-        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style), budget = Control.DEFAULT_WORK_BUDGET))
         assertTrue(runBlocking { MermaidRendering.renderResult(request, measurer, style) } is RenderResult.Ready)
     }
 
@@ -521,7 +526,7 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsNeverCached() {
+    fun aRenderOverItsWorkBudgetFailsWithMF3004AndIsRememberedWithTheBudget() {
         val source = chain(30, "wb")
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core
         val small = RenderLimits(50L)
@@ -530,7 +535,40 @@ class RenderPipelineTest {
         val over = result.diagnostics.last()
         assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, over.code)
         assertEquals("This diagram is too complex to draw: it needs more than the work budget of 50 units", over.message)
-        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
+        // Kept with its budget, keyed as the scene: the same render fails at once, with no layout; another budget is another render.
+        val key = MermaidRendering.key(request, measurer, style)
+        val known = RenderPipeline.quick(request, key, budget = 50L)
+        known as RenderResult.Failed
+        assertEquals(result.diagnostics, known.diagnostics)
+        assertNull(RenderPipeline.quick(request, key, budget = 51L))
+        val builds = MermaidDebug.sceneBuildCounter.get()
+        assertTrue(runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = small) } is RenderResult.Failed)
+        assertEquals(builds, MermaidDebug.sceneBuildCounter.get())
+        // A budget it fits in draws it, and its scene replaces the failure.
+        assertTrue(runBlocking { MermaidRendering.renderResult(request, measurer, style, limits = RenderLimits(Control.DEFAULT_WORK_BUDGET)) } is RenderResult.Ready)
+        assertTrue(RenderPipeline.quick(request, key, budget = 50L) is RenderResult.Ready)
+    }
+
+    @Test
+    fun aParseOverItsWorkBudgetIsRememberedWithTheBudget() {
+        val source = chain(30, "pb") + "%% ${java.util.UUID.randomUUID()}\n"
+        val parses = MermaidDebug.parseCounter.get()
+        val step = MermaidStream().update(source, true, RenderControl(RenderLimits(20L)) { false }.control, false)
+        step as MermaidStream.Step.Render
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, step.request.core.diagnostics.last().code)
+        assertEquals(DrawStep.FAIL, step.request.core.drawStep)
+        assertEquals(parses + 1, MermaidDebug.parseCounter.get())
+        // For that budget only: a view's first frame takes it with no parse (a list row scrolled back).
+        assertFalse(RenderPipeline.hasParse(source))
+        assertNotNull(RenderPipeline.cachedParse(source, 20L))
+        assertNull(RenderPipeline.cachedParse(source, 21L))
+        val again = MermaidStream().update(source, true, RenderControl(RenderLimits(20L)) { false }.control, false)
+        assertTrue(again is MermaidStream.Step.Render)
+        assertEquals(parses + 1, MermaidDebug.parseCounter.get())
+        // A larger budget parses it whole, which then serves every budget.
+        assertTrue(MermaidStream().update(source, true, RenderControl(RenderLimits(Control.DEFAULT_WORK_BUDGET)) { false }.control, false) is MermaidStream.Step.Render)
+        assertTrue(RenderPipeline.hasParse(source))
+        assertNotNull(RenderPipeline.cachedParse(source, 20L)?.model)
     }
 
     @Test
@@ -564,6 +602,42 @@ class RenderPipelineTest {
         assertEquals(30L, RenderLimits.BACKSTOP_SECONDS)
         assertEquals(30_000_000_000L, RenderLimits.DEFAULT.backstopNanos)
         assertEquals(64, RenderLimits.CPU_CHECK_INTERVAL)
+    }
+
+    /**
+     * The render-limits design's test plan item 7: for every conformance fixture, `Merfolk.validate`'s
+     * verdict and its `MF3004` are the views': a view's render (its parse and the phone's layout at the
+     * 360-point width class, on one Control with the views' budget, with the test measurer) fails or
+     * draws exactly when validate says, and runs out of the budget exactly when validate says so.
+     */
+    @Test
+    fun validateSaysWhatTheViewsDoForEveryFixture() {
+        val dir = java.io.File(checkNotNull(System.getProperty("merfolk.fixtures")) { "merfolk.fixtures is not set: run the tests through Gradle" })
+        val sources = dir.listFiles().orEmpty().flatMap { group -> group.listFiles().orEmpty().map { java.io.File(it, "source.mmd") } }
+            .filter { it.isFile }.sortedBy { it.path }
+        assertTrue("${sources.size} fixtures in ${dir.path}", sources.size > 6_000)
+        val target = MermaidLayoutTarget.of(360.0, MermaidAdaptation.ADAPTIVE)
+        val theme = style.theme()
+        val disagree = ArrayList<String>()
+        var drawn = 0
+        for (file in sources) {
+            val source = file.readText(Charsets.UTF_8)
+            val v = Merfolk().validate(source)
+            // The view's render, as a view's loop runs it: the stream's parse and the layout charged to one Control.
+            val control = Control(Control.DEFAULT_WORK_BUDGET)
+            val session = StreamingSession(RenderPipeline.merfolk) { RenderPipeline.merfolk.parse(it, control = control) }
+            val request = (session.update(source, true) as? StreamStep.Render)?.request
+            val result = if (request == null) RenderResult.Empty(EstimatedSize.ZERO) else RenderPipeline.render(request, MermaidRendering.key(request, measurer, style, target), measurer, theme, control)
+            val viewDraws = result is RenderResult.Ready
+            val viewOver = result is RenderResult.Failed && result.diagnostics.any { it.code == DiagnosticCode.WORK_BUDGET_EXCEEDED }
+            val validateOver = v.diagnostics.any { it.code == DiagnosticCode.WORK_BUDGET_EXCEEDED }
+            if (viewDraws) drawn++
+            if (viewDraws != (v.verdict != Verdict.FAILS) || viewOver != validateOver) {
+                disagree.add("${file.parentFile.parentFile.name}/${file.parentFile.name}: validate ${v.verdict} (MF3004 $validateOver), the view ${result.javaClass.simpleName} (MF3004 $viewOver)")
+            }
+        }
+        assertTrue("${disagree.size} of ${sources.size} disagree:\n" + disagree.take(20).joinToString("\n"), disagree.isEmpty())
+        assertTrue("$drawn of ${sources.size} drawn", drawn > sources.size / 2)
     }
 
     @Test
@@ -601,7 +675,7 @@ class RenderPipelineTest {
         assertSame(MermaidStream.Step.Stopped, stream.update(source + "%% stopped\n", true, stopped.control, false))
         assertTrue(stopped.backstopped)
         assertFalse(RenderPipeline.hasParse(source + "%% stopped\n"))
-        assertNull(RenderPipeline.cachedParse(source + "%% stopped\n"))
+        assertNull(RenderPipeline.cachedParse(source + "%% stopped\n", Control.DEFAULT_WORK_BUDGET))
         // The next update parses it all again and draws.
         assertTrue(stream.update(source + "%% stopped\n", true, Control(), false) is MermaidStream.Step.Render)
         // Streaming, a stopped parse holds what is shown.

@@ -1,0 +1,246 @@
+{
+  "complete": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 2,
+          "offset": 15,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 17,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "A\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> ~~~\n> x\n>     ~~~\n> y\n> ~~~\n",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 75,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 77,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 60,
+        "startColumn": 1,
+        "startLine": 9
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "10.    item\n\n      code\n",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 16,
+          "offset": 125,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 17,
+          "offset": 127,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 15
+      },
+      "source": "C\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "~~~\n\tx\n\t\t~~~\n~~~\n",
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    }
+  ],
+  "streaming": [
+    {
+      "index": 0,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 2,
+          "offset": 15,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 3,
+          "offset": 17,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "source": "A\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "> ~~~\n> x\n>     ~~~\n> y\n> ~~~\n",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "index": 1,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 10,
+          "offset": 75,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 11,
+          "offset": 77,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 60,
+        "startColumn": 1,
+        "startLine": 9
+      },
+      "source": "B\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "10.    item\n\n      code\n",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "index": 2,
+      "isComplete": true,
+      "kind": "diagram",
+      "map": [
+        {
+          "column": 3,
+          "line": 16,
+          "offset": 125,
+          "source": 0
+        },
+        {
+          "column": 1,
+          "line": 17,
+          "offset": 127,
+          "source": 2
+        }
+      ],
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 15
+      },
+      "source": "C\n"
+    },
+    {
+      "kind": "text",
+      "markdown": "~~~\n\tx\n\t\t~~~\n~~~\n",
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    }
+  ]
+}

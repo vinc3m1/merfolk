@@ -41,10 +41,10 @@ public sealed class MarkdownPart {
      * Markdown text, for the host's Markdown library. It is the message's text as written, except that
      * after a diagram that closed inside a list item, the lines that still continue the item lose its
      * indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
-     * Tabs before a block's text are spaces there, and a lazy line that would start a block there (a setext
-     * underline) is indented 4 columns more, so each reads as in the message. That text ends where a line leaves the item, and
-     * the next part starts there, so a later item of the list (`2. Next step`) is read as a list item, not as
-     * more of the text before it.
+     * Tabs before a block's text (or in a line's indentation that decides what the line is) are spaces there,
+     * and a lazy line that would start a block there (a setext underline) is indented 4 columns more, so each
+     * reads as in the message. That text ends where a line leaves the item, and the next part starts there, so
+     * a later item of the list (`2. Next step`) is read as a list item, not as more of the text before it.
      */
     public class Text internal constructor(
         public val markdown: String,
@@ -279,6 +279,8 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
             matched++
         }
         val allMatched = matched == depth
+        // Whether the line leaves a list item that was open before it, which its indentation kept it out of.
+        val outOfItem = !allMatched && containers[matched].kind == ContainerKind.ITEM
         // Only spaces so far where a container's markers should be: the line may still continue it.
         if (unfinished && !allMatched && restBlank()) return false
         val fence = leaf
@@ -293,7 +295,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                         finishDiagram(diagram, afterOffset, afterLine, afterColumn, true)
                         stripDepth = depth
                     } else {
-                        appendText(start, next, matched, col + indent(), 0)
+                        appendText(start, next, matched, col + indent(), 0, 0)
                     }
                     return true
                 }
@@ -302,9 +304,11 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                     addBodyLine(diagram, restStart(), end, next, lineNo)
                 } else {
                     // CommonMark takes up to the fence's indentation off the line, and a tab it or the containers
-                    // take in part is spaces.
+                    // take in part is spaces. Whether a line closes the fence depends on its indentation being under
+                    // 4 columns.
                     val taken = minOf(indent(), fence.indent)
-                    appendText(start, next, matched, col + if (partial && taken == 0) 1 else taken, 0)
+                    val limit = if (closingRun(fence)) 4 else 0
+                    appendText(start, next, matched, col + if (partial && taken == 0) 1 else taken, 0, limit)
                 }
                 setAfter(start, end, next, lineNo)
                 return true
@@ -374,17 +378,19 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         if (lazy) {
             markContent()
             paragraphLine(true)
-            appendText(start, next, matched, col + indent(), shieldColumns(matched))
+            appendText(start, next, matched, col + indent(), shieldColumns(matched), 0)
         } else if (blank) {
             leaf = Leaf.None
             // In an indented code block, a blank line's text starts 4 columns in.
-            appendText(start, next, matched, col + minOf(indent(), 4), 0)
+            appendText(start, next, matched, col + minOf(indent(), 4), 0, 0)
         } else {
             val ind = indent()
             val f = firstNonSpace()
             val run = if (ind <= 3) fenceRun(f) else 0
             // Where the leaf's text starts: after the line's indentation, or 4 columns in for an indented code block.
             var textColumn = col + ind
+            // The indentation that would make the line something else, when its widths still decide what it is.
+            var limit = 0
             markContent()
             if (run > 0) {
                 val diagram = if (isMermaidInfo(f + run)) startDiagram(start, lineNo) else null
@@ -397,8 +403,14 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                     return true
                 }
             } else if (ind >= 4) {
-                // An indented code block, or a paragraph's continuation: the leaf stays as it was.
-                if (isParagraph) paragraphLine(true) else textColumn = col + 4
+                // An indented code block, or a paragraph's continuation: the leaf stays as it was. A code line that
+                // leaves an item is not indented as far as the item's width.
+                if (isParagraph) {
+                    paragraphLine(true)
+                } else {
+                    textColumn = col + 4
+                    if (outOfItem && opened == 0) limit = containers[matched].width
+                }
             } else if (atxHeading(f) || thematicBreak(f)) {
                 leaf = Leaf.None
             } else if (inParagraph && opened == 0 && setextUnderline(f)) {
@@ -415,7 +427,7 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
                 paragraphLine(isParagraph)
                 leaf = Leaf.Paragraph
             }
-            appendText(start, next, matched, textColumn, 0)
+            appendText(start, next, matched, textColumn, 0, limit)
         }
         setAfter(start, end, next, lineNo)
         return true
@@ -455,9 +467,13 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
      * so on such a line the tabs before [textColumn], where its leaf block's text starts (all of a tab that runs
      * past it), are written as the spaces they span in the message. A lazy line that would start a block without
      * that indentation is written [shield] columns further in (one more after a `>` with no space, which takes
-     * one), where it is the paragraph's text again (see [shieldColumns]).
+     * one), where it is the paragraph's text again (see [shieldColumns]). A tab past [textColumn] is kept, so code
+     * shows as written, except in the indentation of a line whose width decides what it is: with a [limit] (0 for
+     * none), the line's indentation from the cursor reaching [limit] columns makes it something else (it would not
+     * close its fence, or would continue an item it leaves). When the tabs' widths in the text put it on the other
+     * side of [limit] than in the message, that indentation is the spaces it spans in the message too.
      */
-    private fun appendText(start: Int, next: Int, matched: Int, textColumn: Int, shield: Int) {
+    private fun appendText(start: Int, next: Int, matched: Int, textColumn: Int, shield: Int, limit: Int) {
         val k = minOf(stripDepth, matched)
         var strips = shield > 0
         for (i in 0 until k) {
@@ -479,8 +495,26 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
         val pad = if (shield > 0 && textOut.length > before && textOut[textOut.length - 1] == '>') shield + 1 else shield
         for (i in 0 until pad) textOut.append(' ')
         writeColumns(textColumn, true)
+        if (limit > 0 && reachesInText(before, limit) != (indent() >= limit)) writeColumns(col + indent(), true)
         appendLine(textOut, outPos, next)
         if (textOut.length == before && next == lineEnd) appendBreak(textOut)
+    }
+
+    /**
+     * Whether the line's indentation from the cursor reaches [limit] columns in the text being written (which holds
+     * [before] units before this line), where the tabs past the write cursor span their widths from the text's
+     * columns, not the message's.
+     */
+    private fun reachesInText(before: Int, limit: Int): Boolean {
+        // The columns the text has lost before the write cursor: the stripped indentation.
+        val lost = outColumn - (textOut.length - before)
+        var c = outColumn - lost
+        var i = outPos
+        while (i < lineEnd && isSpace(text[i])) {
+            c = if (text[i] == '\t') (c / 4 + 1) * 4 else c + 1
+            i++
+        }
+        return c - (col - lost) >= limit
     }
 
     /**
@@ -862,8 +896,10 @@ internal class MarkdownFences(private val text: String, private val isComplete: 
     }
 
     /** A closing fence for [fence]: its character, at least as many, after at most 3 columns, then only spaces and tabs. */
-    private fun closingFence(fence: Leaf.Fence): Boolean {
-        if (indent() > 3) return false
+    private fun closingFence(fence: Leaf.Fence): Boolean = indent() <= 3 && closingRun(fence)
+
+    /** The rest of the line, after its indentation, is a run of [fence]'s character as long as its, then only spaces and tabs. */
+    private fun closingRun(fence: Leaf.Fence): Boolean {
         val f = firstNonSpace()
         var i = f
         while (i < lineEnd && text[i] == fence.char) i++

@@ -112,6 +112,22 @@ class MermaidMarkdownTest {
         // In a fence, the rest of a tab the item takes in part is spaces too.
         val fence = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n\tx\n  ~~~\n")
         assertEquals(listOf("~~~\n  x\n~~~\n"), fence.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // A tab inside a block's text is kept, except in the indentation of a line whose width decides what it is.
+        // Here the tab after `> ` spans 4 columns, so the line is code, not the closing fence; with the item's 2
+        // columns gone it would span 2 and close it. It is written as the 4 spaces it spans in the message.
+        val closing = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  > ~~~\n  > x\n  > \t~~~\n  > y\n  > ~~~\n")
+        assertEquals(listOf("> ~~~\n> x\n>     ~~~\n> y\n> ~~~\n"), closing.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // A code line indented 6 columns, short of the 7 of the item `10.` opened after the diagram, which it leaves;
+        // its tab would span 4 columns, not 2, without the outer item's 2 and reach that item.
+        val leaving = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  10.    item\n\n      \tcode\n")
+        assertEquals(listOf("10.    item\n\n      code\n"), leaving.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        // Where the line's indentation decides nothing, a tab past the block's start is kept, so code shows as
+        // written: a fence's line, one that would close the fence but is indented 4 or more either way, and a code
+        // line in the item (each tab spans 2 columns in the message, 4 or 1 in the text).
+        val keptInFence = MermaidMarkdown.split("- ```mermaid\n  A\n  ```\n  ~~~\n  \tx\n  \t\t~~~\n  ~~~\n")
+        assertEquals(listOf("~~~\n\tx\n\t\t~~~\n~~~\n"), keptInFence.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
+        val keptInCode = MermaidMarkdown.split("1. ```mermaid\n   A\n   ```\n\n       \tcode\n")
+        assertEquals(listOf("\n    \tcode\n"), keptInCode.filterIsInstance<MarkdownPart.Text>().map { it.markdown })
     }
 
     @Test

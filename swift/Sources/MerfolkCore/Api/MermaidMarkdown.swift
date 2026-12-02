@@ -42,10 +42,10 @@ public enum MarkdownPart: Hashable, Sendable {
     /// Markdown text, for the host's Markdown library. It is the message's text as written, except that
     /// after a diagram that closed inside a list item, the lines that still continue the item lose its
     /// indentation (a block quote's `>` stays), so a paragraph there is not read as an indented code block.
-    /// Tabs before a block's text are spaces there, and a lazy line that would start a block there (a setext
-    /// underline) is indented 4 columns more, so each reads as in the message. That text ends where a line leaves the item, and
-    /// the next part starts there, so a later item of the list (`2. Next step`) is read as a list item, not as
-    /// more of the text before it.
+    /// Tabs before a block's text (or in a line's indentation that decides what the line is) are spaces there,
+    /// and a lazy line that would start a block there (a setext underline) is indented 4 columns more, so each
+    /// reads as in the message. That text ends where a line leaves the item, and the next part starts there, so
+    /// a later item of the list (`2. Next step`) is read as a list item, not as more of the text before it.
     public struct Text: Hashable, Sendable, CustomStringConvertible {
         public let markdown: String
         public let range: SourceRange
@@ -289,6 +289,8 @@ struct MarkdownFences {
             matched += 1
         }
         let allMatched = matched == depth
+        // Whether the line leaves a list item that was open before it, which its indentation kept it out of.
+        let outOfItem = !allMatched && containers[matched].kind == .item
         // Only spaces so far where a container's markers should be: the line may still continue it.
         if unfinished && !allMatched && restBlank() { return false }
         if case .fence(let fence) = leaf {
@@ -302,7 +304,7 @@ struct MarkdownFences {
                         finishDiagram(diagram, afterOffset, afterLine, afterColumn, true)
                         stripDepth = depth
                     } else {
-                        appendText(start, next, matched, col + indent(), 0)
+                        appendText(start, next, matched, col + indent(), 0, 0)
                     }
                     return true
                 }
@@ -311,9 +313,11 @@ struct MarkdownFences {
                     addBodyLine(diagram, restStart(), end, next, lineNo)
                 } else {
                     // CommonMark takes up to the fence's indentation off the line, and a tab it or the containers
-                    // take in part is spaces.
+                    // take in part is spaces. Whether a line closes the fence depends on its indentation being under
+                    // 4 columns.
                     let taken = min(indent(), fence.indent)
-                    appendText(start, next, matched, col + (partial && taken == 0 ? 1 : taken), 0)
+                    let limit = closingRun(fence) ? 4 : 0
+                    appendText(start, next, matched, col + (partial && taken == 0 ? 1 : taken), 0, limit)
                 }
                 setAfter(start, end, next, lineNo)
                 return true
@@ -385,17 +389,19 @@ struct MarkdownFences {
         if lazy {
             markContent()
             paragraphLine(true)
-            appendText(start, next, matched, col + indent(), shieldColumns(matched))
+            appendText(start, next, matched, col + indent(), shieldColumns(matched), 0)
         } else if blank {
             leaf = .none
             // In an indented code block, a blank line's text starts 4 columns in.
-            appendText(start, next, matched, col + min(indent(), 4), 0)
+            appendText(start, next, matched, col + min(indent(), 4), 0, 0)
         } else {
             let ind = indent()
             let f = firstNonSpace()
             let run = ind <= 3 ? fenceRun(f) : 0
             // Where the leaf's text starts: after the line's indentation, or 4 columns in for an indented code block.
             var textColumn = col + ind
+            // The indentation that would make the line something else, when its widths still decide what it is.
+            var limit = 0
             markContent()
             if run > 0 {
                 let diagram = isMermaidInfo(f + run) ? startDiagram(start, lineNo) : nil
@@ -408,8 +414,14 @@ struct MarkdownFences {
                     return true
                 }
             } else if ind >= 4 {
-                // An indented code block, or a paragraph's continuation: the leaf stays as it was.
-                if isParagraph { paragraphLine(true) } else { textColumn = col + 4 }
+                // An indented code block, or a paragraph's continuation: the leaf stays as it was. A code line that
+                // leaves an item is not indented as far as the item's width.
+                if isParagraph {
+                    paragraphLine(true)
+                } else {
+                    textColumn = col + 4
+                    if outOfItem && opened == 0 { limit = containers[matched].width }
+                }
             } else if atxHeading(f) || thematicBreak(f) {
                 leaf = .none
             } else if inParagraph && opened == 0 && setextUnderline(f) {
@@ -426,7 +438,7 @@ struct MarkdownFences {
                 paragraphLine(isParagraph)
                 leaf = .paragraph
             }
-            appendText(start, next, matched, textColumn, 0)
+            appendText(start, next, matched, textColumn, 0, limit)
         }
         setAfter(start, end, next, lineNo)
         return true
@@ -467,8 +479,12 @@ struct MarkdownFences {
     /// so on such a line the tabs before `textColumn`, where its leaf block's text starts (all of a tab that runs
     /// past it), are written as the spaces they span in the message. A lazy line that would start a block without
     /// that indentation is written `shield` columns further in (one more after a `>` with no space, which takes
-    /// one), where it is the paragraph's text again (see `shieldColumns`).
-    private mutating func appendText(_ start: Int, _ next: Int, _ matched: Int, _ textColumn: Int, _ shield: Int) {
+    /// one), where it is the paragraph's text again (see `shieldColumns`). A tab past `textColumn` is kept, so code
+    /// shows as written, except in the indentation of a line whose width decides what it is: with a `limit` (0 for
+    /// none), the line's indentation from the cursor reaching `limit` columns makes it something else (it would not
+    /// close its fence, or would continue an item it leaves). When the tabs' widths in the text put it on the other
+    /// side of `limit` than in the message, that indentation is the spaces it spans in the message too.
+    private mutating func appendText(_ start: Int, _ next: Int, _ matched: Int, _ textColumn: Int, _ shield: Int, _ limit: Int) {
         let k = min(stripDepth, matched)
         var strips = shield > 0
         var i = 0
@@ -494,8 +510,24 @@ struct MarkdownFences {
         let pad = shield > 0 && textOut.count > before && textOut.last == 0x3E ? shield + 1 : shield
         textOut.append(contentsOf: repeatElement(0x20, count: pad))
         writeColumns(textColumn, true)
+        if limit > 0 && reachesInText(before, limit) != (indent() >= limit) { writeColumns(col + indent(), true) }
         Self.appendLine(&textOut, text, outPos, next)
         if textOut.count == before && next == lineEnd { Self.appendBreak(&textOut) }
+    }
+
+    /// Whether the line's indentation from the cursor reaches `limit` columns in the text being written (which holds
+    /// `before` units before this line), where the tabs past the write cursor span their widths from the text's
+    /// columns, not the message's.
+    private func reachesInText(_ before: Int, _ limit: Int) -> Bool {
+        // The columns the text has lost before the write cursor: the stripped indentation.
+        let lost = outColumn - (textOut.count - before)
+        var c = outColumn - lost
+        var i = outPos
+        while i < lineEnd && isSpace(text[i]) {
+            c = text[i] == 0x09 ? (c / 4 + 1) * 4 : c + 1
+            i += 1
+        }
+        return c - (col - lost) >= limit
     }
 
     /// Writes the line from the write cursor up to column `to`, each tab as the spaces it spans: the part of a tab
@@ -874,7 +906,11 @@ struct MarkdownFences {
 
     /// A closing fence for `fence`: its character, at least as many, after at most 3 columns, then only spaces and tabs.
     private func closingFence(_ fence: Fence) -> Bool {
-        if indent() > 3 { return false }
+        indent() <= 3 && closingRun(fence)
+    }
+
+    /// The rest of the line, after its indentation, is a run of `fence`'s character as long as its, then only spaces and tabs.
+    private func closingRun(_ fence: Fence) -> Bool {
         let f = firstNonSpace()
         var i = f
         while i < lineEnd && text[i] == fence.char { i += 1 }

@@ -1,0 +1,8 @@
+{
+  "description": "The text after a diagram in a list item loses the item's indentation, which changes how many columns a tab after it spans. A tab inside a block's text is kept, so code shows as written, except in the indentation of a line whose width decides what it is, which is written as the spaces it spans in the message: a fence's line indented with a tab 4 columns past a quote's >, which is code and would close the fence with the tab at 2 columns; and a code line indented 6 columns, short of the 7 of an item opened after the diagram, which its tab at 4 columns would reach. A fence's line whose tabs only change their widths keeps them, even one that would close the fence but is indented 4 columns or more either way. commonmark.js 0.31 reads each text part alone as it reads the message, but for those lines' white space.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "markdown"
+  ]
+}

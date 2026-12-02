@@ -105,10 +105,10 @@ public final class Control: Sendable, CustomStringConvertible {
         self.isCancelled = isCancelled
     }
 
-    /// Units charged so far.
+    /// Units charged so far. May be read from any thread.
     public var workUsed: Int { state.withLock { $0.workUsed } }
 
-    /// Why work stopped, or nil while it may go on. Set by the first check that fails.
+    /// Why work stopped, or nil while it may go on. Set by the first check that fails. May be read from any thread.
     public var stopReason: StopReason? { state.withLock { $0.stopReason } }
 
     /// Asks the render to stop at its next check.

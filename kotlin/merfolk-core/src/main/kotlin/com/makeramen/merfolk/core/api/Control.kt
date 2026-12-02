@@ -78,11 +78,13 @@ public class Control(
     @Volatile
     private var cancelRequested = false
 
-    /** Units charged so far. */
+    /** Units charged so far. May be read from any thread. */
+    @Volatile
     public var workUsed: Long = 0
         private set
 
-    /** Why work stopped, or null while it may go on. Set by the first check that fails. */
+    /** Why work stopped, or null while it may go on. Set by the first check that fails. May be read from any thread. */
+    @Volatile
     public var stopReason: StopReason? = null
         private set
 

@@ -208,6 +208,15 @@ jobs:
             -resultBundlePath .build/uikit-tests.xcresult \
             -quiet
 
+      # -quiet leaves only the failing tests' names in the log; the bundle holds why each failed.
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results-coverage
+          path: .build/uikit-tests.xcresult
+          if-no-files-found: ignore
+
       - name: Code coverage report
         run: tools/coverage/swift-coverage.sh --xcresult .build/uikit-tests.xcresult "$RUNNER_TEMP/coverage-swift" | tee -a "$GITHUB_STEP_SUMMARY"
 

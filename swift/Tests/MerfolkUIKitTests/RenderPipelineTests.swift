@@ -437,14 +437,13 @@ struct RenderPipelineTests {
             var fingerprint: String { "cancelling" }
 
             func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+                // The render runs in `task` (RenderQueue.run's work on a lane of the views' pool), so
+                // cancelling it runs the cancellation handler that stops the render's control here, before
+                // cancel() returns: the core's next check sees it. (No wait for it: on a lane there is no
+                // current task, Task.isCancelled is always false, and a wait for it held one of the two
+                // lanes every view renders on for 2,000 sleeps of 1 ms, 3 s on an M5 Pro and 111 s in
+                // background policy, while the other suites' views waited behind it.)
                 task?.cancel()
-                // The cancellation reaches the render's own (detached) task through a cancellation
-                // handler, on another thread: wait for it, or the render could finish first.
-                var waited = 0
-                while !Task.isCancelled && waited < 2_000 {
-                    usleep(1_000)
-                    waited += 1
-                }
                 return TestTextMeasurer().measure(batch)
             }
         }

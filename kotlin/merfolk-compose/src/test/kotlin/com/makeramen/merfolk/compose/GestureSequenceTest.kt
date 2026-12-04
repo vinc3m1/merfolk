@@ -95,6 +95,23 @@ class GestureSequenceTest {
         }
     }
 
+    /**
+     * The fewest steps of sequences a nightly run failed on, kept so each runs on every change. Seed
+     * 58588 (2026-12-04): a press right after a pinch, down and up within a pixel of where the pinch's
+     * first finger lifted, is a tap of its own, which the check took for one of the pinch.
+     */
+    @Test
+    fun sequencesTheNightlyRunFoundKeepTheGestureRules() {
+        warmUp()
+        val found = mapOf(
+            58588L to listOf(
+                Stream(1), Down(151.51826f, 194.61462f), Move(8.666139f, 5.635997f), Move(107.73772f, 18.01717f),
+                SecondDown(154.08911f, 391.07605f), Up, Down(267.4496f, 218.04651f),
+            ),
+        )
+        for ((seed, steps) in found) run(steps)?.let { fail("seed $seed's fewest steps, step ${it.step}: ${it.message}") }
+    }
+
     // The content.
 
     private fun chart(k: Int, nodes: Int, id: String): String =
@@ -462,6 +479,10 @@ class GestureSequenceTest {
                 }
                 if (due) return
             }
+            // The press a tap is of: the one that lifted nearest where the tap reports. Not any within a
+            // pixel: the next press can go down (and lift) within a pixel of where a pinch lifted, and
+            // its own tap is no tap of the pinch (seed 58588).
+            val lifted = if (name == "onLongPress") null else presses.filter { q -> q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 }.minByOrNull { q -> abs(q.upX - x) + abs(q.upY - y) }
             when {
                 p.diagram == null -> problem("$what for the touch of step ${p.step}, which began with no diagram")
                 p.gen != gen -> problem("$what for the touch of step ${p.step}, on content since replaced")
@@ -470,12 +491,11 @@ class GestureSequenceTest {
                 p.longPresses > 0 -> problem("$what after a long press, in the touch of step ${p.step}")
                 name != "onLongPress" && p.taps > 0 -> problem("a second tap for the touch of step ${p.step}")
                 // A tap reports where its finger lifted: a touch that had a second finger is a pinch to its end.
-                name != "onLongPress" && presses.any { q -> q.twoFingers && q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 } ->
-                    problem("$what, where a touch that had a second finger lifted")
+                lifted != null && lifted.twoFingers -> problem("$what, where a touch that had a second finger lifted")
                 // The second press of a double tap that a second finger made a pinch takes the waiting
                 // tap with it, as on the View (a press held past the long-press timeout first is not
                 // the README's to say).
-                name != "onLongPress" && presses.zipWithNext().any { (q, r) -> secondPressPinched(q, r, x, y) } ->
+                lifted != null && presses.zipWithNext().any { (q, r) -> q === lifted && secondPressPinched(q, r, x, y) } ->
                     problem("$what, though the next press, the second of a double tap, had a second finger")
             }
             if (name == "onLongPress") p.longPresses++ else p.taps++

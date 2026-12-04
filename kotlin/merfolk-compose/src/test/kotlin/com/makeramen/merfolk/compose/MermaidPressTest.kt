@@ -333,6 +333,27 @@ class MermaidPressTest {
     }
 
     @Test
+    fun aTapRightAfterAPinchWhereItsFirstFingerLiftedIsATapOfItsOwn() {
+        show(unique(small))
+        val empty = emptySpace()
+        compose.mainClock.autoAdvance = false
+        diagram().performTouchInput {
+            down(0, empty)
+            down(1, empty + Offset(200f, 0f))
+        }
+        compose.mainClock.advanceTimeBy(50)
+        diagram().performTouchInput {
+            up(1)
+            up(0)
+        }
+        compose.mainClock.advanceTimeBy(16)
+        // No tap waits after a pinch: the next press is a first press, a tap of its own.
+        diagram().performTouchInput { click(empty) }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf("background"), heard)
+    }
+
+    @Test
     fun aSecondFingerOnTheSecondPressOfADoubleTapDropsTheFirstTap() {
         show(unique(small))
         val empty = emptySpace()

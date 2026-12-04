@@ -91,6 +91,19 @@ enum Headless {
 
     struct WaitTimeout: Error { let what: String }
 
+    /// A task executor with a serial queue of its own, which GCD gives a thread even while every thread
+    /// of the cooperative pool is busy: for a task whose synchronous work blocks.
+    @available(iOS 18.0, *)
+    final class OwnThread: TaskExecutor {
+        private let queue = DispatchQueue(label: "test.ownThread")
+
+        func enqueue(_ job: consuming ExecutorJob) {
+            let job = UnownedJob(job)
+            let executor = asUnownedTaskExecutor()
+            queue.async { job.runSynchronously(on: executor) }
+        }
+    }
+
     static func milliseconds(since start: UInt64) -> UInt64 { (DispatchTime.now().uptimeNanoseconds - start) / 1_000_000 }
 
     /// Returns once the work given to `pool` before this call has run: one piece of work for each lane,
@@ -225,10 +238,23 @@ struct HeadlessRenderTests {
         // The render's own thread notes when renderSync returns: the test's task, back on Swift's
         // cooperative pool behind the suite's other tests, may hear of it seconds later (2.5 s on CI's
         // three-CPU runner, run 46788120488), and that is no time of the render's.
-        let render = Task.detached {
+        let work: @Sendable () -> (RenderResult, UInt64) = {
             let result = HeadlessRender.renderSync(source, slow, Headless.style, Headless.transcript, cache: cache)
             return (result, DispatchTime.now().uptimeNanoseconds)
         }
+        // A task, for renderSync to see its cancellation, on a thread of its own: its tenth measure
+        // waits for this test to let it go, and on one of the cooperative pool's threads (three on CI)
+        // it held that thread until this test's own turn there came round.
+        let render: Task<(RenderResult, UInt64), Never>
+        var executor: AnyObject?
+        if #available(iOS 18.0, *) {
+            let own = Headless.OwnThread()
+            executor = own
+            render = Task.detached(executorPreference: own) { work() }
+        } else {
+            render = Task.detached { work() }
+        }
+        defer { withExtendedLifetime(executor) {} }
         try await Headless.waitFor("the layout to reach its tenth measure") { slow.isHeld }
         render.cancel()
         let atCancel = slow.calls

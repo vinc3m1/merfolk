@@ -12,8 +12,7 @@ final class MerfolkDemoViewerUITests: XCTestCase {
 
     @MainActor
     private func wait(_ element: XCUIElement, label predicate: String, _ args: [Any] = [], timeout: TimeInterval = 15) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate, argumentArray: args), object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        element.waitUntil(predicate, args, timeout: timeout)
     }
 
     /// The point of `area` farthest from every frame in `frames`, if it is at least 24 points from them

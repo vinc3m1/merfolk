@@ -258,8 +258,7 @@ final class MerfolkDemoHostUITests: XCTestCase {
 
     @MainActor
     private func wait(_ element: XCUIElement, label predicate: String, _ args: [Any], timeout: TimeInterval = 10) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate, argumentArray: args), object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        element.waitUntil(predicate, args, timeout: timeout)
     }
 
     /// A fling of the list, the finger moving `up` (to the rows below) or down, that does not start on the

@@ -20,9 +20,7 @@ final class MerfolkDemoUITests: XCTestCase {
 
     @MainActor
     private func waitForLabel(_ element: XCUIElement, prefix: String, timeout: TimeInterval = 10) -> Bool {
-        let predicate = NSPredicate(format: "label BEGINSWITH %@", prefix)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        element.waitUntil("label BEGINSWITH %@", [prefix], timeout: timeout)
     }
 
     @MainActor
@@ -171,8 +169,7 @@ final class MerfolkDemoStreamingUITests: XCTestCase {
 
     @MainActor
     private func wait(_ element: XCUIElement, labelContains text: String, timeout: TimeInterval = 40) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        element.waitUntil("label CONTAINS %@", [text], timeout: timeout)
     }
 
     /// The diagram element ids exposed to accessibility now, from one snapshot of the app (a query
@@ -242,8 +239,8 @@ final class MerfolkDemoStreamingUITests: XCTestCase {
         button.tap()
         let check = app.staticTexts["stream-check:uikit"]
         // Midway: drawn twice or more, and still partial.
-        let midway = NSPredicate(format: "label CONTAINS 'partial yes' AND NOT (label BEGINSWITH 'steps 0 ') AND NOT (label BEGINSWITH 'steps 1 ')")
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: midway, object: check)], timeout: 40), .completed, check.label)
+        let midway = "label CONTAINS 'partial yes' AND NOT (label BEGINSWITH 'steps 0 ') AND NOT (label BEGINSWITH 'steps 1 ')"
+        XCTAssertTrue(check.waitUntil(midway, timeout: 40), check.label)
         button.tap()
         XCTAssertTrue(wait(check, labelContains: "partial no"), check.label)
         XCTAssertTrue(check.label.contains("violations none"), check.label)

@@ -673,7 +673,7 @@ struct RenderPipelineTests {
     /// verdict and its `MF3004` are the views': a view's render (its parse and the phone's layout at the
     /// 360-point width class, on one Control with the views' budget, with the test measurer) fails or
     /// draws exactly when validate says, and runs out of the budget exactly when validate says so.
-    @Test func validateSaysWhatTheViewsDoForEveryFixture() throws {
+    @Test func validateSaysWhatTheViewsDoForEveryFixture() async throws {
         let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("conformance/fixtures")
         let fm = FileManager.default
@@ -687,36 +687,46 @@ struct RenderPipelineTests {
             }
         }
         #expect(sources.count > 6_000, "\(sources.count) fixtures in \(fixtures.path)")
-        let target = MermaidLayoutTarget.of(width: 360, adaptation: .adaptive)
-        let style = MermaidStyle()
-        let theme = style.theme()
-        let scenes = SceneCache(capacity: 8)
-        var disagree: [String] = []
-        var drawn = 0
-        for file in sources {
-            let source = try String(contentsOf: file, encoding: .utf8)
-            let v = Merfolk().validate(source)
-            // The view's render, as a view's loop runs it: the stream's parse and the layout charged to one Control.
-            let control = Control(workBudget: Control.defaultWorkBudget)
-            let merfolk = RenderPipeline.merfolk
-            let session = StreamingSession(merfolk: merfolk, parse: { merfolk.parse($0, control: control) })
-            var result = RenderResult.empty(.zero)
-            if case .render(let r) = session.update(source, isComplete: true) {
-                result = RenderPipeline.render(r, MermaidRendering.key(r, measurer, style, target), measurer, theme, control, cache: scenes)
+        // Over 6,000 parses and layouts, on a thread of their own (TestSupport.onThreadOfItsOwn): 16 s on
+        // an M5 Pro with coverage, 118 s on a slow CI runner (run 47375654224), where they held one of the
+        // cooperative pool's three threads all that time.
+        let measurer = self.measurer
+        let files = sources
+        let (disagree, drawn) = try await TestSupport.onThreadOfItsOwn { () -> Result<([String], Int), any Error> in
+            Result {
+                let target = MermaidLayoutTarget.of(width: 360, adaptation: .adaptive)
+                let style = MermaidStyle()
+                let theme = style.theme()
+                let scenes = SceneCache(capacity: 8)
+                var disagree: [String] = []
+                var drawn = 0
+                for file in files {
+                    let source = try String(contentsOf: file, encoding: .utf8)
+                    let v = Merfolk().validate(source)
+                    // The view's render, as a view's loop runs it: the stream's parse and the layout charged to one Control.
+                    let control = Control(workBudget: Control.defaultWorkBudget)
+                    let merfolk = RenderPipeline.merfolk
+                    let session = StreamingSession(merfolk: merfolk, parse: { merfolk.parse($0, control: control) })
+                    var result = RenderResult.empty(.zero)
+                    if case .render(let r) = session.update(source, isComplete: true) {
+                        result = RenderPipeline.render(r, MermaidRendering.key(r, measurer, style, target), measurer, theme, control, cache: scenes)
+                    }
+                    var viewDraws = false
+                    var viewOver = false
+                    switch result {
+                    case .ready: viewDraws = true
+                    case .failed(let diagnostics): viewOver = diagnostics.contains { $0.code == .workBudgetExceeded }
+                    default: break
+                    }
+                    let validateOver = v.diagnostics.contains { $0.code == .workBudgetExceeded }
+                    if viewDraws { drawn += 1 }
+                    if viewDraws != (v.verdict != .fails) || viewOver != validateOver {
+                        disagree.append("\(file.deletingLastPathComponent().path): validate \(v.verdict) (MF3004 \(validateOver)), the view \(result) (MF3004 \(viewOver))")
+                    }
+                }
+                return (disagree, drawn)
             }
-            var viewDraws = false
-            var viewOver = false
-            switch result {
-            case .ready: viewDraws = true
-            case .failed(let diagnostics): viewOver = diagnostics.contains { $0.code == .workBudgetExceeded }
-            default: break
-            }
-            let validateOver = v.diagnostics.contains { $0.code == .workBudgetExceeded }
-            if viewDraws { drawn += 1 }
-            if viewDraws != (v.verdict != .fails) || viewOver != validateOver {
-                disagree.append("\(file.deletingLastPathComponent().path): validate \(v.verdict) (MF3004 \(validateOver)), the view \(result) (MF3004 \(viewOver))")
-            }
-        }
+        }.get()
         #expect(disagree.isEmpty, "\(disagree.count) of \(sources.count) disagree:\n\(disagree.prefix(20).joined(separator: "\n"))")
         #expect(drawn > sources.count / 2, "\(drawn) of \(sources.count) drawn")
     }

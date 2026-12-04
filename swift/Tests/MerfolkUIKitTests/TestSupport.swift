@@ -25,6 +25,22 @@ enum TestSupport {
         RenderCaches(parses: ParseCache(capacity: 64, maxUnits: ParseCache.maxUnits), scenes: SceneCache(capacity: 64))
     }
 
+    /// `work` on a thread of its own at utility priority, awaited: for a test's long synchronous work.
+    /// Swift Testing runs a synchronous test, and the synchronous stretches of an async one, on a thread
+    /// of Swift's cooperative pool, which has as many threads as the machine has CPUs, three on CI's
+    /// runner. Every view's render hops through that pool on its way to the render pool and back, and
+    /// every `Task.sleep` (each wait's poll) wakes there, so work that holds one of its threads for a
+    /// minute leaves the other suites' views a third of the pool less for that long; at utility
+    /// priority it also leaves the CPUs to the views' renders and the main thread first.
+    static func onThreadOfItsOwn<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+        await withCheckedContinuation { (done: CheckedContinuation<T, Never>) in
+            let thread = Thread { done.resume(returning: work()) }
+            thread.qualityOfService = .utility
+            thread.stackSize = 8 << 20
+            thread.start()
+        }
+    }
+
     /// Renders a complete `source` synchronously with `measurer`; nil unless it is ready.
     static func diagram(_ source: String, _ m: any TextMeasurer = measurer) -> MermaidDiagram? {
         if case .ready(let d) = render(source, m) { return d }

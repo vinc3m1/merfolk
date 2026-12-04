@@ -14,8 +14,12 @@ extension XCUIElement {
     ///
     /// The reads keep that expectation's pace, one a second, the first a second in: tests that start a
     /// gesture as soon as a wait returns were written to it. (Read every 0.1 s, the configuration host's
-    /// zoomed drags failed 3 runs in 6: a drag that starts half a second after the last gesture ended
-    /// does not pan there.)
+    /// zoomed drags failed 3 runs in 6. The host checks' zoomed drags start 15 pt above the diagram's
+    /// bottom edge, which is on its horizontal scroll indicator, and UIKit makes a scroll indicator
+    /// interactive for about a second after a scroll: there its knob's long press,
+    /// `UIScrollViewKnobLongPressGestureRecognizer`, took a drag that started with the 0.1 s press,
+    /// and a vertical drag on a horizontal indicator moves nothing, so neither the diagram nor the
+    /// list moved. With the indicators off, the same drags all panned; 2026-12-04, iOS 26.2.)
     @MainActor
     func waitUntil(_ format: String, _ args: [Any] = [], timeout: TimeInterval) -> Bool {
         let predicate = NSPredicate(format: format, argumentArray: args)

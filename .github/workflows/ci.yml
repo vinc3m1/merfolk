@@ -243,7 +243,7 @@ jobs:
       # uploaded; `python3 tools/xfuzz/xfuzz.py replay <input>` shows what differs on a machine with both.
       - name: Get the differential smoke's inputs
         if: needs.xfuzz-inputs.result == 'success'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: xfuzz-smoke
           # In the workspace: in a container job, runner.temp names the host's folder, not the container's.

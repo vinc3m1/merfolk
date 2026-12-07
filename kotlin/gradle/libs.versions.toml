@@ -40,7 +40,7 @@ jazzer = "0.30.0"
 # Golden-image tests only (docs/testing.md, "Golden images"): the renderers drawn on the JVM with
 # Robolectric's native graphics, compared with Roborazzi. Never a dependency of a published module.
 robolectric = "4.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.80.0"
 # Test tooling only (docs/testing.md): code coverage (Kover) and mutation testing (PIT, merfolk-core).
 # Never a dependency of a published module.
 kover = "0.9.11"

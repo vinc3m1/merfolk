@@ -479,8 +479,17 @@ class MermaidViewerTest {
         assertNull(viewer.viewportSnapshot)
         // Another font that lays out: from the failure, the given diagram stays until it is ready.
         MermaidConfiguration.workBudget = Control.DEFAULT_WORK_BUDGET
-        viewer.style = viewer.style.withFontSize(20.0)
-        assertSame(given, viewer.mermaidView.diagram)
+        // The new layout held on its worker until the given diagram is checked: one that finishes
+        // before the main thread waits for it goes on inside the style's setter (CI, pull request 5).
+        val layout = CountDownLatch(1)
+        RenderFaults.inject = { stage -> if (stage == RenderFaults.LAYOUT) layout.await(20, TimeUnit.SECONDS) }
+        try {
+            viewer.style = viewer.style.withFontSize(20.0)
+            assertSame(given, viewer.mermaidView.diagram)
+        } finally {
+            layout.countDown()
+            RenderFaults.inject = null
+        }
         idleUntil("laid out again") { viewer.showsAuthored }
         assertNotSame(first, viewer.mermaidView.diagram)
     }

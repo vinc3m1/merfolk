@@ -36,6 +36,16 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// JUnit 6 runs on Java 17 or newer: the tests, never published, compile for 17 (so their classpaths ask
+// for JUnit's Java 17 variants); the command line itself stays on Java 11, as the core does.
+tasks.named<JavaCompile>("compileTestJava") {
+    sourceCompatibility = JavaVersion.VERSION_17.toString()
+    targetCompatibility = JavaVersion.VERSION_17.toString()
+}
+tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileTestKotlin") {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+}
+
 // The shared cases both command lines run (conformance/cli/README.md).
 val cliDir: File = rootDir.resolve("../conformance/cli").normalize()
 val repoDir: File = rootDir.resolve("..").normalize()

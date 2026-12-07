@@ -71,6 +71,16 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// JUnit 6 runs on Java 17 or newer: the tests, never published, compile for 17 (so their classpaths ask
+// for JUnit's Java 17 variants); the library itself stays on Java 11.
+tasks.named<JavaCompile>("compileTestJava") {
+    sourceCompatibility = JavaVersion.VERSION_17.toString()
+    targetCompatibility = JavaVersion.VERSION_17.toString()
+}
+tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileTestKotlin") {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+}
+
 // Code coverage (docs/testing.md): the library's own code only, not the bench and fuzz tools. The
 // fixture rewrite is a test task too; it needs no coverage.
 kover {

@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # The oldest Kotlin an app can build with: the published modules compile at this language and API
 # version and depend on this standard library (docs/RELEASING.md). 2.3 since 2026-12-07: the oldest
 # version the Kotlin 2.5 compiler takes without a deprecation warning (docs/decisions/0012).

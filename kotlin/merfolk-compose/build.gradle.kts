@@ -43,7 +43,7 @@ android {
 
 kotlin {
     explicitApi()
-    // Apps on Kotlin 2.1 or newer can use the published modules (gradle/libs.versions.toml, kotlin-floor).
+    // Apps on Kotlin 2.3 or newer can use the published modules (gradle/libs.versions.toml, kotlin-floor).
     coreLibrariesVersion = libs.versions.kotlin.floor.get()
     // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
@@ -54,10 +54,8 @@ kotlin {
         filters { exclude { byNames.add("com.makeramen.merfolk.compose.ComposableSingletons**") } }
     }
     compilerOptions {
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-        // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
-        freeCompilerArgs.add("-Xsuppress-version-warnings")
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
         // Mermaid() draws with merfolk-android's measurer, renderer, streaming session and render loop
         // (MermaidRenderLoop, shared with MermaidView; internal tier) and offers the hoisted state (preview tier).
         optIn.add("com.makeramen.merfolk.core.MerfolkPreview")

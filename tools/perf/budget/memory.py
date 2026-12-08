@@ -90,7 +90,7 @@ def bisect(fits, lo=0, hi=8192, cap=8 << 20):
 
 def jvm_classpath():
     stdlib = subprocess.run(["find", os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib"),
-                             "-name", "kotlin-stdlib-2.1.21.jar"], capture_output=True, text=True).stdout.split()[0]
+                             "-name", "kotlin-stdlib-2.3.21.jar"], capture_output=True, text=True).stdout.split()[0]
     core = os.path.join(ROOT, "kotlin", "merfolk-core", "build", "classes", "kotlin")
     return f"{core}/main:{core}/bench:{stdlib}"
 

@@ -1,6 +1,6 @@
 // The floor app (docs/testing.md, "Floor app"): an app at the oldest toolchain merfolk supports, built
-// with R8 against the published modules. A Gradle build of its own, on Gradle 8.10.2, Android Gradle
-// plugin 8.6.0 and Kotlin 2.1.0 (README.md, "Install"); never part of the build in kotlin/.
+// with R8 against the published modules. A Gradle build of its own, on Gradle 8.13, Android Gradle
+// plugin 8.13.2 and Kotlin 2.3.0 (README.md, "Install"); never part of the build in kotlin/.
 pluginManagement {
     repositories {
         google()

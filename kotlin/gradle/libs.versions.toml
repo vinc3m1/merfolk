@@ -2,13 +2,14 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 # The oldest Kotlin an app can build with: the published modules compile at this language and API
-# version and depend on this standard library (docs/RELEASING.md).
-kotlin-floor = "2.1.21"
+# version and depend on this standard library (docs/RELEASING.md). 2.3 since 2026-12-07: the oldest
+# version the Kotlin 2.5 compiler takes without a deprecation warning (docs/decisions/0012).
+kotlin-floor = "2.3.21"
 # API docs for merfolk-core (its javadoc jar). The AARs get theirs from the Android Gradle plugin.
 dokka = "2.3.0"
 junit = "6.1.3"
 # androidx.core and the Compose BOM are the newest that apps on compileSdk 35 and Android Gradle
-# plugin 8.6 can use (their AAR metadata: core 1.17 needs compileSdk 36, Compose 1.12 needs 37 and
+# plugin 8.13 can use (their AAR metadata: core 1.17 needs compileSdk 36, Compose 1.12 needs 37 and
 # AGP 9.1). Raise them only on purpose: it raises the floor for every app (docs/RELEASING.md).
 androidx-core = "1.16.0"
 androidx-customview = "1.2.0"
@@ -24,9 +25,9 @@ androidx-profileinstaller = "1.4.1"
 androidx-recyclerview = "1.4.0"
 # Compose 1.11.4.
 compose-bom = "2026.06.01"
-# The newest built with Kotlin 2.1 and depending on its standard library: 1.11 depends on kotlin-stdlib
-# 2.2.20, which would raise every app's standard library above the kotlin-floor, and R8 in Android
-# Gradle plugin 8.6 cannot read its metadata (found with an AGP 8.6 app, docs/RELEASING.md).
+# A runtime dependency of the published modules: the standard library it depends on must not be newer
+# than the kotlin-floor. 1.10.2 depends on 2.1; it was pinned there for the old 2.1 floor (1.11 depends
+# on 2.2.20), and raising it is now a choice, not a floor (docs/RELEASING.md).
 kotlinx-coroutines = "1.10.2"
 junit4 = "4.13.2"
 androidx-test-core = "1.7.0"

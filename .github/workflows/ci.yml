@@ -346,13 +346,13 @@ jobs:
           path: kotlin/**/build/outputs/goldens/
           if-no-files-found: ignore
 
-  # An app at merfolk's floors (README.md, "Install": Gradle 8.10.2, Android Gradle plugin 8.6.0, Kotlin
-  # 2.1.0, compileSdk 35, minSdk 24, Compose 1.11.4) with Mermaid() and MermaidView, built debug and
+  # An app at merfolk's floors (README.md, "Install": Gradle 8.13, Android Gradle plugin 8.13.2, Kotlin
+  # 2.3.0, compileSdk 35, minSdk 24, Compose 1.11.4) with Mermaid() and MermaidView, built debug and
   # release against the published modules, with R8 and no rules of its own (tools/floor-app; docs/testing.md,
   # "The floor app"). Fails on any R8 warning or error: a platform class newer than compileSdk 35, a
-  # dependency that raises the floor, Kotlin metadata R8 in AGP 8.6 cannot read. About 5 minutes.
+  # dependency that raises the floor, Kotlin metadata R8 in AGP 8.13.2 cannot read. About 5 minutes.
   floor-app:
-    name: Floor app (AGP 8.6, compileSdk 35, R8)
+    name: Floor app (AGP 8.13, compileSdk 35, R8)
     needs: changes
     if: needs.changes.outputs.floor_app == 'true'
     runs-on: ubuntu-latest
@@ -360,7 +360,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Gradle 8.10.2 runs on JDK 17 to 23; the merfolk build in kotlin/ runs on the same 21.
+      # Gradle 8.13 runs on JDK 17 to 23; the merfolk build in kotlin/ runs on the same 21.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -368,11 +368,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # kotlin/ compiles against 37.1; the floor app against 35, with the build tools AGP 8.6 asks for.
+      # kotlin/ compiles against 37.1; the floor app against 35, with the build tools AGP 8.13 asks for.
       - name: Install Android SDK platforms
         run: >-
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"
-          "platforms;android-35" "build-tools;34.0.0" > /dev/null
+          "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
       # Publishes merfolk to kotlin/build/staging-deploy, then builds the floor app from it.
       - name: Build the floor app with R8

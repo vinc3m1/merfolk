@@ -31,7 +31,7 @@ work=${TMPDIR:-/tmp}/merfolk-budget-android
 mkdir -p "$work"
 
 (cd "$root/kotlin" && ./gradlew -q :merfolk-core:classes :merfolk-core:benchClasses)
-stdlib=$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib" -name 'kotlin-stdlib-2.1.21.jar' | head -1)
+stdlib=$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib" -name 'kotlin-stdlib-2.3.21.jar' | head -1)
 rm -f "$work/classes.jar" "$work/probe.jar"
 jar cf "$work/classes.jar" -C "$root/kotlin/merfolk-core/build/classes/kotlin/main" . -C "$root/kotlin/merfolk-core/build/classes/kotlin/bench" .
 "$d8" --release --min-api 24 --output "$work/probe.jar" "$work/classes.jar" "$stdlib"

@@ -1,7 +1,7 @@
 public abstract interface class com/makeramen/merfolk/android/AuthoredLayout {
 	public static final field Companion Lcom/makeramen/merfolk/android/AuthoredLayout$Companion;
-	public abstract fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
-	public abstract fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
+	public fun rendering ()Lcom/makeramen/merfolk/android/AuthoredLayout;
+	public fun shown (Lcom/makeramen/merfolk/core/MermaidDiagram;)Lcom/makeramen/merfolk/core/MermaidDiagram;
 }
 
 public final class com/makeramen/merfolk/android/AuthoredLayout$Companion {

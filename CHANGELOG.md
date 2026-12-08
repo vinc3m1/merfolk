@@ -21,7 +21,7 @@ The first release, 0.1.0: Mermaid diagrams drawn natively on Android and iOS, wi
 
 ### Requirements
 
-Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugin 8.6 and Kotlin 2.1 or newer. iOS 16 or newer; Swift tools 6.0, Xcode 26.6 or newer. App size: about +0.88 MB on Android with R8, about +5.0 to 5.6 MB on iOS.
+Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugin 8.13.2 and Kotlin 2.3 or newer. iOS 16 or newer; Swift tools 6.0, Xcode 26.6 or newer. App size: about +0.88 MB on Android with R8, about +5.0 to 5.6 MB on iOS.
 
 ### Known gaps
 
@@ -32,6 +32,10 @@ The ELK layout (`flowchart-elk`), HTML in labels (drawn as text), icons and imag
 Everything is new. The stable API is listed in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`; each family's model types are preview API (`@MerfolkPreview`, `@_spi(Preview)`) and may change in a minor release. Before 1.0 a minor release may break the stable API too, and lists each break here.
 
 For apps built from the development snapshots of `main`, the sections below list what changed before 0.1.0, every public API change among them (the old and the new spelling): the bounded work (`MF3011` for a label drawn cut, `MF3006` for every diagram too large to lay out, `TextRequest.text` cut), the views' render loop (content ids, `clear()`, `MF3012` for a render past its deadline, since retired), the render limits (`MF3014`, `isDrawing`, `Validation.workUsed`, `MF5003`) and the public API cleanup (tiers, names, `DiagramType`, `ElementRole`, `DiagramSummary`, `MermaidConfiguration`, `MermaidOptions`, rendering without a view).
+
+### Changed since the development snapshots: the Kotlin floor
+
+- **Apps need Kotlin 2.3 and Android Gradle plugin 8.13.2 or newer** (were Kotlin 2.1 and AGP 8.6; [decision](docs/decisions/0012-kotlin-2-3-floor.md)). merfolk is built with Kotlin 2.5, which no longer compiles at language version 2.1 and warns that 2.2 is deprecated, so the published modules now compile at Kotlin language and API version 2.3 and depend on kotlin-stdlib 2.3.21. R8 reads Kotlin 2.3 metadata from version 8.13.19, which AGP 8.13.2 is the first to bring: with an older AGP, R8 warns that it cannot parse the Kotlin metadata. `compileSdk` 35, `minSdk` 24 and Compose 1.11.4 are unchanged. No API change.
 
 ### New since the development snapshots: validation
 

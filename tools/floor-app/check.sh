@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # The floor app (docs/testing.md, "Floor app"): publishes merfolk to kotlin/build/staging-deploy, then
-# builds tools/floor-app, an app at merfolk's oldest supported toolchain (Gradle 8.10.2, Android Gradle
-# plugin 8.6.0, Kotlin 2.1.0, compileSdk 35, minSdk 24), debug and release with R8 and no rules of its
+# builds tools/floor-app, an app at merfolk's oldest supported toolchain (Gradle 8.13, Android Gradle
+# plugin 8.13.2, Kotlin 2.3.0, compileSdk 35, minSdk 24), debug and release with R8 and no rules of its
 # own. Fails when the build fails (R8 stops on a missing class) or when R8 prints any warning or error.
 #
 # usage: tools/floor-app/check.sh [--no-publish]
 #   --no-publish  use what kotlin/build/staging-deploy already holds
 #
-# Gradle 8.10.2 runs on JDK 17 to 23: point JAVA_HOME at one (CI uses 21). The merfolk build in kotlin/
+# Gradle 8.13 runs on JDK 17 to 23: point JAVA_HOME at one (CI uses 21). The merfolk build in kotlin/
 # runs on the same JDK. ANDROID_HOME needs platforms;android-35 (and kotlin/'s android-37.1 to publish).
 set -euo pipefail
 

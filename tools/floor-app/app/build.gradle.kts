@@ -3,6 +3,7 @@
 // default optimising rules and no rules of the app's own: merfolk promises apps need none
 // (README.md, "Install"), and tools/floor-app/check.sh fails on any R8 warning or error.
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -38,7 +39,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions { jvmTarget = "11" }
+}
+
+// Kotlin 2.3 makes the old kotlinOptions DSL an error.
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
 }
 
 dependencies {

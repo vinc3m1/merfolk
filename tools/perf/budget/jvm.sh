@@ -31,7 +31,7 @@ done
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 # MERFOLK_BUDGET_NO_BUILD=1 skips the build (each.py runs this once per input).
 [ "${MERFOLK_BUDGET_NO_BUILD:-}" = 1 ] || (cd "$root/kotlin" && ./gradlew -q :merfolk-core:classes :merfolk-core:benchClasses)
-stdlib=$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib" -name 'kotlin-stdlib-2.1.21.jar' | head -1)
+stdlib=$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib" -name 'kotlin-stdlib-2.3.21.jar' | head -1)
 cp="$root/kotlin/merfolk-core/build/classes/kotlin/main:$root/kotlin/merfolk-core/build/classes/kotlin/bench:$stdlib"
 
 pids=()

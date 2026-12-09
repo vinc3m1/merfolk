@@ -3,6 +3,7 @@
 The generator of the side-by-side pictures in [docs/differences-from-mermaid.md](../../docs/differences-from-mermaid.md): each source here drawn by Mermaid 12.2.0 and by merfolk, as `docs/images/differences/<case>-mermaid.png` and `<case>-merfolk.png`.
 
 - **Date**: 2026-12-09T01:27-08:00 (first version: 16 cases)
+- **Revised**: 2026-12-09T01:48-08:00 (18 cases: `entity-codes` and `frontmatter-title-sequence`)
 
 ## What is here
 

@@ -115,6 +115,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-04T11:51-08:00 (merfolk-compose's `GestureSequenceTest` takes a tap for the press that lifted nearest where it reports, not any press that lifted within a pixel: the nightly's seed 58588 failed a press that went down within a pixel of where a pinch had just lifted, whose own tap both views hear rightly; its fewest steps run on every change in `sequencesTheNightlyRunFoundKeepTheGestureRules`, and `MermaidPressTest` has a tap right after a pinch)
 - **Revised**: 2026-12-09T01:16-08:00 (the README family table is two tables, stable and beta in Mermaid, and fails for a family not marked as either)
 - **Revised**: 2026-12-09T01:40-08:00 (info diagrams, a 22nd family: its invariant generator and checks, and three renderer cases, `info/basic`, `info/theme` and `info/fitted`; 80 scene cases, 149 images per platform)
+- **Revised**: 2026-12-09T02:01-08:00 (Ishikawa diagrams: three more renderer cases, 83 in all for 23 families, 155 images per platform)
 
 ## Overview
 
@@ -367,12 +368,12 @@ On 2026-11-27, on an M5 Pro, a Swift release build takes 3 to 130 ms a case: ove
 - **The renderer alone.** Each case in `conformance/render/` (its README) is a committed `scene.json`,
   read back into a `Scene` by a scene.json reader in the tests' support code and drawn by the
   platform's `SceneRenderer`: Android's on Robolectric's native canvas (the real Skia, on the JVM),
-  iOS's with CoreGraphics on the iOS Simulator. The parser, measurer and layout never run. 80 cases:
-  three per family (22 families) in light and dark, edge cases (right-to-left text and styled
+  iOS's with CoreGraphics on the iOS Simulator. The parser, measurer and layout never run. 83 cases:
+  three per family (23 families) in light and dark, edge cases (right-to-left text and styled
   spans, CJK, emoji, hyphenated words, every flowchart shape, every sequence arrow, edge strokes, icon
   placeholders, a 4x zoomed drawing, a pinned header and a pinned column), and three `host-style`
   cases (the contrast floor on white-on-white text and on a black sequence `rect`, and a source's
-  colours dropped). 149 images per platform.
+  colours dropped). 155 images per platform.
 - **End to end, a small set.** The 4 cases in `conformance/render/views/` are sources set on the real
   views: `MermaidView` (Android) and `MermaidUIView` (iOS), plus the Compose `Mermaid()` and the SwiftUI
   `MermaidView` for one case. 7 images per platform. They cross every stage, so a core change can move

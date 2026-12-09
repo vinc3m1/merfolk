@@ -2,7 +2,7 @@
 
 The inputs of the golden-image tests (docs/testing.md, "Golden images"). Two kinds of case:
 
-- **Scene cases** (`<group>/<name>/`, 80 of them): a committed `scene.json` that each platform's
+- **Scene cases** (`<group>/<name>/`, 83 of them): a committed `scene.json` that each platform's
   `SceneRenderer` draws, with no parser, measurer or layout involved. They test the renderer as a
   stage of its own.
 - **View cases** (`views/<name>/`, 4 of them): a `source.mmd` that each platform's real view draws, end
@@ -37,7 +37,7 @@ add CASE FIXTURE "DESCRIPTION" [ADAPT_INDEX]` makes a new case. The scene.json r
 (`SceneJsonReaderTest` in both languages) also reads every scene here, so a hand-edited scene that the
 reader would misread fails there.
 
-The groups: three cases for each of the 22 families, chosen for the renderer features they draw
+The groups: three cases for each of the 23 families, chosen for the renderer features they draw
 (markers, dashes, gradients, turned text, styled spans, literal colours, clusters, every shape), and
 `edge-cases/` (right-to-left text and spans, CJK, emoji, hyphenated words, every flowchart shape, every
 sequence arrow, edge strokes, icon placeholders, a zoomed drawing, a pinned header and a pinned column), and

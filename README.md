@@ -22,7 +22,7 @@ merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shar
 
 ## Diagrams
 
-merfolk draws every diagram type Mermaid 12.2.0 calls stable except four still to come (below). It also draws two types Mermaid still calls beta, radar and architecture. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel.
+merfolk draws every diagram type Mermaid 12.2.0 calls stable except four still to come (below). It also draws two types Mermaid still calls beta, radar and architecture. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel. Everything merfolk draws or reads differently, with Mermaid's picture and merfolk's side by side: [differences from Mermaid](docs/differences-from-mermaid.md).
 
 <!-- families:begin -->
 ### Stable in Mermaid
@@ -75,7 +75,7 @@ Not supported:
 - **The types Mermaid 12.2.0 still calls beta**: Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case and agent flow. merfolk builds them only once Mermaid calls them stable, because a beta grammar may change between Mermaid releases ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 - **Coming**: `info`, treemap, Ishikawa and event modeling, which are stable in Mermaid: it takes each under a keyword without `-beta`. Mermaid's pages for treemap and Ishikawa still warn that their syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 
-Until then, both kinds fail with `MF1001`, which names the type.
+Until then, both kinds fail with `MF1001`, which names the type. The list, and why: [differences from Mermaid](docs/differences-from-mermaid.md#diagram-types).
 
 Every warning and error has a code, listed in [conformance/diagnostics.md](conformance/diagnostics.md). Where merfolk keeps Mermaid's quirks, and where it chose differently: [conformance/README.md](conformance/README.md).
 

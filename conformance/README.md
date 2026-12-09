@@ -1,6 +1,6 @@
 # Conformance corpus
 
-The shared, language-neutral test cases that are the contract between the Kotlin and the Swift implementation. Both CI jobs run every fixture here. The plan of record is section 6 of the [native architecture doc](../docs/design/2026-11-16-native-architecture.md); this file is the working spec, and records the choices made where the doc left something open.
+The shared, language-neutral test cases that are the contract between the Kotlin and the Swift implementation. Both CI jobs run every fixture here. The plan of record is section 6 of the [native architecture doc](../docs/design/2026-11-16-native-architecture.md); this file is the working spec, and records the choices made where the doc left something open. What those choices add up to, for someone using merfolk (every place merfolk draws or reads differently from Mermaid, with pictures of both): [docs/differences-from-mermaid.md](../docs/differences-from-mermaid.md).
 
 - **Date**: 2026-11-16T01:34-08:00 (first version: test measurer fixtures only)
 - **Revised**: 2026-11-16T02:16-08:00 (flowchart parser: `diagnostics` and `model` stages, the Mermaid verdict keys, limits; Kotlin first)
@@ -80,6 +80,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T01:21-08:00 (the pending state fixtures: why `platform-knsv-4442-004` differs from Mermaid, harvested page HTML whose ids Mermaid's attribute-quote rewriting changes, and stays pending)
 - **Revised**: 2026-12-09T01:25-08:00 (labels Mermaid's DOMPurify rewrote: the `mermaidDb` comparison applies a model of DOMPurify to merfolk's string ("Labels Mermaid sanitised" under the oracle), so a label Mermaid stores as DOMPurify writes it agrees; `html-label` is left for HTML the model does not reach; 19 fixtures agree that did not (flowchart 6, state 5, class 3, mindmap 5); both languages)
 - **Revised**: 2026-12-09T01:32-08:00 (Mermaid's attribute-quote rewriting ported to every family's preprocessing (`MermaidSource`, flowchart parser choice 2), the frontmatter and directives included: `e2e-flowchart-visual-check-4023-…` and `platform-knsv-4442-004` agree, so every harvested fixture of every family does, with no marker left; both languages)
+- **Revised**: 2026-12-09T01:45-08:00 (the intro links docs/differences-from-mermaid.md; no fixture changed)
 
 ## Running
 

@@ -1,0 +1,9 @@
+{
+  "description": "`showInfo` on a line of its own with a `title` after it on that line: `showInfo` is read as complete once the next token follows it, before its line ends (it changes nothing in the picture); `showInf` holds the parse, as one more letter mends it.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

@@ -126,6 +126,9 @@ final class InfoParser {
         if kind == InfoParser.newline {
             let real = tokStart < ctx.virtualNewline
             let e = tokEnd
+            // At the input's end, the next token on its line completes it (`showInfo` then `t`), so the
+            // streaming session parses again however the text grows.
+            if !real { ctx.holdIfLast(prevEnd) }
             advance()
             addStatement(s, e, .setting, real)
         } else {
@@ -225,12 +228,16 @@ final class InfoParser {
             if kind == InfoParser.error && errorWhy != LangiumTerminals.plain { cutShort = true }
             advance()
         }
+        // At the input's end, more text on its line may still mend it (`showInf` then `o`), so the
+        // streaming session parses again however the text grows.
         if kind == InfoParser.newline {
             let e = tokEnd
             let real = tokStart < ctx.virtualNewline
+            if !real { ctx.holdIfLast(prevEnd) }
             advance()
             addStatement(s, e, .skipped, real && !cutShort)
         } else {
+            ctx.holdIfLast(prevEnd)
             addStatement(s, prevEnd, .skipped, false)
         }
     }

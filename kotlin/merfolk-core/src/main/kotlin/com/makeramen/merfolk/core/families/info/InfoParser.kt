@@ -110,6 +110,9 @@ internal class InfoParser(private val ctx: ParseContext) {
         if (kind == NEWLINE) {
             val real = tokStart < ctx.virtualNewline
             val e = tokEnd
+            // At the input's end, the next token on its line completes it (`showInfo` then `t`), so the
+            // streaming session parses again however the text grows.
+            if (!real) ctx.holdIfLast(prevEnd)
             advance()
             addStatement(s, e, StatementKind.SETTING, real)
         } else {
@@ -209,12 +212,16 @@ internal class InfoParser(private val ctx: ParseContext) {
             if (kind == ERROR && errorWhy != LangiumTerminals.PLAIN) cutShort = true
             advance()
         }
+        // At the input's end, more text on its line may still mend it (`showInf` then `o`), so the
+        // streaming session parses again however the text grows.
         if (kind == NEWLINE) {
             val e = tokEnd
             val real = tokStart < ctx.virtualNewline
+            if (!real) ctx.holdIfLast(prevEnd)
             advance()
             addStatement(s, e, StatementKind.SKIPPED, real && !cutShort)
         } else {
+            ctx.holdIfLast(prevEnd)
             addStatement(s, prevEnd, StatementKind.SKIPPED, false)
         }
     }

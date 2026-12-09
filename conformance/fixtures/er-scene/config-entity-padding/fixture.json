@@ -1,0 +1,13 @@
+{
+  "description": "`er.entityPadding` 4: the header and each attribute row are their text plus 4 high, the texts 2 below each top, as Mermaid's erBox pads them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

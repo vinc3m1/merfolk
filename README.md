@@ -35,7 +35,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data. |
 | State | `stateDiagram`, `stateDiagram-v2` | [305 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. |
 | Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
-| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. `er:` settings are not used yet. |
+| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. The `er:` settings Mermaid's renderer reads: the entity paddings, minimum width and spacing. |
 | Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | `showData`, donut, legend position, highlighted slice. |
 | Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. |
 | Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |

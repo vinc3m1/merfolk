@@ -1644,6 +1644,11 @@ internal class ConfigReader(
         problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key '$name' is ignored: merfolk does not use it", start, end))
     }
 
+    /** An `MF2008` info: merfolk does not use the config key [name], because [why], between [start] and [end]. */
+    fun ignoredKey(name: String, why: String, start: Int, end: Int) {
+        problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key '$name' is ignored: $why", start, end))
+    }
+
     private fun readFrontmatter(start: Int, end: Int): Boolean {
         // The opening fence: indent, `---`, white space to the line end.
         var p = start

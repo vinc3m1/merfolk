@@ -118,7 +118,8 @@ final class ErParser {
     private func held(_ contentEnd: Int) -> Bool { heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd }
 
     func parse() -> ParseResult {
-        let reader = ctx.readConfig(ErFamily.configSection())
+        let section = ErConfigSection()
+        let reader = ctx.readConfig(section)
         if ctx.stopped { return ctx.result(nil) }
         let lexer = ErLexer(text)
         tokens = lexer.tokenize()
@@ -162,7 +163,7 @@ final class ErParser {
             if ctx.faulted { break }
         }
         if ctx.stopped && ctx.rejected { return ctx.result(nil) }
-        return ctx.result(.er(model(reader)))
+        return ctx.result(.er(model(reader, section)))
     }
 
     // MARK: - Tokens
@@ -824,7 +825,7 @@ final class ErParser {
         return id
     }
 
-    private func model(_ reader: ConfigReader?) -> ErModel {
+    private func model(_ reader: ConfigReader?, _ section: ErConfigSection) -> ErModel {
         var entities: [ErEntity] = []
         entities.reserveCapacity(entityNames.count)
         for k in entityNames.indices {
@@ -850,7 +851,7 @@ final class ErParser {
         }
         return ErModel(
             direction, entities, relationships, subgraphs: subs, classDefs: defs, accTitle: accTitle, accDescr: accDescr,
-            title: reader?.title, themeVariables: reader?.themeVariables() ?? []
+            title: reader?.title, themeVariables: reader?.themeVariables() ?? [], settings: section.settings()
         )
     }
 

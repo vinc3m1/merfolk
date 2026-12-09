@@ -28,8 +28,8 @@ enum ErFamily: DiagramFamily {
     static let codes: [DiagnosticCode] = []
 
     /// The family's settings: the `er:` object of the frontmatter `config:` and of directives.
-    /// Mermaid moves a directive's top-level `config` to `er`.
-    static func configSection() -> ConfigSection { IgnoredConfigSection("er", "er") }
+    /// Mermaid moves a directive's top-level `config` to `er` (`ErConfigSection`).
+    static func configSection() -> ConfigSection { ErConfigSection() }
 
     /// Parses `context`'s source, which Mermaid detects as a entity relationship diagram (`ParseContext.detected`
     /// has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode

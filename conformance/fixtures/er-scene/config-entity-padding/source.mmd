@@ -1,0 +1,13 @@
+---
+config:
+  er:
+    entityPadding: 4
+---
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    CUSTOMER ||--o{ INVOICE : receives
+    CUSTOMER {
+        string name PK "the name"
+        int age
+    }
+    ORDER ||--|{ LINE : contains

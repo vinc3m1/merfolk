@@ -766,6 +766,7 @@ public final class com/makeramen/merfolk/core/ErModel : com/makeramen/merfolk/co
 	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
 	public final fun getEntities ()Ljava/util/List;
 	public final fun getRelationships ()Ljava/util/List;
+	public final fun getSettings ()Lcom/makeramen/merfolk/core/ErSettings;
 	public final fun getSubgraphs ()Ljava/util/List;
 	public final fun getThemeVariables ()Ljava/util/List;
 	public final fun getTitle ()Ljava/lang/String;
@@ -784,6 +785,17 @@ public final class com/makeramen/merfolk/core/ErRelationship {
 	public final fun getIdentifying ()Z
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public final fun getRole ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ErSettings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagramPadding ()D
+	public final fun getEntityPadding ()D
+	public final fun getMinEntityWidth ()D
+	public final fun getNodeSpacing ()Ljava/lang/Double;
+	public final fun getRankSpacing ()Ljava/lang/Double;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

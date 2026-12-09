@@ -27,9 +27,9 @@ internal object ErFamily : DiagramFamily<ErModel> {
 
     /**
      * The family's settings: the `er:` object of the frontmatter `config:` and of directives.
-     * Mermaid moves a directive's top-level `config` to `er`.
+     * Mermaid moves a directive's top-level `config` to `er` ([ErConfigSection]).
      */
-    override fun configSection(): ConfigSection = IgnoredConfigSection("er", "er")
+    override fun configSection(): ConfigSection = ErConfigSection()
 
     /**
      * Parses [context]'s source, which Mermaid detects as a entity relationship diagram ([ParseContext.detected]

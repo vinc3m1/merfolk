@@ -81,6 +81,17 @@ enum ErConformance {
                     m.themeVariables.map { v in .object(["name": .string(v.name), "value": .string(v.value), "range": Fixtures.rangeJson(v.range)]) }
                 )
             }
+            let st = m.settings
+            if st != ErSettings.standard {
+                // The `er:` settings, when the source sets any: the three box sizes, and each spacing set.
+                var settings: [String: JsonValue] = [
+                    "diagramPadding": Conformance.number(st.diagramPadding), "entityPadding": Conformance.number(st.entityPadding),
+                    "minEntityWidth": Conformance.number(st.minEntityWidth),
+                ]
+                if let v = st.nodeSpacing { settings["nodeSpacing"] = Conformance.number(v) }
+                if let v = st.rankSpacing { settings["rankSpacing"] = Conformance.number(v) }
+                members["settings"] = .object(settings)
+            }
             return .object(members)
         }
 

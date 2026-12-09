@@ -1717,6 +1717,13 @@ final class ConfigReader {
         ))
     }
 
+    /// An `MF2008` info: merfolk does not use the config key `name`, because `why`, between `start` and `end`.
+    func ignoredKey(_ name: String, _ why: String, _ start: Int, _ end: Int) {
+        problems.append(Problem(
+            code: .ignoredConfig, severity: .info, message: "The config key '\(name)' is ignored: \(why)", start: start, end: end
+        ))
+    }
+
     private func slice(_ start: Int, _ end: Int) -> [UInt16] {
         var out: [UInt16] = []
         var k = start

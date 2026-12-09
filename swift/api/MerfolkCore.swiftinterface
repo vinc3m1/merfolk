@@ -1798,6 +1798,21 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct ErSettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let diagramPadding: Swift::Double
+  @_spi(Preview) public let entityPadding: Swift::Double
+  @_spi(Preview) public let minEntityWidth: Swift::Double
+  @_spi(Preview) public let nodeSpacing: Swift::Double?
+  @_spi(Preview) public let rankSpacing: Swift::Double?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErSettings, b: MerfolkCore::ErSettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct ErModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let direction: MerfolkCore::FlowDirection
   @_spi(Preview) public let entities: [MerfolkCore::ErEntity]
@@ -1808,6 +1823,7 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let accDescr: Swift::String?
   @_spi(Preview) public let title: Swift::String?
   @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let settings: MerfolkCore::ErSettings
   @_spi(Preview) public var isEmpty: Swift::Bool {
     @_spi(Preview) get
   }

@@ -93,7 +93,8 @@ internal class ErParser(private val ctx: ParseContext) {
     private fun held(contentEnd: Int): Boolean = heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd
 
     fun parse(): ParseResult {
-        val reader = ctx.readConfig(ErFamily.configSection())
+        val section = ErConfigSection()
+        val reader = ctx.readConfig(section)
         if (ctx.stopped) return ctx.result(null)
         tokens = ErLexer(text).tokenize()
         var i = 0
@@ -134,7 +135,7 @@ internal class ErParser(private val ctx: ParseContext) {
             }
         }
         if (ctx.stopped && ctx.rejected) return ctx.result(null)
-        return ctx.result(model(reader))
+        return ctx.result(model(reader, section))
     }
 
     // ---- Tokens ----
@@ -796,7 +797,7 @@ internal class ErParser(private val ctx: ParseContext) {
         return id
     }
 
-    private fun model(reader: ConfigReader?): ErModel {
+    private fun model(reader: ConfigReader?, section: ErConfigSection): ErModel {
         val entities = ArrayList<ErEntity>(entityNames.size)
         for (k in entityNames.indices) {
             val name = entityNames[k]
@@ -808,7 +809,7 @@ internal class ErParser(private val ctx: ParseContext) {
         for (k in classDefIds.indices) defs.add(FlowClassDef(classDefIds[k], classDefStyles[k], classDefTextStyles[k]))
         return ErModel(
             direction, entities, relationships, subs, defs, accTitle, accDescr, reader?.title,
-            reader?.themeVariables() ?: emptyList(),
+            reader?.themeVariables() ?: emptyList(), section.settings(),
         )
     }
 

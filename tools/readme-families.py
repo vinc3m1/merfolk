@@ -46,7 +46,7 @@ FAMILIES = {
     "class": ("Class", ["classDiagram", "classDiagram-v2"],
               "Members, generics, every relation, lollipops, namespaces, notes."),
     "er": ("Entity relationship", ["erDiagram"],
-           "Attributes, keys, every cardinality, subgraphs, styles. `er:` settings are not used yet."),
+           "Attributes, keys, every cardinality, subgraphs, styles. The `er:` settings Mermaid's renderer reads: the entity paddings, minimum width and spacing."),
     "pie": ("Pie", ["pie"],
             "`showData`, donut, legend position, highlighted slice."),
     "gantt": ("Gantt", ["gantt"],

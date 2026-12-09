@@ -1,0 +1,14 @@
+---
+config:
+  er:
+    nodeSpacing: 0
+    rankSpacing: 0
+---
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    CUSTOMER ||--o{ INVOICE : receives
+    CUSTOMER {
+        string name PK "the name"
+        int age
+    }
+    ORDER ||--|{ LINE : contains

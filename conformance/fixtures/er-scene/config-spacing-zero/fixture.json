@@ -1,0 +1,13 @@
+{
+  "description": "`er.nodeSpacing` and `er.rankSpacing` 0 are unset, as Mermaid's `||` reads them: merfolk's own spacing, 48 and 80.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

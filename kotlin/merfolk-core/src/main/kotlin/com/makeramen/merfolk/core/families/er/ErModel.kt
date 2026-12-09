@@ -164,9 +164,47 @@ public class ErSubgraph internal constructor(
 }
 
 /**
+ * The `er:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's configuration
+ * sets them: the padding beside an entity's texts ([diagramPadding], Mermaid's name for erBox's
+ * column padding), the padding above and below them ([entityPadding]), the width a box without
+ * attributes is at least ([minEntityWidth]), and the layout's [nodeSpacing] and [rankSpacing] (null,
+ * or 0 as Mermaid's `||` reads it, for merfolk's own: 48 and 80).
+ */
+@MerfolkPreview
+public class ErSettings internal constructor(
+    public val diagramPadding: Double = 20.0,
+    public val entityPadding: Double = 15.0,
+    public val minEntityWidth: Double = 100.0,
+    public val nodeSpacing: Double? = null,
+    public val rankSpacing: Double? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is ErSettings && diagramPadding == other.diagramPadding && entityPadding == other.entityPadding &&
+            minEntityWidth == other.minEntityWidth && nodeSpacing == other.nodeSpacing && rankSpacing == other.rankSpacing
+
+    override fun hashCode(): Int {
+        var result = diagramPadding.hashCode()
+        result = 31 * result + entityPadding.hashCode()
+        result = 31 * result + minEntityWidth.hashCode()
+        result = 31 * result + (nodeSpacing?.hashCode() ?: 0)
+        result = 31 * result + (rankSpacing?.hashCode() ?: 0)
+        return result
+    }
+
+    override fun toString(): String =
+        "ErSettings(diagramPadding=$diagramPadding, entityPadding=$entityPadding, minEntityWidth=$minEntityWidth, " +
+            "nodeSpacing=$nodeSpacing, rankSpacing=$rankSpacing)"
+
+    internal companion object {
+        val DEFAULT = ErSettings()
+    }
+}
+
+/**
  * An entity relationship diagram (`erDiagram`): [entities], [relationships], [subgraphs] and
  * [classDefs] as Mermaid 12.2.0's ErDB holds them, the [direction] (`direction` outside a subgraph;
- * TB by default), `accTitle`, `accDescr`, the frontmatter `title`, and the source's `themeVariables`.
+ * TB by default), `accTitle`, `accDescr`, the frontmatter `title`, the source's `themeVariables` and
+ * the `er:` [settings].
  */
 @MerfolkPreview
 public class ErModel internal constructor(
@@ -179,6 +217,7 @@ public class ErModel internal constructor(
     public val accDescr: String? = null,
     public val title: String? = null,
     public val themeVariables: List<ThemeVariable> = emptyList(),
+    public val settings: ErSettings = ErSettings.DEFAULT,
 ) : DiagramModel {
     override val isEmpty: Boolean
         get() = entities.isEmpty() && subgraphs.isEmpty()
@@ -187,7 +226,7 @@ public class ErModel internal constructor(
         other is ErModel && direction == other.direction && entities == other.entities &&
             relationships == other.relationships && subgraphs == other.subgraphs && classDefs == other.classDefs &&
             accTitle == other.accTitle && accDescr == other.accDescr && title == other.title &&
-            themeVariables == other.themeVariables
+            themeVariables == other.themeVariables && settings == other.settings
 
     override fun hashCode(): Int {
         var result = direction.hashCode()
@@ -199,6 +238,7 @@ public class ErModel internal constructor(
         result = 31 * result + (accDescr?.hashCode() ?: 0)
         result = 31 * result + (title?.hashCode() ?: 0)
         result = 31 * result + themeVariables.hashCode()
+        result = 31 * result + settings.hashCode()
         return result
     }
 

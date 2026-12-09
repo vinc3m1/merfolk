@@ -7,7 +7,8 @@
 //   comment columns only when some row has one; spare header width shared between the columns.
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
 //   its name (wrapped at the node label width, 120, as drawRect's label wraps at
-//   `flowchart.wrappingWidth`) padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
+//   `flowchart.wrappingWidth`) padded `er.diagramPadding` across and 1.5 times that down, at least
+//   `er.minEntityWidth` (100) wide. The `er:` settings are the model's (ErSettings). The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
 //   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
 //   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
@@ -15,7 +16,7 @@
 // - The layout is the flowchart's (LayoutFlowchart: Pele's compound layout, subgraphs as clusters, a
 //   subgraph's own direction), on a flowchart model made from the diagram, with Mermaid's ER rank
 //   spacing (80) and Pele's ER node, edge and port spacing (obsidianmd/pele@3a2f075,
-//   src/diagrams/er/render.ts: 48, 20, 24). An entity whose name is a subgraph's id is the subgraph,
+//   src/diagrams/er/render.ts: 48, 20, 24); `er.nodeSpacing` and `er.rankSpacing` replace the first two. An entity whose name is a subgraph's id is the subgraph,
 //   and so are the relationships to it, as Pele draws them (Mermaid draws no entity and leaves those
 //   lines out).
 // - Relationships are Pele's routes (`routePath`), straight for each end's marker, with Mermaid's ER
@@ -29,17 +30,17 @@
 // canonical equivalence).
 
 enum SceneEr {
-    // Mermaid's erBox, with HTML labels: er.diagramPadding and er.entityPadding, er.minEntityWidth.
-    static let padding = 20.0
-    static let textPadding = 15.0
-    static let minEntityWidth = 100.0
-
-    // The layout: Mermaid's er.rankSpacing; Pele's ER node, edge and port spacing.
+    // The layout: Mermaid's er.rankSpacing; Pele's ER node, edge and port spacing (er.nodeSpacing and
+    // er.rankSpacing replace the first two when set and not 0, as Mermaid's `||` reads them).
     static let nodeSpacing = 48.0
     static let rankSpacing = 80.0
     static let edgeSpacing = 20.0
     static let portSpacing = 24.0
     static let clusterPadding = 20.0
+
+    // Mermaid's default `er.minEntityWidth` and `er.diagramPadding`, which the size guess scales from.
+    static let defaultEntityWidth = 100.0
+    static let defaultPadding = 20.0
 
     // A dashed (non-identifying) relationship: 2 on, 2 off, as Mermaid 12.2.0's neo look draws dashed
     // edges (`generateDashArray` in `edges.js`), over the stylesheet's `stroke-dasharray: 8,8`.
@@ -375,7 +376,14 @@ enum SceneEr {
     /// empty one). `loops` is the room its self-relationships take along the side they loop out of
     /// (0 for none), the bottom when `below`: the box is at least that long there, as Pele grows it
     /// (a box with attributes keeps its height).
-    static func box(_ entity: ErEntity, _ name: TextMeasurement, _ cells: [TextMeasurement?], _ loops: Double, _ below: Bool) -> EntityBox {
+    static func box(
+        _ entity: ErEntity, _ name: TextMeasurement, _ cells: [TextMeasurement?], _ loops: Double, _ below: Bool, _ settings: ErSettings
+    ) -> EntityBox {
+        // Mermaid's erBox, with HTML labels: er.diagramPadding beside the texts, er.entityPadding above
+        // and below them, er.minEntityWidth for a box without attributes.
+        let padding = settings.diagramPadding
+        let textPadding = settings.entityPadding
+        let minEntityWidth = settings.minEntityWidth
         let minWidth = below && loops > 0.0 && loops + 8.0 > minEntityWidth ? loops + 8.0 : minEntityWidth
         if entity.attributes.isEmpty {
             var w = name.width + padding * 2.0
@@ -431,14 +439,27 @@ enum SceneEr {
         )
     }
 
-    /// The layout's theme: `theme` with room beside entities for self-relationships and no head room (Pele's ER layout).
-    static func layoutTheme(_ theme: Theme) -> Theme {
+    /// `value` when it is set and not 0 (Mermaid's `||`), else `fallback`.
+    private static func spacing(_ value: Double?, _ fallback: Double) -> Double {
+        if let value, value > 0.0 { return value }
+        return fallback
+    }
+
+    /// The node spacing `settings` give: `er.nodeSpacing`, else Pele's 48.
+    static func layoutNodeSpacing(_ settings: ErSettings) -> Double { spacing(settings.nodeSpacing, nodeSpacing) }
+
+    /// The rank spacing `settings` give: `er.rankSpacing`, else Mermaid's 80.
+    static func layoutRankSpacing(_ settings: ErSettings) -> Double { spacing(settings.rankSpacing, rankSpacing) }
+
+    /// The layout's theme: `theme` with the spacing `settings` give, room beside entities for
+    /// self-relationships and no head room (Pele's ER layout).
+    static func layoutTheme(_ theme: Theme, _ settings: ErSettings) -> Theme {
         let m = theme.metrics
         let metrics = ThemeMetrics(
             fontSize: m.fontSize, nodeLabelMaxWidth: m.nodeLabelMaxWidth, nodeLabelMinWidth: m.nodeLabelMinWidth,
             edgeLabelMaxWidth: m.edgeLabelMaxWidth, rectPaddingX: m.rectPaddingX, rectPaddingY: m.rectPaddingY, roundPadding: m.roundPadding,
             stadiumPaddingX: m.stadiumPaddingX, stadiumPaddingY: m.stadiumPaddingY, diamondPadding: m.diamondPadding, circlePadding: m.circlePadding,
-            nodeSpacing: nodeSpacing, rankSpacing: rankSpacing, edgeSpacing: edgeSpacing, portSpacing: portSpacing, clusterPadding: clusterPadding,
+            nodeSpacing: layoutNodeSpacing(settings), rankSpacing: layoutRankSpacing(settings), edgeSpacing: edgeSpacing, portSpacing: portSpacing, clusterPadding: clusterPadding,
             diagramPadding: m.diagramPadding, selfLoopSize: loopRoom, nodePadding: m.nodePadding
         )
         return Theme(metrics: metrics, geometry: ThemeGeometry(arrowLength: 0.0), light: theme.light, dark: theme.dark, sources: theme.sources)
@@ -497,7 +518,7 @@ enum SceneEr {
                 let at = req.cellAt[req.cellStart[i] + k]
                 cells.append(at < 0 ? nil : measured[at])
             }
-            let b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], below[i])
+            let b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], below[i], model.settings)
             boxes.append(b)
             shapes.append(LayoutNodeInput(b.width, b.height, .box, 0.0))
         }
@@ -505,7 +526,7 @@ enum SceneEr {
         for k in drawn.flow.edges.indices { edgeLabels.append(req.edgeAt[k] < 0 ? nil : measured[req.edgeAt[k]]) }
         var titles: [TextMeasurement?] = []
         for j in drawn.subgraphs.indices { titles.append(req.titleAt[j] < 0 ? nil : measured[req.titleAt[j]]) }
-        let lt = layoutTheme(theme)
+        let lt = layoutTheme(theme, model.settings)
         let outcome = LayoutFlowchart.layout(
             drawn.flow, shapes, edgeLabels, titles, lt, control, spacing: LayoutSpacing.of(lt.metrics), direction: model.direction
         )
@@ -529,6 +550,7 @@ enum SceneEr {
         _ layout: PositionedLayout, _ theme: Theme, _ control: Control, _ report: AdaptationReport
     ) -> Scene {
         let g = theme.geometry
+        let settings = model.settings
         let flow = drawn.flow
         let nn = flow.nodes.count
         let nc = flow.clusters.count
@@ -867,7 +889,7 @@ enum SceneEr {
                 ops.append(
                     .text(
                         SceneText.placed(
-                            req.requests[nameAt], name, left: placed.centerX - name.width / 2.0, top: y + textPadding / 2.0, width: name.width,
+                            req.requests[nameAt], name, left: placed.centerX - name.width / 2.0, top: y + settings.entityPadding / 2.0, width: name.width,
                             align: .center, color: color
                         )
                     )
@@ -899,7 +921,7 @@ enum SceneEr {
                     ops.append(.path(DrawOp.Path(lines, nil, divider)))
                 }
                 for r in entity.attributes.indices {
-                    let top = y + b.headerHeight + b.rowTops[r] + textPadding / 2.0
+                    let top = y + b.headerHeight + b.rowTops[r] + settings.entityPadding / 2.0
                     for c in 0..<4 {
                         let cellAt = req.cellAt[req.cellStart[i] + r * 4 + c]
                         if cellAt < 0 { continue }
@@ -907,7 +929,8 @@ enum SceneEr {
                         ops.append(
                             .text(
                                 SceneText.placed(
-                                    req.requests[cellAt], m, left: x + padding / 2.0 + b.columns[c], top: top, width: m.width, align: .left, color: color
+                                    req.requests[cellAt], m, left: x + settings.diagramPadding / 2.0 + b.columns[c], top: top, width: m.width,
+                                    align: .left, color: color
                                 )
                             )
                         )
@@ -1128,10 +1151,15 @@ enum SceneEr {
         }
         let plain = n - withRows
         // The average box: a header and its share of the rows, or a name alone.
-        let tallBox = line + textPadding + (withRows == 0 ? 0.0 : Double(rows) / Double(withRows) * (line + textPadding))
-        let shortBox = line + padding * 3.0
+        let s = model.settings
+        let tallBox = line + s.entityPadding + (withRows == 0 ? 0.0 : Double(rows) / Double(withRows) * (line + s.entityPadding))
+        let shortBox = line + s.diagramPadding * 3.0
         let boxHeight = (tallBox * Double(withRows) + shortBox * Double(plain)) / Double(n)
-        let boxWidth = withRows == 0 ? minEntityWidth + padding : minEntityWidth * 1.8
+        // A box without attributes is about its minimum and its padding; one with them about 1.8 times
+        // the default minimum, its three columns each as much wider as the padding is.
+        let boxWidth = withRows == 0
+            ? (s.minEntityWidth > defaultEntityWidth ? s.minEntityWidth : defaultEntityWidth) + s.diagramPadding
+            : defaultEntityWidth * 1.8 + (s.diagramPadding - defaultPadding) * 3.0
         let e = model.relationships.count
         var labelled = 0
         for r in model.relationships where !r.role.isEmpty { labelled += 1 }
@@ -1140,15 +1168,16 @@ enum SceneEr {
         let horizontal = model.direction == .lr || model.direction == .rl
         let labelRoom = horizontal ? m.nodeLabelMinWidth / 2.0 : line
         let share = e == 0 ? 0.0 : Double(labelled) / Double(e)
-        let rankGap = rankSpacing + labelRoom * share
+        let rankGap = layoutRankSpacing(s) + labelRoom * share
+        let nodeGap = layoutNodeSpacing(s)
         let pad = m.diagramPadding * 2.0
         let across = Double(breadth)
         let along = Double(ranks)
         if horizontal {
             return EstimatedSize(
-                width: pad + along * boxWidth + (along - 1.0) * rankGap, height: pad + across * boxHeight + (across - 1.0) * nodeSpacing
+                width: pad + along * boxWidth + (along - 1.0) * rankGap, height: pad + across * boxHeight + (across - 1.0) * nodeGap
             )
         }
-        return EstimatedSize(width: pad + across * boxWidth + (across - 1.0) * nodeSpacing, height: pad + along * boxHeight + (along - 1.0) * rankGap)
+        return EstimatedSize(width: pad + across * boxWidth + (across - 1.0) * nodeGap, height: pad + along * boxHeight + (along - 1.0) * rankGap)
     }
 }

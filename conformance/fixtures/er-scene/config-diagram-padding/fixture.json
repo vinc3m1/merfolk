@@ -1,0 +1,13 @@
+{
+  "description": "`er.diagramPadding` 40: each attribute column is its widest cell plus 40, the name-only boxes 40 wider on each side and 60 taller on each end, as Mermaid's erBox pads them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

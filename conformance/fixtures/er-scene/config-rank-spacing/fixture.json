@@ -1,0 +1,13 @@
+{
+  "description": "`er.rankSpacing` 200: the ranks are 200 apart, merfolk's layout taking it as its rank spacing.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

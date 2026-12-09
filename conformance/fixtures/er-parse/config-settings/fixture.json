@@ -1,0 +1,12 @@
+{
+  "description": "The `er:` keys merfolk draws with in the model's settings; `titleTopMargin` (the title is not drawn), `useMaxWidth`, `look` and the keys Mermaid 12.2.0 no longer reads (`layoutDirection`, `minEntityHeight`, `stroke`, `fill`, `fontSize`) are MF2008 information.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

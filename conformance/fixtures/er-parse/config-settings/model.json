@@ -1,0 +1,86 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 307,
+          "endColumn": 6,
+          "endLine": 19,
+          "start": 306,
+          "startColumn": 5,
+          "startLine": 19
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 316,
+          "endColumn": 15,
+          "endLine": 19,
+          "start": 315,
+          "startColumn": 14,
+          "startLine": 19
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A--B#0",
+        "entityA": "A",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 322,
+          "endColumn": 21,
+          "endLine": 19,
+          "start": 306,
+          "startColumn": 5,
+          "startLine": 19
+        },
+        "role": "has"
+      }
+    ],
+    "settings": {
+      "diagramPadding": "30",
+      "entityPadding": "10",
+      "minEntityWidth": "120",
+      "nodeSpacing": "60",
+      "rankSpacing": "90"
+    },
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 302,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 292,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 323,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 306,
+        "startColumn": 5,
+        "startLine": 19
+      }
+    }
+  ]
+}

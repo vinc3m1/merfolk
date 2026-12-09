@@ -149,9 +149,42 @@ public struct ErSubgraph: Hashable, Sendable, CustomStringConvertible {
     }
 }
 
+/// The `er:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's configuration
+/// sets them: the padding beside an entity's texts (`diagramPadding`, Mermaid's name for erBox's
+/// column padding), the padding above and below them (`entityPadding`), the width a box without
+/// attributes is at least (`minEntityWidth`), and the layout's `nodeSpacing` and `rankSpacing` (nil,
+/// or 0 as Mermaid's `||` reads it, for merfolk's own: 48 and 80).
+@_spi(Preview)
+public struct ErSettings: Hashable, Sendable, CustomStringConvertible {
+    public let diagramPadding: Double
+    public let entityPadding: Double
+    public let minEntityWidth: Double
+    public let nodeSpacing: Double?
+    public let rankSpacing: Double?
+
+    package init(
+        diagramPadding: Double = 20.0, entityPadding: Double = 15.0, minEntityWidth: Double = 100.0, nodeSpacing: Double? = nil,
+        rankSpacing: Double? = nil
+    ) {
+        self.diagramPadding = diagramPadding
+        self.entityPadding = entityPadding
+        self.minEntityWidth = minEntityWidth
+        self.nodeSpacing = nodeSpacing
+        self.rankSpacing = rankSpacing
+    }
+
+    public var description: String {
+        "ErSettings(diagramPadding=\(diagramPadding), entityPadding=\(entityPadding), minEntityWidth=\(minEntityWidth), "
+            + "nodeSpacing=\(nodeSpacing.map { "\($0)" } ?? "nil"), rankSpacing=\(rankSpacing.map { "\($0)" } ?? "nil"))"
+    }
+
+    static let standard = ErSettings()
+}
+
 /// An entity relationship diagram (`erDiagram`): `entities`, `relationships`, `subgraphs` and
 /// `classDefs` as Mermaid 12.2.0's ErDB holds them, the `direction` (`direction` outside a subgraph;
-/// TB by default), `accTitle`, `accDescr`, the frontmatter `title`, and the source's `themeVariables`.
+/// TB by default), `accTitle`, `accDescr`, the frontmatter `title`, the source's `themeVariables` and
+/// the `er:` `settings`.
 @_spi(Preview)
 public struct ErModel: Hashable, Sendable, CustomStringConvertible {
     public let direction: FlowDirection
@@ -163,11 +196,12 @@ public struct ErModel: Hashable, Sendable, CustomStringConvertible {
     public let accDescr: String?
     public let title: String?
     public let themeVariables: [ThemeVariable]
+    public let settings: ErSettings
 
     package init(
         _ direction: FlowDirection, _ entities: [ErEntity], _ relationships: [ErRelationship], subgraphs: [ErSubgraph] = [],
         classDefs: [FlowClassDef] = [], accTitle: String? = nil, accDescr: String? = nil, title: String? = nil,
-        themeVariables: [ThemeVariable] = []
+        themeVariables: [ThemeVariable] = [], settings: ErSettings = ErSettings.standard
     ) {
         self.direction = direction
         self.entities = entities
@@ -178,6 +212,7 @@ public struct ErModel: Hashable, Sendable, CustomStringConvertible {
         self.accDescr = accDescr
         self.title = title
         self.themeVariables = themeVariables
+        self.settings = settings
     }
 
     /// True when there is nothing to draw yet.

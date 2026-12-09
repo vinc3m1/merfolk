@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.ErFamily
 import com.makeramen.merfolk.core.ErModel
+import com.makeramen.merfolk.core.ErSettings
 import com.makeramen.merfolk.core.DiagramFamily
 
 // The er family's conformance hooks (see FamilyConformance.kt): its `model.json` model, its element
@@ -86,6 +87,17 @@ internal object ErConformance : FamilyConformance {
                     JsonObject(mapOf("name" to JsonString(v.name), "value" to JsonString(v.value), "range" to Fixtures.rangeJson(v.range)))
                 },
             )
+        }
+        val st = m.settings
+        if (st != ErSettings.DEFAULT) {
+            // The `er:` settings, when the source sets any: the three box sizes, and each spacing set.
+            val settings = LinkedHashMap<String, JsonValue>()
+            settings["diagramPadding"] = Conformance.number(st.diagramPadding)
+            settings["entityPadding"] = Conformance.number(st.entityPadding)
+            settings["minEntityWidth"] = Conformance.number(st.minEntityWidth)
+            st.nodeSpacing?.let { settings["nodeSpacing"] = Conformance.number(it) }
+            st.rankSpacing?.let { settings["rankSpacing"] = Conformance.number(it) }
+            members["settings"] = JsonObject(settings)
         }
         return JsonObject(members)
     }

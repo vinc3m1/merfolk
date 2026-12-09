@@ -1,0 +1,13 @@
+{
+  "description": "`er.nodeSpacing` 200: the entities side by side in a rank are 200 apart, merfolk's layout taking it as its node spacing.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

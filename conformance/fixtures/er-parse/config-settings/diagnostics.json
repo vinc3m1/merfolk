@@ -1,0 +1,214 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.titleTopMargin' is ignored: merfolk does not draw the title of an entity relationship diagram",
+      "range": {
+        "end": 145,
+        "endColumn": 19,
+        "endLine": 9,
+        "start": 131,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.useMaxWidth' is ignored: the views fit the diagram to their width",
+      "range": {
+        "end": 165,
+        "endColumn": 16,
+        "endLine": 10,
+        "start": 154,
+        "startColumn": 5,
+        "startLine": 10
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.layoutDirection' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 192,
+        "endColumn": 20,
+        "endLine": 11,
+        "start": 177,
+        "startColumn": 5,
+        "startLine": 11
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.minEntityHeight' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 216,
+        "endColumn": 20,
+        "endLine": 12,
+        "start": 201,
+        "startColumn": 5,
+        "startLine": 12
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.stroke' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 232,
+        "endColumn": 11,
+        "endLine": 13,
+        "start": 226,
+        "startColumn": 5,
+        "startLine": 13
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.fill' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 246,
+        "endColumn": 9,
+        "endLine": 14,
+        "start": 242,
+        "startColumn": 5,
+        "startLine": 14
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.fontSize' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 265,
+        "endColumn": 13,
+        "endLine": 15,
+        "start": 257,
+        "startColumn": 5,
+        "startLine": 15
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.look' is ignored: merfolk draws one look, in light or dark",
+      "range": {
+        "end": 278,
+        "endColumn": 9,
+        "endLine": 16,
+        "start": 274,
+        "startColumn": 5,
+        "startLine": 16
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.titleTopMargin' is ignored: merfolk does not draw the title of an entity relationship diagram",
+      "range": {
+        "end": 145,
+        "endColumn": 19,
+        "endLine": 9,
+        "start": 131,
+        "startColumn": 5,
+        "startLine": 9
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.useMaxWidth' is ignored: the views fit the diagram to their width",
+      "range": {
+        "end": 165,
+        "endColumn": 16,
+        "endLine": 10,
+        "start": 154,
+        "startColumn": 5,
+        "startLine": 10
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.layoutDirection' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 192,
+        "endColumn": 20,
+        "endLine": 11,
+        "start": 177,
+        "startColumn": 5,
+        "startLine": 11
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.minEntityHeight' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 216,
+        "endColumn": 20,
+        "endLine": 12,
+        "start": 201,
+        "startColumn": 5,
+        "startLine": 12
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.stroke' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 232,
+        "endColumn": 11,
+        "endLine": 13,
+        "start": 226,
+        "startColumn": 5,
+        "startLine": 13
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.fill' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 246,
+        "endColumn": 9,
+        "endLine": 14,
+        "start": 242,
+        "startColumn": 5,
+        "startLine": 14
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.fontSize' is ignored: Mermaid 12.2.0 does not use it either",
+      "range": {
+        "end": 265,
+        "endColumn": 13,
+        "endLine": 15,
+        "start": 257,
+        "startColumn": 5,
+        "startLine": 15
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'er.look' is ignored: merfolk draws one look, in light or dark",
+      "range": {
+        "end": 278,
+        "endColumn": 9,
+        "endLine": 16,
+        "start": 274,
+        "startColumn": 5,
+        "startLine": 16
+      },
+      "severity": "info"
+    }
+  ]
+}

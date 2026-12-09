@@ -1,8 +1,9 @@
 # 0013 — Diagram types Mermaid still calls beta
 
-- **Status**: Accepted
+- **Status**: Accepted, except point 4 of the decision (radar and architecture stay), which is proposed and waits for the owner
 - **Date**: 2026-12-09T01:15-08:00
-- **Source**: the owner's decision of 2026-12-09, on seeing how many of the diagram types merfolk lacks are still beta in Mermaid.
+- **Revised**: 2026-12-09T01:41-08:00 (treemap's and Ishikawa's Mermaid pages carry the same "new diagram type" warning as the beta types, and why they still count as stable; which points the owner stated and which are inferred; point 4 waits for the owner)
+- **Source**: the owner's question of 2026-12-09, on seeing how many of the diagram types merfolk lacks are still beta in Mermaid: "how much of these are beta? perhaps we group those separately and don't ship them then? ... can we group the table on the readme by like core and beta?" Points 1, 2 and the split README follow from it. Points 3 and 4 are inferred, not said: see "What the owner said and what is inferred" under the decision.
 - **Depends on**: [ADR 0006](0006-mermaid-compatibility-target-and-conformance.md) (Mermaid 12.2.0 is the compatibility target)
 
 ## Context
@@ -33,14 +34,26 @@ The same test applies to merfolk's own families: a type is beta in Mermaid when 
 - **Sankey, XY chart, block and packet are stable.** Mermaid 12.2.0 takes `sankey`, `xychart`, `block` and `packet`. The old `-beta` keywords still work as aliases, and merfolk reads both.
 - **Every other family is stable**: its keyword has no `-beta` form.
 
-Four stable types still carry an old "experimental" note on their Mermaid documentation page: C4 (also marked 🦺⚠️ in the menu), mindmap, timeline and sankey. These are not counted as beta. Their keywords have no `-beta` form, so Mermaid has not reserved the right to rename them the way it has for its beta types. The mindmap and timeline notes say the syntax is stable apart from icons. C4 is the closest call: its note says the syntax may still change. If the owner wants C4 listed as beta, it is a one-line change to the mapping in `tools/readme-families.py`.
+Four stable types still carry an old "experimental" note on their Mermaid documentation page: C4 (also marked 🦺⚠️ in the menu), mindmap, timeline and sankey. These are not counted as beta. Their keywords have no `-beta` form, so Mermaid has not reserved the right to rename them the way it has for its beta types. The mindmap and timeline notes say the syntax is stable apart from icons. C4 is a close call: its note says the syntax may still change. If the owner wants C4 listed as beta, it is a one-line change to the mapping in `tools/readme-families.py`.
+
+### Treemap and Ishikawa: stable by the keyword, but Mermaid's pages warn
+
+Two of the four stable types merfolk lacks, treemap and Ishikawa, are closer calls than C4. Their Mermaid documentation pages carry a current warning, word for word the one on the Venn and swimlane pages, both beta types: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." (`packages/mermaid/src/docs/syntax/treemap.md` and `ishikawa.md` in Mermaid 12.2.0). Every example on both pages starts with the `-beta` keyword, `treemap-beta` and `ishikawa-beta`, and Mermaid's changelog announced Ishikawa as "Add Ishikawa diagram (ishikawa-beta)".
+
+They still count as stable under this record's test, because Mermaid 12.2.0 takes the plain keyword: treemap's grammar takes `'treemap-beta' | 'treemap'`, and Ishikawa's detector and grammar take `ishikawa` as well as `ishikawa-beta`; the oracle accepts sources starting with either. Unlike sankey, XY chart, block and packet, though, the plain keyword is not a sign that they graduated. Ishikawa took both keywords from its first commit (December 2025), and treemap's grammar took plain `treemap` first and gained `treemap-beta` later. So for these two the keyword rule and Mermaid's documentation disagree, and the documentation says the syntax may change. The practical difference from a beta type is that a source written with the plain keyword works in Mermaid today and Mermaid has not reserved that keyword for a later, different grammar; the risk that the grammar changes in a later Mermaid release is the same as for a beta type. If the owner would rather treat them as beta, they move to the list of types not built, and a family's place is one line in `tools/readme-families.py` once built. Event modeling's and `info`'s pages carry no such warning.
 
 ## Decision
 
 1. **merfolk builds and ships only diagram types that are stable in Mermaid**, at the Mermaid version merfolk targets (12.2.0 today).
 2. **The eight beta types are not built** until Mermaid graduates them, that is, until a Mermaid release takes them under a keyword without `-beta`. This is checked again on every Mermaid upgrade.
-3. **The four stable types are being added now**: `info`, treemap, Ishikawa and event modeling.
-4. **Radar and architecture stay supported.** They were built before this decision, and dropping working families would break apps that draw them. They are listed separately in the README, as beta in Mermaid, and follow Mermaid's beta grammar: when Mermaid changes it, merfolk follows on the upgrade.
+3. **The four stable types are being added now**: `info`, treemap, Ishikawa and event modeling, treemap and Ishikawa with the caveat above.
+4. **Radar and architecture stay supported** (proposed; waits for the owner). They were built before this decision, and dropping working families would break apps that draw them. They are listed separately in the README, as beta in Mermaid, and follow Mermaid's beta grammar: when Mermaid changes it, merfolk follows on the upgrade.
+
+### What the owner said and what is inferred
+
+- **Said**: group the beta types separately, in the README's table too ("group the table on the readme by like core and beta"), and, tentatively, do not ship them ("perhaps ... don't ship them then?"). Points 1 and 2 and the README's two tables carry this out.
+- **Inferred, point 3**: building the four stable types now. The owner did not say this; it is what was planned before the question (all twelve were being built), less the beta ones.
+- **Inferred, point 4**: keeping radar and architecture. "Don't ship them" could also mean dropping these two, which this record lists as a rejected alternative. Until the owner confirms point 4, the README shows them under "Beta in Mermaid", which is how merfolk ships today; dropping them would mean removing two families from both cores.
 
 ## Consequences
 
@@ -52,9 +65,10 @@ Four stable types still carry an old "experimental" note on their Mermaid docume
 ## Alternatives considered
 
 - **Build every type Mermaid registers.** Rejected for the reasons in the context: a lot of code for rarely written diagrams whose grammar may change.
-- **Drop radar and architecture too, for consistency.** Rejected: they work, their corpora agree with Mermaid on every harvested source, and apps may already draw them.
+- **Drop radar and architecture too, for consistency.** Rejected unless the owner chooses it (point 4 waits for the owner): they work, their corpora agree with Mermaid on every harvested source, and apps may already draw them.
 - **Count every type Mermaid's documentation calls experimental as beta.** Rejected: the keyword is what Mermaid itself changes when a type graduates. Sankey, XY chart, block and packet each gained a keyword without `-beta` when they graduated, and sankey's page kept its experimental note afterwards, so the notes are not kept up to date.
 
 ## History
 
 - 2026-12-09T01:15-08:00 — Accepted (owner decision recorded).
+- 2026-12-09T01:41-08:00 — Revised: treemap's and Ishikawa's documentation warnings added, and why the keyword test still counts them stable; the owner's words quoted, with points 3 and 4 marked as inferred; point 4 (radar and architecture stay) proposed, waiting for the owner.

@@ -49,6 +49,9 @@ package enum ThemeTokens {
         for k in 1...12 { out.append("pie\(k)") }
         for k in 0..<10 { out.append("sankeyNode\(k)") }
         for k in 0..<8 { out.append("fillType\(k)") }
+        for k in 0..<12 { out.append("treemapSectionFill\(k)") }
+        for k in 0..<12 { out.append("treemapSectionStroke\(k)") }
+        for k in 0..<12 { out.append("treemapLeafFill\(k)") }
         return out
     }()
 

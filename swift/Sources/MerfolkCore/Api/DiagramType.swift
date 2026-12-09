@@ -49,6 +49,7 @@ public struct DiagramType: Hashable, Sendable, CustomStringConvertible {
     public static let info = DiagramType("info")
     public static let ishikawa = DiagramType("ishikawa")
     public static let eventModeling = DiagramType("eventmodeling")
+    public static let treemap = DiagramType("treemap")
 }
 
 extension DiagramModel {

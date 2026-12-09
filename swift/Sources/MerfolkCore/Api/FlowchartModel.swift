@@ -3,7 +3,7 @@
 /// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie, Gantt,
 /// mindmap, timeline, git graph, user journey, quadrant chart, XY chart, radar chart, Sankey diagram,
 /// block diagram, packet diagram, architecture diagram, kanban board, requirement diagram, C4 diagram, info
-/// diagram, Ishikawa diagram or event modeling diagram.
+/// diagram, Ishikawa diagram, event modeling diagram or treemap.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
@@ -30,11 +30,13 @@ public enum DiagramModel: Hashable, Sendable {
     case info(InfoModel)
     case ishikawa(IshikawaModel)
     case eventModeling(EventModelingModel)
+    case treemap(TreemapModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
     /// family that has none (sequence diagrams, user journeys, quadrant charts, Sankey, block, packet and
-    /// architecture diagrams, kanban boards, C4, info, Ishikawa and event modeling diagrams). Views key
-    /// their scene cache on it, and the streaming session holds the first one until the final update.
+    /// architecture diagrams, kanban boards, C4, info, Ishikawa and event modeling diagrams, and
+    /// treemaps). Views key their scene cache on it, and the streaming session holds the first one until
+    /// the final update.
     public var direction: FlowDirection? {
         switch self {
         case .flowchart(let m): m.direction
@@ -61,6 +63,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .info(let m): m.direction
         case .ishikawa(let m): m.direction
         case .eventModeling(let m): m.direction
+        case .treemap(let m): m.direction
         }
     }
 
@@ -91,6 +94,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .info(let m): m.isEmpty
         case .ishikawa(let m): m.isEmpty
         case .eventModeling(let m): m.isEmpty
+        case .treemap(let m): m.isEmpty
         }
     }
 }

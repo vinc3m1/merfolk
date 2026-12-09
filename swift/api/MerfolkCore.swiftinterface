@@ -155,6 +155,7 @@ public struct DiagramType : Swift::Hashable, Swift::Sendable, Swift::CustomStrin
   public static let info: MerfolkCore::DiagramType
   public static let ishikawa: MerfolkCore::DiagramType
   public static let eventModeling: MerfolkCore::DiagramType
+  public static let treemap: MerfolkCore::DiagramType
   public var hashValue: Swift::Int {
     get
   }
@@ -299,6 +300,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case info(MerfolkCore::InfoModel)
   @_spi(Preview) case ishikawa(MerfolkCore::IshikawaModel)
   @_spi(Preview) case eventModeling(MerfolkCore::EventModelingModel)
+  @_spi(Preview) case treemap(MerfolkCore::TreemapModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -3177,6 +3179,86 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
   @_spi(Preview) public static func == (a: MerfolkCore::TimelineModel, b: MerfolkCore::TimelineModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TreemapNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let isLeaf: Swift::Bool
+  @_spi(Preview) public let value: Swift::Double?
+  @_spi(Preview) public let classSelector: Swift::String?
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let parent: Swift::Int
+  @_spi(Preview) public let children: [Swift::Int]
+  @_spi(Preview) public let depth: Swift::Int
+  @_spi(Preview) public let indent: Swift::Int
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::TreemapNode, b: MerfolkCore::TreemapNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TreemapClassDef : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public static func == (a: MerfolkCore::TreemapClassDef, b: MerfolkCore::TreemapClassDef) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TreemapModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let nodes: [MerfolkCore::TreemapNode]
+  @_spi(Preview) public let roots: [Swift::Int]
+  @_spi(Preview) public let classDefs: [MerfolkCore::TreemapClassDef]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let settings: MerfolkCore::TreemapSettings
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::TreemapModel, b: MerfolkCore::TreemapModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TreemapSettings : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let padding: Swift::Double
+  @_spi(Preview) public let diagramPadding: Swift::Double
+  @_spi(Preview) public let showValues: Swift::Bool
+  @_spi(Preview) public let nodeWidth: Swift::Double
+  @_spi(Preview) public let nodeHeight: Swift::Double
+  @_spi(Preview) public let valueFormat: Swift::String
+  @_spi(Preview) public var width: Swift::Double {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var height: Swift::Double {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::TreemapSettings, b: MerfolkCore::TreemapSettings) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get

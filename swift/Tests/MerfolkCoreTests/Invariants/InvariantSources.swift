@@ -104,6 +104,7 @@ enum InvariantSources {
         InvariantFamily(name: "info", seed: 20_261_223, count: 50, generate: info),
         InvariantFamily(name: "ishikawa", seed: 20_261_223, count: 50, generate: ishikawa),
         InvariantFamily(name: "eventmodeling", seed: 20_261_223, count: 50, generate: eventModeling),
+        InvariantFamily(name: "treemap", seed: 20_261_223, count: 50, generate: treemap),
     ]
 
     /// Generators the phone-fit invariants (PhoneFitInvariantsTests.swift) run beside `families`: shapes and
@@ -882,6 +883,31 @@ enum InvariantSources {
         let links = g.int(n + 1)
         for _ in 0..<links {
             sb += "  " + g.pick(rels) + "(e\(g.int(n)), e\(g.int(n)), \"" + g.label() + "\")\n"
+        }
+        return sb
+    }
+
+    static func treemap(_ g: Gen) -> String {
+        var sb = g.chance(2) ? "treemap-beta\n" : "treemap\n"
+        if g.chance(3) { sb += "title " + g.label() + "\n" }
+        let classed = g.chance(3)
+        if classed { sb += "classDef hot fill:#f96,color:#000\n" }
+        let n = 1 + g.int(14)
+        // The level of the last section, which the next item may go inside.
+        var open = -1
+        for _ in 0..<n {
+            let level = g.int(open + 2)
+            for _ in 0..<level { sb += "  " }
+            sb += "\"" + g.label() + "\""
+            if g.chance(3) {
+                open = level
+            } else {
+                open = level - 1
+                sb += (g.chance(4) ? ", " : ": ") + String(1 + g.int(500))
+                if g.chance(4) { sb += "." + String(g.int(100)) }
+            }
+            if classed && g.chance(4) { sb += ":::hot" }
+            sb += "\n"
         }
         return sb
     }

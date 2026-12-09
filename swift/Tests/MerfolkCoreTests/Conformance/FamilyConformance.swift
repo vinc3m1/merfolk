@@ -12,7 +12,7 @@ protocol FamilyConformance: Sendable {
     /// The family these are the hooks of.
     var family: any DiagramFamily.Type { get }
 
-    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`).
+    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`, `treemap`).
     func modelJson(_ model: DiagramModel) -> JsonValue
 
     /// The model's element ids in `stream.json`, in the scene's element-table order.
@@ -52,6 +52,7 @@ enum FamilyConformanceHooks {
         InfoConformance.hooks,
         IshikawaConformance.hooks,
         EventModelingConformance.hooks,
+        TreemapConformance.hooks,
     ]
 
     /// The hooks for `model`'s family; a stub's for a family with none in `all` (FamilyRegistryTests fails then).

@@ -46,6 +46,7 @@ struct FamilyInvariantsTests {
         "info": info,
         "ishikawa": ishikawa,
         "eventmodeling": eventModeling,
+        "treemap": treemap,
     ]
 
     private static let eps = InvariantChecks.eps
@@ -320,6 +321,32 @@ struct FamilyInvariantsTests {
             for r in 0..<s.relations where s.target[r] == i { order.append("relation:\(r)") }
         }
         readingOrder(c, f, scene, order, "swimlanes, then frames each with the relations into it")
+    }
+
+    private static func treemap(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .treemap(let model) = c.model else { return }
+        let els = byId(scene)
+        // d3's tiles: the leaves apart, each item inside its section, siblings apart.
+        noOverlap(c, f, scene.elements.filter { $0.kind == .node }, "leaves")
+        for node in model.nodes {
+            guard let el = els[node.elementId] else { continue }
+            let parent = node.parent < 0 ? nil : els[model.nodes[node.parent].elementId]
+            if let parent {
+                let a = el.bounds
+                let b = parent.bounds
+                f.check(
+                    c, a.x >= b.x - eps && a.y >= b.y - eps && a.x + a.width <= b.x + b.width + eps && a.y + a.height <= b.y + b.height + eps,
+                    "\(node.elementId) \(a) is not inside \(parent.id) \(b)"
+                )
+            }
+            f.check(c, el.parent == parent?.id, "\(node.elementId)'s parent is \(el.parent ?? "nil"), not \(parent?.id ?? "nil")")
+        }
+        for node in model.nodes {
+            let siblings = node.children.compactMap { els[model.nodes[$0].elementId] }
+            noOverlap(c, f, siblings, "\(node.elementId)'s items")
+        }
+        noOverlap(c, f, model.roots.compactMap { els[model.nodes[$0].elementId] }, "top-level items")
+        readingOrder(c, f, scene, model.nodes.map(\.elementId), "items")
     }
 
     private static func mindmap(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {

@@ -159,7 +159,8 @@ package enum Adaptations {
     /// 500 points, an XY chart instead of its 700 (crowded x-axis labels turned), a radar chart instead of
     /// its 700 (the radius as large as its labels leave room for), a Sankey diagram instead of its 600 (its
     /// labels wrapped between the columns and the chart taller to hold them), an info diagram on the left
-    /// half of its 400 points, which holds its text.
+    /// half of its 400 points, which holds its text, a treemap instead of its 1000 (taller, so its tiles
+    /// keep their area).
     package static let fitChart = "fitChart"
 
     /// A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width.

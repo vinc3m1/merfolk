@@ -12,6 +12,7 @@ enum ValidationHints {
         "gantt", "pie", "quadrantChart", "requirementDiagram", "gitGraph", "C4Context", "C4Container", "C4Component",
         "C4Dynamic", "C4Deployment", "mindmap", "timeline", "sankey-beta", "sankey", "xychart-beta", "xychart", "block-beta",
         "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta", "info", "eventmodeling",
+        "treemap-beta", "treemap",
     ]
 
     /// How far from a diagnostic's start its line is read for a hint, in UTF-16 units each way, so a

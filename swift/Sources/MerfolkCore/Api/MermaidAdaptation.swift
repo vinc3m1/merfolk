@@ -68,7 +68,7 @@ public struct MermaidAdaptationKind: Hashable, Sendable, RawRepresentable, Custo
     /// A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
     /// XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
     /// Sankey diagram with its labels wrapped between the columns, an info diagram on the half of its canvas
-    /// that holds its text.
+    /// that holds its text, a treemap taller so its tiles keep their size.
     public static let fitChart = MermaidAdaptationKind(rawValue: "fitChart")
     /// A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view.
     public static let reflowColumns = MermaidAdaptationKind(rawValue: "reflowColumns")

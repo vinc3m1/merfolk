@@ -39,6 +39,7 @@ enum Families {
         InfoFamily.self,
         IshikawaFamily.self,
         EventModelingFamily.self,
+        TreemapFamily.self,
     ]
 
     /// The family Mermaid's detector `id` means, or nil for a diagram type merfolk has no family for.

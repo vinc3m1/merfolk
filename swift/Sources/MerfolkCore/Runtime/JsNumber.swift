@@ -267,7 +267,7 @@ enum JsNumber {
     }
 
     /// The shortest digits of the positive finite `v`, closest on a tie, into `out`; returns n for 0.digits × 10^n.
-    private static func shortest(_ v: Double, _ out: inout [UInt16]) -> Int {
+    static func shortest(_ v: Double, _ out: inout [UInt16]) -> Int {
         let bits = v.bitPattern
         let biased = Int((bits >> 52) & 0x7ff)
         let fraction = bits & 0xfffffffffffff

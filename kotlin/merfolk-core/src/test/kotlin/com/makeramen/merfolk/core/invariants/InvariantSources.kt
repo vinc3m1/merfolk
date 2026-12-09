@@ -93,6 +93,7 @@ internal object InvariantSources {
         InvariantFamily("kanban", 20261219, 50, ::kanban),
         InvariantFamily("requirement", 20261220, 50, ::requirement),
         InvariantFamily("c4", 20261221, 50, ::c4),
+        InvariantFamily("info", 20261223, 50, ::info),
     )
 
     /**
@@ -687,6 +688,18 @@ internal object InvariantSources {
             sb.append(": \"").append(g.label()).append("\"\n")
             bits += size
         }
+        return sb.toString()
+    }
+
+    fun info(g: Gen): String {
+        val sb = StringBuilder()
+        if (g.chance(3)) sb.append('\n')
+        sb.append("info")
+        if (g.chance(2)) sb.append(if (g.chance(2)) " showInfo" else "\nshowInfo")
+        sb.append('\n')
+        if (g.chance(2)) sb.append("  title ").append(g.label()).append('\n')
+        if (g.chance(3)) sb.append("  accTitle: ").append(g.label()).append('\n')
+        if (g.chance(3)) sb.append("  accDescr: ").append(g.label()).append('\n')
         return sb.toString()
     }
 

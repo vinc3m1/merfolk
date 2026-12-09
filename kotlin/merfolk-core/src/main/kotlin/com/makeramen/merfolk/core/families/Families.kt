@@ -39,6 +39,7 @@ internal object Families {
         KanbanFamily,
         RequirementFamily,
         C4Family,
+        InfoFamily,
     )
 
     /** The family Mermaid's detector [id] means, or null for a diagram type merfolk has no family for. */

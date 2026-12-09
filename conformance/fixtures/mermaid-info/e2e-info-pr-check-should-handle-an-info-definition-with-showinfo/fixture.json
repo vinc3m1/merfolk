@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 demos/info.html block 2",
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/info/info.spec.ts parse call 2",
+    "mermaid-js/mermaid@12.2.0 packages/parser/tests/info.test.ts parse call 5",
+    "mermaid-js/mermaid@12.2.0 packages/parser/tests/info.test.ts parse call 6"
+  ],
+  "description": "Info diagram using the \"info showInfo\" form, which renders mermaid's version/info text.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/info/pr-check/should-handle-an-info-definition-with-showinfo.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

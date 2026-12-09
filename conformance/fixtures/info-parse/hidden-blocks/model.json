@@ -1,0 +1,57 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "frontmatterTitle": "From the frontmatter",
+    "range": {
+      "end": 97,
+      "endColumn": 5,
+      "endLine": 5,
+      "start": 93,
+      "startColumn": 1,
+      "startLine": 5
+    },
+    "showInfo": true,
+    "themeVariables": [
+      {
+        "name": "textColor",
+        "range": {
+          "end": 87,
+          "endColumn": 52,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 43,
+          "startLine": 4
+        },
+        "value": "#ff0000"
+      }
+    ],
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 134,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

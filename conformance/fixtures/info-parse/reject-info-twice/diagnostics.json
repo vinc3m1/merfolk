@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'info' only belongs at the start",
+      "range": {
+        "end": 9,
+        "endColumn": 10,
+        "endLine": 1,
+        "start": 5,
+        "startColumn": 6,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'info' only belongs at the start",
+      "range": {
+        "end": 9,
+        "endColumn": 10,
+        "endLine": 1,
+        "start": 5,
+        "startColumn": 6,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

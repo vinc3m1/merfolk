@@ -1,0 +1,68 @@
+{
+  "model": {
+    "accDescr": "Which Mermaid version merfolk follows",
+    "accTitle": "The renderer version",
+    "elementId": "node:version",
+    "range": {
+      "end": 4,
+      "endColumn": 5,
+      "endLine": 1,
+      "start": 0,
+      "startColumn": 1,
+      "startLine": 1
+    },
+    "title": "Versions",
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 5,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 24,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

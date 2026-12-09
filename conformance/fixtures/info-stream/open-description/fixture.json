@@ -1,0 +1,15 @@
+{
+  "description": "An `accDescr {` with no `}` yet holds back what follows: a `}` written later would make a block of every line up to it.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

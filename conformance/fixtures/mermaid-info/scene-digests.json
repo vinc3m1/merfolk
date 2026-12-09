@@ -1,0 +1,30 @@
+{
+  "e2e-info-pr-check-should-handle-an-info-definition": {
+    "unbounded": "77394d5a6239bd8b",
+    "w320": "77394d5a6239bd8b"
+  },
+  "e2e-info-pr-check-should-handle-an-info-definition-with-showinfo": {
+    "unbounded": "77394d5a6239bd8b",
+    "w320": "77394d5a6239bd8b"
+  },
+  "spec-info-003": {
+    "unbounded": "77394d5a6239bd8b",
+    "w320": "77394d5a6239bd8b"
+  },
+  "test-info-002": {
+    "unbounded": "6667070b847e8688",
+    "w320": "6667070b847e8688"
+  },
+  "test-info-007": {
+    "unbounded": "6667070b847e8688",
+    "w320": "6667070b847e8688"
+  },
+  "test-info-008": {
+    "unbounded": "77394d5a6239bd8b",
+    "w320": "77394d5a6239bd8b"
+  },
+  "test-info-010": {
+    "unbounded": "6667070b847e8688",
+    "w320": "6667070b847e8688"
+  }
+}

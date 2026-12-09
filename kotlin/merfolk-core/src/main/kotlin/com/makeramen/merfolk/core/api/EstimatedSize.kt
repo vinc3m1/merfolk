@@ -174,6 +174,8 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
             TextProfile(listOf("kanban"), 32.0, 38.0),
             TextProfile(listOf("requirementdiagram"), 0.0, 21.0),
             TextProfile(listOf("c4context", "c4container", "c4component", "c4dynamic", "c4deployment"), 100.0, 53.0),
+            // Mermaid's 400 by 100 picture in the row, whatever follows the header.
+            TextProfile(listOf("info"), 90.0, 0.0),
         )
 
         /** The profile whose header word is `source[from, to)`, without regard to ASCII case; [TEXT_GENERAL] for none. */

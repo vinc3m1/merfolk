@@ -542,6 +542,7 @@ public final class com/makeramen/merfolk/core/DiagramType {
 	public static final field FLOWCHART Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field GANTT Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field GIT_GRAPH Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field INFO Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field JOURNEY Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field KANBAN Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field MINDMAP Lcom/makeramen/merfolk/core/DiagramType;
@@ -1150,6 +1151,24 @@ public final class com/makeramen/merfolk/core/HitTest {
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/HitTest;
 	public final fun distance (Lcom/makeramen/merfolk/core/HitShape;DD)D
 	public final fun hitTest (Ljava/util/List;DDD)Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/InfoModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getAccessibilityTitle ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getShowInfo ()Z
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/JourneyModel : com/makeramen/merfolk/core/DiagramModel {

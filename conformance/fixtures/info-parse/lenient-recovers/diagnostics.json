@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'unsupported'",
+      "range": {
+        "end": 29,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "'showInfo' only belongs once, right after 'info' and before any title or accessibility statement",
+      "range": {
+        "end": 59,
+        "endColumn": 11,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "'info' only belongs at the start",
+      "range": {
+        "end": 66,
+        "endColumn": 7,
+        "endLine": 6,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'unsupported'",
+      "range": {
+        "end": 29,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

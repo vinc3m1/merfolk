@@ -1,0 +1,19 @@
+{
+  "description": "On a phone the 400-point picture is readable as it is (the 32-point text stays above 11 points even at 160); where a larger minimum text size makes it too small, the adaptive layout keeps the left half, which holds the text, and as authored keeps Mermaid's 400.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

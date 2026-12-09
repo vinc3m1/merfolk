@@ -1,0 +1,29 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "range": {
+      "end": 50,
+      "endColumn": 5,
+      "endLine": 6,
+      "start": 46,
+      "startColumn": 1,
+      "startLine": 6
+    },
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 46,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

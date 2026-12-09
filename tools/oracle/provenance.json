@@ -491,6 +491,14 @@
         ],
         "pele": ["src/diagrams/c4/"]
       }
+    },
+    {
+      "kotlin": "families/info",
+      "swift": "Families/Info",
+      "family": "info",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/info/", "packages/parser/src/language/info/"]
+      }
     }
   ]
 }

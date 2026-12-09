@@ -1,0 +1,43 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "range": {
+      "end": 61,
+      "endColumn": 5,
+      "endLine": 2,
+      "start": 57,
+      "startColumn": 1,
+      "startLine": 2
+    },
+    "themeVariables": [
+      {
+        "name": "textColor",
+        "range": {
+          "end": 51,
+          "endColumn": 52,
+          "endLine": 1,
+          "start": 42,
+          "startColumn": 43,
+          "startLine": 1
+        },
+        "value": "#d00000"
+      }
+    ],
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

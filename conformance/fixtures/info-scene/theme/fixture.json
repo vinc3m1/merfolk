@@ -1,0 +1,19 @@
+{
+  "description": "The source's `textColor` theme variable colours the version in both schemes, as Mermaid's root style fills text with it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

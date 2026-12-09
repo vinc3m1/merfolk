@@ -1,0 +1,17 @@
+{
+  "description": "A `title` on the header's line, and `showInfo` with a title after it on the next: the grammar lets a statement follow either keyword on its line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -79,6 +79,8 @@ FAMILIES = {
                     "Every requirement kind, elements, the seven relationships, styles."),
     "c4": ("C4", ["C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment"],
            "Every element, boundary and relationship, Mermaid's C4 grid and shapes."),
+    "info": ("Info", ["info"],
+             "The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid."),
 }
 
 
@@ -112,6 +114,7 @@ MERMAID_MATURITY = {
     "kanban": STABLE,
     "requirement": STABLE,
     "c4": STABLE,           # the docs' "experimental" note is old; the keywords have no `-beta` form
+    "info": STABLE,
 }
 
 # Each table's heading and the line under it, in the README's order.

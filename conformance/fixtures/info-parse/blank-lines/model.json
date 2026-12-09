@@ -1,0 +1,55 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "range": {
+      "end": 6,
+      "endColumn": 5,
+      "endLine": 3,
+      "start": 2,
+      "startColumn": 1,
+      "startLine": 3
+    },
+    "showInfo": true,
+    "title": "t",
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 2,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 21,
+        "startColumn": 2,
+        "startLine": 9
+      }
+    }
+  ]
+}

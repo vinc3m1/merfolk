@@ -1,0 +1,55 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "range": {
+      "end": 4,
+      "endColumn": 5,
+      "endLine": 1,
+      "start": 0,
+      "startColumn": 1,
+      "startLine": 1
+    },
+    "showInfo": true,
+    "title": "Windows",
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

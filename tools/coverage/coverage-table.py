@@ -27,6 +27,7 @@ FAMILIES = [
     ("c4", ["C4"]),
     ("class", ["Class"]),
     ("er", ["Er", "SceneEr"]),
+    ("info", ["Info"]),
     ("flowchart", ["Flow", "LayoutFlowchart", "NodeShapes", "ShapeData", "EdgeData", "LayoutGraph"]),
     ("gantt", ["Gantt"]),
     ("gitgraph", ["GitGraph"]),

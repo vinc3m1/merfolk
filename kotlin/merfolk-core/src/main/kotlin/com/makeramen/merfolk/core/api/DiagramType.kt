@@ -45,6 +45,7 @@ public class DiagramType(
         @JvmField public val KANBAN: DiagramType = DiagramType("kanban")
         @JvmField public val REQUIREMENT: DiagramType = DiagramType("requirement")
         @JvmField public val C4: DiagramType = DiagramType("c4")
+        @JvmField public val INFO: DiagramType = DiagramType("info")
     }
 }
 

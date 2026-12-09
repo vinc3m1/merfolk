@@ -34,7 +34,7 @@ class DiagramDetectorTest {
         // A detector tests a prefix: the family's parser then rejects the rest of the word.
         assertEquals("sequence sequence sequenceDiagramX", detect("sequenceDiagramX\nA->>B: x"))
         assertEquals("stateDiagram state stateDiagramFoo", detect("stateDiagramFoo\ns1 --> s2"))
-        assertEquals("info - information", detect("information"))
+        assertEquals("info info information", detect("information"))
         assertEquals("pie pie piex", detect("piex"))
         assertEquals("requirement requirement requirementDiagram", detect("requirementDiagram"))
         // `\b` after the word, and case-insensitive patterns.
@@ -93,15 +93,15 @@ class DiagramDetectorTest {
 
     @Test
     fun unsupportedFamiliesAreNamed() {
-        val result = Merfolk().parse("info\n", ParseMode.LENIENT)
+        val result = Merfolk().parse("venn-beta\n", ParseMode.LENIENT)
         assertNull(result.model)
         assertEquals(1, result.diagnostics.size)
         val d = result.diagnostics[0]
         assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, d.code)
         assertEquals(Severity.ERROR, d.severity)
-        assertEquals("Info diagrams are not supported yet (Mermaid diagram type 'info')", d.message)
+        assertEquals("Venn diagrams are not supported yet (Mermaid diagram type 'venn')", d.message)
         assertEquals(0, d.range.start)
-        assertEquals(4, d.range.end)
+        assertEquals(9, d.range.end)
         // No detector: an unknown diagram type, or an empty source; neither is called a flowchart.
         assertEquals(
             "Unknown diagram type; a diagram starts with its type, such as 'flowchart' or 'sequenceDiagram'; found 'flow TD'",

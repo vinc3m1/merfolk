@@ -18,7 +18,7 @@ internal interface FamilyConformance {
     /** The family these are the hooks of. */
     val family: DiagramFamily<*>
 
-    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`, `kanban`, `requirement`, `c4`, `info`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -56,6 +56,7 @@ internal interface FamilyConformance {
             KanbanConformance,
             RequirementConformance,
             C4Conformance,
+            InfoConformance,
         )
 
         /** The hooks for [model]'s family; a stub's for a family with none in [ALL] (FamilyRegistryTest fails then). */

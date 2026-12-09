@@ -59,6 +59,7 @@ class InvariantSourcesTest {
             "kanban" to "12233 62860d03",
             "requirement" to "15850 c8bf413f",
             "c4" to "14216 debaf720",
+            "info" to "1991 f5135054",
             "block grids" to "13428 ed4f199c",
         )
     }

@@ -17,6 +17,7 @@ import com.makeramen.merfolk.core.GitGraphModel
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.HitTest
+import com.makeramen.merfolk.core.InfoModel
 import com.makeramen.merfolk.core.JourneyModel
 import com.makeramen.merfolk.core.KanbanModel
 import com.makeramen.merfolk.core.MindmapModel
@@ -85,6 +86,7 @@ class FamilyInvariantsTest {
         "kanban" to ::kanban,
         "requirement" to ::requirement,
         "c4" to ::c4,
+        "info" to ::info,
     )
 
     // ---- shared checks ----
@@ -714,6 +716,20 @@ class FamilyInvariantsTest {
         // A piece is as wide as its bits, on one scale.
         linear(case, f, drawn.map { it.second }, drawn.map { it.first.width }, 1e-6, "piece widths")
         readingOrder(case, f, scene, model.fields.map { it.elementId }, "fields")
+    }
+
+    private fun info(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as InfoModel
+        // One element, the version, drawn whole inside the canvas as `v` and the version.
+        f.check(case, scene.elements.size == 1 && scene.elements[0].id == model.elementId) { "the version is not the one element" }
+        val texts = groupOps(scene, model.elementId).filterIsInstance<DrawOp.Text>()
+        f.check(case, texts.size == 1 && texts[0].text == "v" + model.version) { "the version text is not drawn once" }
+        for (t in texts) {
+            f.check(case, t.box.x >= 0.0 && t.box.y >= 0.0 && t.box.x + t.box.width <= scene.width && t.box.y + t.box.height <= scene.height) {
+                "the version text ${t.box} leaves the ${scene.width} by ${scene.height} canvas"
+            }
+        }
+        readingOrder(case, f, scene, listOf(model.elementId), "the version")
     }
 
     private fun kanban(case: InvariantCase, scene: Scene, f: Failures) {

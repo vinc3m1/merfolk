@@ -1,0 +1,25 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-simple-info.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 demos/dev/example.html block 2",
+    "mermaid-js/mermaid@12.2.0 demos/eventmodeling.html block 1",
+    "mermaid-js/mermaid@12.2.0 demos/info.html block 1",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/vertices.html block 1",
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/info/info.spec.ts parse call 1",
+    "mermaid-js/mermaid@12.2.0 packages/parser/tests/info.test.ts parse call 1",
+    "mermaid-js/mermaid@12.2.0 packages/parser/tests/info.test.ts parse call 3"
+  ],
+  "description": "Bare \"info\" diagram with no arguments, rendering mermaid's version/info text.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/info/pr-check/should-handle-an-info-definition.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

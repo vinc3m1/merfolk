@@ -1149,6 +1149,21 @@ export const FAMILIES = {
     // every later one: each source is recorded in a fresh process.
     isolated: true,
   },
+  info: {
+    diagramTypes: ['info'],
+    detectorIds: ['info'],
+    // The parser's input is kept, to read the Langium tree the database drops (`parsed`).
+    instrument: instrumentInfo,
+    project: projectInfo,
+    // The version and what was drawn always stay.
+    compact: (p) => strip(p, keep(['version', 'drawn', 'text', 'x', 'y', 'fontSize', 'anchor', 'maxWidth'])),
+    specs: ['packages/mermaid/src/diagrams/info'],
+    // The Langium grammar's own tests, which call the parser package's `infoParse` helper.
+    tests: ['packages/parser/tests/info.test.ts'],
+    recordCalls: ['infoParse'],
+    // What the renderer drew is recorded too (`drawn`): one text, at fixed coordinates.
+    drawn: drawnInfo,
+  },
 };
 
 /** The family whose database `diagramType` is, or null. */

@@ -1,0 +1,24 @@
+[
+  {
+    "width": 360
+  },
+  {
+    "width": 160
+  },
+  {
+    "width": 160,
+    "minTextSize": 16
+  },
+  {
+    "width": 160,
+    "minTextSize": 16,
+    "policy": "asAuthored"
+  },
+  {
+    "width": 360,
+    "minTextSize": 40
+  },
+  {
+    "width": null
+  }
+]

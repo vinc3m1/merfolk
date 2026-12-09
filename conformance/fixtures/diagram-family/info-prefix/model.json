@@ -1,4 +1,41 @@
 {
-  "model": null,
-  "statements": []
+  "model": {
+    "elementId": "node:version",
+    "range": {
+      "end": 0,
+      "endColumn": 1,
+      "endLine": 1,
+      "start": 0,
+      "startColumn": 1,
+      "startLine": 1
+    },
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
 }

@@ -1,0 +1,68 @@
+{
+  "model": {
+    "accTitle": "Version",
+    "elementId": "node:version",
+    "range": {
+      "end": 4,
+      "endColumn": 5,
+      "endLine": 1,
+      "start": 0,
+      "startColumn": 1,
+      "startLine": 1
+    },
+    "showInfo": true,
+    "title": "After showInfo",
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 5,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 13,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 5,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 10,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

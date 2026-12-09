@@ -53,6 +53,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-01T17:10-08:00 (render limits, docs/design/2026-12-01-render-limits.md: the work budget alone fails a diagram. `MF3012`, the views' 2-second deadline, is retired; `MF3014` is the views' 30-second backstop of the render thread's CPU time, a bug; `MF3004`'s message says the diagram is too complex to draw; `MF5003` from `Merfolk.validate` past a quarter of the work budget, `Control.DEFAULT_WORK_BUDGET`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:04-08:00 (the `flowchart-elk` header is read as `flowchart` with an `MF2008` information, as `layout: elk` gets, no longer `MF2004`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:17-08:00 (frontmatter quoted scalars over several lines are read: `MF2004` no longer covers them, only text after one on its closing line; `MF1008` for what js-yaml rejects in them; Kotlin first, then Swift)
+- **Revised**: 2026-12-09T01:25-08:00 (info diagrams: their section below, the range `MFx820` to `MFx839`; the family reports shared codes only; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -154,6 +155,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | kanban board | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
 | requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
 | C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
+| info diagram | `MF1820` to `MF1839` | `MF2820` to `MF2839` | `MF3820` to `MF3839` | `MF4820` to `MF4839` |
 
 Each family's block is also its registry entry's `codeBlock` (`<Name>Family.kt` and `.swift`); `FamilyRegistryTest` and `FamilyRegistryTests` fail when this table and the registry differ, or when a family's codes leave its block, and name the next free block. A new family takes that block, and adds its row here, before it adds a code (conformance/README.md, "Adding a diagram family").
 
@@ -378,3 +380,14 @@ The C4 parser (`C4Lexer.kt`, `C4Parser.kt`, `C4Db.kt` and the Swift files of the
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1801` | <a id="mf1801"></a>`C4Family.DIRECTION_STATEMENT` | `direction TB` (or `BT`, `RL`, `LR`) in a line where a statement could start: Mermaid's C4 lexer reads the rest of the line as a direction token, which no statement takes and its database cannot set, so Mermaid rejects the source. Lenient mode skips the line. | the direction token |
+
+### Info diagrams
+
+The info parser (`InfoParser.kt` and `InfoParser.swift`, on Mermaid 12.2.0's Langium grammar `info.langium`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (all 7 `mermaid-info` fixtures and the `info-parse` fixtures); lenient mode skips the bad statement through its line break and goes on, and always draws the version.
+
+| Code | When, in an info diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected 'info', found …` (never, as Mermaid's detector already found `info`, unless a lexer error comes first), `'showInfo' only belongs once, right after 'info' and before any title or accessibility statement`, `'info' only belongs at the start`, `Expected a line break after the accessibility description, found 'title y'` (after an `accDescr { … }` block). |
+| `MF1004` | `Unrecognized text 'unsupported'`: text no rule of the grammar's lexer reads. It has no quoted text, number or name, so any word but `info`, `showInfo`, `title`, `accTitle:` and `accDescr` is one (`info unsupported`, `infox`, `showinfo`). |
+| `MF1005` | `An accessibility description is not closed with '}'`. |
+| `MF2008` | A key under `info:` (Mermaid has no info settings). |

@@ -2,6 +2,12 @@
   "description": "Detectors test a prefix of the first word: informationGraph is an info diagram, which Mermaid's info parser then rejects.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

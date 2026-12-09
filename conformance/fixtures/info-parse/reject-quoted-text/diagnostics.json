@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '\"Versions\"'",
+      "range": {
+        "end": 17,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 7,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '\"Versions\"'",
+      "range": {
+        "end": 17,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 7,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

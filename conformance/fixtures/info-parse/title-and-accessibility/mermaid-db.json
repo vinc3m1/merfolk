@@ -1,0 +1,19 @@
+{
+  "diagramType": "info",
+  "drawn": {
+    "anchor": "middle",
+    "class": "version",
+    "fontSize": "32",
+    "maxWidth": "400px",
+    "text": "v12.2.0",
+    "width": "100%",
+    "x": "100",
+    "y": "40"
+  },
+  "parsed": {
+    "accDescr": "first line\nsecond line",
+    "accTitle": "The version",
+    "title": "Versions"
+  },
+  "version": "12.2.0"
+}

@@ -1,8 +1,8 @@
 {
   "lenient": [
     {
-      "code": "MF1001",
-      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "code": "MF1004",
+      "message": "Unrecognized text 'informationGraph'",
       "range": {
         "end": 16,
         "endColumn": 17,
@@ -11,13 +11,26 @@
         "startColumn": 1,
         "startLine": 1
       },
-      "severity": "error"
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'A'",
+      "range": {
+        "end": 20,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
     }
   ],
   "strict": [
     {
-      "code": "MF1001",
-      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "code": "MF1004",
+      "message": "Unrecognized text 'informationGraph'",
       "range": {
         "end": 16,
         "endColumn": 17,

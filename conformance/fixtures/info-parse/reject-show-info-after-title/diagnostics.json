@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'showInfo' only belongs once, right after 'info' and before any title or accessibility statement",
+      "range": {
+        "end": 32,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'showInfo' only belongs once, right after 'info' and before any title or accessibility statement",
+      "range": {
+        "end": 32,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "model": {
+    "elementId": "node:version",
+    "frontmatterTitle": "From the frontmatter",
+    "range": {
+      "end": 40,
+      "endColumn": 5,
+      "endLine": 4,
+      "start": 36,
+      "startColumn": 1,
+      "startLine": 4
+    },
+    "type": "info",
+    "version": "12.2.0"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

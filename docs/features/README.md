@@ -4,6 +4,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 
 - **Date**: 2026-12-09T02:07-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: which settings the corpus compares, and for which types; the types merfolk lays out itself, by name; ZenUML; the `flowchart-elk` header)
+- **Revised**: 2026-12-09T02:36-08:00 (the pie chart page and its counts)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: their rows move from the types merfolk does not draw to the diagram types, pages coming)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
@@ -53,7 +54,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | State (page coming) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | | | | | |
 | Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
 | Entity relationship (page coming) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | | | | | |
-| Pie (page coming) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | | | | | |
+| [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 59 | 9 | 1 | 5 | 3 |
 | Gantt (page coming) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | | | | | |
 | Mindmap (page coming) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | | | | | |
 | Timeline (page coming) | `timeline` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | | | | | |

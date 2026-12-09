@@ -1,0 +1,161 @@
+# Pie charts: what merfolk supports
+
+Every feature of Mermaid's pie charts, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
+
+- **Date**: 2026-12-09T02:32-08:00
+
+| | |
+|---|---|
+| What it is | A circle cut into slices, each slice's share of the circle its value's share of the whole, with a legend naming each slice. |
+| Starts with | `pie` |
+| Mermaid 12.2.0 calls it | stable |
+| Reads the same as Mermaid | [62 of 62](../../conformance/fixtures/mermaid-pie/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (59 accepted, 3 rejected), and on the 59 it reads the same chart: the same slices in the same order, each with the same label and value, and the same `showData`, title and accessibility text as Mermaid's database holds. No settings are compared: Mermaid's pie database holds none, so a source's `donutHole`, `legendPosition`, `textPosition`, `highlightSlice` or theme variables are not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (three pie charts); the one-off side-by-side audit did not include pie charts (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
+| Where it is drawn differently | Sizes and positions follow Mermaid's pie renderer, ported number for number: the same 450-point chart, radius, slice angles, percentages and legend places. The colours are not Mermaid's: Mermaid 12.2.0 draws pie charts in its older `default` theme, and merfolk draws them in neo-lite, the look every merfolk diagram has ([below](#colours-and-styling)). Text is in the app's font. In a view of fixed width merfolk may move a legend from beside the pie to below it ([below](#at-a-phones-width)), and where Mermaid's picture cuts off part of a long legend, or half the circle of a chart with no sections, merfolk's picture holds all of it. |
+| Not supported or not drawn | `highlightSlice: hover` grows no slice (there is no pointer to hover with); CSS styling; the `theme`, `look`, `layout`, `useMaxWidth` and `useWidth` settings have no effect; entity codes such as `#9829;` are drawn as written; HTML in the title is kept as text where Mermaid's sanitizer removes it; a chart with only its header shows the empty placeholder. |
+| More | [Mermaid's page](https://mermaid.js.org/syntax/pie.html) · [merfolk's pie chart design](../design/2026-11-22-pie-charts.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#pie-charts) |
+
+The tables follow the headings of Mermaid 12.2.0's pie chart page, then list [every pie setting](#settings), [the colours and styling](#colours-and-styling), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limit](#limits).
+
+"Mermaid rejects it" below means Mermaid 12.2.0 fails the whole chart. merfolk's strict parser (`Merfolk.validate`, `merfolk check`) rejects it too, with the code given; merfolk's views parse leniently and draw the rest of the chart without the broken statement (a section with a bad value is left out).
+
+## Syntax
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| The header | `pie` | Supported | Blank lines and spaces before it are fine, as in Mermaid. |
+| `showData` | `pie showData` | Supported | The legend shows each value after its label in brackets, `Dogs [386]`, the value written as JavaScript writes it (`42.96`, `5`). |
+| A title | `title Pets adopted by volunteers` | Supported | Drawn centred above the pie, at Mermaid's size (25). A title wider than the chart widens the picture, as Mermaid widens its view box. |
+| A section | `"Dogs" : 386` | Supported | One slice and one legend row. Slices go clockwise from twelve o'clock in the order written, as Mermaid's page says. |
+| The percentage on each slice | `"Dogs" : 386` with `"Cats" : 85` and `"Rats" : 15` | Supported | The value's share of the whole, rounded to a whole number as Mermaid rounds it (`79%`, `17%`, `3%`), so the percentages need not add up to 100. Placed three quarters of the way out unless [`textPosition`](#settings) says otherwise. |
+| A value with two decimal places | `"Calcium" : 42.96` | Supported | |
+| A value with more decimal places | `"Pi" : 3.14159` | Supported | Mermaid's page says "up to two decimal places", but Mermaid reads any number of them, and so does merfolk. |
+| A negative value | `"Dogs" : -3` | Supported | Mermaid rejects it, as its page says, and so does merfolk (`MF1501`, with Mermaid's message). The views draw the chart without that section. `-0` is not negative, in either. |
+| A value of zero | `"Dogs" : 0` | Supported | Mermaid's page says values must be greater than zero, but Mermaid accepts 0, and so does merfolk. The section gets a legend row and no slice ([small sections](#not-in-mermaids-docs)). |
+| A label without quotes | `Dogs : 3` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
+| A section without `:` or without a value | `"Dogs" 3`, `"Dogs" :` | Supported | Mermaid rejects them, and so does merfolk (`MF1003`). |
+
+## Donut chart diagram
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| A hole in the middle | `config:` `pie:` `donutHole: 0.4` | Supported | The hole's radius is that share of the pie's, from just above 0 up to 0.9, as in Mermaid. |
+| A hole outside 0 to 0.9 | `donutHole: 0.95` | Supported | No hole, as Mermaid draws it: Mermaid takes only values above 0 and at most 0.9. |
+
+## Legend Position
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| Legend on the right | `legendPosition: right` | Supported | The default. In a view of fixed width it may move below the pie ([at a phone's width](#at-a-phones-width)). |
+| Legend on the left | `legendPosition: left` | Supported | The pie moves right by the legend's width, as in Mermaid. Like `right`, it may move below the pie on a phone. |
+| Legend above | `legendPosition: top` | Supported | The pie moves down, as in Mermaid. |
+| Legend below | `legendPosition: bottom` | Supported | |
+| Legend over the pie | `legendPosition: center` | Supported | The rows are centred over the pie, as Mermaid draws them; a tap on a row picks its section, not the slice under it. |
+| A position Mermaid does not know | `legendPosition: middle` | Supported | Drawn on the right, as Mermaid draws any other value. merfolk adds info `MF2008`. |
+
+## Highlight Slice
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| Highlight a slice by its label | `highlightSlice: Potassium` | Supported | That slice is drawn 1.05 times as large and not see-through, as Mermaid draws it. The label must match exactly. |
+| Highlight the slice under the pointer | `highlightSlice: hover` | Data only | No slice is highlighted, which is how Mermaid draws the chart until a mouse moves over a slice; on a phone there is no hover. The value is in the parsed chart, `PieModel.highlightSlice`, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift), and a tap on a slice or its legend row gives the app that section (`MermaidTapEvent`, `id` `node:` and the label), so an app can show its own highlight. Why: deliberate ([pie chart design](../design/2026-11-22-pie-charts.md), choice 7). |
+
+## Example
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| The page's example: `showData`, a title, `textPosition`, `donutHole`, `highlightSlice` and `pieOuterStrokeWidth` together | `pie showData` with `config:` `pie:` `textPosition: 0.5`, `donutHole: 0.2`, `highlightSlice: Potassium` and `themeVariables:` `pieOuterStrokeWidth: "5px"` | Supported | Each part as its own row says; drawn in merfolk's colours ([colours and styling](#colours-and-styling)). |
+
+## Configuration
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| The four settings of Mermaid's page | `textPosition`, `donutHole`, `legendPosition`, `highlightSlice` | Supported | Set in the frontmatter (`config:` `pie:` …) or a directive (`%%{init: {"pie": {…}}}%%`). Each is listed with the rest of the pie settings [below](#settings). |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ pie: { donutHole: 0.4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+
+## Settings
+
+Every key of the `pie:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `pie:` …) or a directive (`%%{init: {"pie": {…}}}%%`). A value of the wrong kind (`textPosition: far`) is ignored with info `MF2008`.
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| `textPosition` | `textPosition: 0.5` | Supported | Where the percentages sit, from 0 at the centre to 1 at the edge (default 0.75). Mermaid's schema says 0 to 1, and Mermaid uses any number, so a larger one puts the percentages outside the pie; merfolk does the same up to 10, and moves a number outside 0 to 10 to the nearer end, with warning `MF2008`. |
+| `donutHole` | `donutHole: 0.4` | Supported | As [above](#donut-chart-diagram). |
+| `legendPosition` | `legendPosition: bottom` | Supported | `top`, `bottom`, `left`, `right` or `center`, as [above](#legend-position). |
+| `highlightSlice` | `highlightSlice: Dogs` | Supported | A label, as [above](#highlight-slice); `hover` is Data only. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. |
+| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `look: neo` | Ignored | Info `MF2008`. |
+| `layout` | `layout: elk` | Ignored | Info `MF2008`. A pie chart has no layout to choose, in Mermaid either. |
+
+## Colours and styling
+
+The theme variables a pie chart reads, set in the frontmatter (`config:` `themeVariables:` …) or a directive. An app can drop source colours ([`sourceStyles`](../theming.md#sourcestyles)) or set its own ([which token paints what](../theming.md#which-token-paints-what)).
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| The default colours | any pie chart | Drawn differently | Mermaid 12.2.0 draws pie charts in its older `default` theme, with pale lavender, cream and lime slices outlined in black. merfolk draws them in neo-lite, its one look, the slices taking the 12 colours Mermaid's own `redux-color` theme gives them (its `cScale0` to `cScale11`). Sizes and positions are Mermaid's. Why: deliberate ([the same look in every family](../differences-from-mermaid.md#the-same-look-in-every-family)). |
+| Slice colours | `pie1: "#ff0000"` | Supported | `pie1` to `pie12`, one per section in order. With more than 12 sections the colours start again at `pie1`, as in Mermaid. A value that is not a colour is ignored with warning `MF4001`. |
+| Text colours | `pieTitleTextColor`, `pieSectionTextColor`, `pieLegendTextColor` | Supported | The title, the percentages and the legend. |
+| Outline colours | `pieStrokeColor`, `pieOuterStrokeColor` | Supported | Each slice's outline and the circle around the pie. |
+| Text sizes | `pieTitleTextSize: 40px`, `pieSectionTextSize`, `pieLegendTextSize` | Supported | A number, with `px` or without, above 0 and up to 200; the defaults are Mermaid's (title 25, percentages and legend 17). |
+| Outline widths | `pieStrokeWidth: 5px`, `pieOuterStrokeWidth: "5px"` | Supported | A number, with `px` or without, from 0 to 200. As in Mermaid, `pieOuterStrokeWidth` also pushes the outer circle out by half its width. |
+| A text size or outline width over 200, or written another way | `pieTitleTextSize: 250px`, `pieStrokeWidth: 1em` | Drawn differently | merfolk keeps the default, with no note. Mermaid hands the value to the browser's CSS, which draws a size over 200 as written and may take other CSS units. Why: deliberate, so no source can make a size the layout cannot take (as for [settings out of range](common.md#settings)). |
+| See-through slices | `pieOpacity: "0.5"` | Drawn differently | Slices are drawn at that opacity (default 0.7, a number from 0 to 1), as in Mermaid. One small difference: Mermaid fades a slice and its outline together, while merfolk fades each on its own, so where the outline crosses the slice's edge a little of the slice's colour shows through it. A highlighted slice is not see-through, in both. Why: merfolk's drawing has no group opacity ([pie chart design](../design/2026-11-22-pie-charts.md), choice 7). |
+| CSS classes and a stylesheet: `pieCircle`, `pieOuterCircle`, `pieTitleText`, `slice`, `legend` | `.pieCircle { opacity: 1; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with the theme variables above, or from the app ([theming guide](../theming.md)). |
+
+## Not in Mermaid's docs
+
+Syntax Mermaid 12.2.0's grammar takes that its pie chart page does not describe, and what happens with edge cases the page does not cover.
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| A statement on the header line | `pie title Pets`, `pie showData title Pets`, `pie "Dogs" : 3` | Supported | |
+| `showData` anywhere but right after `pie` | `showData` on its own line, `pie showData showData` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "'showData' only belongs right after 'pie'"). |
+| Labels in single quotes | `'Dogs' : 3` | Supported | |
+| Escapes in a label | `"Say \"hi\"" : 3` | Supported | `\"`, `\'`, `\n`, `\t` and the rest, as Mermaid's grammar reads them. |
+| A label over two lines | `"Dogs` / `and more" : 3` | Supported | The line break is drawn as one space, as Mermaid's SVG text draws it. |
+| An empty label | `"" : 5` | Supported | A slice and a legend row with no text. |
+| The same label twice | `"Dogs" : 3` then `"Dogs" : 5` | Supported | The first value is kept and the second line does nothing, as in Mermaid. |
+| Number forms Mermaid rejects | `.5`, `5.`, `1e3`, `+5`, `007`, `1.2.3` | Supported | Mermaid rejects them, and so does merfolk (`MF1004`, or `MF1003` for `007`). |
+| A very large value | `"Dogs" : 99999…` (300 digits) | Supported | Read as JavaScript reads it (`1e+305`); digits past the largest number JavaScript holds are infinite, as in Mermaid. |
+| Keywords in any other case | `PIE`, `TITLE Pets`, `pie SHOWDATA` | Supported | Mermaid rejects them, and so does merfolk: `MF1001` for the header, `MF1004` for the others. Every keyword must be written as shown on Mermaid's page. |
+| `title:` with a colon | `title: Pets` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). Write `title Pets`. |
+| Two titles | `title One` then `title Two` | Supported | The last one is drawn, as in Mermaid. |
+| `accTitle` and `accDescr` | `accTitle: Pets` | Supported | The screen reader's label and description for the chart ([common features](common.md#accessibility)). Without `accTitle`, the drawn title is the label. Each slice is its own screen-reader element too, read as its label, percentage and value ("Dogs, 79% (386)"). |
+| A description over several lines | `accDescr {` … `}` | Supported | |
+| `accTitle` without a colon | `accTitle Pets` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
+| A frontmatter title | `---` `title: Pets` `---` | Supported | Drawn as the title when there is no `title` statement, as Mermaid draws it. |
+| `%%` comments | `%% a comment`, `"Dogs" : 3 %% after` | Supported | On their own line or after a statement. |
+| `#` comments | `# a comment` | Supported | Mermaid rejects them in a pie chart, and so does merfolk (`MF1004`). |
+| `;` between statements | `"Dogs" : 3; "Cats" : 2` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). Put each section on its own line. |
+| Two sections on one line | `"Dogs" : 3 "Cats" : 2` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `click`, `style`, `classDef` | `click Dogs "https://…"` | Supported | Not part of a pie chart: Mermaid rejects them, and so does merfolk (`MF1004`). |
+| A `---` block or `%%{ … }%%` after the header | `---` … `---` between sections | Supported | Mermaid's grammar hides everything inside one, and so does merfolk. |
+| Quotes inside an HTML tag in a label | `"<b class="big">Big</b>" : 3` | Supported | One label, `<b class='big'>Big</b>`, as Mermaid reads it. |
+| HTML in a label | `"<b>Dogs</b>" : 3` | Supported | Drawn as written, tags and all, as Mermaid's pie chart draws it. |
+| `<br>` in a label | `"Dogs<br>big" : 3` | Supported | Drawn as written, as Mermaid's pie chart draws it: pie labels have no line breaks. |
+| Markdown in a label | ``"`**Dogs**`" : 3`` | Supported | Drawn as written, backticks and all, as in Mermaid: pie labels are not Markdown. |
+| HTML in the title or accessibility text | `title a<b`, `title <script>x</script>Pets` | Drawn differently | merfolk draws and reads out the text as written. Mermaid passes the title, `accTitle` and `accDescr` (not the labels) through its HTML sanitizer, DOMPurify, so it draws `a` and `Pets`. Why: deliberate; merfolk draws text, never HTML, so there is nothing to sanitize ([DOMPurify](../differences-from-mermaid.md#dompurify-is-not-ported)). |
+| Entity codes | `"I #9829; dogs" : 3` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself where you can. |
+| Sections under 1% of the whole | `"Big" : 1000` and `"Tiny" : 1` | Supported | Left out of the pie, as Mermaid leaves them out, and the other slices fill the circle; the section keeps its legend row, and the other percentages still count its value. |
+| Every value zero | `"Dogs" : 0` and `"Cats" : 0` | Supported | The empty circle and the legend, as in Mermaid. |
+| A title and no sections | `pie title Pets` | Drawn differently | merfolk draws the whole empty circle and the title. Mermaid works out its picture's width from the widest legend row, and with no rows the picture ends half the title's width right of the pie's centre, so most of the circle's right half is cut off. Why: deliberate, Mermaid's arithmetic breaks here ([pie chart design](../design/2026-11-22-pie-charts.md), choice 8). |
+| A chart with only its header | `pie` | Drawn differently | Mermaid accepts it and draws the left half of an empty circle (as in the row above). merfolk's views show their empty placeholder, and `Merfolk.validate` fails it with `MF5002` ([common features](common.md#reading-a-source)). |
+| A legend taller or wider than the chart | 24 sections beside the pie; a long label with the legend below | Drawn differently | Mermaid's picture keeps its fixed size and cuts off what does not fit (a legend of more than 20 rows beside the pie, a row wider than the chart above or below it). merfolk makes the picture big enough to hold all of it. Why: deliberate ([pie chart design](../design/2026-11-22-pie-charts.md), choice 8). |
+
+## At a phone's width
+
+Mermaid draws one picture and the page scales it. merfolk's views change the layout for the view's width, with `MermaidAdaptation.ADAPTIVE` (the default; Swift `.adaptive`) in a view of fixed width, which is the usual case. `MermaidAdaptation.AS_AUTHORED` (Swift `.asAuthored`), or a view that can grow sideways, draws the chart as written; `MermaidAdaptation.TRANSCRIPT` draws a pie chart as `ADAPTIVE` does. The scene reports the step it took (`legendBelow`). Why: deliberate ([at a phone's width](../differences-from-mermaid.md#at-a-phones-width)).
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| The legend moves below the pie | a legend on the right, in a narrow view | Drawn differently | `legendBelow`, taken only for a legend authored on the left or right, when the chart is too wide to read at the view's width (scaled to fit, its legend text, 17 points unless the source sets another size, would shrink below the smallest text size the view allows), and only when the legend below makes the chart narrower. It is then placed as `legendPosition: bottom` places it, and the chart is about as wide as the pie. A legend authored above, below or over the pie is kept. |
+
+## Limits
+
+Mermaid has no limit on the sections of a pie chart. merfolk has this default, which an app can change (`Limits.maxNodes`, set for the views with `MermaidConfiguration.limits`). Past it, the chart fails: the views draw nothing, and `merfolk check` says it fails. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
+
+| Feature | Example | Status | Details |
+|---|---|---|---|
+| More than 2,000 sections | 2,001 `"s1" : 1` lines | Not supported | Error `MF3002` ("More than 2000 slices"). A label given again does not count. `merfolk check` then also says Mermaid rejects the chart, because its Mermaid verdict comes from merfolk's strict parse; Mermaid 12.2.0 accepts it. |

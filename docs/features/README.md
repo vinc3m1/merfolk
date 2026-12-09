@@ -18,6 +18,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:57-08:00 (the quadrant chart's page and its counts)
 - **Revised**: 2026-12-09T02:59-08:00 (git graphs are among the types merfolk lays out itself)
 - **Revised**: 2026-12-09T03:01-08:00 (the XY chart page and its counts)
+- **Revised**: 2026-12-09T03:01-08:00 (an XY chart's orientation is a setting the corpus compares)
 - **Revised**: 2026-12-09T03:04-08:00 (the Sankey page, and its counts in the table)
 - **Revised**: 2026-12-09T03:07-08:00 (the packet page and its counts)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
@@ -59,7 +60,7 @@ The codes (`MF2008`, `MF1003`, …) are listed, with their exact meaning, in [th
 For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid's own repository: its tests, its documentation and its demos (`conformance/fixtures/mermaid-<type>/`). On every source, the corpus checks two things, in Kotlin and in Swift:
 
 1. **The same verdict.** merfolk's strict parser accepts the source exactly when Mermaid 12.2.0 accepts it, and rejects it exactly when Mermaid rejects it.
-2. **The same diagram.** When both accept, merfolk's parsed diagram holds what Mermaid's database holds, in the same order: the type's nodes, edges, participants, messages, labels, styles and links, whichever of these it has. Settings are compared only where Mermaid's database keeps them: git graph, Sankey, packet, kanban and architecture diagrams, and a Gantt chart's own statements (`dateFormat`, `axisFormat`, `excludes` and the like). For every other type, sequence diagrams included, no setting is compared. `theme`, `look`, `fontFamily`, `fontSize` and `themeVariables` are never in Mermaid's database, so the corpus never checks them for any type.
+2. **The same diagram.** When both accept, merfolk's parsed diagram holds what Mermaid's database holds, in the same order: the type's nodes, edges, participants, messages, labels, styles and links, whichever of these it has. Settings are compared only where Mermaid's database keeps them: git graph, Sankey, packet, kanban and architecture diagrams, a Gantt chart's own statements (`dateFormat`, `axisFormat`, `excludes` and the like), and an XY chart's orientation (from its header or `chartOrientation`). For every other type, sequence diagrams included, no setting is compared. `theme`, `look`, `fontFamily`, `fontSize` and `themeVariables` are never in Mermaid's database, so the corpus never checks them for any type.
 
 "400 of 400" for sequence diagrams means all 400 harvested sequence sources pass both checks. Today every source of every type passes.
 

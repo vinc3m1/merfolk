@@ -8,7 +8,7 @@ The first release, 0.1.0: Mermaid diagrams drawn natively on Android and iOS, wi
 
 ### Highlights
 
-- **21 diagram families**: flowcharts, sequence, state, class and entity relationship diagrams, pie, Gantt, XY, radar, quadrant and Sankey charts, mindmaps, timelines, git graphs, user journeys, block, packet, architecture, kanban, requirement and C4 diagrams. Each is a port of Mermaid 12.2.0's own grammar and database, and agrees with Mermaid on every one of the sources harvested from Mermaid's repository (labels Mermaid's HTML sanitiser rewrote compared as it writes them); the README's table has the numbers and the known gaps.
+- **21 diagram families**: flowcharts, sequence, state, class and entity relationship diagrams, pie, Gantt, XY, radar, quadrant and Sankey charts, mindmaps, timelines, git graphs, user journeys, block, packet, architecture, kanban, requirement and C4 diagrams. Each is a port of Mermaid 12.2.0's own grammar and database, and agrees with Mermaid on every one of the sources harvested from Mermaid's repository (labels Mermaid's HTML sanitiser rewrote compared as it writes them). The README's tables have the numbers and the known gaps, with the two families Mermaid still calls beta, radar and architecture, listed apart.
 - **Four views**: `MermaidView` (Android Views) and `Mermaid()` (Jetpack Compose) in `com.makeramen:merfolk-android` and `merfolk-compose`; `MermaidUIView` (UIKit) and `MermaidView` (SwiftUI) in the Swift package's `MerfolkUIKit` and `MerfolkSwiftUI`. The parser, layout and scene are in `merfolk-core` and `MerfolkCore`, usable without a view.
 - **Streaming**: pass the whole text so far with `isComplete` false; only complete statements are drawn and errors wait for the end, so a diagram in a streamed chat reply grows without flicker.
 - **Made for phones**: diagrams are laid out for the view's width where they would not be readable as written (tighter spacing, narrower labels, a left-to-right chart turned to run down, pinned sequence participants and Gantt task names, stacked cards), never drawn below readable text, and pan and zoom inside a scrolling list without fighting it.
@@ -25,7 +25,7 @@ Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugi
 
 ### Known gaps
 
-The ELK layout (a `flowchart-elk` header or `layout: elk` is drawn with merfolk's own layout, with an `MF2008` note), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
+The ELK layout (a `flowchart-elk` header or `layout: elk` is drawn with merfolk's own layout, with an `MF2008` note), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and the diagram types Mermaid 12.2.0 still calls beta (Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case, agent flow), which merfolk builds only once Mermaid calls them stable ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)). The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
 
 ### API
 

@@ -3,7 +3,7 @@
 
 usage: tools/readme-families.py --check | --write
 
-The table between `<!-- families:begin -->` and `<!-- families:end -->` in README.md lists every
+The tables between `<!-- families:begin -->` and `<!-- families:end -->` in README.md list every
 family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../families/Families.kt,
 each family's `diagramType` in its <Name>Family.kt; `Families.all` in
 swift/Sources/MerfolkCore/Families/Families.swift, which must list the same families in the same order;
@@ -14,8 +14,13 @@ each core agrees with Mermaid 12.2.0 on: a fixture agrees unless it is pending i
 headers, notes) are in FAMILIES below; a family in the registry but not here, or here but not in the
 registry, is an error.
 
---check (the CI stage-map job, every run) fails when the README's table is not what --write would
-write, or when the README still calls merfolk flowchart-only. --write rewrites the table.
+There are two tables, one for the families Mermaid 12.2.0 calls stable and one for those it still calls
+beta. Which is which is MERMAID_MATURITY below, the one place it is recorded
+(docs/decisions/0013-mermaid-beta-diagram-types.md). A family with no entry there is an error too, so
+a new family must choose.
+
+--check (the CI stage-map job, every run) fails when the README's tables are not what --write would
+write, or when the README still calls merfolk flowchart-only. --write rewrites the tables.
 """
 import json
 import os
@@ -77,6 +82,48 @@ FAMILIES = {
 }
 
 
+# Whether Mermaid 12.2.0 calls each family stable or beta: the README's two tables. The test
+# (docs/decisions/0013-mermaid-beta-diagram-types.md): a family is beta when Mermaid takes it only
+# under a keyword ending in `-beta`. A type that graduated and still takes its old `-beta` keyword as
+# an alias (sankey, xychart, block, packet) is stable; so are C4, mindmap and timeline, whose
+# documentation pages keep an old "experimental" note but whose keywords have no `-beta` form.
+# Re-check on every Mermaid upgrade (tools/oracle/README.md, "Upgrading Mermaid").
+STABLE = "stable"
+BETA = "beta"
+MERMAID_MATURITY = {
+    "flowchart": STABLE,
+    "sequence": STABLE,
+    "state": STABLE,
+    "class": STABLE,
+    "er": STABLE,
+    "pie": STABLE,
+    "gantt": STABLE,
+    "mindmap": STABLE,
+    "timeline": STABLE,
+    "gitGraph": STABLE,
+    "journey": STABLE,
+    "quadrant": STABLE,
+    "xychart": STABLE,      # `xychart`; `xychart-beta` is an old alias
+    "radar": BETA,          # only `radar-beta`: `radar` is no diagram type
+    "sankey": STABLE,       # `sankey`; `sankey-beta` is an old alias
+    "block": STABLE,        # `block`; `block-beta` is an old alias
+    "packet": STABLE,       # `packet`; `packet-beta` is an old alias
+    "architecture": BETA,   # the detector matches `architecture`, but the grammar takes only `architecture-beta`
+    "kanban": STABLE,
+    "requirement": STABLE,
+    "c4": STABLE,           # the docs' "experimental" note is old; the keywords have no `-beta` form
+}
+
+# Each table's heading and the line under it, in the README's order.
+GROUPS = [
+    (STABLE, "Stable in Mermaid",
+     "Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-beta` keyword too, merfolk reads both."),
+    (BETA, "Beta in Mermaid",
+     "Diagram types Mermaid 12.2.0 still calls beta: it takes them only under a keyword ending in `-beta`. "
+     "merfolk follows Mermaid's beta grammar, which may change in a later Mermaid release."),
+]
+
+
 def core_file(core, name):
     """The text of the file called `name` in the core under `core`, in whichever folder it is."""
     found = [os.path.join(d, name) for d, _, files in os.walk(core) if name in files]
@@ -130,6 +177,16 @@ def registry():
         problems.append(f"families in the registry with no row in tools/readme-families.py: {missing}")
     if extra:
         problems.append(f"rows in tools/readme-families.py for no family in the registry: {extra}")
+    unsorted = [f for f in kotlin if f not in MERMAID_MATURITY]
+    if unsorted:
+        problems.append("families with no MERMAID_MATURITY entry in tools/readme-families.py (stable or beta "
+                        f"in Mermaid; see docs/decisions/0013-mermaid-beta-diagram-types.md): {unsorted}")
+    stray = [f for f in MERMAID_MATURITY if f not in kotlin]
+    if stray:
+        problems.append(f"MERMAID_MATURITY entries in tools/readme-families.py for no family in the registry: {stray}")
+    bad = [f for f, m in MERMAID_MATURITY.items() if m not in (STABLE, BETA)]
+    if bad:
+        problems.append(f"MERMAID_MATURITY entries in tools/readme-families.py that are neither stable nor beta: {bad}")
     return kotlin, problems
 
 
@@ -168,6 +225,15 @@ def table(families):
     return "\n".join(rows)
 
 
+def tables(families):
+    """Both tables, each under its heading and line, with the families in the registry's order."""
+    parts = []
+    for maturity, heading, line in GROUPS:
+        group = [f for f in families if MERMAID_MATURITY[f] == maturity]
+        parts.append(f"### {heading}\n\n{line}\n\n{table(group)}")
+    return "\n\n".join(parts)
+
+
 def main(argv):
     if argv not in (["--check"], ["--write"]):
         print(__doc__)
@@ -185,16 +251,17 @@ def main(argv):
         return 1
     start = readme.index(BEGIN) + len(BEGIN)
     end = readme.index(END)
-    want = "\n" + table(families) + "\n"
+    want = "\n" + tables(families) + "\n"
     if readme[start:end] == want:
         print(f"readme-families: README.md lists the {len(families)} families of the registry, counts current")
         return 0
     if argv == ["--write"]:
         with open(README, "w", encoding="utf-8") as f:
             f.write(readme[:start] + want + readme[end:])
-        print(f"readme-families: wrote the table of {len(families)} families to README.md")
+        print(f"readme-families: wrote the tables of {len(families)} families to README.md")
         return 0
-    print("readme-families: README.md's family table is out of date (a family, or a corpus's agreement, changed).")
+    print("readme-families: README.md's family tables are out of date "
+          "(a family, its maturity in Mermaid, or a corpus's agreement, changed).")
     print("readme-families: run tools/readme-families.py --write and commit README.md.")
     return 1
 

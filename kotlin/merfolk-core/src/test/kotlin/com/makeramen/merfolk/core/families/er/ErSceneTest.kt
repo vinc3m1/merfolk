@@ -37,7 +37,8 @@ class ErSceneTest {
     @Test
     fun theErSettingsSizeTheBoxesAsErBoxDoes() {
         // `er.diagramPadding` pads a box without attributes on each side and 1.5 times that above and
-        // below; `er.minEntityWidth` is its least width; `er.entityPadding` is added to each row.
+        // below; `er.minEntityWidth` is its least width; `er.entityPadding`, times 1.25 for an entity with
+        // attributes, is added to each row.
         val body = "erDiagram\n  A ||--o{ B : has\n  A {\n    string name\n  }\n"
         val plain = scene(body)
         val padded = scene("---\nconfig:\n  er:\n    diagramPadding: 30\n    entityPadding: 25\n    minEntityWidth: 0\n---\n$body")
@@ -49,8 +50,8 @@ class ErSceneTest {
         assertEquals(b.height + 2.0 * 1.5 * 10.0, pb.height)
         val a = plain.elements.first { it.id == "node:A" }.bounds
         val pa = padded.elements.first { it.id == "node:A" }.bounds
-        // A's header and its one row each 10 taller.
-        assertEquals(a.height + 20.0, pa.height)
+        // A's header and its one row each 1.25 times 10 taller.
+        assertEquals(a.height + 25.0, pa.height)
     }
 
     @Test

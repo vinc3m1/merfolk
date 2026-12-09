@@ -10,11 +10,13 @@ import kotlin.math.ceil
 // The entity relationship diagram's scene: internal. merfolk's code. Port changes line by line to
 // SceneEr.swift. Arithmetic and sqrt only (tools/check-float-ops.sh).
 //
-// - Entity boxes are measured as Mermaid 12.2.0's `erBox` shape measures them (with HTML labels):
-//   a header with the name (or alias), then one row per attribute with four columns, type, name,
-//   keys and comment, each as wide as its widest cell plus `er.diagramPadding` (20); the keys and
-//   comment columns only when some row has one; spare header width shared between the columns.
-//   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
+// - Entity boxes are measured as Mermaid 12.2.0's `erBox` shape measures them (HTML labels, root
+//   `htmlLabels` unset): a header with the name (or alias), then one row per attribute with four
+//   columns, type, name, keys and comment, each as wide as its widest cell plus 1.25 times
+//   `er.diagramPadding` (25); the keys and comment columns only when some row has one; spare header
+//   width shared between the columns. Rows and the header are their text plus 1.25 times
+//   `er.entityPadding` (18.75) high (erBox's `if (!config.htmlLabels)`, which the default, unset,
+//   takes; merfolk does not read `htmlLabels`). A box without attributes is
 //   its name (wrapped at the node label width, 120, as drawRect's label wraps at
 //   `flowchart.wrappingWidth`) padded `er.diagramPadding` across and 1.5 times that down, at least
 //   `er.minEntityWidth` (100) wide. The `er:` settings are the model's (ErSettings). The colours are the
@@ -47,6 +49,10 @@ internal object SceneEr {
     // Mermaid's default `er.minEntityWidth` and `er.diagramPadding`, which the size guess scales from.
     const val DEFAULT_ENTITY_WIDTH: Double = 100.0
     const val DEFAULT_PADDING: Double = 20.0
+
+    // erBox's paddings for an entity with attributes: `er.diagramPadding` and `er.entityPadding` times
+    // 1.25, as its `if (!config.htmlLabels)` does when the root `htmlLabels` is unset (its default).
+    const val ATTRIBUTE_PADDING_SCALE: Double = 1.25
 
     // A dashed (non-identifying) relationship: 2 on, 2 off, as Mermaid 12.2.0's neo look draws dashed
     // edges (`generateDashArray` in `edges.js`), over the stylesheet's `stroke-dasharray: 8,8`.
@@ -367,19 +373,21 @@ internal object SceneEr {
      * (a box with attributes keeps its height).
      */
     fun box(entity: ErEntity, name: TextMeasurement, cells: List<TextMeasurement?>, loops: Double, below: Boolean, settings: ErSettings): EntityBox {
-        // Mermaid's erBox, with HTML labels: er.diagramPadding beside the texts, er.entityPadding above
-        // and below them, er.minEntityWidth for a box without attributes.
-        val padding = settings.diagramPadding
-        val textPadding = settings.entityPadding
+        // Mermaid's erBox: er.diagramPadding beside the texts and er.minEntityWidth for a box without
+        // attributes; for one with them, er.diagramPadding beside the texts and er.entityPadding above
+        // and below them, both times 1.25 (attributePadding, attributeTextPadding).
         val minEntityWidth = settings.minEntityWidth
         val minWidth = if (below && loops > 0.0 && loops + 8.0 > minEntityWidth) loops + 8.0 else minEntityWidth
         if (entity.attributes.isEmpty()) {
-            var w = name.width + padding * 2.0
+            val p = settings.diagramPadding
+            var w = name.width + p * 2.0
             if (w < minWidth) w = minWidth
-            var h = name.height + padding * 1.5 * 2.0
+            var h = name.height + p * 1.5 * 2.0
             if (!below && loops > 0.0 && loops + 8.0 > h) h = loops + 8.0
             return EntityBox(w, h, h, DoubleArray(0), DoubleArray(0), DoubleArray(4), false, false)
         }
+        val padding = attributePadding(settings)
+        val textPadding = attributeTextPadding(settings)
         val headerHeight = name.height + textPadding
         val n = entity.attributes.size
         val rowTops = DoubleArray(n)
@@ -423,6 +431,12 @@ internal object SceneEr {
         if (below && loops > 0.0 && loops + 8.0 > w) w = loops + 8.0
         return EntityBox(w, y + headerHeight, headerHeight, rowTops, rowHeights, columns, keys, comment)
     }
+
+    /** The padding beside the texts of an entity with attributes: `er.diagramPadding` times 1.25. */
+    fun attributePadding(settings: ErSettings): Double = settings.diagramPadding * ATTRIBUTE_PADDING_SCALE
+
+    /** The padding above and below the texts of an entity with attributes: `er.entityPadding` times 1.25. */
+    fun attributeTextPadding(settings: ErSettings): Double = settings.entityPadding * ATTRIBUTE_PADDING_SCALE
 
     /** [value] when it is set and not 0 (Mermaid's `||`), else [fallback]. */
     private fun spacing(value: Double?, fallback: Double): Double = if (value != null && value > 0.0) value else fallback
@@ -853,7 +867,7 @@ internal object SceneEr {
             if (entity.attributes.isEmpty()) {
                 ops.add(SceneText.centered(req.requests[nameAt], name, placed.centerX, placed.centerY, color))
             } else {
-                ops.add(SceneText.placed(req.requests[nameAt], name, placed.centerX - name.width / 2.0, y + settings.entityPadding / 2.0, name.width, TextAlign.CENTER, color))
+                ops.add(SceneText.placed(req.requests[nameAt], name, placed.centerX - name.width / 2.0, y + attributeTextPadding(settings) / 2.0, name.width, TextAlign.CENTER, color))
                 // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
                 // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if (borderColor != null) {
@@ -881,12 +895,12 @@ internal object SceneEr {
                     ops.add(DrawOp.Path(lines, null, divider))
                 }
                 for (r in entity.attributes.indices) {
-                    val top = y + b.headerHeight + b.rowTops[r] + settings.entityPadding / 2.0
+                    val top = y + b.headerHeight + b.rowTops[r] + attributeTextPadding(settings) / 2.0
                     for (c in 0 until 4) {
                         val cellAt = req.cellAt[req.cellStart[i] + r * 4 + c]
                         if (cellAt < 0) continue
                         val m = measured[cellAt]
-                        ops.add(SceneText.placed(req.requests[cellAt], m, x + settings.diagramPadding / 2.0 + b.columns[c], top, m.width, TextAlign.LEFT, color))
+                        ops.add(SceneText.placed(req.requests[cellAt], m, x + attributePadding(settings) / 2.0 + b.columns[c], top, m.width, TextAlign.LEFT, color))
                     }
                 }
             }
@@ -1099,7 +1113,8 @@ internal object SceneEr {
         val plain = n - withRows
         // The average box: a header and its share of the rows, or a name alone.
         val s = model.settings
-        val tallBox = line + s.entityPadding + (if (withRows == 0) 0.0 else rows.toDouble() / withRows * (line + s.entityPadding))
+        val rowPadding = attributeTextPadding(s)
+        val tallBox = line + rowPadding + (if (withRows == 0) 0.0 else rows.toDouble() / withRows * (line + rowPadding))
         val shortBox = line + s.diagramPadding * 3.0
         val boxHeight = (tallBox * withRows + shortBox * plain) / n
         // A box without attributes is about its minimum and its padding; one with them about 1.8 times
@@ -1107,7 +1122,7 @@ internal object SceneEr {
         val boxWidth = if (withRows == 0) {
             (if (s.minEntityWidth > DEFAULT_ENTITY_WIDTH) s.minEntityWidth else DEFAULT_ENTITY_WIDTH) + s.diagramPadding
         } else {
-            DEFAULT_ENTITY_WIDTH * 1.8 + (s.diagramPadding - DEFAULT_PADDING) * 3.0
+            DEFAULT_ENTITY_WIDTH * 1.8 + (attributePadding(s) - DEFAULT_PADDING) * 3.0
         }
         val e = model.relationships.size
         var labelled = 0

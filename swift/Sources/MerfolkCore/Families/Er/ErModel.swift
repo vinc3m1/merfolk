@@ -151,8 +151,9 @@ public struct ErSubgraph: Hashable, Sendable, CustomStringConvertible {
 
 /// The `er:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's configuration
 /// sets them: the padding beside an entity's texts (`diagramPadding`, Mermaid's name for erBox's
-/// column padding), the padding above and below them (`entityPadding`), the width a box without
-/// attributes is at least (`minEntityWidth`), and the layout's `nodeSpacing` and `rankSpacing` (nil,
+/// column padding), the padding above and below them (`entityPadding`; an entity with attributes
+/// takes both 1.25 times, as erBox does), the width a box without attributes is at least
+/// (`minEntityWidth`), and the layout's `nodeSpacing` and `rankSpacing` (nil,
 /// or 0 as Mermaid's `||` reads it, for merfolk's own: 48 and 80).
 @_spi(Preview)
 public struct ErSettings: Hashable, Sendable, CustomStringConvertible {

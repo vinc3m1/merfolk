@@ -1,11 +1,13 @@
 // The entity relationship diagram's scene: internal. merfolk's code. Port changes line by line to
 // SceneEr.kt. Arithmetic and squareRoot only (tools/check-float-ops.sh).
 //
-// - Entity boxes are measured as Mermaid 12.2.0's `erBox` shape measures them (with HTML labels):
-//   a header with the name (or alias), then one row per attribute with four columns, type, name,
-//   keys and comment, each as wide as its widest cell plus `er.diagramPadding` (20); the keys and
-//   comment columns only when some row has one; spare header width shared between the columns.
-//   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
+// - Entity boxes are measured as Mermaid 12.2.0's `erBox` shape measures them (HTML labels, root
+//   `htmlLabels` unset): a header with the name (or alias), then one row per attribute with four
+//   columns, type, name, keys and comment, each as wide as its widest cell plus 1.25 times
+//   `er.diagramPadding` (25); the keys and comment columns only when some row has one; spare header
+//   width shared between the columns. Rows and the header are their text plus 1.25 times
+//   `er.entityPadding` (18.75) high (erBox's `if (!config.htmlLabels)`, which the default, unset,
+//   takes; merfolk does not read `htmlLabels`). A box without attributes is
 //   its name (wrapped at the node label width, 120, as drawRect's label wraps at
 //   `flowchart.wrappingWidth`) padded `er.diagramPadding` across and 1.5 times that down, at least
 //   `er.minEntityWidth` (100) wide. The `er:` settings are the model's (ErSettings). The colours are the
@@ -41,6 +43,10 @@ enum SceneEr {
     // Mermaid's default `er.minEntityWidth` and `er.diagramPadding`, which the size guess scales from.
     static let defaultEntityWidth = 100.0
     static let defaultPadding = 20.0
+
+    // erBox's paddings for an entity with attributes: `er.diagramPadding` and `er.entityPadding` times
+    // 1.25, as its `if (!config.htmlLabels)` does when the root `htmlLabels` is unset (its default).
+    static let attributePaddingScale = 1.25
 
     // A dashed (non-identifying) relationship: 2 on, 2 off, as Mermaid 12.2.0's neo look draws dashed
     // edges (`generateDashArray` in `edges.js`), over the stylesheet's `stroke-dasharray: 8,8`.
@@ -379,19 +385,21 @@ enum SceneEr {
     static func box(
         _ entity: ErEntity, _ name: TextMeasurement, _ cells: [TextMeasurement?], _ loops: Double, _ below: Bool, _ settings: ErSettings
     ) -> EntityBox {
-        // Mermaid's erBox, with HTML labels: er.diagramPadding beside the texts, er.entityPadding above
-        // and below them, er.minEntityWidth for a box without attributes.
-        let padding = settings.diagramPadding
-        let textPadding = settings.entityPadding
+        // Mermaid's erBox: er.diagramPadding beside the texts and er.minEntityWidth for a box without
+        // attributes; for one with them, er.diagramPadding beside the texts and er.entityPadding above
+        // and below them, both times 1.25 (attributePadding, attributeTextPadding).
         let minEntityWidth = settings.minEntityWidth
         let minWidth = below && loops > 0.0 && loops + 8.0 > minEntityWidth ? loops + 8.0 : minEntityWidth
         if entity.attributes.isEmpty {
-            var w = name.width + padding * 2.0
+            let p = settings.diagramPadding
+            var w = name.width + p * 2.0
             if w < minWidth { w = minWidth }
-            var h = name.height + padding * 1.5 * 2.0
+            var h = name.height + p * 1.5 * 2.0
             if !below && loops > 0.0 && loops + 8.0 > h { h = loops + 8.0 }
             return EntityBox(width: w, height: h, headerHeight: h, rowTops: [], rowHeights: [], columns: [0, 0, 0, 0], keys: false, comment: false)
         }
+        let padding = attributePadding(settings)
+        let textPadding = attributeTextPadding(settings)
         let headerHeight = name.height + textPadding
         let n = entity.attributes.count
         var rowTops = [Double](repeating: 0.0, count: n)
@@ -438,6 +446,12 @@ enum SceneEr {
             comment: comment
         )
     }
+
+    /// The padding beside the texts of an entity with attributes: `er.diagramPadding` times 1.25.
+    static func attributePadding(_ settings: ErSettings) -> Double { settings.diagramPadding * attributePaddingScale }
+
+    /// The padding above and below the texts of an entity with attributes: `er.entityPadding` times 1.25.
+    static func attributeTextPadding(_ settings: ErSettings) -> Double { settings.entityPadding * attributePaddingScale }
 
     /// `value` when it is set and not 0 (Mermaid's `||`), else `fallback`.
     private static func spacing(_ value: Double?, _ fallback: Double) -> Double {
@@ -889,7 +903,7 @@ enum SceneEr {
                 ops.append(
                     .text(
                         SceneText.placed(
-                            req.requests[nameAt], name, left: placed.centerX - name.width / 2.0, top: y + settings.entityPadding / 2.0, width: name.width,
+                            req.requests[nameAt], name, left: placed.centerX - name.width / 2.0, top: y + attributeTextPadding(settings) / 2.0, width: name.width,
                             align: .center, color: color
                         )
                     )
@@ -921,7 +935,7 @@ enum SceneEr {
                     ops.append(.path(DrawOp.Path(lines, nil, divider)))
                 }
                 for r in entity.attributes.indices {
-                    let top = y + b.headerHeight + b.rowTops[r] + settings.entityPadding / 2.0
+                    let top = y + b.headerHeight + b.rowTops[r] + attributeTextPadding(settings) / 2.0
                     for c in 0..<4 {
                         let cellAt = req.cellAt[req.cellStart[i] + r * 4 + c]
                         if cellAt < 0 { continue }
@@ -929,7 +943,7 @@ enum SceneEr {
                         ops.append(
                             .text(
                                 SceneText.placed(
-                                    req.requests[cellAt], m, left: x + settings.diagramPadding / 2.0 + b.columns[c], top: top, width: m.width,
+                                    req.requests[cellAt], m, left: x + attributePadding(settings) / 2.0 + b.columns[c], top: top, width: m.width,
                                     align: .left, color: color
                                 )
                             )
@@ -1152,14 +1166,15 @@ enum SceneEr {
         let plain = n - withRows
         // The average box: a header and its share of the rows, or a name alone.
         let s = model.settings
-        let tallBox = line + s.entityPadding + (withRows == 0 ? 0.0 : Double(rows) / Double(withRows) * (line + s.entityPadding))
+        let rowPadding = attributeTextPadding(s)
+        let tallBox = line + rowPadding + (withRows == 0 ? 0.0 : Double(rows) / Double(withRows) * (line + rowPadding))
         let shortBox = line + s.diagramPadding * 3.0
         let boxHeight = (tallBox * Double(withRows) + shortBox * Double(plain)) / Double(n)
         // A box without attributes is about its minimum and its padding; one with them about 1.8 times
         // the default minimum, its three columns each as much wider as the padding is.
         let boxWidth = withRows == 0
             ? (s.minEntityWidth > defaultEntityWidth ? s.minEntityWidth : defaultEntityWidth) + s.diagramPadding
-            : defaultEntityWidth * 1.8 + (s.diagramPadding - defaultPadding) * 3.0
+            : defaultEntityWidth * 1.8 + (attributePadding(s) - defaultPadding) * 3.0
         let e = model.relationships.count
         var labelled = 0
         for r in model.relationships where !r.role.isEmpty { labelled += 1 }

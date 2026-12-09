@@ -44,7 +44,8 @@ struct ErSceneTests {
 
     @Test func theErSettingsSizeTheBoxesAsErBoxDoes() throws {
         // `er.diagramPadding` pads a box without attributes on each side and 1.5 times that above and
-        // below; `er.minEntityWidth` is its least width; `er.entityPadding` is added to each row.
+        // below; `er.minEntityWidth` is its least width; `er.entityPadding`, times 1.25 for an entity with
+        // attributes, is added to each row.
         let body = "erDiagram\n  A ||--o{ B : has\n  A {\n    string name\n  }\n"
         let plain = try scene(body)
         let padded = try scene("---\nconfig:\n  er:\n    diagramPadding: 30\n    entityPadding: 25\n    minEntityWidth: 0\n---\n" + body)
@@ -56,8 +57,8 @@ struct ErSceneTests {
         #expect(pb.height == b.height + 2.0 * 1.5 * 10.0)
         let a = try bounds(plain, "node:A")
         let pa = try bounds(padded, "node:A")
-        // A's header and its one row each 10 taller.
-        #expect(pa.height == a.height + 20.0)
+        // A's header and its one row each 1.25 times 10 taller.
+        #expect(pa.height == a.height + 25.0)
     }
 
     @Test func theErSpacingIsMerfolksWhenZero() throws {

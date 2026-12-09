@@ -5,6 +5,7 @@ Every feature of Mermaid's timelines, and what merfolk does with it. The statuse
 - **Date**: 2026-12-09T02:51-08:00
 - **Revised**: 2026-12-09T03:19-08:00 (review fixes: periods that start with a keyword, no white space after a `:`, the `disableMultiColor` spelling, `%%` after a period, theme colours that are not colours, which `timeline:` settings Mermaid reads, and when the views draw nothing)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -89,7 +90,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 |---|---|---|---|
 | Each period its own colour (the default without sections) | `2002 : LinkedIn` … `2006 : Twitter` | Supported | Period `k` and its events take palette slot `k`, starting again after 12. |
 | `disableMulticolor` | `config:` `timeline:` `disableMulticolor: true` | Supported | Every period and event in the first slot's colour, in frontmatter or a directive (`%%{init: {"timeline": {"disableMulticolor": true}}}%%`). Any value JavaScript counts as true turns it on, as in Mermaid, so the text `"no"` turns it on too. |
-| `disableMultiColor`, with a capital C | `timeline:` `disableMultiColor: true` | Ignored | Info `MF2008` ("Mermaid does not know it"), and the colours do not change. Mermaid's page spells the option this way in its prose, but setting names are case-sensitive and Mermaid reads only `disableMulticolor`, so this spelling changes nothing in Mermaid either. Write `disableMulticolor`. |
+| `disableMultiColor`, with a capital C | `timeline:` `disableMultiColor: true` | Supported | Info `MF2008` ("Mermaid does not know it"), and the colours do not change. Mermaid's page spells the option this way in its prose, but setting names are case-sensitive and Mermaid reads only `disableMulticolor`, so this spelling changes nothing in Mermaid either. Write `disableMulticolor`. |
 | `disableMulticolor` with sections | `disableMulticolor: true` and `section` lines | Supported | No effect, as in Mermaid: sections keep their colours. |
 | Setting it from the web page (`mermaid.initialize`) | `mermaid.initialize({ timeline: { disableMulticolor: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle`. Why: not decided yet; no decision records it. |
 
@@ -124,9 +125,9 @@ Every key of the `timeline:` section of Mermaid 12.2.0's configuration, set in t
 | `disableMulticolor` | `disableMulticolor: true` | Supported | [Above](#styling-of-time-periods-and-events). |
 | `leftMargin` | `leftMargin: 10` | Ignored | Info `MF2008`. In Mermaid it sets the space left of the first period and where the axis starts, and moves the title the other way; merfolk's layout has its own margins. |
 | `padding` | `padding: 10` | Ignored | Info `MF2008`. In Mermaid it is the space around the picture (50); merfolk's views have their own. |
-| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `width`, `height` | `width: 100` | Ignored | Info `MF2008`. Mermaid's timeline does not read them either: its boxes are 150 wide around the text. |
+| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `width`, `height` | `width: 100` | Supported | Info `MF2008`. Mermaid's timeline does not read them either: its boxes are 150 wide around the text. |
 | `diagramMarginX`, `diagramMarginY` | `diagramMarginX: 20` | Ignored | Info `MF2008`. Mermaid's timeline does not read them. |
 | `boxMargin`, `boxTextMargin`, `noteMargin`, `messageMargin`, `messageAlign`, `bottomMarginAdj`, `rightAngles`, `activationWidth` | `messageAlign: left` | Ignored | Info `MF2008` for each. Keys the schema shares with sequence diagrams; Mermaid's timeline does not read them. |
 | `taskFontSize`, `taskFontFamily` | `taskFontSize: 20` | Ignored | Info `MF2008`. Mermaid's timeline does not read them; in merfolk the app sets the font ([fonts](../differences-from-mermaid.md#fonts)). |
@@ -134,7 +135,7 @@ Every key of the `timeline:` section of Mermaid 12.2.0's configuration, set in t
 | `actorColours`, `sectionFills`, `sectionColours` | `sectionFills: ['#fff']` | Ignored | Info `MF2008` ("Mermaid does not know it"): although Mermaid's schema lists them, they are not among the keys Mermaid lets a diagram set, and its timeline does not read them. |
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. In Mermaid it sets the theme of timelines alone, as the top-level `theme` does for every diagram. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 | `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look of timelines alone (`neo` moves the title and adds the gradient). Same reason. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid reads it, but its timeline has no layout to choose, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid reads it, but its timeline has no layout to choose, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

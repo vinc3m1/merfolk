@@ -38,29 +38,29 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 
 | Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |
 |---|---|---|---|---|
-| Flowchart | `flowchart`, `graph` | [1,500 of 1,500](conformance/fixtures/mermaid-flowchart/) | [178 supported, 28 drawn differently, 7 data only, 17 ignored, 14 not supported](docs/features/flowchart.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
-| Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | [126 supported, 13 drawn differently, 2 data only, 16 ignored, 7 not supported](docs/features/sequence.md) | |
-| State | `stateDiagram`, `stateDiagram-v2` | [305 of 305](conformance/fixtures/mermaid-state/) | [67 supported, 26 drawn differently, 2 data only, 17 ignored, 6 not supported](docs/features/state.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
-| Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | [76 supported, 49 drawn differently, 7 data only, 16 ignored, 7 not supported](docs/features/class.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
-| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | [110 supported, 14 drawn differently, 21 ignored, 7 not supported](docs/features/er.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
-| Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | [62 supported, 11 drawn differently, 1 data only, 5 ignored, 3 not supported](docs/features/pie.md) | |
-| Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | [104 supported, 20 drawn differently, 4 data only, 11 ignored, 5 not supported](docs/features/gantt.md) | |
-| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | [50 supported, 13 drawn differently, 1 data only, 13 ignored, 3 not supported](docs/features/mindmap.md) | Positions come from merfolk's own tree layout, not Mermaid's force layout. |
-| Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | [54 supported, 11 drawn differently, 19 ignored, 4 not supported](docs/features/timeline.md) | Positions come from Pele's timeline layout, not Mermaid's renderer. |
-| Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | [86 supported, 14 drawn differently, 20 ignored, 6 not supported](docs/features/gitgraph.md) | Commits are spaced as Pele spaces them, not at Mermaid's fixed steps. |
-| User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | [58 supported, 11 drawn differently, 10 ignored, 3 not supported](docs/features/journey.md) | |
-| Quadrant chart | `quadrantChart` | [50 of 50](conformance/fixtures/mermaid-quadrant/) | [66 supported, 10 drawn differently, 25 ignored, 3 not supported](docs/features/quadrant.md) | |
-| XY chart | `xychart`, `xychart-beta` | [120 of 120](conformance/fixtures/mermaid-xychart/) | [111 supported, 13 drawn differently, 7 ignored, 3 not supported](docs/features/xychart.md) | |
-| Sankey | `sankey`, `sankey-beta` | [35 of 35](conformance/fixtures/mermaid-sankey/) | [65 supported, 15 drawn differently, 6 ignored, 6 not supported](docs/features/sankey.md) | |
-| Block | `block`, `block-beta` | [118 of 118](conformance/fixtures/mermaid-block/) | [105 supported, 18 drawn differently, 12 ignored, 6 not supported](docs/features/block.md) | |
-| Packet | `packet`, `packet-beta` | [29 of 29](conformance/fixtures/mermaid-packet/) | [62 supported, 9 drawn differently, 7 ignored, 4 not supported](docs/features/packet.md) | |
+| Flowchart | `flowchart`, `graph` | [1,500 of 1,500](conformance/fixtures/mermaid-flowchart/) | [179 supported, 28 drawn differently, 7 data only, 16 ignored, 14 not supported](docs/features/flowchart.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | [129 supported, 13 drawn differently, 2 data only, 13 ignored, 7 not supported](docs/features/sequence.md) | |
+| State | `stateDiagram`, `stateDiagram-v2` | [305 of 305](conformance/fixtures/mermaid-state/) | [69 supported, 26 drawn differently, 2 data only, 15 ignored, 6 not supported](docs/features/state.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | [78 supported, 49 drawn differently, 7 data only, 14 ignored, 7 not supported](docs/features/class.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | [118 supported, 14 drawn differently, 13 ignored, 7 not supported](docs/features/er.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | [65 supported, 11 drawn differently, 1 data only, 2 ignored, 3 not supported](docs/features/pie.md) | |
+| Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | [109 supported, 20 drawn differently, 4 data only, 6 ignored, 5 not supported](docs/features/gantt.md) | |
+| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | [52 supported, 13 drawn differently, 1 data only, 11 ignored, 3 not supported](docs/features/mindmap.md) | Positions come from merfolk's own tree layout, not Mermaid's force layout. |
+| Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | [58 supported, 11 drawn differently, 15 ignored, 4 not supported](docs/features/timeline.md) | Positions come from Pele's timeline layout, not Mermaid's renderer. |
+| Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | [89 supported, 14 drawn differently, 17 ignored, 6 not supported](docs/features/gitgraph.md) | Commits are spaced as Pele spaces them, not at Mermaid's fixed steps. |
+| User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | [63 supported, 11 drawn differently, 5 ignored, 3 not supported](docs/features/journey.md) | |
+| Quadrant chart | `quadrantChart` | [50 of 50](conformance/fixtures/mermaid-quadrant/) | [69 supported, 10 drawn differently, 22 ignored, 3 not supported](docs/features/quadrant.md) | |
+| XY chart | `xychart`, `xychart-beta` | [120 of 120](conformance/fixtures/mermaid-xychart/) | [115 supported, 13 drawn differently, 3 ignored, 3 not supported](docs/features/xychart.md) | |
+| Sankey | `sankey`, `sankey-beta` | [35 of 35](conformance/fixtures/mermaid-sankey/) | [68 supported, 15 drawn differently, 3 ignored, 6 not supported](docs/features/sankey.md) | |
+| Block | `block`, `block-beta` | [118 of 118](conformance/fixtures/mermaid-block/) | [108 supported, 18 drawn differently, 9 ignored, 6 not supported](docs/features/block.md) | |
+| Packet | `packet`, `packet-beta` | [29 of 29](conformance/fixtures/mermaid-packet/) | [67 supported, 9 drawn differently, 2 ignored, 4 not supported](docs/features/packet.md) | |
 | Kanban | `kanban` | [46 of 46](conformance/fixtures/mermaid-kanban/) | [63 supported, 13 drawn differently, 2 data only, 3 ignored, 2 not supported](docs/features/kanban.md) | |
-| Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | [71 supported, 13 drawn differently, 19 ignored, 5 not supported](docs/features/requirement.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
-| C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | [115 supported, 15 drawn differently, 12 ignored, 4 not supported](docs/features/c4.md) | |
-| Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | [17 supported, 4 drawn differently, 2 ignored](docs/features/info.md) | |
-| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | [25 supported, 7 drawn differently, 4 ignored, 4 not supported](docs/features/ishikawa.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
-| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [42 supported, 13 drawn differently, 4 data only, 4 ignored, 3 not supported](docs/features/eventmodeling.md) | |
-| Treemap | `treemap`, `treemap-beta` | [50 of 50](conformance/fixtures/mermaid-treemap/) | [50 supported, 10 drawn differently, 7 ignored, 3 not supported](docs/features/treemap.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
+| Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | [83 supported, 13 drawn differently, 7 ignored, 5 not supported](docs/features/requirement.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | [120 supported, 15 drawn differently, 7 ignored, 4 not supported](docs/features/c4.md) | |
+| Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | [18 supported, 4 drawn differently, 1 ignored](docs/features/info.md) | |
+| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | [26 supported, 7 drawn differently, 3 ignored, 4 not supported](docs/features/ishikawa.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
+| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [44 supported, 13 drawn differently, 4 data only, 2 ignored, 3 not supported](docs/features/eventmodeling.md) | |
+| Treemap | `treemap`, `treemap-beta` | [50 of 50](conformance/fixtures/mermaid-treemap/) | [53 supported, 10 drawn differently, 4 ignored, 3 not supported](docs/features/treemap.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
 
 ### Beta in Mermaid
 
@@ -68,8 +68,8 @@ Diagram types Mermaid 12.2.0 still calls beta: it takes them only under a keywor
 
 | Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |
 |---|---|---|---|---|
-| Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | [90 supported, 13 drawn differently, 7 ignored, 4 not supported](docs/features/radar.md) | |
-| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | [64 supported, 18 drawn differently, 14 ignored, 7 not supported](docs/features/architecture.md) | Positions come from a grid, not Mermaid's force layout. |
+| Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | [94 supported, 13 drawn differently, 3 ignored, 4 not supported](docs/features/radar.md) | |
+| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | [67 supported, 18 drawn differently, 11 ignored, 7 not supported](docs/features/architecture.md) | Positions come from a grid, not Mermaid's force layout. |
 <!-- families:end -->
 
 What every type gets (the details, and the exceptions, are on [the common features page](docs/features/common.md)):

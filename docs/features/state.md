@@ -5,6 +5,7 @@ Every feature of Mermaid's state diagrams, and what merfolk does with it. The st
 - **Date**: 2026-12-09T02:38-08:00
 - **Revised**: 2026-12-09T03:17-08:00 (review fixes: the rows a reader would look for (names Mermaid rejects, `direction TD`, chained transitions, `:` in notes, the `click` forms state diagrams do not take, a description on a choice), where Mermaid shows Markdown as typed, state widths, how regions are placed, the colours Mermaid reads, and feature names that say when a source is rejected)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -175,9 +176,9 @@ Every key of the `state:` section of Mermaid 12.2.0's configuration, set in the 
 | `nodeSpacing`, `rankSpacing` | `nodeSpacing: 80` | Ignored | Info `MF2008`. Mermaid passes them to its layout, but ELK, its default for state diagrams, does not use them; with `layout: dagre` they space its picture. merfolk spaces states 40 apart and rows 44 apart. |
 | `padding` | `padding: 4` | Ignored | Info `MF2008`. Mermaid adds half of it to the size of fork and join bars. |
 | `titleTopMargin` | `titleTopMargin: 10` | Ignored | Info `MF2008`. In Mermaid, the space above the frontmatter title, which merfolk does not draw ([below](#not-in-mermaids-docs)). |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
 | `arrowMarkerAbsolute` | `arrowMarkerAbsolute: true` | Ignored | Info `MF2008`. In Mermaid it only changes how the SVG refers to its arrowheads. |
-| `useWidth`, `dividerMargin`, `sizeUnit`, `textHeight`, `titleShift`, `noteMargin`, `forkWidth`, `forkHeight`, `miniPadding`, `fontSizeFactor`, `fontSize`, `labelHeight`, `edgeLengthFactor`, `compositTitleSize`, `radius` | `fontSize: 20` | Ignored | Info `MF2008`. Mermaid 12.2.0 does not read them for state diagrams either: they belong to an older state renderer it no longer uses, so they change nothing in either. Text sizes come from the app ([fonts](../differences-from-mermaid.md#fonts)). |
+| `useWidth`, `dividerMargin`, `sizeUnit`, `textHeight`, `titleShift`, `noteMargin`, `forkWidth`, `forkHeight`, `miniPadding`, `fontSizeFactor`, `fontSize`, `labelHeight`, `edgeLengthFactor`, `compositTitleSize`, `radius` | `fontSize: 20` | Supported | Info `MF2008`. Mermaid 12.2.0 does not read them for state diagrams either: they belong to an older state renderer it no longer uses, so they change nothing in either. Text sizes come from the app ([fonts](../differences-from-mermaid.md#fonts)). |
 
 ## Not in Mermaid's docs
 
@@ -218,7 +219,7 @@ Syntax Mermaid 12.2.0's grammar takes that its state diagram page does not descr
 | HTML other than `<br>` | `A : <b>Bold</b>` | Drawn differently | Drawn as written, tags and all; Mermaid draws state labels as HTML and shows the formatting. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). Use Markdown for bold and italic. |
 | Entity codes | `A : Fish #amp; chips #9829;`, `A --> B : a#59; b` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#9829;` where Mermaid shows ♥, and `a#59; b` where Mermaid shows `a; b`. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). |
 | Math | `A : $$x^2$$` | Drawn differently | Drawn as the source text. Mermaid draws `$$…$$` with KaTeX. Why: not yet; no decision records it. |
-| A directive's `config` key | `%%{init: {"config": {"nodeSpacing": 10}}}%%` | Ignored | Info `MF2008`. Mermaid moves it to `stateDiagram`, which is not a settings section, so it changes nothing in Mermaid either. Use `"state"`. |
+| A directive's `config` key | `%%{init: {"config": {"nodeSpacing": 10}}}%%` | Supported | Info `MF2008`. Mermaid moves it to `stateDiagram`, which is not a settings section, so it changes nothing in Mermaid either. Use `"state"`. |
 
 ## At a phone's width
 

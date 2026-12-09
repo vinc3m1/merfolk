@@ -6,6 +6,7 @@ Every feature of Mermaid's requirement diagrams, and what merfolk does with it. 
 - **Revised**: 2026-12-09T03:34-08:00 (text without quotes that starts with a letter outside ASCII; `title` among the keywords; a `}` after text without quotes is part of the text; names with spaces or `-` in `style` and `class`; class names with `-`; a quoted class name at the end of a `class` line, which merfolk wrongly rejects; style values merfolk cannot use; `useMaxWidth` and the views' fit)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -151,19 +152,19 @@ Every key of the `requirement:` section of Mermaid 12.2.0's configuration, set i
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `theme` | `theme: default` | Ignored | Info `MF2008`. In Mermaid it sets the theme of requirement diagrams alone. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `look` | `look: classic` | Ignored | Info `MF2008`. As `theme`. |
+| `look` | `look: classic` | Ignored | Info `MF2008`. As `theme`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
 | `layout` | `layout: dagre` | Ignored | Info `MF2008`. In Mermaid it picks the layout of requirement diagrams alone. Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
-| `rect_fill` | `rect_fill: "#ff0000"` | Ignored | Info `MF2008`. Mermaid does not use it either. Colour a box with [`style`](#direct-styling) or `classDef`. |
-| `text_color` | `text_color: "#00ff00"` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `rect_border_size` | `rect_border_size: 3px` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `rect_border_color` | `rect_border_color: "#0000ff"` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `rect_min_width` | `rect_min_width: 400` | Ignored | Info `MF2008`. Mermaid does not use it either: a box is as wide as its widest line plus 20, in both. |
-| `rect_min_height` | `rect_min_height: 300` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `fontSize` | `fontSize: 30` | Ignored | Info `MF2008`. Mermaid does not use it either: the text is 14 in both (in merfolk, unless the app sets another base size with `MermaidStyle`). |
-| `rect_padding` | `rect_padding: 40` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `line_height` | `line_height: 40` | Ignored | Info `MF2008`. Mermaid does not use it either. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. Mermaid does not use it either (its requirement renderer reads `state.useMaxWidth` instead, [below](#not-in-mermaids-docs)). merfolk's views size the diagram by the app's fit, `MermaidZoom.fit`: by default, `MermaidFit.READABLE` (Swift `.readable`), to the view's width, scaling down but never so far that the text is unreadable, and panning past that; `MermaidFit.WIDTH` scales down to the width at any size; `MermaidFit.CONTAIN` also enlarges a small diagram, up to twice its size. |
-| `useWidth` | `useWidth: 500` | Ignored | Info `MF2008`. |
+| `rect_fill` | `rect_fill: "#ff0000"` | Supported | Info `MF2008`. Mermaid does not use it either. Colour a box with [`style`](#direct-styling) or `classDef`. |
+| `text_color` | `text_color: "#00ff00"` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `rect_border_size` | `rect_border_size: 3px` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `rect_border_color` | `rect_border_color: "#0000ff"` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `rect_min_width` | `rect_min_width: 400` | Supported | Info `MF2008`. Mermaid does not use it either: a box is as wide as its widest line plus 20, in both. |
+| `rect_min_height` | `rect_min_height: 300` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `fontSize` | `fontSize: 30` | Supported | Info `MF2008`. Mermaid does not use it either: the text is 14 in both (in merfolk, unless the app sets another base size with `MermaidStyle`). |
+| `rect_padding` | `rect_padding: 40` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `line_height` | `line_height: 40` | Supported | Info `MF2008`. Mermaid does not use it either. |
+| `useMaxWidth` | `useMaxWidth: false` | Supported | Info `MF2008`. Mermaid does not use it either (its requirement renderer reads `state.useMaxWidth` instead, [below](#not-in-mermaids-docs)). merfolk's views size the diagram by the app's fit, `MermaidZoom.fit`: by default, `MermaidFit.READABLE` (Swift `.readable`), to the view's width, scaling down but never so far that the text is unreadable, and panning past that; `MermaidFit.WIDTH` scales down to the width at any size; `MermaidFit.CONTAIN` also enlarges a small diagram, up to twice its size. |
+| `useWidth` | `useWidth: 500` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
 
 ## Theme colours
 
@@ -174,7 +175,7 @@ The theme variables, set in the frontmatter (`config:` `themeVariables:` …) or
 | `lineColor` | `lineColor: "#884400"` | Supported | The relationship lines and their markers. In Mermaid they take `relationColor`, which follows `lineColor` unless set. |
 | `relationColor` | `relationColor: "#ff0000"` | Ignored | No note. Mermaid draws the relationship lines and markers in it; merfolk always draws them in `lineColor`. Why: not yet; no decision records it. |
 | The box palette, the label background and the text colour | `bkgColorArray`, `borderColorArray`, `requirementEdgeLabelBackground`, `nodeTextColor` | Supported | Mermaid drops each of these from a source, as names its configuration does not list, and so does merfolk (info `MF2008`, "Mermaid does not know it"), so the boxes keep the palette's colours, in both. An app sets them as tokens: `MermaidToken.clusterFill(slot)`, `MermaidToken.borderColor(slot)` and `MermaidToken("requirementEdgeLabelBackground")`, by Mermaid's names. |
-| Mermaid's older requirement colours | `requirementBackground`, `requirementBorderColor`, `requirementBorderSize`, `requirementTextColor`, `relationLabelBackground`, `relationLabelColor` | Ignored | No note. With its default HTML labels, Mermaid 12.2.0 does not use them either: its stylesheet gives them to CSS classes (`reqBox`, `reqTitle`, `reqLabelBox`, `relationshipLabel`) that its renderer no longer puts on anything. The one exception: with `htmlLabels: false`, which merfolk ignores ([common features](common.md#settings)), Mermaid draws the relationship labels' text in `relationLabelColor`. |
+| Mermaid's older requirement colours | `requirementBackground`, `requirementBorderColor`, `requirementBorderSize`, `requirementTextColor`, `relationLabelBackground`, `relationLabelColor` | Supported | No note. With its default HTML labels, Mermaid 12.2.0 does not use them either: its stylesheet gives them to CSS classes (`reqBox`, `reqTitle`, `reqLabelBox`, `relationshipLabel`) that its renderer no longer puts on anything. The one exception: with `htmlLabels: false`, which merfolk ignores ([common features](common.md#settings)), Mermaid draws the relationship labels' text in `relationLabelColor`. |
 | CSS classes and a stylesheet: `node`, `relationshipLine`, `divider`, `label`, `labelBkg`, `edgeLabel` | `.relationshipLine { stroke: red; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `style`, `classDef` or the theme variables above, or from the app ([theming guide](../theming.md)). |
 
 ## Not in Mermaid's docs

@@ -5,6 +5,7 @@ Every feature of Mermaid's git graphs, and what merfolk does with it. The status
 - **Date**: 2026-12-09T02:54-08:00
 - **Revised**: 2026-12-09T03:21-08:00 (review fixes: which look the Supported rows compare with; an `id:` that spells a made-up id, for commits and merges; a theme colour that is not a colour, which Mermaid accepts in a git graph; `lineColor` and `primaryColor`; the directions a git graph does not take)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -205,13 +206,13 @@ Every key of the `gitGraph:` section of Mermaid 12.2.0's configuration, set in t
 | `parallelCommits` | `parallelCommits: true` | Supported | [Above](#parallel-commits-v1080). |
 | `titleTopMargin` | `titleTopMargin: 50` | Ignored | Info `MF2008` ("merfolk does not use it"). The title sits at merfolk's own distance above the graph. |
 | `diagramPadding` | `diagramPadding: 30` | Ignored | Info `MF2008`. merfolk pads every diagram the same. |
-| `nodeLabel` | `nodeLabel: {width: 100}` | Ignored | Info `MF2008`. Mermaid 12.2.0's git graph renderer does not use it either. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
+| `nodeLabel` | `nodeLabel: {width: 100}` | Supported | Info `MF2008`. Mermaid 12.2.0's git graph renderer does not use it either. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
 | `arrowMarkerAbsolute` | `arrowMarkerAbsolute: true` | Ignored | Info `MF2008`. In Mermaid it only changes how an SVG refers to its arrowheads, and git graphs have none. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's git graph renderer has one layout too, so it changes nothing there either. |
 | A key Mermaid does not know | `fooBar: 1` | Supported | Mermaid drops it, and so does merfolk (info `MF2008`, "Mermaid does not know it"). |
 
 ## Not in Mermaid's docs

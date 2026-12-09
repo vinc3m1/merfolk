@@ -4,6 +4,7 @@ Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does w
 
 - **Date**: 2026-12-09T03:42-08:00
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -39,8 +40,8 @@ Every key of the `ishikawa:` section of Mermaid 12.2.0's configuration, set in t
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `diagramPadding` | `diagramPadding: 50` | Supported | The margin round the drawing (20). merfolk takes 0 to 1,000: outside that, warning `MF2008` and the nearer end ("outside 0 to 1,000; merfolk uses 1,000"); a value that is not a number, info `MF2008` and the default. Mermaid uses any value as written. |
-| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
 | `theme`, `look`, `layout` in the section | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
 | The hand-drawn look | `look: handDrawn` | Not supported | Info `MF2008`; drawn in merfolk's one look. Mermaid draws the bones and boxes as if by hand (roughjs). Why: deliberate, merfolk draws one look in every type ([one look](../differences-from-mermaid.md#one-look)). |
 | The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). Mermaid lays the fishbone out with it; merfolk lays it out with the app's font size ([common features](common.md#settings)). |

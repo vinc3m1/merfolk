@@ -4,6 +4,7 @@ Every feature of Mermaid's treemaps, and what merfolk does with it. The statuses
 
 - **Date**: 2026-12-09T03:57-08:00
 - **Revised**: 2026-12-09T04:06-08:00 (the reason in the index's three words)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -40,7 +41,7 @@ The tables follow the headings of Mermaid 12.2.0's treemap page (Syntax, Styling
 | A class defined twice | `classDef big fill:red` then `classDef big stroke:blue` | Supported | The second adds its declarations to the first's, as in Mermaid. |
 | A class name of one character | `classDef a fill:red` | Supported | Mermaid's grammar takes a class name of two or more characters only, so this is no `classDef` and Mermaid rejects the source; so does merfolk (`MF1003`, "… found 'classDef'"). |
 | Other style properties | `classDef big opacity:0.5` | Ignored | No note. Mermaid applies them as CSS ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
-| A style value merfolk cannot read | `classDef big fill:notacolour` | Ignored | Warning `MF4002` ("The fill value 'notacolour' is not a colour; it is ignored"); the tile keeps its slot's colour, as a browser ignores the value in Mermaid. |
+| A style value merfolk cannot read | `classDef big fill:notacolour` | Supported | Warning `MF4002` ("The fill value 'notacolour' is not a colour; it is ignored"); the tile keeps its slot's colour, as a browser ignores the value in Mermaid. |
 | The `theme` setting | `theme: 'forest'` | Ignored | Info `MF2008` ("The config key 'theme' is ignored: merfolk draws one look, in light or dark"). merfolk draws one look; light or dark comes from the system or the app. |
 | Theme variables | `themeVariables:` `cScale0: "#0f766e"` | Supported | `cScale0` to `cScale11` (the fills), `cScalePeer0` to `cScalePeer11` (the section outlines), `cScaleLabel0` to `cScaleLabel11` (the texts) and `titleColor` recolour it, as in Mermaid. merfolk takes the fills' and outlines' opacities from them as Mermaid does (a section's fill at 0.6, its outline at 0.4, a leaf's fill at 0.3). |
 | `diagramPadding` | `diagramPadding: 200` | Supported | The margin round the drawing (8). merfolk takes 0 to 1,000: outside that, warning `MF2008` and the nearer end ("outside 0 to 1,000; merfolk uses 1,000"). |
@@ -55,9 +56,9 @@ Every key of the `treemap:` section of Mermaid 12.2.0's configuration, set in th
 | `nodeWidth`, `nodeHeight` | `nodeWidth: 50` | Supported | The tiles are laid out in a box ten times these (100 and 40: 1,000 by 400), as in Mermaid, which uses 960 by 500 when either is 0. merfolk takes 0 to 1,000. |
 | `showValues` | `showValues: false` | Supported | No values are drawn, in sections or leaves. A leaf's name still keeps room for a value below it, as Mermaid's does. |
 | `valueFormat` | `valueFormat: '$0,0'` | Supported | [Below](#value-formatting). |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `borderWidth` | `borderWidth: 3` | Ignored | Info `MF2008`. Mermaid's page lists it, but its renderer never reads it: outlines are 2 wide for sections and 3 for leaves in both. |
-| `labelFontSize`, `valueFontSize` | `labelFontSize: 20` | Ignored | Info `MF2008`. Mermaid's page lists them, but its renderer never reads them: the sizes are the ones under [Syntax](#syntax), in both. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `borderWidth` | `borderWidth: 3` | Supported | Info `MF2008`. Mermaid's page lists it, but its renderer never reads it: outlines are 2 wide for sections and 3 for leaves in both. |
+| `labelFontSize`, `valueFontSize` | `labelFontSize: 20` | Supported | Info `MF2008`. Mermaid's page lists them, but its renderer never reads them: the sizes are the ones under [Syntax](#syntax), in both. |
 | The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ treemap: { padding: 4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 

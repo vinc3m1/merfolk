@@ -7,6 +7,7 @@ Every feature of Mermaid's Sankey diagrams, and what merfolk does with it. The s
 - **Revised**: 2026-12-09T04:01-08:00 (the corpus compares a few numbers of the drawing for four types, not Sankey alone)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps compare layout numbers too)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -150,11 +151,11 @@ Every key of the `sankey:` section of Mermaid 12.2.0's configuration, set in the
 | `nodeWidth` or `nodePadding` out of range | `nodePadding: -5`, `nodeWidth: 2000` | Drawn differently | merfolk takes 0 to 1,000; otherwise info `MF2008`, and the default is used. Mermaid uses the value, so a negative padding makes nodes overlap. Why: as `width` above. |
 | `labelStyle` | `labelStyle: outlined` | Supported | See [Label Style](#label-style-v11150). |
 | `nodeColors` | `nodeColors:` `A: "#ff0000"` | Supported | See [Custom Node Colors](#custom-node-colors-v11150). |
-| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008` ("the views fit the diagram to their width"). merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 500` | Ignored | Info `MF2008`. Mermaid's Sankey renderer does not read it either. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: handDrawn` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid's Sankey renderer always uses d3-sankey too. |
+| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008` ("the views fit the diagram to their width"). merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 500` | Supported | Info `MF2008`. Mermaid's Sankey renderer does not read it either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: handDrawn` | Supported | Info `MF2008`. Mermaid's Sankey renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's Sankey renderer always uses d3-sankey too. |
 | A key Mermaid does not have | `foo: 1` | Ignored | Info `MF2008` ("Mermaid does not know it"). |
 
 ## Not in Mermaid's docs

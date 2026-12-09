@@ -6,6 +6,7 @@ Every feature of Mermaid's radar charts, and what merfolk does with it. The stat
 - **Revised**: 2026-12-09T03:25-08:00 (review fixes: theme colours that are not colours, HTML in the title, settings out of range, `min` above or equal to `max`, curves with the same name, an unclosed quote, why a header alone fails, and what the drawing check is)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:06-08:00 (radar and architecture: merfolk draws them today, and whether it keeps them while Mermaid calls them beta is not decided yet, said plainly)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -130,7 +131,7 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 | The same, in a source that names a theme | `theme: default` and `cScale0: notacolor` | Supported | Mermaid then computes its theme from the source's colours and rejects the source ("Unsupported color format"), and so does merfolk: error `MF4001`; the views draw the chart with the default colour. |
 | Another colour that is not a colour | `textColor: notacolor`, `radar:` `axisColor: notacolor` | Drawn differently | Warning `MF4001`, and merfolk keeps its default colour. Mermaid accepts the source and writes the value into its stylesheet, where the browser drops it, so that part is drawn with SVG's defaults: text black, rings filled black, axis lines not drawn. Why: deliberate, a default colour keeps the chart readable; no decision records it. |
 | Curves past the twelfth | 13 or more `curve` statements | Drawn differently | merfolk takes the twelve colours round again (curve 13 is `cScale0`). Mermaid styles only twelve, so it fills the rest black. Why: deliberate, Mermaid's result hides the curves under it ([the radar design](../design/2026-11-22-xy-and-radar-charts.md#where-merfolk-draws-differently-from-mermaid)). |
-| Colours past `cScale11` | `themeVariables:` `cScale12: '#0000FF'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid's radar stylesheet does not read it either. |
+| Colours past `cScale11` | `themeVariables:` `cScale12: '#0000FF'` | Supported | Info `MF2008` ("Mermaid does not know it"). Mermaid's radar stylesheet does not read it either. |
 
 ### Radar Style Options
 
@@ -169,11 +170,11 @@ Every key of the `radar:` section of Mermaid 12.2.0's configuration, set in the 
 | `axisLabelFactor` | `axisLabelFactor: 1.2` | Supported | Where the labels stand, as a share of the radius (plus 4 points); 1.05 by default. 0 to 10. |
 | `curveTension` | `curveTension: 0.1` | Supported | How round the curves are with circle rings; 0.17 by default. 0 to 1 (Mermaid's schema gives the same range). |
 | <a id="a-number-outside-merfolks-range"></a>A number outside merfolk's range | `curveTension: 2`, `width: 0`, `marginTop: 2000` | Drawn differently | merfolk uses the nearer end of the range, with warning `MF2008` (`width: 0` is drawn as 1, `curveTension: 2` as 1). Mermaid draws the number as given: a tension of 2 bends the curves twice as far, and `width: 0` draws the chart with no radius. Why: deliberate, so no setting can make a size the layout cannot take ([common features](common.md#settings)). |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Supported | Info `MF2008`. Mermaid's radar renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's radar renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

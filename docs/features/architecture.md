@@ -7,6 +7,7 @@ Every feature of Mermaid's architecture diagrams, and what merfolk does with it.
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:06-08:00 (radar and architecture: merfolk draws them today, and whether it keeps them while Mermaid calls them beta is not decided yet, said plainly)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -165,11 +166,11 @@ Every key of the `architecture:` section of Mermaid 12.2.0's configuration, set 
 | `edgeElasticity` | `edgeElasticity: 0.2` | Ignored | Info `MF2008`. |
 | `numIter` | `numIter: 5000` | Ignored | Info `MF2008`. |
 | `seed` | `seed: 2` | Ignored | Info `MF2008`. merfolk's layout is the same on every render without one. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Supported | Info `MF2008`. Mermaid's architecture renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's architecture renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

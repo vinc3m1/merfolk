@@ -6,6 +6,7 @@ Every feature of Mermaid's mindmaps, and what merfolk does with it. The statuses
 - **Revised**: 2026-12-09T03:16-08:00 (review fixes: an icon or class on the node's own line, a comment after a node's brackets, which nodes Mermaid's `padding` changes, square, rounded and hexagon labels wrap at `flowchart.wrappingWidth`)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -122,12 +123,12 @@ Every key of the `mindmap:` section of Mermaid 12.2.0's configuration, set in th
 | `colorBy` | `colorBy: depth` | Supported | `branch` (the default) or `depth` ([above](#coloring-by-depth-v1220)). Another value colours by branch, as in Mermaid, with no note. |
 | `maxNodeWidth` | `maxNodeWidth: 120` | Drawn differently | Where every label wraps. Mermaid applies it to default, circle, cloud and bang nodes only, and wraps square, rounded and hexagon labels at `flowchart.wrappingWidth` ([long labels](#markdown-strings)). A number over 2,000 is taken as 2,000, with warning `MF2008`; 0 or less, or not a number, is ignored with info `MF2008`. |
 | `padding` | `padding: 40` | Ignored | Info `MF2008`. Mermaid adds it inside default, circle, cloud and bang nodes, twice inside hexagons, and around the diagram; square and rounded nodes keep Mermaid's fixed padding (10 and 15) whatever it says; merfolk sizes nodes as its layout does ([shapes](#different-shapes)). Why: deliberate ([the mindmaps and timelines design](../design/2026-11-22-mindmaps-and-timelines.md), choice 8). |
-| `layoutAlgorithm` | `layoutAlgorithm: tidy-tree` | Ignored | Info `MF2008`. Mermaid 12.2.0 does not read it either: its layout comes from the top-level `layout`. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: tidy-tree` | Ignored | Info `MF2008`. |
+| `layoutAlgorithm` | `layoutAlgorithm: tidy-tree` | Supported | Info `MF2008`. Mermaid 12.2.0 does not read it either: its layout comes from the top-level `layout`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
+| `layout` | `layout: tidy-tree` | Ignored | Info `MF2008`. In Mermaid it chooses the layout for this type alone, as the global `layout` does for every type. |
 
 ## Not in Mermaid's docs
 

@@ -5,6 +5,7 @@ Every feature of Mermaid's packet diagrams, and what merfolk does with it. The s
 - **Date**: 2026-12-09T03:07-08:00
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: a packet with no fields, the general theme variables in dark mode, label and title sizes merfolk does not take, a `bitsPerRow` that is not a whole number read differently, and more than 10,000 rows as Not supported at the default limits)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -109,8 +110,8 @@ Mermaid's page has this section, and an example under "Example on config and the
 | `labelColor`, `titleColor` | `themeVariables:` `packet:` `labelColor: '#008000'` | Supported | Colour the labels and the title, in light and dark mode. A value that is not a colour is ignored with warning `MF4001`. An app can drop a source's colours ([`sourceStyles`](../theming.md#sourcestyles)). |
 | `labelFontSize`, `titleFontSize` in pixels | `themeVariables:` `packet:` `labelFontSize: 14px` | Supported | A size in pixels above 0 and up to 200 sets the labels' or the title's size, as in Mermaid. |
 | `labelFontSize`, `titleFontSize` of any other kind | `labelFontSize: 250px`, `0px`, `1.5em`, `120%`, `large`, `14` | Drawn differently | Mermaid writes the value into its style sheet as written, so a size over 200 pixels, a size in `em` or `%`, or a keyword such as `large` takes effect there, and `0px` hides the text. merfolk keeps its default (12 for labels, 14 for the title) for all of these, with no note. A number with no unit (`14`) merfolk draws as that many pixels; CSS does not take a size with no unit, so Mermaid's page most likely keeps its inherited size (not checked in a browser). Why: not yet; no decision records it. |
-| `startByteColor`, `endByteColor`, `blockFillColor`, `blockStrokeColor` | `themeVariables:` `packet:` `blockFillColor: '#ffffcc'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid 12.2.0 drops these from a source too, so they change nothing there either. An app can set the same colours as host colours, `MermaidToken("packet.blockFillColor")` and so on ([your own colours](../theming.md#your-own-colours)). |
-| `byteFontSize`, `blockStrokeWidth` | `themeVariables:` `packet:` `byteFontSize: 12px` | Ignored | Info `MF2008`, as above: Mermaid drops them too. Bit numbers stay 10 and outlines 1 wide; host colours carry colours only, so an app cannot set these either. |
+| `startByteColor`, `endByteColor`, `blockFillColor`, `blockStrokeColor` | `themeVariables:` `packet:` `blockFillColor: '#ffffcc'` | Supported | Info `MF2008` ("Mermaid does not know it"). Mermaid 12.2.0 drops these from a source too, so they change nothing there either. An app can set the same colours as host colours, `MermaidToken("packet.blockFillColor")` and so on ([your own colours](../theming.md#your-own-colours)). |
+| `byteFontSize`, `blockStrokeWidth` | `themeVariables:` `packet:` `byteFontSize: 12px` | Supported | Info `MF2008`, as above: Mermaid drops them too. Bit numbers stay 10 and outlines 1 wide; host colours carry colours only, so an app cannot set these either. |
 
 ## Settings
 
@@ -127,11 +128,11 @@ Every key of the `packet:` section of Mermaid 12.2.0's configuration, set in the
 | `bitOrder` | `bitOrder: descending` | Supported | `ascending` or `descending` ([above](#bit-numbering-order)). |
 | A value outside merfolk's range, or of the wrong kind | `bitsPerRow: 5000`, `bitsPerRow: 0`, `bitWidth: 2000`, `paddingX: -1`, `showBits: "yes"` | Drawn differently | Info `MF2008`; merfolk draws with the default where Mermaid uses the value as written (a `bitsPerRow` of 0, below 0 or that is not a number makes Mermaid pack the fields into nonsense rows, or none). Both accept the source. Why: deliberate, so no setting can make a size the layout cannot take ([`MF2008`](../../conformance/diagnostics.md#mf2008)). |
 | <a id="a-bitsperrow-that-is-not-a-whole-number"></a>A `bitsPerRow` that is not a whole number | `bitsPerRow: 7.5` | Not supported | Info `MF2008`; merfolk packs the fields into rows of 32 bits. Mermaid packs them into rows that end part way through a bit, and fails the whole diagram ("Block start 7.5 is greater than block end 7.") when a field ends on the bit a row's end falls inside: with `bitsPerRow: 7.5`, a field ending at bit 7, such as `0-7: "a"`. merfolk's strict parser does not reject such a source: `merfolk check --strict` says Mermaid 12.2.0 accepts it and the phone draws it. This is a difference in reading, and the corpus has no source with such a setting. A whole number written with a decimal point (`16.0`) is read as that number, in both. Why: ignoring the value is deliberate ([packet design](../design/2026-11-22-architecture-and-packet-diagrams.md), "What is read"); the strict parser not rejecting what Mermaid rejects is not yet fixed. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Supported | Info `MF2008`. Mermaid's packet renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's packet renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

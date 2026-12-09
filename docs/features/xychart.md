@@ -5,6 +5,7 @@ Every feature of Mermaid's XY charts, and what merfolk does with it. The statuse
 - **Date**: 2026-12-09T02:58-08:00
 - **Revised**: 2026-12-09T03:25-08:00 (review fixes: what the views do after a character no word may hold or an unclosed quote, the label length limit, a line written before the categories and a value too large for a number, a palette entry that is not a colour, HTML Mermaid's sanitizer removes, and which demo charts were compared with Mermaid's render)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -217,11 +218,11 @@ Every key of the `xyChart:` section of Mermaid 12.2.0's configuration, set in th
 | `showAxisLine` | `yAxis:` `showAxisLine: false` | Supported | |
 | `axisLineWidth` | `yAxis:` `axisLineWidth: 3` | Supported | |
 | `labelRotation` | `xAxis:` `labelRotation: 45` | Supported | Turns the labels of the axis along the bottom about their tops, the axis growing to hold them (at 45°, one of the golden images). Only the bottom axis turns, as in Mermaid: the y-axis, and either axis of a horizontal chart, keep theirs level. Outside -90 to 90 it is taken as 0, as in Mermaid. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Supported | Info `MF2008`. Mermaid's XY chart renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's XY chart renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 
@@ -251,7 +252,7 @@ Syntax Mermaid 12.2.0's grammar takes that its XY chart page does not describe.
 | HTML Mermaid's sanitizer changes | `title "<script>x</script>T"`, `title "a<img src=x onerror=y>b"`, `title "a<br/>b"`, `title "a < b"` | Drawn differently | Mermaid runs each text through its HTML sanitizer (DOMPurify) before it keeps it, then draws what is left as written: `T`, `a<img src="x">b`, `a<br>b`, `a &lt; b`. merfolk keeps and draws the text as the source has it. Both accept these sources, and the corpus check compares such labels as the sanitizer would write merfolk's, so it does not catch this. Why: deliberate ([DOMPurify is not ported](../differences-from-mermaid.md#dompurify-is-not-ported)). |
 | Entity codes | `title "I #9829; charts"` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself. |
 | Entity codes outside quotes | `title Fish#amp;chips` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
-| `wrap` and `%%{wrap}%%` | `config:` `wrap: true` | Ignored | Info `MF2008`. Mermaid's XY chart does not wrap its text either. |
+| `wrap` and `%%{wrap}%%` | `config:` `wrap: true` | Supported | Info `MF2008`. Mermaid's XY chart does not wrap its text either. |
 
 ## At a phone's width
 

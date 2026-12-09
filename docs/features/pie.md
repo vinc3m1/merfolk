@@ -5,6 +5,7 @@ Every feature of Mermaid's pie charts, and what merfolk does with it. The status
 - **Date**: 2026-12-09T02:32-08:00
 - **Revised**: 2026-12-09T03:09-08:00 (an open quote or `accDescr {` block, `MF1005`; a very large value's result; number settings in quotes and a `textPosition` outside 0 to 10 are drawn differently; the header's summary lists every row that is not Supported)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -86,11 +87,11 @@ Every key of the `pie:` section of Mermaid 12.2.0's configuration, set in the fr
 | <a id="a-number-setting-in-quotes"></a>A number setting in quotes | `donutHole: "0.4"`, `textPosition: "0.5"`, or `%%{init: {"pie": {"donutHole": "0.4"}}}%%` | Drawn differently | merfolk reads `donutHole` and `textPosition` only as numbers. Text in quotes is a value of the wrong kind: it is ignored with info `MF2008` ("The config key 'pie.donutHole' is ignored: merfolk does not use it"), so merfolk draws no hole and keeps the percentages at 0.75. Mermaid checks no kinds, and JavaScript turns `"0.4"` into 0.4 where Mermaid compares and multiplies it, so Mermaid draws the hole and moves the percentages. Write the number without quotes (`donutHole: 0.4` in YAML, `"donutHole": 0.4` in a directive). Quotes are fine for the theme variables, as in Mermaid's own `pieOuterStrokeWidth: "5px"` ([colours and styling](#colours-and-styling)). Why: deliberate, merfolk reads each setting as the kind Mermaid's configuration schema gives it, and reports the rest ([pie chart design](../design/2026-11-22-pie-charts.md), choice 11). |
 | `legendPosition` | `legendPosition: bottom` | Supported | `top`, `bottom`, `left`, `right` or `center`, as [above](#legend-position). |
 | `highlightSlice` | `highlightSlice: Dogs` | Supported | A label, as [above](#highlight-slice); `hover` is Data only. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `look` | `look: neo` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. A pie chart has no layout to choose, in Mermaid either. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: neo` | Supported | Info `MF2008`. Mermaid's pie renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. A pie chart has no layout to choose, in Mermaid either. |
 
 ## Colours and styling
 

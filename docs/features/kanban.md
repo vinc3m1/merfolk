@@ -5,6 +5,7 @@ Every feature of Mermaid's kanban boards, and what merfolk does with it. The sta
 - **Date**: 2026-12-09T03:11-08:00
 - **Revised**: 2026-12-09T03:27-08:00 (review fixes: brackets and the word `kanban` in text, `@` and `^`, text left open, `classDef` and the other flowchart statements, a column whose metadata merfolk cannot read, a ticket row too tall for its card, a `sectionWidth` written as text)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -110,7 +111,7 @@ Every key of the `kanban:` section of Mermaid 12.2.0's configuration, set in the
 | `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid's kanban renderer does not read it either. |
 | `layout` | `layout: elk` | Supported | Info `MF2008`. A kanban board is not laid out by a layout engine, in Mermaid or merfolk. |
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. In Mermaid it sets the theme for kanban boards alone. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `look` | `look: handDrawn` | Ignored | Info `MF2008`. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `look: handDrawn` | Ignored | Info `MF2008`. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
 | A key Mermaid does not know | `foo: 1` | Supported | Mermaid drops it, and so does merfolk, with info `MF2008` ("Mermaid does not know it"). |
 
 ## Not in Mermaid's docs

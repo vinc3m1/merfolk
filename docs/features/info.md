@@ -3,6 +3,7 @@
 Every feature of Mermaid's info diagrams, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T03:40-08:00
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -44,7 +45,7 @@ Mermaid 12.2.0's configuration has no `info:` section, and its info renderer rea
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Any key under `info:` | `config:` `info:` `foo: 1` | Ignored | Info `MF2008` ("The config key 'info' is ignored: Mermaid does not know it"). Mermaid's own configuration check drops the section too. |
+| Any key under `info:` | `config:` `info:` `foo: 1` | Supported | Info `MF2008` ("The config key 'info' is ignored: Mermaid does not know it"). Mermaid's own configuration check drops the section too. |
 | The text colour | `themeVariables:` `textColor: '#ff0000'` | Supported | Colours the version text, as in Mermaid, in light and dark mode. An app can drop a source's colours ([`sourceStyles`](../theming.md#sourcestyles)). |
 | `theme`, `look`, `fontFamily`, `fontSize` | `%%{init: {"theme": "dark"}}%%` | Ignored | Info `MF2008`, as for every type ([common features](common.md#settings)). The text stays 32 points: Mermaid's renderer writes that size into the text, so `fontSize` does not change it in Mermaid either. |
 

@@ -24,6 +24,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T03:59-08:00 (treemaps are drawn: the example of a type merfolk does not draw is a beta type; treemaps among the types Mermaid draws in its older look, and among those that draw `<br>` as written)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -51,7 +52,7 @@ The `---` block before the diagram, read as js-yaml 4 reads it with its JSON sch
 | `config:` | `config:` `theme: dark` | Supported | Each key is read as the [settings](#settings) below say. |
 | `title:` | `title: Checkout` | Drawn differently | Read on every type, and used as the diagram's accessibility label when there is no `accTitle`. Mermaid 12.2.0 draws it above flowchart, sequence, class, state, ER, requirement and Gantt diagrams; merfolk does not. The other types draw it where Mermaid does. Why: not decided yet ([frontmatter title](../differences-from-mermaid.md#a-frontmatter-title-is-not-drawn-in-seven-families)). |
 | `displayMode:` | `displayMode: compact` | Supported | Read by Gantt charts, as in Mermaid. |
-| Any other top-level key | `foo: bar` | Ignored | No note. Mermaid reads only `title`, `displayMode` and `config` too. |
+| Any other top-level key | `foo: bar` | Supported | No note. Mermaid reads only `title`, `displayMode` and `config` too. |
 | Mappings, flow collections, quoted and plain text, comments | `config: {sequence: {mirrorActors: false}}` | Supported | |
 | Quoted text over several lines | `title: "one` / `  two"` | Supported | Folded as js-yaml folds it. |
 | YAML Mermaid rejects | `title: a: b` | Supported | Mermaid rejects the source, and so does merfolk (`MF1008`, with js-yaml's reason). The views ignore the frontmatter and every directive, and draw the diagram. |
@@ -68,7 +69,7 @@ The `---` block before the diagram, read as js-yaml 4 reads it with its JSON sch
 | A directive's `config` key | `%%{init: {"config": {"mirrorActors": false}}}%%` | Supported | With one `init` directive, it stands for the diagram type's own section, as in Mermaid; with two or more Mermaid drops it, and so does merfolk (info `MF2008`). In state and class diagrams Mermaid moves it to `stateDiagram` or `classDiagram`, which are not settings sections, so it changes nothing there; merfolk drops it with info `MF2008`. |
 | A directive that is not JSON | `%%{init: {theme: dark}}%%` | Supported | Mermaid then drops every `init` directive in the source, and so does merfolk (info `MF2008`). |
 | `%%{wrap}%%` | `%%{wrap}%%` | Supported | Read by sequence and C4 diagrams, which wrap their text. Other types: info `MF2008`. |
-| Any other directive | `%%{foo}%%` | Ignored | Info `MF2008`. |
+| Any other directive | `%%{foo}%%` | Supported | Info `MF2008`. Mermaid accepts it and does nothing with it either. |
 
 ## Settings
 
@@ -76,37 +77,37 @@ Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `theme` | `theme: dark` | Ignored | Info `MF2008` ("merfolk draws one look, in light or dark"). Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `theme` | `theme: dark` | Ignored | Info `MF2008` ("merfolk draws one look, in light or dark"). In Mermaid it picks another of its themes, which recolours the whole diagram. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 | `themeVariables` colours | `themeVariables:` `primaryColor: '#ffcc00'` | Supported | Every colour name Mermaid's themes use, applied over merfolk's look, with Mermaid's own derivation of the colours that follow from others. A name Mermaid does not know: info `MF2008`. An app can limit what a source may recolour ([`sourceStyles`](../theming.md#sourcestyles)). Which names each type reads: its page, and the [theming guide](../theming.md#which-token-paints-what). |
 | A theme colour that is not a colour, in flowchart, class, ER, requirement, sequence and state diagrams, or in a source that names a theme | `primaryColor: notacolor`, `actorBkg: 'url(x)'` | Supported | merfolk keeps its default for that colour and says why with `MF4001`. For a colour Mermaid computes other colours from (`primaryColor`, `secondaryColor`, `background` and the like), Mermaid rejects the whole diagram ("Unsupported color format"), and so does merfolk: error `MF4001`, and strict mode rejects the source; the views draw it with the default colour. For any other colour, or a value Mermaid's check empties (characters other than letters, digits, spaces and `#%(),.;`), Mermaid accepts the source and draws without it, and merfolk gives warning `MF4001`. Of the types merfolk draws, Mermaid computes its theme from the source's colours only for these six, which it draws in `redux-color`, and for a source that names a theme (any `theme:`, even `default`). |
 | A theme colour that is not a colour, in the other types, with no theme named | `primaryColor: notacolor` in a pie chart or git graph | Not supported | Mermaid draws these types in its `default` theme and computes no colour from the source's values unless the source names a theme, so it accepts the source. merfolk's strict mode rejects it anyway, for the same colours as in the row above (error `MF4001`), and `merfolk check` says Mermaid rejects it, which is wrong here; the views draw it with merfolk's colour. Why: not yet; merfolk checks every type's theme colours as Mermaid checks them in `redux-color`. |
-| `themeVariables.fontFamily` | `themeVariables:` `fontFamily: serif` | Ignored | No note. The host sets the font. Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
+| `themeVariables.fontFamily` | `themeVariables:` `fontFamily: serif` | Ignored | No note. The host sets the font. In Mermaid it sets the font of the text. Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
 | `themeVariables.fontSize` | `themeVariables:` `fontSize: 30px` | Ignored | No note, except in a radar chart, whose title is drawn at that size as in Mermaid. Elsewhere the app sets the size (`MermaidStyle.fontSize`). Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
 | `themeVariables.darkMode` | `themeVariables:` `darkMode: true` | Ignored | No note. In Mermaid it makes the derived colours dark; in merfolk light or dark comes from the system or the app, and the derived colours follow that. |
-| Other theme variables that are not colours | `themeVariables:` `strokeWidth: 3`, `dropShadow: none`, `nodeShadow`, `useGradient`, `fontWeight`, `THEME_COLOR_LIMIT` | Ignored | No note. merfolk draws its own line widths, shadows and palette size. Some types read their own size variables (pie's `pieStrokeWidth`, radar's `radar.*`, packet's `packet.*`, architecture's `archEdgeWidth`); their pages say. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `themeCSS` | `themeCSS: '.actor {fill: red}'` | Ignored | Info `MF2008` ("merfolk draws without CSS"). Why: deliberate; merfolk draws natively. |
+| Other theme variables that are not colours | `themeVariables:` `strokeWidth: 3`, `dropShadow: none`, `nodeShadow`, `useGradient`, `fontWeight`, `THEME_COLOR_LIMIT` | Ignored | No note. merfolk draws its own line widths, shadows and palette size. Some types read their own size variables (pie's `pieStrokeWidth`, radar's `radar.*`, packet's `packet.*`, architecture's `archEdgeWidth`); their pages say. In Mermaid they change line widths, shadows, gradients and the like. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `themeCSS` | `themeCSS: '.actor {fill: red}'` | Ignored | Info `MF2008` ("merfolk draws without CSS"). In Mermaid it adds the CSS to the diagram's stylesheet. Why: deliberate; merfolk draws natively. |
 | `look` | `look: handDrawn` | Ignored | Info `MF2008`. merfolk always draws neo-lite, after Mermaid's `neo` look; `classic` and `handDrawn` are not drawn. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `handDrawnSeed` | `handDrawnSeed: 1` | Ignored | Info `MF2008`. |
+| `handDrawnSeed` | `handDrawnSeed: 1` | Ignored | Info `MF2008`. In Mermaid it fixes the random strokes of the hand-drawn look, which merfolk does not draw (`look`, below). |
 | `darkMode` | `darkMode: true` | Ignored | Info `MF2008` ("the colour scheme comes from the system or the host"). |
-| `fontFamily` | `fontFamily: serif` | Ignored | Info `MF2008` ("the host sets the font"). Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
-| `altFontFamily` | `altFontFamily: serif` | Ignored | Info `MF2008`. Mermaid's own check drops it. |
+| `fontFamily` | `fontFamily: serif` | Ignored | Info `MF2008` ("the host sets the font"). In Mermaid it sets the font of the text. Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
+| `altFontFamily` | `altFontFamily: serif` | Supported | Info `MF2008`. Mermaid's own check drops it. |
 | `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). The app sets the base size with `MermaidStyle.fontSize`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
-| `elk` | `elk: {}` | Ignored | Info `MF2008`. |
-| `htmlLabels` | `htmlLabels: false` | Ignored | Info `MF2008` ("merfolk draws its own labels"). merfolk's labels are text either way ([HTML in labels](#labels-and-text)). |
+| `layout` | `layout: elk` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"). In Mermaid it chooses the layout engine (`dagre`, `elk`, …) for the types that have more than one. Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| `elk` | `elk: {}` | Ignored | Info `MF2008`. In Mermaid it tunes the ELK layout, which merfolk does not run (`layout`, above). |
+| `htmlLabels` | `htmlLabels: false` | Ignored | Info `MF2008` ("merfolk draws its own labels"). merfolk's labels are text either way ([HTML in labels](#labels-and-text)). In Mermaid `false` draws labels as SVG text instead of HTML. |
 | `markdownAutoWrap` | `markdownAutoWrap: false` | Supported | `false` keeps Markdown labels on the lines they are written on. Not in mindmaps: merfolk still wraps their labels, with no note ([mindmap page](mindmap.md#markdown-strings)). |
 | `wrap` | `wrap: true` | Supported | Read by sequence and C4 diagrams. Other types: info `MF2008` ("merfolk does not use it"). |
-| `securityLevel` | `securityLevel: loose` | Ignored | Info `MF2008` ("only the host may set it"). merfolk never opens a link or runs a callback, whatever the level ([links](#links-callbacks-and-tooltips)). |
-| `secure` | `secure: [theme]` | Ignored | Info `MF2008`. |
-| `startOnLoad` | `startOnLoad: false` | Ignored | Info `MF2008`. |
-| `maxTextSize` | `maxTextSize: 10` | Ignored | Info `MF2008`. The app sets merfolk's source length limit ([limits](#limits)). |
-| `maxEdges` | `maxEdges: 1` | Ignored | Info `MF2008`. The app sets merfolk's edge limit ([limits](#limits)). |
-| `suppressErrorRendering` | `suppressErrorRendering: true` | Ignored | Info `MF2008`. |
-| `dompurifyConfig` | `dompurifyConfig: {}` | Ignored | Info `MF2008`. Mermaid's own check drops it, and merfolk does not use DOMPurify. |
+| `securityLevel` | `securityLevel: loose` | Supported | Info `MF2008` ("only the host may set it"). merfolk never opens a link or runs a callback, whatever the level ([links](#links-callbacks-and-tooltips)). Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `secure` | `secure: [theme]` | Supported | Info `MF2008`. Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `startOnLoad` | `startOnLoad: false` | Supported | Info `MF2008`. Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `maxTextSize` | `maxTextSize: 10` | Supported | Info `MF2008`. The app sets merfolk's source length limit ([limits](#limits)). Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `maxEdges` | `maxEdges: 1` | Supported | Info `MF2008`. The app sets merfolk's edge limit ([limits](#limits)). Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `suppressErrorRendering` | `suppressErrorRendering: true` | Supported | Info `MF2008`. Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
+| `dompurifyConfig` | `dompurifyConfig: {}` | Supported | Info `MF2008`. Mermaid's own check drops it, and merfolk does not use DOMPurify. |
 | `arrowMarkerAbsolute` | `arrowMarkerAbsolute: true` | Ignored | Info `MF2008`. In Mermaid it only changes how the SVG refers to its arrowheads. |
-| `deterministicIds`, `deterministicIDSeed` | `deterministicIds: true` | Ignored | Info `MF2008`. merfolk's element ids always come from the source. |
-| `logLevel` | `logLevel: 1` | Ignored | Info `MF2008`. |
-| `legacyMathML`, `forceLegacyMathML` | `legacyMathML: true` | Ignored | Info `MF2008`. merfolk draws no math ([labels](#labels-and-text)). |
+| `deterministicIds`, `deterministicIDSeed` | `deterministicIds: true` | Ignored | Info `MF2008`. merfolk's element ids always come from the source. In Mermaid it makes the ids in the SVG the same on every render; nothing drawn changes. |
+| `logLevel` | `logLevel: 1` | Ignored | Info `MF2008`. In Mermaid it sets how much the page logs; nothing drawn changes. |
+| `legacyMathML`, `forceLegacyMathML` | `legacyMathML: true` | Ignored | Info `MF2008`. merfolk draws no math ([labels](#labels-and-text)). In Mermaid it chooses how math is drawn. |
 | Each diagram type's section | `sequence:`, `flowchart:`, `gantt:` … | Supported | Read by its own type; each type's page lists every key. In a diagram of another type it is ignored with no note, as in Mermaid. The sections of types merfolk does not draw (`venn`, `treeView`, `swimlane`, …) are likewise ignored. |
 | A number outside the range merfolk takes | `sequence:` `width: 100000` | Drawn differently | merfolk uses the nearer end of its range, with warning `MF2008`; Sankey, packet, block and architecture diagrams keep the default instead, with info `MF2008`. Mermaid uses any number. The ranges are in [the `MF2008` entry](../../conformance/diagnostics.md#mf2008). Why: deliberate, so no setting can make a size the layout cannot take. |
 | Settings for every diagram from the web page (`mermaid.initialize`) | `mermaid.initialize({ theme: 'dark' })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own source; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |

@@ -5,6 +5,7 @@ Every feature of Mermaid's sequence diagrams, and what merfolk does with it. The
 - **Date**: 2026-12-09T02:02-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: what happens at a phone's width, the arrows the golden images show, the word `end` in quotes or brackets, keywords in any case, stray block keywords, names with spaces, the activation colours, the CSS classes by name)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -238,7 +239,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 |---|---|---|---|
 | CSS classes and a stylesheet: `actor`, `actor-top`, `actor-bottom`, `text.actor`, `text.actor-box`, `text.actor-man`, `actor-line`, `messageLine0`, `messageLine1`, `messageText`, `labelBox`, `labelText`, `loopText`, `loopLine`, `note`, `noteText` | `.actor { fill: #ececff; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `themeVariables`, below, or from the app ([theming guide](../theming.md)). |
 | Colours through `themeVariables` | `themeVariables:` `actorBkg: '#ffcc00'` | Supported | merfolk reads `actorBkg`, `actorBorder`, `actorTextColor`, `actorLineColor`, `signalColor`, `signalTextColor`, `noteBkgColor`, `noteBorderColor`, `noteTextColor`, `labelBoxBkgColor`, `labelBoxBorderColor`, `labelTextColor`, `loopTextColor`, `sequenceNumberColor` and `rectBkgColor`, and the palette each participant's colour comes from. A value that is not a colour is ignored with warning `MF4001`. |
-| Activation colours | `themeVariables:` `activationBkgColor: '#ff0000'` | Ignored | No note. `activationBkgColor` and `activationBorderColor` are accepted and change nothing: an activation takes its fill and border from its participant's palette colour. Mermaid 12.2.0's default theme (`redux-color`) does the same and ignores them too; they take effect in Mermaid only under its other themes (`redux`, `default`, `dark` and the rest), which merfolk does not draw ([one look](../differences-from-mermaid.md#one-look)). |
+| Activation colours | `themeVariables:` `activationBkgColor: '#ff0000'` | Supported | No note. `activationBkgColor` and `activationBorderColor` are accepted and change nothing: an activation takes its fill and border from its participant's palette colour. Mermaid 12.2.0's default theme (`redux-color`) does the same and ignores them too; they take effect in Mermaid only under its other themes (`redux`, `default`, `dark` and the rest), which merfolk does not draw ([one look](../differences-from-mermaid.md#one-look)). |
 | Line width and shadow | `themeVariables:` `strokeWidth: 3`, `dropShadow: none` | Ignored | No note. Mermaid's sequence stylesheet reads them for the participant boxes' border width and the `neo` look's shadow; merfolk draws its own widths and shadow. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 
 ## Configuration
@@ -280,11 +281,11 @@ Every key of the `sequence:` section of Mermaid 12.2.0's configuration, set in t
 | `actorFont`, `noteFont`, `messageFont` | `messageFont: {}` | Ignored | Info `MF2008`. In Mermaid these are functions it builds from the font keys, not settings a diagram sets. |
 | `forceMenus` | `forceMenus: true` | Ignored | Info `MF2008`. Mermaid then shows link menus open; merfolk draws no menus ([actor menus](#actor-menus)). |
 | `arrowMarkerAbsolute` | `arrowMarkerAbsolute: true` | Ignored | Info `MF2008`. In Mermaid it only changes how the SVG refers to its arrowheads. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's sequence renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

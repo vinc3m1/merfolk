@@ -4,6 +4,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 
 - **Date**: 2026-12-09T03:44-08:00
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -108,9 +109,9 @@ Every key of the `eventmodeling:` section of Mermaid 12.2.0's configuration, set
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `padding` | `padding: 60` | Supported | The margin round the lanes (30). merfolk takes 0 to 1,000: outside that, warning `MF2008` and the nearer end ("outside 0 to 1,000; merfolk uses 0"); a value that is not a number, info `MF2008` and the default. Mermaid uses any value as written. |
-| `rowHeight` | `rowHeight: 40` | Ignored | Info `MF2008`. Mermaid's renderer never reads it either. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
+| `rowHeight` | `rowHeight: 40` | Supported | Info `MF2008`. Mermaid's renderer never reads it either. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
 | `theme`, `look`, `layout` in the section | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ eventmodeling: { padding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 

@@ -57,6 +57,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T04:04-08:00 (the three words for why, deliberate, not yet and not decided yet, defined once and used by the differences page too)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps among the types whose settings the corpus compares, and among those where it compares merfolk's layout with Mermaid's drawing)
 - **Revised**: 2026-12-09T04:06-08:00 (radar and architecture: merfolk draws them today, and whether it keeps them while Mermaid calls them beta is not decided yet, said plainly)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not; a setting both do nothing with is Supported; the counts after)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -68,10 +69,10 @@ Each row has one of five statuses:
 
 | Status | Meaning |
 |---|---|
-| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout), timelines (Pele's timeline layout, not Mermaid's renderer) and git graphs (spaced as Pele, another Mermaid renderer, spaces them, not at Mermaid's fixed steps: [git graph layout](gitgraph.md#layout)). The type's page says so once, at the top. Mermaid 12.2.0 draws most types in its older `default` theme and `classic` look unless the source names a theme ([the list](common.md#look-light-and-dark-fonts)); for those, "as Mermaid draws it" means as Mermaid draws them with `theme: redux-color`, the look merfolk draws every type in. That one difference is a row on the common features page and on each such type's page, not repeated on every row. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
+| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout), timelines (Pele's timeline layout, not Mermaid's renderer) and git graphs (spaced as Pele, another Mermaid renderer, spaces them, not at Mermaid's fixed steps: [git graph layout](gitgraph.md#layout)). The type's page says so once, at the top. Mermaid 12.2.0 draws most types in its older `default` theme and `classic` look unless the source names a theme ([the list](common.md#look-light-and-dark-fonts)); for those, "as Mermaid draws it" means as Mermaid draws them with `theme: redux-color`, the look merfolk draws every type in. That one difference is a row on the common features page and on each such type's page, not repeated on every row. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. So is a setting or statement Mermaid accepts and does nothing with, when merfolk does nothing with it either: the pictures are the same. |
 | **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
 | **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
-| **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |
+| **Ignored** | Accepted, and merfolk does nothing with it, though Mermaid 12.2.0 uses it: in Mermaid it changes the picture (or, for a few settings of the whole page such as `logLevel`, only what the page does), so a source that relies on it can look different in merfolk. The row says which note merfolk gives (usually the information `MF2008`) or that it gives none, and what Mermaid does with it where its name does not make that plain. Where Mermaid does nothing with it either, the row is Supported instead, and says so. |
 | **Not supported** | merfolk cannot do it. The row says what happens instead (a statement skipped with a warning in the views and rejected by the strict parser, or a diagram that fails) and why ([below](#why)). |
 
 The codes (`MF2008`, `MF1003`, …) are listed, with their exact meaning, in [the diagnostic codes](../../conformance/diagnostics.md). Run `merfolk check` on a source to see which ones it gets ([validation](../validation.md)).
@@ -129,32 +130,32 @@ The counts are the rows on each page with that status. A row is one feature a us
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
-| [Every type](common.md) | | | | 31 | 20 | 4 | 29 | 11 |
-| [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
-| [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
-| [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |
-| [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | 76 | 49 | 7 | 16 | 7 |
-| [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 14 | 0 | 21 | 7 |
-| [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
-| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |
-| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 50 | 13 | 1 | 13 | 3 |
-| [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 54 | 11 | 0 | 19 | 4 |
-| [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 86 | 14 | 0 | 20 | 6 |
-| [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 58 | 11 | 0 | 10 | 3 |
-| [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
-| [XY chart](xychart.md) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | 111 | 13 | 0 | 7 | 3 |
-| [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
-| [Block](block.md) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | 105 | 18 | 0 | 12 | 6 |
-| [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
+| [Every type](common.md) | | | | 41 | 20 | 4 | 19 | 11 |
+| [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 179 | 28 | 7 | 16 | 14 |
+| [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 129 | 13 | 2 | 13 | 7 |
+| [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 69 | 26 | 2 | 15 | 6 |
+| [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | 78 | 49 | 7 | 14 | 7 |
+| [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 118 | 14 | 0 | 13 | 7 |
+| [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 65 | 11 | 1 | 2 | 3 |
+| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 109 | 20 | 4 | 6 | 5 |
+| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 52 | 13 | 1 | 11 | 3 |
+| [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 58 | 11 | 0 | 15 | 4 |
+| [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 89 | 14 | 0 | 17 | 6 |
+| [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 63 | 11 | 0 | 5 | 3 |
+| [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 69 | 10 | 0 | 22 | 3 |
+| [XY chart](xychart.md) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | 115 | 13 | 0 | 3 | 3 |
+| [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 68 | 15 | 0 | 3 | 6 |
+| [Block](block.md) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | 108 | 18 | 0 | 9 | 6 |
+| [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 67 | 9 | 0 | 2 | 4 |
 | [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 63 | 13 | 2 | 3 | 2 |
-| [Requirement](requirement.md) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | 71 | 13 | 0 | 19 | 5 |
-| [C4](c4.md) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable, though Mermaid's page still calls it experimental | [196 of 196](../../conformance/fixtures/mermaid-c4/) | 115 | 15 | 0 | 12 | 4 |
-| [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 17 | 4 | 0 | 2 | 0 |
-| [Ishikawa (fishbone)](ishikawa.md) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | 25 | 7 | 0 | 4 | 4 |
-| [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 42 | 13 | 4 | 4 | 3 |
-| [Treemap](treemap.md) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | 50 | 10 | 0 | 7 | 3 |
-| [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
-| [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 18 | 0 | 14 | 7 |
+| [Requirement](requirement.md) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | 83 | 13 | 0 | 7 | 5 |
+| [C4](c4.md) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable, though Mermaid's page still calls it experimental | [196 of 196](../../conformance/fixtures/mermaid-c4/) | 120 | 15 | 0 | 7 | 4 |
+| [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 18 | 4 | 0 | 1 | 0 |
+| [Ishikawa (fishbone)](ishikawa.md) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | 26 | 7 | 0 | 3 | 4 |
+| [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 44 | 13 | 4 | 2 | 3 |
+| [Treemap](treemap.md) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | 53 | 10 | 0 | 4 | 3 |
+| [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 94 | 13 | 0 | 3 | 4 |
+| [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 67 | 18 | 0 | 11 | 7 |
 
 ## Types merfolk does not draw
 

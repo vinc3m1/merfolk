@@ -5,6 +5,7 @@ Every feature of Mermaid's Gantt charts, and what merfolk does with it. The stat
 - **Date**: 2026-12-09T02:39-08:00
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: the golden images as they are, other weekend and weekday words, the date formats that read nothing or stop Mermaid, unclosed links and descriptions, a task with no name, a click above its task, the pinned column's width, and the excluded-day walk where merfolk stops and Mermaid does not)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -189,7 +190,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 |---|---|---|---|
 | CSS classes and a stylesheet: `grid.tick`, `grid.path`, `taskText`, `taskTextOutsideRight`, `taskTextOutsideLeft`, `todayMarker`, and the rest of Mermaid's Gantt classes | `.taskText { fill: white; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `themeVariables`, below, or from the app ([theming guide](../theming.md)). |
 | Colours through `themeVariables` | `themeVariables:` `taskBkgColor: '#ffcc00'` | Supported | merfolk reads `taskBkgColor`, `taskBorderColor`, `taskTextColor`, `taskTextOutsideColor`, `taskTextDarkColor`, `taskTextClickableColor`, `activeTaskBkgColor`, `activeTaskBorderColor`, `doneTaskBkgColor`, `doneTaskBorderColor`, `critBkgColor`, `critBorderColor`, `sectionBkgColor`, `altSectionBkgColor`, `sectionBkgColor2`, `excludeBkgColor`, `todayLineColor`, `vertLineColor`, `titleColor` and `textColor` (the axis and the grid, at 80%). A value that is not a colour is ignored with warning `MF4001`. An app can drop source colours ([`sourceStyles`](../theming.md#sourcestyles)). |
-| `gridColor` | `themeVariables:` `gridColor: '#ff0000'` | Ignored | No note. Mermaid's stylesheet sets it on the tick groups, but d3 draws each tick line in the page's text colour, so it does not show in Mermaid either. merfolk draws the grid in `textColor` at 80%. |
+| `gridColor` | `themeVariables:` `gridColor: '#ff0000'` | Supported | No note. Mermaid's stylesheet sets it on the tick groups, but d3 draws each tick line in the page's text colour, so it does not show in Mermaid either. merfolk draws the grid in `textColor` at 80%. |
 | Task label inside or beside its bar | a long name on a short bar | Supported | Inside when it fits, else to the right of the bar, or to its left when the right edge is too near, as Mermaid's `taskTextOutsideRight` and `taskTextOutsideLeft` place it. |
 
 ## Today marker
@@ -206,7 +207,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | Settings from the web page (`mermaid.ganttConfig`, `mermaid.initialize`) | `mermaid.ganttConfig = { barHeight: 30 }` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
-| `mirrorActor` and `bottomMarginAdj`, which Mermaid's page lists | `gantt:` `mirrorActor: true` | Ignored | Info `MF2008`. Neither is a Gantt setting in Mermaid 12.2.0 (they belong to sequence diagrams), and Mermaid's Gantt renderer does not read them either. |
+| `mirrorActor` and `bottomMarginAdj`, which Mermaid's page lists | `gantt:` `mirrorActor: true` | Supported | Info `MF2008`. Neither is a Gantt setting in Mermaid 12.2.0 (they belong to sequence diagrams), and Mermaid's Gantt renderer does not read them either. |
 
 ## Interaction
 
@@ -247,11 +248,11 @@ Every key of the `gantt:` section of Mermaid 12.2.0's configuration, set in the 
 | `useWidth` | `useWidth: 800` | Supported | The chart's width as written and in views at least 600 points wide. Without it the chart is as wide as the view (Mermaid makes it as wide as the page element it is in), or 1,200 points as written. Not used on a phone, where the chart is laid out to scroll ([below](#at-a-phones-width)). |
 | `fontSize` | `fontSize: 14` | Ignored | Info `MF2008` ("the host sets the font"). Why: deliberate, the app sets fonts ([fonts](../differences-from-mermaid.md#fonts)). |
 | `sectionFontSize` | `sectionFontSize: 20` | Ignored | As `fontSize`. |
-| `weekday` | `weekday: monday` | Ignored | Info `MF2008`. It has no effect in Mermaid either: the chart's own `weekday`, Sunday unless the chart says otherwise, always wins over it. Write `weekday monday` in the chart ([axis ticks](#axis-ticks)). |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `weekday` | `weekday: monday` | Supported | Info `MF2008`. It has no effect in Mermaid either: the chart's own `weekday`, Sunday unless the chart says otherwise, always wins over it. Write `weekday monday` in the chart ([axis ticks](#axis-ticks)). |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: classic` | Supported | Info `MF2008`. Mermaid's Gantt renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's Gantt renderer has one layout too, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 

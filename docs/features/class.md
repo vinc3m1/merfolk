@@ -5,6 +5,7 @@ Every feature of Mermaid's class diagrams, and what merfolk does with it. The st
 - **Date**: 2026-12-09T02:43-08:00
 - **Revised**: 2026-12-09T03:22-08:00 (review fixes: `classDef` applies only to the classes before it in Mermaid; member and annotation text smaller than Mermaid's; every theme colour by what it does; names `style` and `classDef` cannot take; `name : Type` one member at a time; a diagram whose statements make nothing; examples Mermaid accepts)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -287,14 +288,14 @@ Mermaid 12.2.0's class renderer reads several of these from the `state:` section
 | `padding` | `padding: 10` | Ignored | Info `MF2008`. Mermaid 12.2.0 uses it for the space inside class boxes and between compartments; merfolk keeps its own. Why: not yet; no decision records it. |
 | `htmlLabels` | `htmlLabels: true` | Ignored | Info `MF2008`. merfolk's labels are text either way ([HTML in labels](common.md#labels-and-text)). |
 | `titleTopMargin` | `titleTopMargin: 10` | Ignored | Info `MF2008`. The room above a frontmatter title, which merfolk does not draw ([below](#not-in-mermaids-docs)); in Mermaid 12.2.0 it changes nothing (above). |
-| `diagramPadding` | `diagramPadding: 30` | Ignored | Info `MF2008`. Mermaid 12.2.0's class renderer pads the diagram by a fixed 8 and does not read it either. |
+| `diagramPadding` | `diagramPadding: 30` | Supported | Info `MF2008`. Mermaid 12.2.0's class renderer pads the diagram by a fixed 8 and does not read it either. |
 | `dividerMargin`, `textHeight` | `dividerMargin: 20` | Ignored | Info `MF2008`. Only Mermaid's older class renderer read them; Mermaid 12.2.0 does not use them. |
 | `arrowMarkerAbsolute` | `arrowMarkerAbsolute: true` | Ignored | Info `MF2008`. In Mermaid it only changes how the SVG refers to its arrowheads. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
 | `theme` | `theme: default` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. This is the key `mermaid.initialize({ class: { theme: 'default' } })` sets, as Mermaid's page shows. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: dagre` | Ignored | Info `MF2008`. |
+| `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
+| `layout` | `layout: dagre` | Ignored | Info `MF2008`. In Mermaid it chooses the layout for this type alone, as the global `layout` does for every type. |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', class: { look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Not in Mermaid's docs

@@ -5,6 +5,7 @@ Every feature of Mermaid's block diagrams, and what merfolk does with it. The st
 - **Date**: 2026-12-09T03:08-08:00
 - **Revised**: 2026-12-09T03:28-08:00 (review fixes: a two-headed link and a link's text are drawn differently; the frontmatter title is not an accessibility label; rows for `~~~`, shapes in a link, the thick and dotted lines with no head, `:::` and `@{ }`; which theme colours a source can set, and what a value that is not a colour does)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -210,13 +211,13 @@ Every key of the `block:` section of Mermaid 12.2.0's configuration (its own `pa
 |---|---|---|---|
 | `padding` | `padding: 20` | Supported | The gap between blocks and around each composite's grid (default 8). |
 | `padding` below 0 or above 1,000 | `padding: -5`, `padding: 5000` | Drawn differently | merfolk uses the default, 8, with info `MF2008`; Mermaid draws with the number as written (blocks overlap below 0). Why: deliberate, to keep sizes the layout can take. |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: handDrawn` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid's block renderer has its own layout and does not use it either. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. |
+| `look` | `look: handDrawn` | Ignored | Info `MF2008`. In Mermaid it sets the look for this type alone, as the global `look` does for every type. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's block renderer has its own layout and does not use it either. |
 | Colours through `themeVariables` | `themeVariables:` `mainBkg: '#ffe'`, `nodeBorder: '#f00'` | Supported | merfolk reads `mainBkg`, `nodeBorder`, `lineColor`, `edgeLabelBackground` and `background`, and the palette each composite's colour comes from. |
-| The blocks' text colour | `themeVariables:` `nodeTextColor: '#f00'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid drops `nodeTextColor` from a source too, so neither draws the text red. |
+| The blocks' text colour | `themeVariables:` `nodeTextColor: '#f00'` | Supported | Info `MF2008` ("Mermaid does not know it"). Mermaid drops `nodeTextColor` from a source too, so neither draws the text red. |
 | A theme colour that is not a colour, for `nodeBorder` or `edgeLabelBackground` | `nodeBorder: notacolor` | Ignored | Warning `MF4001`; merfolk uses its own colour. Mermaid accepts the source too. |
 | `mainBkg` that is not a colour | `mainBkg: notacolor` | Drawn differently | Mermaid reads the source, then its renderer throws ("Unsupported color format") and draws nothing. merfolk's views draw the diagram in their own colour, with error `MF4001`; `merfolk check --strict` rejects the source, as Mermaid fails to draw it. |
 | `lineColor` or `background` that is not a colour | `lineColor: notacolor` | Not supported | Mermaid accepts and draws the source. merfolk's views draw it in their own colour; `merfolk check` reports error `MF4001` and says Mermaid 12.2.0 rejects the source, which is wrong, and `merfolk check --strict` rejects it. Why: not yet, a bug in merfolk's check. |

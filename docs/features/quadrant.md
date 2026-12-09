@@ -5,6 +5,7 @@ Every feature of Mermaid's quadrant charts, and what merfolk does with it. The s
 - **Date**: 2026-12-09T02:57-08:00
 - **Revised**: 2026-12-09T03:20-08:00 (review fixes: the HTML Mermaid's label cleaner changes, `<br/>` and `<br />`, an axis with only its second label or none, the characters a class name takes, `click` on its own row, what the corpus figure checks)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 
 | | |
 |---|---|
@@ -166,11 +167,11 @@ Every key of the `quadrantChart:` section of Mermaid 12.2.0's configuration, set
 | `pointTextPadding` | `pointTextPadding: 10` | Ignored | Info `MF2008`. merfolk draws a point's label 5 below it. |
 | `pointLabelFontSize` | `pointLabelFontSize: 16` | Ignored | Info `MF2008`. merfolk draws point labels at 12. |
 | `pointRadius` | `pointRadius: 10` | Ignored | Info `MF2008`. merfolk draws points of radius 5, unless a point's own `radius` style says otherwise ([point styling](#point-styling)). |
-| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. |
-| `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. Mermaid's quadrant renderer does not use it either. |
+| `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the chart to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid's quadrant renderer does not use it either. |
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. In Mermaid it sets the theme for quadrant charts alone; merfolk draws one look, and light or dark comes from the system or the app ([one look](../differences-from-mermaid.md#one-look)). |
-| `look` | `look: handDrawn` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid's quadrant renderer does not use it either. |
+| `look` | `look: handDrawn` | Supported | Info `MF2008`. Mermaid's quadrant renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's quadrant renderer does not use it either. |
 
 ## Not in Mermaid's docs
 

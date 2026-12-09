@@ -326,6 +326,10 @@ internal class InfoParser(private val ctx: ParseContext) {
         if (c == '-') {
             val e = t.yamlEnd(p)
             if (e >= 0) {
+                // A block closed on the input's last line (its closing `---` may take the added line
+                // break): a `showInfo` later on that line is completed by the next token there, so the
+                // streaming session parses again however the text grows.
+                ctx.holdIfLast(e)
                 matched = HIDDEN
                 return TerminalMatch(e)
             }

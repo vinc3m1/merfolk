@@ -1,0 +1,9 @@
+{
+  "description": "A hidden `---` block whose closing line goes on with `showInfo` and a `title`: the input ending on that line holds the parse, so `showInfo` is read as complete once the next token follows it there.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

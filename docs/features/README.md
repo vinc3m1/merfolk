@@ -19,6 +19,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:59-08:00 (git graphs are among the types merfolk lays out itself)
 - **Revised**: 2026-12-09T03:04-08:00 (the Sankey page, and its counts in the table)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
+- **Revised**: 2026-12-09T03:10-08:00 (the architecture page and its counts)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the flowchart page's counts after its review fixes)
@@ -95,7 +96,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | Info (page coming) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | | | | | |
 | Ishikawa (fishbone) (page coming) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | | | | | |
 | Radar (page coming) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | | | | | |
-| Architecture (page coming) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | | | | | |
+| [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 63 | 16 | 0 | 14 | 9 |
 
 The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `kanban.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `radar.md` and `architecture.md`.
 

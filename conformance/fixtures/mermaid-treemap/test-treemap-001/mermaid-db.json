@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 0,
+        "height": "400",
+        "value": "",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      }
+    ],
+    "sections": [],
+    "titleHeight": "0"
+  },
+  "nodes": []
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Treemap parser unit test input, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parsing failed: Lexer error on line 2, column 21: unexpected character: ->;<- at offset: 28, skipped 1 characters. Parse error on line 2, column 1: Expecting token of type 'EOF' but found `class`.",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/parser/tests/treemap.test.ts parse call 15",
+  "stages": [
+    "mermaidDb"
+  ]
+}

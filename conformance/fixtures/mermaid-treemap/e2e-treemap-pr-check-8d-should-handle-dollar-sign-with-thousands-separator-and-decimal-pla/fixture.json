@@ -1,0 +1,9 @@
+{
+  "description": "Frontmatter sets treemap.valueFormat to '$,.2f' (dollar sign, thousands separator, two decimal places).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/8d-should-handle-dollar-sign-with-thousands-separator-and-decimal-places.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

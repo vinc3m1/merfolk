@@ -1,0 +1,919 @@
+{
+  "classDefs": [
+    {
+      "id": "root",
+      "styles": [
+        "fill:#F5BA71"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "redContainer",
+      "styles": [
+        "fill:#F54927"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "orangeContainer",
+      "styles": [
+        "fill:#DE8118"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "yellowContainer",
+      "styles": [
+        "fill:#F5E514"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "redleaf",
+      "styles": [
+        "fill:#F54927",
+        "stroke:none",
+        "color:#FFFFFF"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "orangeleaf",
+      "styles": [
+        "fill:#DE8118",
+        "stroke:none",
+        "color:#FFFFFF"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "yellowleaf",
+      "styles": [
+        "fill:#F5E514",
+        "stroke:none",
+        "color:#333333"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "116",
+        "value": "15",
+        "width": "213",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "91",
+        "value": "12",
+        "width": "213",
+        "x": "20",
+        "y": "196"
+      },
+      {
+        "fill": 1,
+        "height": "83",
+        "value": "11",
+        "width": "213",
+        "x": "20",
+        "y": "297"
+      },
+      {
+        "fill": 1,
+        "height": "87",
+        "value": "7",
+        "width": "126",
+        "x": "243",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "74",
+        "value": "6",
+        "width": "126",
+        "x": "243",
+        "y": "167"
+      },
+      {
+        "fill": 1,
+        "height": "73",
+        "value": "6",
+        "width": "126",
+        "x": "243",
+        "y": "251"
+      },
+      {
+        "fill": 1,
+        "height": "46",
+        "value": "4",
+        "width": "126",
+        "x": "243",
+        "y": "334"
+      },
+      {
+        "fill": 1,
+        "height": "81",
+        "value": "3",
+        "width": "51",
+        "x": "379",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "81",
+        "value": "3",
+        "width": "52",
+        "x": "440",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "81",
+        "value": "3",
+        "width": "52",
+        "x": "502",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "81",
+        "value": "3",
+        "width": "52",
+        "x": "564",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "48",
+        "value": "3",
+        "width": "88",
+        "x": "379",
+        "y": "161"
+      },
+      {
+        "fill": 1,
+        "height": "47",
+        "value": "3",
+        "width": "88",
+        "x": "379",
+        "y": "219"
+      },
+      {
+        "fill": 1,
+        "height": "47",
+        "value": "3",
+        "width": "88",
+        "x": "379",
+        "y": "276"
+      },
+      {
+        "fill": 1,
+        "height": "47",
+        "value": "3",
+        "width": "88",
+        "x": "379",
+        "y": "333"
+      },
+      {
+        "fill": 1,
+        "height": "105",
+        "value": "3",
+        "width": "40",
+        "x": "477",
+        "y": "161"
+      },
+      {
+        "fill": 1,
+        "height": "105",
+        "value": "3",
+        "width": "39",
+        "x": "527",
+        "y": "161"
+      },
+      {
+        "fill": 1,
+        "height": "105",
+        "value": "3",
+        "width": "40",
+        "x": "576",
+        "y": "161"
+      },
+      {
+        "fill": 1,
+        "height": "47",
+        "value": "3",
+        "width": "89",
+        "x": "477",
+        "y": "276"
+      },
+      {
+        "fill": 1,
+        "height": "47",
+        "value": "3",
+        "width": "89",
+        "x": "477",
+        "y": "333"
+      },
+      {
+        "fill": 1,
+        "height": "104",
+        "value": "3",
+        "width": "40",
+        "x": "576",
+        "y": "276"
+      },
+      {
+        "fill": 2,
+        "height": "81",
+        "value": "3",
+        "width": "48",
+        "x": "646",
+        "y": "70"
+      },
+      {
+        "fill": 2,
+        "height": "81",
+        "value": "3",
+        "width": "49",
+        "x": "704",
+        "y": "70"
+      },
+      {
+        "fill": 2,
+        "height": "81",
+        "value": "3",
+        "width": "49",
+        "x": "763",
+        "y": "70"
+      },
+      {
+        "fill": 2,
+        "height": "81",
+        "value": "3",
+        "width": "49",
+        "x": "822",
+        "y": "70"
+      },
+      {
+        "fill": 2,
+        "height": "48",
+        "value": "3",
+        "width": "84",
+        "x": "646",
+        "y": "161"
+      },
+      {
+        "fill": 2,
+        "height": "47",
+        "value": "3",
+        "width": "84",
+        "x": "646",
+        "y": "219"
+      },
+      {
+        "fill": 2,
+        "height": "47",
+        "value": "3",
+        "width": "84",
+        "x": "646",
+        "y": "276"
+      },
+      {
+        "fill": 2,
+        "height": "47",
+        "value": "3",
+        "width": "84",
+        "x": "646",
+        "y": "333"
+      },
+      {
+        "fill": 2,
+        "height": "67",
+        "value": "3",
+        "width": "60",
+        "x": "740",
+        "y": "161"
+      },
+      {
+        "fill": 2,
+        "height": "67",
+        "value": "3",
+        "width": "61",
+        "x": "810",
+        "y": "161"
+      },
+      {
+        "fill": 2,
+        "height": "66",
+        "value": "3",
+        "width": "60",
+        "x": "740",
+        "y": "238"
+      },
+      {
+        "fill": 2,
+        "height": "66",
+        "value": "3",
+        "width": "61",
+        "x": "810",
+        "y": "238"
+      },
+      {
+        "fill": 2,
+        "height": "66",
+        "value": "3",
+        "width": "60",
+        "x": "740",
+        "y": "314"
+      },
+      {
+        "fill": 2,
+        "height": "66",
+        "value": "3",
+        "width": "61",
+        "x": "810",
+        "y": "314"
+      },
+      {
+        "fill": 3,
+        "height": "97",
+        "value": "3",
+        "width": "34",
+        "x": "901",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "97",
+        "value": "3",
+        "width": "35",
+        "x": "945",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "96",
+        "value": "3",
+        "width": "34",
+        "x": "901",
+        "y": "177"
+      },
+      {
+        "fill": 3,
+        "height": "96",
+        "value": "3",
+        "width": "35",
+        "x": "945",
+        "y": "177"
+      },
+      {
+        "fill": 3,
+        "height": "97",
+        "value": "3",
+        "width": "34",
+        "x": "901",
+        "y": "283"
+      },
+      {
+        "fill": 3,
+        "height": "97",
+        "value": "3",
+        "width": "35",
+        "x": "945",
+        "y": "283"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "163",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "103",
+        "width": "616",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "355",
+        "value": "42",
+        "width": "245",
+        "x": "636",
+        "y": "35"
+      },
+      {
+        "fill": 3,
+        "height": "355",
+        "value": "18",
+        "width": "99",
+        "x": "891",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app (1115)",
+          "value": "15"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/src (844)",
+          "value": "12"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/src/lib (707)",
+          "value": "11"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/src/routes (353)",
+          "value": "7"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests (277)",
+          "value": "6"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests/e2e (245)",
+          "value": "6"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests/common (48)",
+          "value": "4"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts (29)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/emails (26)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests/api (23)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/emails/src (18)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/emails/src/emails (17)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/static (15)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/diagram-chat (15)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/prisma (11)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/prisma/migrations (11)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/shared (9)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/static/icons (8)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/emails/src/components (8)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app-observability (8)",
+          "value": "3"
+        },
+        {
+          "classSelector": "redleaf",
+          "cssCompiledStyles": [
+            "fill:#F54927",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/mermaid-pre-render-server (8)",
+          "value": "3"
+        }
+      ],
+      "classSelector": "redContainer",
+      "cssCompiledStyles": [
+        "fill:#F54927"
+      ],
+      "kind": "section",
+      "name": "🔴 High Activity (Top 50%)"
+    },
+    {
+      "children": [
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests/mobile (6)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/diagram-chat/tests (6)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/eslint-plugin (6)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/eslint-plugin/src (5)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/eslint-plugin/src/rules (5)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/static/img (4)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/tests (4)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/common (3)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/mermaid-pre-render-server/tests (3)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/mermaid-pre-render-server/tests/e2e (3)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/tests/seed (2)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/shared/patches (2)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/mermaid-pre-render-server/src (2)",
+          "value": "3"
+        },
+        {
+          "classSelector": "orangeleaf",
+          "cssCompiledStyles": [
+            "fill:#DE8118",
+            "stroke:none",
+            "color:#FFFFFF"
+          ],
+          "kind": "leaf",
+          "name": "packages/app/scripts (1)",
+          "value": "3"
+        }
+      ],
+      "classSelector": "orangeContainer",
+      "cssCompiledStyles": [
+        "fill:#DE8118"
+      ],
+      "kind": "section",
+      "name": "🟠 Medium Activity (35%)"
+    },
+    {
+      "children": [
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/regenerate-diagram (1)",
+          "value": "3"
+        },
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/llm-prompts/repair-diagram (1)",
+          "value": "3"
+        },
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/app-buildship (1)",
+          "value": "3"
+        },
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/app-buildship/src (1)",
+          "value": "3"
+        },
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/app-buildship/src/cleanupAssets (1)",
+          "value": "3"
+        },
+        {
+          "classSelector": "yellowleaf",
+          "cssCompiledStyles": [
+            "fill:#F5E514",
+            "stroke:none",
+            "color:#333333"
+          ],
+          "kind": "leaf",
+          "name": "packages/icons (1)",
+          "value": "3"
+        }
+      ],
+      "classSelector": "yellowContainer",
+      "cssCompiledStyles": [
+        "fill:#F5E514"
+      ],
+      "kind": "section",
+      "name": "🟡 Low Activity (15%)"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": "$.1%"
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "$35.0%",
+        "width": "330",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "150",
+        "value": "$25.0%",
+        "width": "475",
+        "x": "360",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "150",
+        "value": "$25.0%",
+        "width": "475",
+        "x": "360",
+        "y": "230"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "$15.0%",
+        "width": "135",
+        "x": "845",
+        "y": "70"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "$100.0%",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "$100.0%",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "kind": "leaf",
+          "name": "Company A",
+          "value": "0.35"
+        },
+        {
+          "kind": "leaf",
+          "name": "Company B",
+          "value": "0.25"
+        },
+        {
+          "kind": "leaf",
+          "name": "Company C",
+          "value": "0.15"
+        },
+        {
+          "kind": "leaf",
+          "name": "Others",
+          "value": "0.25"
+        }
+      ],
+      "kind": "section",
+      "name": "Market Share"
+    }
+  ]
+}

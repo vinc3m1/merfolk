@@ -1,0 +1,9 @@
+{
+  "description": "Frontmatter config block sets treemap.valueFormat to '$0,0' (dollar sign with thousands separator, no decimals).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/8f-should-handle-valueformat-set-via-directive-with-dollar-and-thousands-separator.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

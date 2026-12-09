@@ -1,0 +1,42 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 0,
+        "height": "0",
+        "value": "",
+        "width": "980",
+        "x": "10",
+        "y": "30"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "kind": "section",
+      "name": "My Section"
+    }
+  ]
+}

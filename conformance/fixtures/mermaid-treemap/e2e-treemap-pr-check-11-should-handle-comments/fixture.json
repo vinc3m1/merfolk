@@ -1,0 +1,9 @@
+{
+  "description": "Same two-section, four-leaf treemap-beta structure as the basic smoke test, with %% comment lines interspersed before each section, verifying that comments are correctly ignored by the parser.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/11-should-handle-comments.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

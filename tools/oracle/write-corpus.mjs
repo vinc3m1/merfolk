@@ -49,6 +49,7 @@ const NOUN = {
   info: 'Info diagram',
   ishikawa: 'Ishikawa diagram',
   eventmodeling: 'Event modeling diagram',
+  treemap: 'Treemap',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

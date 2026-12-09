@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta \"Company\" with a nested Engineering section (styled via its own classDef) whose leaves are further tagged individually with a second \"highlight\" classDef, plus a sibling Sales section with one highlighted leaf.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/16-should-handle-classdef-on-nested-sections-and-leaves.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

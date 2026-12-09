@@ -1,0 +1,151 @@
+{
+  "classDefs": [
+    {
+      "id": "whiteText",
+      "styles": [
+        "fill:#2c3e50",
+        "color:#ffffff"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "darkText",
+      "styles": [
+        "fill:#ecf0f1",
+        "color:#000000"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 2,
+        "height": "265",
+        "value": "40",
+        "width": "316",
+        "x": "30",
+        "y": "105"
+      },
+      {
+        "fill": 2,
+        "height": "265",
+        "value": "30",
+        "width": "234",
+        "x": "356",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "143",
+        "value": "25",
+        "width": "350",
+        "x": "620",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "112",
+        "value": "20",
+        "width": "350",
+        "x": "620",
+        "y": "258"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "115",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "115",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "310",
+        "value": "70",
+        "width": "580",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "310",
+        "value": "45",
+        "width": "370",
+        "x": "610",
+        "y": "70"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Phones",
+              "value": "40"
+            },
+            {
+              "kind": "leaf",
+              "name": "Laptops",
+              "value": "30"
+            }
+          ],
+          "classSelector": "whiteText",
+          "cssCompiledStyles": [
+            "fill:#2c3e50",
+            "color:#ffffff"
+          ],
+          "kind": "section",
+          "name": "Electronics"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Chairs",
+              "value": "25"
+            },
+            {
+              "kind": "leaf",
+              "name": "Tables",
+              "value": "20"
+            }
+          ],
+          "classSelector": "darkText",
+          "cssCompiledStyles": [
+            "fill:#ecf0f1",
+            "color:#000000"
+          ],
+          "kind": "section",
+          "name": "Furniture"
+        }
+      ],
+      "kind": "section",
+      "name": "Products"
+    }
+  ]
+}

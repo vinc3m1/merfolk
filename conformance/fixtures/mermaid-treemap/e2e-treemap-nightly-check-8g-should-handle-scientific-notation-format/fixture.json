@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta \"Scientific Values\" with three leaves spanning very different magnitudes (about 1.2 million, a tiny fraction near 0.00001, and one billion) with no explicit valueFormat, verifying default formatting handles extreme value ranges, including scientific-notation- scale numbers, without configuration.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/8g-should-handle-scientific-notation-format.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "classDefs": [
+    {
+      "id": "engSection",
+      "styles": [
+        "fill:#9b59b6",
+        "stroke:#8e44ad",
+        "stroke-width:2px"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "highlight",
+      "styles": [
+        "fill:#f39c12",
+        "color:#000",
+        "stroke:#e67e22",
+        "stroke-width:2px"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 2,
+        "height": "265",
+        "value": "40",
+        "width": "240",
+        "x": "30",
+        "y": "105"
+      },
+      {
+        "fill": 2,
+        "height": "155",
+        "value": "30",
+        "width": "302",
+        "x": "280",
+        "y": "105"
+      },
+      {
+        "fill": 2,
+        "height": "100",
+        "value": "20",
+        "width": "302",
+        "x": "280",
+        "y": "270"
+      },
+      {
+        "fill": 3,
+        "height": "150",
+        "value": "35",
+        "width": "358",
+        "x": "612",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "105",
+        "value": "25",
+        "width": "358",
+        "x": "612",
+        "y": "265"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "150",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "150",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "310",
+        "value": "90",
+        "width": "572",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "310",
+        "value": "60",
+        "width": "378",
+        "x": "602",
+        "y": "70"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "classSelector": "highlight",
+              "cssCompiledStyles": [
+                "fill:#f39c12",
+                "color:#000",
+                "stroke:#e67e22",
+                "stroke-width:2px"
+              ],
+              "kind": "leaf",
+              "name": "Frontend",
+              "value": "30"
+            },
+            {
+              "kind": "leaf",
+              "name": "Backend",
+              "value": "40"
+            },
+            {
+              "classSelector": "highlight",
+              "cssCompiledStyles": [
+                "fill:#f39c12",
+                "color:#000",
+                "stroke:#e67e22",
+                "stroke-width:2px"
+              ],
+              "kind": "leaf",
+              "name": "DevOps",
+              "value": "20"
+            }
+          ],
+          "classSelector": "engSection",
+          "cssCompiledStyles": [
+            "fill:#9b59b6",
+            "stroke:#8e44ad",
+            "stroke-width:2px"
+          ],
+          "kind": "section",
+          "name": "Engineering"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Direct",
+              "value": "35"
+            },
+            {
+              "classSelector": "highlight",
+              "cssCompiledStyles": [
+                "fill:#f39c12",
+                "color:#000",
+                "stroke:#e67e22",
+                "stroke-width:2px"
+              ],
+              "kind": "leaf",
+              "name": "Channel",
+              "value": "25"
+            }
+          ],
+          "kind": "section",
+          "name": "Sales"
+        }
+      ],
+      "kind": "section",
+      "name": "Company"
+    }
+  ]
+}

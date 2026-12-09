@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/18-should-render-treemap-with-readable-text-on-neutral-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/1-should-render-a-basic-treemap.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/5-should-render-with-a-forest-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Same minimal two-section, four-leaf treemap-beta structure as the basic smoke test, rendered under the dark theme to check that node and label text stays readable against dark-theme colors.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/17-should-render-treemap-with-readable-text-on-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

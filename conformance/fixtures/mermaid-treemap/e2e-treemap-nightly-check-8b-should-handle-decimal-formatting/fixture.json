@@ -1,0 +1,9 @@
+{
+  "description": "Frontmatter sets treemap.valueFormat to '.2f' (plain two-decimal float, with no percent or currency symbol).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/8b-should-handle-decimal-formatting.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/3-should-render-a-treemap-with-styling-using-classdef.mmd (frontmatter removed)"
+  ],
+  "description": "treemap-beta mirroring the example used in the treemap documentation: two sections where Section 1 nests a sub-section (Section 1.2) with its own leaf, while Section 2 is flat with three leaves; a classDef (class1) is applied to both a nested section and a leaf to show styling can target either level.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/10-should-render-the-example-from-documentation.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

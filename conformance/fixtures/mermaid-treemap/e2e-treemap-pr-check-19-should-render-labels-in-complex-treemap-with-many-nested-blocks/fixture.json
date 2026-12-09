@@ -1,0 +1,9 @@
+{
+  "description": "Large, real-world-style treemap-beta with three top-level, emoji-labeled sections (High/Medium/Low activity) containing dozens of nested leaf nodes representing package and file paths, each with numeric values and leaf-level classDef color classes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/19-should-render-labels-in-complex-treemap-with-many-nested-blocks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

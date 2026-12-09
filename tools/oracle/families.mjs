@@ -1057,6 +1057,81 @@ function projectEventModeling(db, diagramType) {
   };
 }
 
+// ---- Treemap ----
+
+/**
+ * The treemap DB: `nodes`, the tree under getRoot() (the outer nodes, each with its `children`), each
+ * `kind` (`section` for a node buildHierarchy gives a children list, `leaf` for one it does not),
+ * `name`, `value` (a leaf's, as JavaScript's `String()` writes the parsed number: `NaN` too),
+ * `classSelector` and `cssCompiledStyles` (the styles of its class); `classDefs` (getClasses(): `id`,
+ * `styles`, `textStyles`, in insertion order); `config`, the treemap settings the renderer reads
+ * (getConfig(): `padding`, `diagramPadding`, `showValues`, `nodeWidth`, `nodeHeight`, `valueFormat`),
+ * as Mermaid holds them.
+ */
+function projectTreemap(db, diagramType) {
+  const node = (n) => ({
+    children: Array.isArray(n.children) ? n.children.map(node) : null,
+    classSelector: str(n.classSelector),
+    cssCompiledStyles: strList(n.cssCompiledStyles),
+    kind: Array.isArray(n.children) ? 'section' : 'leaf',
+    name: str(n.name),
+    value: n.value === undefined ? null : String(n.value),
+  });
+  const cfg = db.getConfig?.() ?? {};
+  const config = {};
+  for (const k of TREEMAP_SETTINGS) config[k] = cfg[k] === undefined ? null : plain(cfg[k]);
+  return {
+    ...common(db),
+    classDefs: [...db.getClasses().values()].map((c) => ({ id: str(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) })),
+    config,
+    diagramType,
+    nodes: (db.getRoot()?.children ?? []).map(node),
+  };
+}
+
+const TREEMAP_SETTINGS = ['padding', 'diagramPadding', 'showValues', 'nodeWidth', 'nodeHeight', 'valueFormat'];
+
+/**
+ * What Mermaid's treemap renderer drew, read off its SVG (rendered under jsdom: d3's squarified layout
+ * needs no text measurement, so the rectangles are Mermaid's own numbers): `sections` (the groups
+ * with children, in d3's preorder, the root first and `hidden`) and `leaves` (in d3's leaf order), each
+ * `x`, `y` (the group's `translate`, in the container below the title), `width`, `height`, `fill` (the
+ * index of its fill colour among the distinct fills in drawing order: its colour slot, 0 for the
+ * root's `transparent`), and `value` (the value text: the `valueFormat` output, `""` for none; absent
+ * with `showValues: false`); `title` (its text) and `titleHeight` (the container's offset). Label texts
+ * and font sizes depend on measured text, which jsdom fakes, and are not recorded.
+ */
+export function drawnTreemap(svg) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const fills = new Map();
+  const slot = (f) => {
+    if (!fills.has(f)) fills.set(f, fills.size);
+    return fills.get(f);
+  };
+  const box = (g, rect) => {
+    const m = /^translate\(([^,]*),([^)]*)\)$/.exec(g.getAttribute('transform') ?? '');
+    return { height: rect?.getAttribute('height') ?? null, width: rect?.getAttribute('width') ?? null, x: m ? m[1] : null, y: m ? m[2] : null };
+  };
+  const sections = [...doc.querySelectorAll('g.treemapContainer > g.treemapSection')].map((g) => {
+    const r = g.querySelector('rect.treemapSection');
+    const out = { ...box(g, r), fill: slot(r?.getAttribute('fill') ?? ''), hidden: /display:\s*none/.test(r?.getAttribute('style') ?? '') };
+    const v = g.querySelector('text.treemapSectionValue');
+    if (v) out.value = unencodeEntities(v.textContent);
+    return out;
+  });
+  const leaves = [...doc.querySelectorAll('g.treemapContainer > g.treemapLeafGroup')].map((g) => {
+    const r = g.querySelector('rect.treemapLeaf');
+    const out = { ...box(g, r), fill: slot(r?.getAttribute('fill') ?? '') };
+    const v = g.querySelector('text.treemapValue');
+    if (v) out.value = unencodeEntities(v.textContent);
+    return out;
+  });
+  const container = doc.querySelector('g.treemapContainer');
+  const offset = /^translate\(0, ([^)]*)\)$/.exec(container?.getAttribute('transform') ?? '');
+  const title = doc.querySelector('text.treemapTitle');
+  return { leaves, sections, title: title ? unencodeEntities(title.textContent) : null, titleHeight: offset ? offset[1] : null };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -1282,6 +1357,22 @@ export const FAMILIES = {
     tests: ['packages/parser/tests/eventmodeling.test.ts'],
     // The database spec reads `SVGElement.prototype` as it loads: a bare class lets it load.
     domGlobals: ['SVGElement'],
+  },
+  treemap: {
+    diagramTypes: ['treemap'],
+    detectorIds: ['treemap'],
+    project: projectTreemap,
+    // Every node keeps its kind and name; a classDef its id and styles; the settings stay. A drawn
+    // rectangle keeps its place, size and fill slot.
+    compact: (p) =>
+      strip(p, keep(['nodes', 'classDefs', 'config', 'kind', 'name', 'id', 'styles', 'textStyles', ...TREEMAP_SETTINGS, 'sections', 'leaves', 'x', 'y', 'width', 'height', 'fill'])),
+    specs: ['packages/mermaid/src/diagrams/treemap'],
+    // The Langium grammar's own tests, which parse with a local `parse` helper.
+    tests: ['packages/parser/tests/treemap.test.ts'],
+    // Its e2e fixtures set what they test (valueFormat) in the frontmatter's config.
+    e2eConfig: true,
+    // What the renderer drew is recorded too (`drawn`): the layout is d3's squarified treemap, without text.
+    drawn: drawnTreemap,
   },
 };
 

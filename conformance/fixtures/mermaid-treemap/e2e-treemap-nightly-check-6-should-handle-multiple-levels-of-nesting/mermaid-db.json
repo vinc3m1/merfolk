@@ -1,0 +1,151 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 2,
+        "height": "265",
+        "value": "20",
+        "width": "329",
+        "x": "30",
+        "y": "105"
+      },
+      {
+        "fill": 4,
+        "height": "220",
+        "value": "5",
+        "width": "65",
+        "x": "379",
+        "y": "140"
+      },
+      {
+        "fill": 4,
+        "height": "220",
+        "value": "5",
+        "width": "65",
+        "x": "454",
+        "y": "140"
+      },
+      {
+        "fill": 3,
+        "height": "265",
+        "value": "15",
+        "width": "243",
+        "x": "559",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "265",
+        "value": "10",
+        "width": "158",
+        "x": "812",
+        "y": "105"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "55",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "55",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "310",
+        "value": "30",
+        "width": "519",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "310",
+        "value": "25",
+        "width": "431",
+        "x": "549",
+        "y": "70"
+      },
+      {
+        "fill": 4,
+        "height": "265",
+        "value": "10",
+        "width": "160",
+        "x": "369",
+        "y": "105"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Level 3A",
+              "value": "10"
+            },
+            {
+              "kind": "leaf",
+              "name": "Level 3B",
+              "value": "15"
+            }
+          ],
+          "kind": "section",
+          "name": "Level 2A"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Level 3C",
+              "value": "20"
+            },
+            {
+              "children": [
+                {
+                  "kind": "leaf",
+                  "name": "Level 4A",
+                  "value": "5"
+                },
+                {
+                  "kind": "leaf",
+                  "name": "Level 4B",
+                  "value": "5"
+                }
+              ],
+              "kind": "section",
+              "name": "Level 3D"
+            }
+          ],
+          "kind": "section",
+          "name": "Level 2B"
+        }
+      ],
+      "kind": "section",
+      "name": "Level 1"
+    }
+  ]
+}

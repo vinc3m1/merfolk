@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta \"User Counts\" with four large integer leaf values (tens of thousands to over a million) and no explicit valueFormat config, verifying the default number formatting applies a thousands separator to large plain integers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/8e-should-handle-simple-thousands-separator.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

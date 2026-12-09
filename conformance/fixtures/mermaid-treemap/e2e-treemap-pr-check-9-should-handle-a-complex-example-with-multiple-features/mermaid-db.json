@@ -1,0 +1,230 @@
+{
+  "classDefs": [
+    {
+      "id": "engineering",
+      "styles": [
+        "fill:#6b9bc3",
+        "stroke:#333"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "marketing",
+      "styles": [
+        "fill:#c36b9b",
+        "stroke:#333"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "sales",
+      "styles": [
+        "fill:#c3a66b",
+        "stroke:#333"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 2,
+        "height": "147",
+        "value": "400,000",
+        "width": "283",
+        "x": "30",
+        "y": "105"
+      },
+      {
+        "fill": 2,
+        "height": "108",
+        "value": "300,000",
+        "width": "283",
+        "x": "30",
+        "y": "262"
+      },
+      {
+        "fill": 2,
+        "height": "265",
+        "value": "200,000",
+        "width": "74",
+        "x": "323",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "162",
+        "value": "500,000",
+        "width": "323",
+        "x": "427",
+        "y": "105"
+      },
+      {
+        "fill": 3,
+        "height": "93",
+        "value": "300,000",
+        "width": "323",
+        "x": "427",
+        "y": "277"
+      },
+      {
+        "fill": 4,
+        "height": "210",
+        "value": "250,000",
+        "width": "115",
+        "x": "780",
+        "y": "105"
+      },
+      {
+        "fill": 4,
+        "height": "210",
+        "value": "150,000",
+        "width": "65",
+        "x": "905",
+        "y": "105"
+      },
+      {
+        "fill": 4,
+        "height": "45",
+        "value": "100,000",
+        "width": "190",
+        "x": "780",
+        "y": "325"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "2,200,000",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "2,200,000",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "310",
+        "value": "900,000",
+        "width": "387",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 3,
+        "height": "310",
+        "value": "800,000",
+        "width": "343",
+        "x": "417",
+        "y": "70"
+      },
+      {
+        "fill": 4,
+        "height": "310",
+        "value": "500,000",
+        "width": "210",
+        "x": "770",
+        "y": "70"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Frontend",
+              "value": "300000"
+            },
+            {
+              "kind": "leaf",
+              "name": "Backend",
+              "value": "400000"
+            },
+            {
+              "kind": "leaf",
+              "name": "DevOps",
+              "value": "200000"
+            }
+          ],
+          "classSelector": "engineering",
+          "cssCompiledStyles": [
+            "fill:#6b9bc3",
+            "stroke:#333"
+          ],
+          "kind": "section",
+          "name": "Engineering"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Digital",
+              "value": "250000"
+            },
+            {
+              "kind": "leaf",
+              "name": "Print",
+              "value": "100000"
+            },
+            {
+              "kind": "leaf",
+              "name": "Events",
+              "value": "150000"
+            }
+          ],
+          "classSelector": "marketing",
+          "cssCompiledStyles": [
+            "fill:#c36b9b",
+            "stroke:#333"
+          ],
+          "kind": "section",
+          "name": "Marketing"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "name": "Direct",
+              "value": "500000"
+            },
+            {
+              "kind": "leaf",
+              "name": "Channel",
+              "value": "300000"
+            }
+          ],
+          "classSelector": "sales",
+          "cssCompiledStyles": [
+            "fill:#c3a66b",
+            "stroke:#333"
+          ],
+          "kind": "section",
+          "name": "Sales"
+        }
+      ],
+      "kind": "section",
+      "name": "Company Budget"
+    }
+  ]
+}

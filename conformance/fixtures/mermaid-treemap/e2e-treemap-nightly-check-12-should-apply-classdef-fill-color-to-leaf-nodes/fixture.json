@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta \"Root\" with three flat leaves; two of the three (Item A, Item C) are tagged with distinct classDefs (redClass, blueClass) that set only a fill color, verifying classDef fill-color styling applies correctly to individual leaf nodes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/12-should-apply-classdef-fill-color-to-leaf-nodes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

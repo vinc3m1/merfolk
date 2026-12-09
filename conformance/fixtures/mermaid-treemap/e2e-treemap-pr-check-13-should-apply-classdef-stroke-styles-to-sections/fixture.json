@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta with two sections, each tagged with a distinct classDef: Category A gets a thick solid red border (stroke-width 8px), Category B gets a dashed black border (stroke-dasharray) of the same width, verifying classDef stroke styling (solid vs dashed, color) applies to section containers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/pr-check/13-should-apply-classdef-stroke-styles-to-sections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta \"Budget\" with two sections (Critical, Normal), each styled via a classDef that combines fill, text color, stroke color, and stroke-width simultaneously, verifying multiple classDef properties can be applied together to a single node.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/15-should-apply-multiple-classdef-properties-simultaneously.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

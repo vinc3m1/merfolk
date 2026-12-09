@@ -1,0 +1,9 @@
+{
+  "description": "Frontmatter sets treemap.valueFormat to '.1%' (percentage with one decimal place).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/8a-should-handle-percentage-formatting.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

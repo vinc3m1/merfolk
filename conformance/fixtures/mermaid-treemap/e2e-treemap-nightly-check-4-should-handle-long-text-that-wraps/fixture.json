@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta with a single section containing one leaf whose label is a very long sentence-length string, alongside one short leaf, verifying that long node labels wrap to multiple lines instead of overflowing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/4-should-handle-long-text-that-wraps.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

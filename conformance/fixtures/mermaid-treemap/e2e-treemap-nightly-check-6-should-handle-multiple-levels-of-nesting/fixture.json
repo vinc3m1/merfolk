@@ -1,0 +1,9 @@
+{
+  "description": "treemap-beta with four levels of nesting (Level 1 > Level 2A/2B > Level 3A-D > Level 4A/4B under Level 3D), testing that the renderer correctly lays out sections nested more than two or three levels deep.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/treemap/nightly-check/6-should-handle-multiple-levels-of-nesting.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": "$,.2f"
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "$2.1e+6",
+        "width": "292",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "$1.8e+6",
+        "width": "250",
+        "x": "322",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "172",
+        "value": "$1.6e+6",
+        "width": "398",
+        "x": "582",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "128",
+        "value": "$1.3e+6",
+        "width": "398",
+        "x": "582",
+        "y": "252"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "$6.9e+6",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "$6.9e+6",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "kind": "leaf",
+          "name": "Q1",
+          "value": "1250345.75"
+        },
+        {
+          "kind": "leaf",
+          "name": "Q2",
+          "value": "1645789.25"
+        },
+        {
+          "kind": "leaf",
+          "name": "Q3",
+          "value": "1845123.5"
+        },
+        {
+          "kind": "leaf",
+          "name": "Q4",
+          "value": "2145678.75"
+        }
+      ],
+      "kind": "section",
+      "name": "Revenue"
+    }
+  ]
+}

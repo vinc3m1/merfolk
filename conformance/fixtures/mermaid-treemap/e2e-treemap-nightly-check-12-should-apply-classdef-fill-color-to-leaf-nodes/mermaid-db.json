@@ -1,0 +1,106 @@
+{
+  "classDefs": [
+    {
+      "id": "redClass",
+      "styles": [
+        "fill:#ff0000"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "blueClass",
+      "styles": [
+        "fill:#0000ff"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "30",
+        "width": "378",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "25",
+        "width": "313",
+        "x": "408",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "20",
+        "width": "249",
+        "x": "731",
+        "y": "70"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "75",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "75",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "classSelector": "redClass",
+          "cssCompiledStyles": [
+            "fill:#ff0000"
+          ],
+          "kind": "leaf",
+          "name": "Item A",
+          "value": "30"
+        },
+        {
+          "kind": "leaf",
+          "name": "Item B",
+          "value": "20"
+        },
+        {
+          "classSelector": "blueClass",
+          "cssCompiledStyles": [
+            "fill:#0000ff"
+          ],
+          "kind": "leaf",
+          "name": "Item C",
+          "value": "25"
+        }
+      ],
+      "kind": "section",
+      "name": "Root"
+    }
+  ]
+}

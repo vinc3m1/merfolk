@@ -7,7 +7,7 @@
 // - `specs`: where its parser unit tests are, for harvest.mjs.
 //
 // The flowchart's projection is in oracle.mjs (it predates the families). See README.md for each shape.
-import { unencodeEntities, projectFlowDb, compactFlowProjection } from './oracle.mjs';
+import { unencodeEntities, projectFlowDb, compactFlowProjection, parserPackage } from './oracle.mjs';
 
 const str = (v) => (v === undefined || v === null ? null : unencodeEntities(String(v)));
 const strList = (v) => (Array.isArray(v) ? v.map((s) => unencodeEntities(String(s))) : []);
@@ -903,6 +903,60 @@ function projectC4(db, diagramType) {
     rels: db.getRels().map(element),
     shapes: db.getC4ShapeArray().map(element),
     title: str(db.getTitle() || null),
+  };
+}
+
+// ---- Info ----
+
+/**
+ * The text Mermaid's info parser was last given (preprocessed as for every diagram, with the `\n`
+ * fromText adds), kept by `instrumentInfo`: the info database drops what the grammar read, so the
+ * projection parses that text again with Mermaid's own Langium parser package.
+ */
+let infoInput = null;
+
+/** Wraps the info parser's `parse` (one object for every info diagram) so it keeps its input. */
+function instrumentInfo(db, diagram) {
+  const parser = diagram.parser;
+  const parse = parser.parse;
+  parser.parse = async (input) => {
+    infoInput = input;
+    return parse(input);
+  };
+}
+
+/**
+ * The info DB: `version` (getVersion(), what the renderer draws after a `v`), and `parsed`: the
+ * `title`, `accTitle` and `accDescr` of the Langium tree for the text the parser was given (the last
+ * of each, an empty one as none), which `infoParser.ts` reads and drops.
+ */
+async function projectInfo(db, diagramType) {
+  const { parse } = await parserPackage();
+  const ast = infoInput === null ? {} : await parse('info', infoInput);
+  const parsed = { accDescr: str(ast.accDescr || null), accTitle: str(ast.accTitle || null), title: str(ast.title || null) };
+  return { diagramType, parsed, version: str(db.getVersion()) };
+}
+
+/**
+ * What the info renderer drew (the family's `drawn` hook): its one text's content, `x`, `y`,
+ * `font-size`, `class` and `text-anchor`, and the SVG's `width` and `max-width` (it sets no height
+ * and no view box).
+ */
+export function drawnInfo(svg) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const root = doc.documentElement;
+  const t = doc.querySelector('text');
+  const maxWidth = /max-width:\s*([^;]*);?/.exec(root.getAttribute('style') ?? '');
+  const anchor = /text-anchor:\s*([^;]*);?/.exec(t?.getAttribute('style') ?? '');
+  return {
+    anchor: anchor ? anchor[1].trim() : null,
+    class: t?.getAttribute('class') ?? null,
+    fontSize: t?.getAttribute('font-size') ?? null,
+    maxWidth: maxWidth ? maxWidth[1].trim() : null,
+    text: t ? unencodeEntities(t.textContent) : null,
+    width: root.getAttribute('width'),
+    x: t?.getAttribute('x') ?? null,
+    y: t?.getAttribute('y') ?? null,
   };
 }
 

@@ -46,6 +46,7 @@ const NOUN = {
   kanban: 'Kanban board',
   requirement: 'Requirement diagram',
   c4: 'C4 diagram',
+  info: 'Info diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

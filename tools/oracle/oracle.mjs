@@ -74,6 +74,25 @@ export async function setup(modulesDir) {
   return mermaid;
 }
 
+let parserModule = null;
+
+/**
+ * Mermaid's Langium parser package (`@mermaid-js/parser`, the one Mermaid itself imports), for a
+ * family whose database drops what the grammar read (info): `parse(type, text)` gives the tree.
+ */
+export async function parserPackage() {
+  if (parserModule) return parserModule;
+  const mermaidDir = path.dirname(createRequire(path.join(modules, 'package.json')).resolve('mermaid/package.json'));
+  for (const base of [path.join(mermaidDir, 'node_modules'), path.join(modules, 'node_modules')]) {
+    const dir = path.join(base, '@mermaid-js', 'parser');
+    if (!fs.existsSync(path.join(dir, 'package.json'))) continue;
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    parserModule = await import(pathToFileURL(path.join(dir, pkg.exports['.'].import)).href);
+    return parserModule;
+  }
+  throw new Error('@mermaid-js/parser is not installed beside mermaid');
+}
+
 /** Mermaid's parse runs on entity-encoded text; this turns `ﬂ°°35¶ß` and `ﬂ°amp¶ß` back into `#35;` and `#amp;`. */
 export function unencodeEntities(text) {
   if (typeof text !== 'string') return text;
@@ -206,7 +225,7 @@ export async function project(source, maxEdges, family, diagramType) {
   // its database's calls instead: the first time, instrument it and parse again.
   const instrument = FAMILIES[family].instrument;
   if (instrument && !instrumented.has(family)) {
-    instrument(diagram.db);
+    instrument(diagram.db, diagram);
     instrumented.add(family);
     mermaid.initialize({ startOnLoad: false, maxEdges });
     diagram = await mermaid.mermaidAPI.getDiagramFromText(source);

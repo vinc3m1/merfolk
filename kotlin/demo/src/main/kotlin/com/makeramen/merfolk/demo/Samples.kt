@@ -842,6 +842,49 @@ object Samples {
         ),
     )
 
+    /**
+     * Treemaps: a budget in sections and a flat list with classes, in d3's squarified tiles (laid out
+     * narrower and taller on a phone). Shown after [eventModeling]; not in [all].
+     */
+    val treemaps: List<Sample> = listOf(
+        Sample(
+            "treemap-budget", "Treemap: a budget by department and team",
+            """
+            treemap
+              title Engineering budget, k$
+              "Platform"
+                "Infrastructure": 420
+                "Developer tools": 180
+                "Security": 150
+              "Product"
+                "Mobile": 380
+                "Web": 310
+                "Design": 120
+              "Research"
+                "Models": 260
+                "Data": 140
+            """.trimIndent(),
+        ),
+        Sample(
+            "treemap-classes", "Treemap: classes and a currency format",
+            """
+            ---
+            config:
+              treemap:
+                valueFormat: "$0,0"
+            ---
+            treemap
+              "Revenue"
+                "Subscriptions": 1250000:::strong
+                "Services": 480000
+                "Hardware": 210000:::weak
+                "Licences": 95000
+              classDef strong fill:#2e7d32,color:#ffffff,stroke:#1b5e20
+              classDef weak fill:#ffcdd2,stroke:#c62828,stroke-dasharray:4 2
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

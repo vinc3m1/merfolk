@@ -969,10 +969,51 @@ enum Samples {
         ),
     ]
 
+    /// Treemaps: a budget in sections and a flat list with classes, in d3's squarified tiles (laid out
+    /// narrower and taller on a phone). Shown after `eventModeling`; not in `all`.
+    static let treemaps: [Sample] = [
+        Sample(
+            id: "treemap-budget", title: "Treemap: a budget by department and team",
+            source: """
+                treemap
+                  title Engineering budget, k$
+                  "Platform"
+                    "Infrastructure": 420
+                    "Developer tools": 180
+                    "Security": 150
+                  "Product"
+                    "Mobile": 380
+                    "Web": 310
+                    "Design": 120
+                  "Research"
+                    "Models": 260
+                    "Data": 140
+                """
+        ),
+        Sample(
+            id: "treemap-classes", title: "Treemap: classes and a currency format",
+            source: """
+                ---
+                config:
+                  treemap:
+                    valueFormat: "$0,0"
+                ---
+                treemap
+                  "Revenue"
+                    "Subscriptions": 1250000:::strong
+                    "Services": 480000
+                    "Hardware": 210000:::weak
+                    "Licences": 95000
+                  classDef strong fill:#2e7d32,color:#ffffff,stroke:#1b5e20
+                  classDef weak fill:#ffcdd2,stroke:#c62828,stroke-dasharray:4 2
+                """
+        ),
+    ]
+
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
-            + blocks + boards + c4 + info + ishikawa + eventModeling + [broken]
+            + blocks + boards + c4 + info + ishikawa + eventModeling + treemaps + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

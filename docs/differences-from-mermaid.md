@@ -18,6 +18,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T04:04-08:00 (the status words are the feature pages' (deliberate, not yet, not decided yet) in place of planned and open question; settings merfolk does not use point at their rows instead of marks the README does not have)
 - **Revised**: 2026-12-09T04:05-08:00 (where strict mode does not give Mermaid's verdict: every case known today, in one place, linked from the intro and the README)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps compare layout numbers too)
+- **Revised**: 2026-12-09T04:08-08:00 (a completeness check against Mermaid 12.2.0: "The rest of Mermaid's registry" accounts for its four entries that are no diagram type (`flowchart-elk`, `flowchart-v2`, `error`, `---`) and its two layout packages; mindmap layout says `layout: tidy-tree` is ignored; math drawn as text joins the smaller differences)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading: apart from a few numbers for five types ([which](features/README.md#what-reads-the-same-as-mermaid-means)), it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: the sources where strict mode does not give Mermaid's verdict, such as [YAML merfolk does not read](#yaml-merfolk-does-not-read), a theme colour in a pie chart that is not a colour, or a diagram past merfolk's size limits ([every case known today](#where-strict-mode-does-not-give-mermaids-verdict)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -183,6 +184,19 @@ agentflow-beta TB
 </details>
 
 ZenUML is not on either list: it is a separate package (`@mermaid-js/mermaid-zenuml`), not part of Mermaid's core.
+
+### The rest of Mermaid's registry
+
+The lists above, with the 25 families, cover every diagram type Mermaid 12.2.0 registers. Its registry has four other entries, none of them a diagram type of its own:
+
+| Entry | What it is | merfolk |
+|---|---|---|
+| `flowchart-elk` | A flowchart header that asks for the ELK layout. | Read as a flowchart, laid out with Pele's layout, with an `MF2008` note ([layout](#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| `flowchart-v2` | The id of `graph` and `flowchart`. | The flowchart family. |
+| `error` | A source that is the word `error` alone, in any case: Mermaid's own error diagram, which it accepts and draws as its error picture. | Fails with `MF1001`, and nothing is drawn. *Deliberate*: it is how Mermaid shows its own failures, not something to write. |
+| `---` | A source that still starts with `---` once frontmatter is read: a frontmatter block that is not closed or not at the start. | Both reject it: Mermaid with "Diagrams beginning with --- are not valid", merfolk with `MF1001`. |
+
+Mermaid's two layout packages, `@mermaid-js/layout-elk` and `@mermaid-js/layout-tidy-tree`, are not diagram types either: `layout: elk` is under [layout](#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre), and `layout: tidy-tree` under [mindmap layout](#mindmap-layout).
 
 ## Icons and images
 
@@ -378,6 +392,8 @@ mindmap
 <td valign="top"><img src="images/differences/mindmap-layout-merfolk.png" width="370" alt="merfolk: Launch in the middle, Marketing and Support to the left with their children further left, Product to the right with Pricing and Docs, curved links"></td>
 </tr>
 </table>
+
+A mindmap's `layout: tidy-tree` is ignored, with an `MF2008` note: Mermaid draws a tidy tree only when the page has also registered its separate `@mermaid-js/layout-tidy-tree` package, and merfolk always draws its own tree ([mindmap features](features/mindmap.md)).
 
 Why: [the mindmaps and timelines design](design/2026-11-22-mindmaps-and-timelines.md), choice 7.
 
@@ -797,6 +813,7 @@ No pictures: the first shows only in the dark theme, which the pictures here do 
 | Curves | A `flowchart.curve` other than `basis`, `linear`, `step`, `stepBefore` and `stepAfter` (`cardinal`, `monotoneX`, `natural`, …) is drawn as merfolk's default curve, with an `MF2008` note; a `linkStyle … interpolate` curve the same, with no note. | not decided yet |
 | Style properties | `style`, `classDef` and `linkStyle` properties other than `fill`, `stroke`, `color`, `stroke-width`, `stroke-dasharray`, `font-weight`, `font-style` and `font-size` (`opacity`, `rx`, …) are ignored, with no note. Mermaid applies them as CSS. | not decided yet |
 | Edges whose two ends do not match | `x-- a -->` and `<-- a ---` are `MF2003`: strict mode rejects the source, and the lenient views leave the edge out. Mermaid accepts it and draws a plain arrow (by accident of its code). | not yet ([`MF2003`](../conformance/diagnostics.md#mf2003)) |
+| Math | `$$x^2$$` in a label is drawn as the text it is, with no note. Mermaid draws it with KaTeX: its docs name flowcharts and sequence diagrams, and its renderer also draws math in state and class diagrams and kanban boards, whose labels go through the same HTML text code. | not yet ([labels and text](features/common.md#labels-and-text)) |
 | Tooltips | Handed to the tap handler; nothing shows on hover. | deliberate |
 | Animation | Edge `animate` and `animation` shape data is read and kept in the model; edges are drawn still. | not decided yet |
 | Accessibility | Every node, edge, participant and slice is a screen-reader element, announced by `accTitle`/`accDescr` or a summary. Mermaid adds the title and description to the SVG only. | deliberate ([accessibility](accessibility.md)) |

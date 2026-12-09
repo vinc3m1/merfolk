@@ -2,7 +2,7 @@
 
 Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no WebView, no JavaScript engine, no network. Made for diagrams that arrive inside scrolling, streaming content, such as an LLM chat reply, a note or a document: they draw as their text streams in, fit a phone's width, and scroll with the list around them.
 
-merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 24 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars and checked against Mermaid on thousands of sources from Mermaid's repository.
+merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 24 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars, and reads thousands of sources from Mermaid's repository exactly as Mermaid does. How it draws them is a separate question, answered feature by feature in [what merfolk supports](docs/features/README.md).
 
 > **Status: 0.1.0, not yet released.** The first release is being prepared; until it is tagged, build from source (below). The API may still change before 1.0 (see "Stability").
 
@@ -22,63 +22,71 @@ merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shar
 
 ## Diagrams
 
-merfolk draws every diagram type Mermaid 12.2.0 calls stable except two still to come (below). It also draws two types Mermaid still calls beta, radar and architecture. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel. Everything merfolk draws or reads differently, with Mermaid's picture and merfolk's side by side: [differences from Mermaid](docs/differences-from-mermaid.md).
+merfolk draws every diagram type Mermaid 12.2.0 calls stable except treemap, still to come, and two types Mermaid still calls beta, radar and architecture.
+
+**[What merfolk supports](docs/features/README.md)** lists every feature of every type, one row each, with what merfolk does with it and why: **Supported**, **Drawn differently**, **Data only**, **Ignored** or **Not supported**. Use it to check whether a diagram you write, or one a model writes, will look on a phone the way it looks in Mermaid. The features every type shares (frontmatter, directives, the settings, labels, links, the look, the limits) are on [one page of their own](docs/features/common.md).
+
+The tables below have two columns of numbers, and they measure different things:
+
+- **Reads the same as Mermaid 12.2.0** counts the sources harvested from Mermaid's own repository (its tests, docs and demos) that merfolk's strict parser reads as Mermaid does: it accepts the source exactly when Mermaid accepts it and, when both accept it, holds the same diagram as Mermaid's database (the same nodes, edges, labels, styles and links). It says nothing about drawing: positions, sizes, colours and whether something is drawn at all are never compared, and a feature no harvested source uses is not counted. The link opens the corpus.
+- **Features** counts the rows of the type's feature page by status. This is where drawing is covered. merfolk's drawing is checked against its own approved pictures (golden images), not against Mermaid's; the main differences, with Mermaid's picture and merfolk's side by side, are on [differences from Mermaid](docs/differences-from-mermaid.md).
 
 <!-- families:begin -->
 ### Stable in Mermaid
 
 Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-beta` keyword too, merfolk reads both.
 
-| Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |
-|---|---|---|---|
-| Flowchart | `flowchart`, `graph` | [1,500 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes. |
-| Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data. |
-| State | `stateDiagram`, `stateDiagram-v2` | [305 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. |
-| Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
-| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. The `er:` settings Mermaid's renderer reads: the entity paddings, minimum width and spacing. |
-| Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | `showData`, donut, legend position, highlighted slice. |
-| Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. |
-| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |
-| Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | Sections, periods with many events, left to right or down. |
-| Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`. |
-| User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | Sections, scores, people; on a phone the tasks stack as cards. The `journey:` settings Mermaid's renderer reads: margins, box sizes, the title's size and colour, `textPlacement`. |
-| Quadrant chart | `quadrantChart` | [50 of 50](conformance/fixtures/mermaid-quadrant/) | Axes, quadrants, styled points. |
-| XY chart | `xychart`, `xychart-beta` | [120 of 120](conformance/fixtures/mermaid-xychart/) | Bars, lines, horizontal charts, Mermaid's axes and ticks. |
-| Sankey | `sankey`, `sankey-beta` | [35 of 35](conformance/fixtures/mermaid-sankey/) | d3-sankey's layout, every link colour mode. A link that would close a loop is left out (Mermaid fails). |
-| Block | `block`, `block-beta` | [118 of 118](conformance/fixtures/mermaid-block/) | Columns, spans, nested blocks, every block shape and arrow. |
-| Packet | `packet`, `packet-beta` | [29 of 29](conformance/fixtures/mermaid-packet/) | Fields by range or `+bits`, Mermaid's row packing. |
-| Kanban | `kanban` | [46 of 46](conformance/fixtures/mermaid-kanban/) | Columns, cards with ticket, assignee and priority; a card's tap carries its ticket link. |
-| Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | Every requirement kind, elements, the seven relationships, styles. |
-| C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | Every element, boundary and relationship, Mermaid's C4 grid and shapes. |
-| Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid. |
-| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn. Mermaid's page warns that the syntax may change in a later Mermaid release. |
-| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | Every frame and entity type, namespaced streams, data blocks and inline values, Mermaid's swimlanes and arrows; on a phone the timeline runs down. Notes, entities and given-when-then lists are kept as data, not drawn, as in Mermaid. |
+| Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |
+|---|---|---|---|---|
+| Flowchart | `flowchart`, `graph` | [1,500 of 1,500](conformance/fixtures/mermaid-flowchart/) | [178 supported, 28 drawn differently, 7 data only, 17 ignored, 14 not supported](docs/features/flowchart.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | [126 supported, 13 drawn differently, 2 data only, 16 ignored, 7 not supported](docs/features/sequence.md) | |
+| State | `stateDiagram`, `stateDiagram-v2` | [305 of 305](conformance/fixtures/mermaid-state/) | [67 supported, 26 drawn differently, 2 data only, 17 ignored, 6 not supported](docs/features/state.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | [76 supported, 49 drawn differently, 7 data only, 16 ignored, 7 not supported](docs/features/class.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | [110 supported, 14 drawn differently, 21 ignored, 7 not supported](docs/features/er.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | [62 supported, 11 drawn differently, 1 data only, 5 ignored, 3 not supported](docs/features/pie.md) | |
+| Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | [104 supported, 20 drawn differently, 4 data only, 11 ignored, 5 not supported](docs/features/gantt.md) | |
+| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | [49 supported, 13 drawn differently, 2 data only, 13 ignored, 3 not supported](docs/features/mindmap.md) | Positions come from merfolk's own tree layout, not Mermaid's force layout. |
+| Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | [54 supported, 11 drawn differently, 19 ignored, 4 not supported](docs/features/timeline.md) | Positions come from Pele's timeline layout, not Mermaid's renderer. |
+| Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | [86 supported, 14 drawn differently, 20 ignored, 6 not supported](docs/features/gitgraph.md) | Commits are spaced as Pele spaces them, not at Mermaid's fixed steps. |
+| User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | [58 supported, 11 drawn differently, 10 ignored, 3 not supported](docs/features/journey.md) | |
+| Quadrant chart | `quadrantChart` | [50 of 50](conformance/fixtures/mermaid-quadrant/) | [66 supported, 10 drawn differently, 25 ignored, 3 not supported](docs/features/quadrant.md) | |
+| XY chart | `xychart`, `xychart-beta` | [120 of 120](conformance/fixtures/mermaid-xychart/) | [111 supported, 13 drawn differently, 7 ignored, 3 not supported](docs/features/xychart.md) | |
+| Sankey | `sankey`, `sankey-beta` | [35 of 35](conformance/fixtures/mermaid-sankey/) | [65 supported, 15 drawn differently, 6 ignored, 6 not supported](docs/features/sankey.md) | |
+| Block | `block`, `block-beta` | [118 of 118](conformance/fixtures/mermaid-block/) | [105 supported, 18 drawn differently, 12 ignored, 6 not supported](docs/features/block.md) | |
+| Packet | `packet`, `packet-beta` | [29 of 29](conformance/fixtures/mermaid-packet/) | [62 supported, 9 drawn differently, 7 ignored, 4 not supported](docs/features/packet.md) | |
+| Kanban | `kanban` | [46 of 46](conformance/fixtures/mermaid-kanban/) | [63 supported, 13 drawn differently, 2 data only, 3 ignored, 2 not supported](docs/features/kanban.md) | |
+| Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | [71 supported, 13 drawn differently, 19 ignored, 5 not supported](docs/features/requirement.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
+| C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | [115 supported, 15 drawn differently, 12 ignored, 4 not supported](docs/features/c4.md) | |
+| Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | [17 supported, 4 drawn differently, 2 ignored](docs/features/info.md) | |
+| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | [25 supported, 7 drawn differently, 4 ignored, 4 not supported](docs/features/ishikawa.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
+| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [42 supported, 13 drawn differently, 4 data only, 4 ignored, 3 not supported](docs/features/eventmodeling.md) | |
 
 ### Beta in Mermaid
 
 Diagram types Mermaid 12.2.0 still calls beta: it takes them only under a keyword ending in `-beta`. merfolk follows Mermaid's beta grammar, which may change in a later Mermaid release.
 
-| Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |
-|---|---|---|---|
-| Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | Curves, axes, graticules, legend. |
-| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | Groups, services, junctions, edges between named sides. A deterministic grid in place of Mermaid's force layout; Mermaid's built-in icons only (others are labelled placeholders, never fetched). |
+| Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |
+|---|---|---|---|---|
+| Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | [90 supported, 13 drawn differently, 7 ignored, 4 not supported](docs/features/radar.md) | |
+| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | [64 supported, 16 drawn differently, 14 ignored, 9 not supported](docs/features/architecture.md) | Positions come from a grid, not Mermaid's force layout. |
 <!-- families:end -->
 
-What every family gets:
+What every type gets (the details, and the exceptions, are on [the common features page](docs/features/common.md)):
 
-- **Lenient parsing.** A broken or unsupported statement is skipped with a warning, and the rest of the diagram is drawn. A model's half-right diagram still shows something useful.
-- **Phone-width layouts.** Where a diagram would be unreadable at a phone's width as written, it is laid out again to fit.
-- **Light and dark, accessibility, Mermaid's settings.** `accTitle` and `accDescr`, frontmatter, `%%{init}%%` directives and `themeVariables` all work.
-- **Labels are text, never HTML.** `<br>` breaks a line and Markdown labels are styled. Any other HTML is drawn as written, never interpreted.
+- **Lenient parsing.** In merfolk's views, a broken or unsupported statement is skipped with a warning and the rest of the diagram is drawn, so a model's half-right diagram still shows something useful. Strict mode (`Merfolk.validate`) rejects what Mermaid rejects.
+- **Phone-width layouts.** Where a diagram would be unreadable at a phone's width as written, most types are laid out again to fit; each type's page says how, under "At a phone's width".
+- **Light and dark, accessibility, Mermaid's settings.** `accTitle` and `accDescr`, frontmatter, `%%{init}%%` directives and `themeVariables` are read. Which settings each type uses, and which it ignores with an `MF2008` note, is on its page.
+- **Labels are text, never HTML.** HTML is drawn as written, never interpreted, which differs from Mermaid in the types Mermaid draws with HTML labels. `<br>` breaks a line where Mermaid breaks it, with the exceptions on [the common features page](docs/features/common.md#labels-and-text).
 
-There is one look, neo-lite, after Mermaid's neo look. A source's `theme`, `look` and `fontFamily` are ignored, with an `MF2008` note.
+There is one look, neo-lite, after Mermaid's neo look, in light and dark. A source's `theme`, `look` and `fontFamily` are ignored, with an `MF2008` note. Mermaid 12.2.0 draws most types in its older default theme, so their colours differ from Mermaid's ([the look](docs/features/common.md#look-light-and-dark-fonts)).
 
-Not supported:
+Types merfolk does not draw ([the list, and why](docs/features/README.md#types-merfolk-does-not-draw)):
 
 - **The types Mermaid 12.2.0 still calls beta**: Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case and agent flow. merfolk builds them only once Mermaid calls them stable, because a beta grammar may change between Mermaid releases ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 - **Coming**: treemap, which is stable in Mermaid: it takes it under a keyword without `-beta`. Mermaid's page for treemap still warns that its syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
+- **ZenUML**, which Mermaid draws only with a separate plugin. Use `sequenceDiagram`.
 
-Until then, both kinds fail with `MF1001`, which names the type. The list, and why: [differences from Mermaid](docs/differences-from-mermaid.md#diagram-types).
+Each of these fails with `MF1001`, which names the type, and nothing is drawn.
 
 Every warning and error has a code, listed in [conformance/diagnostics.md](conformance/diagnostics.md). Where merfolk keeps Mermaid's quirks, and where it chose differently: [conformance/README.md](conformance/README.md).
 

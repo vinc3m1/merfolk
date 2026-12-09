@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The README's table of diagram families, made from the cores' family registry and the corpus.
+"""The README's table of diagram families, made from the cores' family registry, the corpus and the
+feature pages; and the counts in the feature pages' index.
 
 usage: tools/readme-families.py --check | --write
 
@@ -7,20 +8,36 @@ The tables between `<!-- families:begin -->` and `<!-- families:end -->` in READ
 family of the cores' family registry (`Families.ALL` in kotlin/merfolk-core/.../families/Families.kt,
 each family's `diagramType` in its <Name>Family.kt; `Families.all` in
 swift/Sources/MerfolkCore/Families/Families.swift, which must list the same families in the same order;
-each file is found by its name anywhere in its core),
-with how many of the family's harvested Mermaid sources (conformance/fixtures/mermaid-<family>/)
-each core agrees with Mermaid 12.2.0 on: a fixture agrees unless it is pending in that language
-(`pendingIn`) or marked as a deliberate difference (`mermaidException`). The words of each row (name,
-headers, notes) are in FAMILIES below; a family in the registry but not here, or here but not in the
-registry, is an error.
+each file is found by its name anywhere in its core), each with:
+
+- how many of the family's harvested Mermaid sources (conformance/fixtures/mermaid-<family>/) each core
+  reads the same as Mermaid 12.2.0: the same accept or reject verdict and, when both accept, the same
+  parsed diagram. A fixture counts unless it is pending in that language (`pendingIn`) or marked as a
+  deliberate difference (`mermaidException`). This is reading only: nothing about drawing.
+- the counts of its feature page, docs/features/<family>.md (the corpus name, lower case): how many
+  rows of its `| Feature | Example | Status | Details |` tables have each status (STATUSES). Every
+  registered family must have a page, so a new family must write one; a family that is not registered
+  needs none.
+
+The words of each row (name, first words, a short note) are in FAMILIES below; a family in the registry
+but not here, or here but not in the registry, is an error.
 
 There are two tables, one for the families Mermaid 12.2.0 calls stable and one for those it still calls
 beta. Which is which is MERMAID_MATURITY below, the one place it is recorded
 (docs/decisions/0013-mermaid-beta-diagram-types.md). A family with no entry there is an error too, so
 a new family must choose.
 
---check (the CI stage-map job, every run) fails when the README's tables are not what --write would
-write, or when the README still calls merfolk flowchart-only. --write rewrites the tables.
+The index of the feature pages (docs/features/README.md) has a table of the diagram types with the same
+counts: for each row whose first cell links a page (`[Name](page.md)`), the corpus figure and the five
+status counts are written by this script too. Every registered family, and the common features page,
+must have a row there, and no row may link a page that does not exist.
+
+Every row of a feature page's tables must have four cells and one of the five statuses, spelled exactly
+as the index defines them.
+
+--check (the CI stage-map job, every run) fails when the README's tables or the index's counts are not
+what --write would write, when a page is missing or has a row it cannot read, or when the README still
+calls merfolk flowchart-only. --write rewrites the tables and the counts.
 """
 import json
 import os
@@ -29,62 +46,49 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
+FEATURES = os.path.join(ROOT, "docs", "features")
+INDEX = os.path.join(FEATURES, "README.md")
 KOTLIN_CORE = os.path.join(ROOT, "kotlin", "merfolk-core", "src", "main", "kotlin", "com", "makeramen", "merfolk", "core")
 SWIFT_CORE = os.path.join(ROOT, "swift", "Sources", "MerfolkCore")
 FIXTURES = os.path.join(ROOT, "conformance", "fixtures")
 BEGIN = "<!-- families:begin -->"
 END = "<!-- families:end -->"
 
-# modelType: (name, first words, notes and known gaps). In the registry's order.
+# The statuses of the feature pages, in the index's order (docs/features/README.md, "Statuses").
+STATUSES = ["Supported", "Drawn differently", "Data only", "Ignored", "Not supported"]
+FEATURE_HEADER = ["Feature", "Example", "Status", "Details"]
+COMMON_PAGE = "common"
+
+# modelType: (name, first words, note). In the registry's order. The note is one short line for what the
+# feature counts cannot say (a layout of merfolk's own, a warning on Mermaid's page), or "" for none. It
+# must not contradict the family's page, which lists every feature.
+OWN_LAYERED = "Positions come from merfolk's own layered layout, not dagre or ELK."
 FAMILIES = {
-    "flowchart": ("Flowchart", ["flowchart", "graph"],
-                  "Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes."),
-    "sequence": ("Sequence", ["sequenceDiagram"],
-                 "The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data."),
-    "state": ("State", ["stateDiagram", "stateDiagram-v2"],
-              "Composite states, regions, fork/join/choice, notes."),
-    "class": ("Class", ["classDiagram", "classDiagram-v2"],
-              "Members, generics, every relation, lollipops, namespaces, notes."),
-    "er": ("Entity relationship", ["erDiagram"],
-           "Attributes, keys, every cardinality, subgraphs, styles. The `er:` settings Mermaid's renderer reads: the entity paddings, minimum width and spacing."),
-    "pie": ("Pie", ["pie"],
-            "`showData`, donut, legend position, highlighted slice."),
-    "gantt": ("Gantt", ["gantt"],
-              "Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time."),
-    "mindmap": ("Mindmap", ["mindmap"],
-                "Every node shape, Markdown labels. `::icon()` is kept as data, not drawn."),
-    "timeline": ("Timeline", ["timeline"],
-                 "Sections, periods with many events, left to right or down."),
-    "gitGraph": ("Git graph", ["gitGraph"],
-                 "Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`."),
-    "journey": ("User journey", ["journey"],
-                "Sections, scores, people; on a phone the tasks stack as cards. The `journey:` settings Mermaid's renderer reads: margins, box sizes, the title's size and colour, `textPlacement`."),
-    "quadrant": ("Quadrant chart", ["quadrantChart"],
-                 "Axes, quadrants, styled points."),
-    "xychart": ("XY chart", ["xychart", "xychart-beta"],
-                "Bars, lines, horizontal charts, Mermaid's axes and ticks."),
-    "radar": ("Radar", ["radar-beta"],
-              "Curves, axes, graticules, legend."),
-    "sankey": ("Sankey", ["sankey", "sankey-beta"],
-               "d3-sankey's layout, every link colour mode. A link that would close a loop is left out (Mermaid fails)."),
-    "block": ("Block", ["block", "block-beta"],
-              "Columns, spans, nested blocks, every block shape and arrow."),
-    "packet": ("Packet", ["packet", "packet-beta"],
-               "Fields by range or `+bits`, Mermaid's row packing."),
-    "architecture": ("Architecture", ["architecture-beta"],
-                     "Groups, services, junctions, edges between named sides. A deterministic grid in place of Mermaid's force layout; Mermaid's built-in icons only (others are labelled placeholders, never fetched)."),
-    "kanban": ("Kanban", ["kanban"],
-               "Columns, cards with ticket, assignee and priority; a card's tap carries its ticket link."),
-    "requirement": ("Requirement", ["requirementDiagram"],
-                    "Every requirement kind, elements, the seven relationships, styles."),
-    "c4": ("C4", ["C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment"],
-           "Every element, boundary and relationship, Mermaid's C4 grid and shapes."),
-    "info": ("Info", ["info"],
-             "The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid."),
+    "flowchart": ("Flowchart", ["flowchart", "graph"], OWN_LAYERED),
+    "sequence": ("Sequence", ["sequenceDiagram"], ""),
+    "state": ("State", ["stateDiagram", "stateDiagram-v2"], OWN_LAYERED),
+    "class": ("Class", ["classDiagram", "classDiagram-v2"], OWN_LAYERED),
+    "er": ("Entity relationship", ["erDiagram"], OWN_LAYERED),
+    "pie": ("Pie", ["pie"], ""),
+    "gantt": ("Gantt", ["gantt"], ""),
+    "mindmap": ("Mindmap", ["mindmap"], "Positions come from merfolk's own tree layout, not Mermaid's force layout."),
+    "timeline": ("Timeline", ["timeline"], "Positions come from Pele's timeline layout, not Mermaid's renderer."),
+    "gitGraph": ("Git graph", ["gitGraph"], "Commits are spaced as Pele spaces them, not at Mermaid's fixed steps."),
+    "journey": ("User journey", ["journey"], ""),
+    "quadrant": ("Quadrant chart", ["quadrantChart"], ""),
+    "xychart": ("XY chart", ["xychart", "xychart-beta"], ""),
+    "radar": ("Radar", ["radar-beta"], ""),
+    "sankey": ("Sankey", ["sankey", "sankey-beta"], ""),
+    "block": ("Block", ["block", "block-beta"], ""),
+    "packet": ("Packet", ["packet", "packet-beta"], ""),
+    "architecture": ("Architecture", ["architecture-beta"], "Positions come from a grid, not Mermaid's force layout."),
+    "kanban": ("Kanban", ["kanban"], ""),
+    "requirement": ("Requirement", ["requirementDiagram"], OWN_LAYERED),
+    "c4": ("C4", ["C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment"], ""),
+    "info": ("Info", ["info"], ""),
     "ishikawa": ("Ishikawa (fishbone)", ["ishikawa", "ishikawa-beta"],
-                 "The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn. Mermaid's page warns that the syntax may change in a later Mermaid release."),
-    "eventmodeling": ("Event modeling", ["eventmodeling"],
-                      "Every frame and entity type, namespaced streams, data blocks and inline values, Mermaid's swimlanes and arrows; on a phone the timeline runs down. Notes, entities and given-when-then lists are kept as data, not drawn, as in Mermaid."),
+                 "Mermaid's page warns that the syntax may change in a later Mermaid release."),
+    "eventmodeling": ("Event modeling", ["eventmodeling"], ""),
 }
 
 
@@ -201,8 +205,14 @@ def registry():
     return kotlin, problems
 
 
-def agreement(model_type):
-    folder = "mermaid-" + model_type.lower()
+def page_name(model_type):
+    """The family's corpus name, which names its corpus folder and its feature page."""
+    return model_type.lower()
+
+
+def reads_the_same(model_type):
+    """(corpus folder, sources, Kotlin's count, Swift's count): the sources each core reads as Mermaid does."""
+    folder = "mermaid-" + page_name(model_type)
     path = os.path.join(FIXTURES, folder)
     total = 0
     pending = {"kotlin": 0, "swift": 0}
@@ -222,27 +232,120 @@ def agreement(model_type):
     return folder, total, total - pending["kotlin"] - exceptions, total - pending["swift"] - exceptions
 
 
-def table(families):
+def corpus_figure(model_type):
+    """`1,500 of 1,500`, or `k / s of n` where the two cores differ, and the corpus folder."""
+    folder, total, k, s = reads_the_same(model_type)
+    counts = f"{k:,} / {s:,}" if k != s else f"{k:,}"
+    return f"{counts} of {total:,}", folder
+
+
+def cells(line):
+    """A Markdown table row's cells, split as GitHub splits them: at every `|` not escaped with `\\`."""
+    parts = re.split(r"(?<!\\)\|", line.strip())
+    return [p.strip() for p in parts[1:-1]]
+
+
+def row_text(row):
+    """A Markdown table row from its cells, an empty cell written `| |`."""
+    return "|" + "|".join(f" {c} " if c else " " for c in row) + "|"
+
+
+def page_counts(name, problems):
+    """{status: rows} for docs/features/<name>.md, or None when there is no such page."""
+    path = os.path.join(FEATURES, name + ".md")
+    if not os.path.isfile(path):
+        return None
+    counts = {s: 0 for s in STATUSES}
+    in_table = False
+    with open(path, encoding="utf-8") as f:
+        for number, line in enumerate(f, 1):
+            if not line.startswith("|"):
+                in_table = False
+                continue
+            row = cells(line)
+            if row == FEATURE_HEADER:
+                in_table = True
+                continue
+            if not in_table or all(c and set(c) <= set("-:") for c in row):
+                continue
+            where = f"docs/features/{name}.md:{number}"
+            if len(row) != len(FEATURE_HEADER):
+                problems.append(f"{where}: a row with {len(row)} cells, not 4 (an unescaped `|`? write it `\\|`)")
+            elif row[2] not in counts:
+                problems.append(f"{where}: the status {row[2]!r} is none of {STATUSES}")
+            else:
+                counts[row[2]] += 1
+    return counts
+
+
+def features_cell(name, counts):
+    """The README's link to a page, with its counts per status (statuses with no rows left out)."""
+    parts = [f"{counts[s]:,} {s.lower()}" for s in STATUSES if counts[s]]
+    return f"[{', '.join(parts)}](docs/features/{name}.md)"
+
+
+def table(families, counts):
     rows = [
-        "| Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |",
-        "|---|---|---|---|",
+        "| Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |",
+        "|---|---|---|---|---|",
     ]
     for t in families:
-        name, words, notes = FAMILIES[t]
-        folder, total, k, s = agreement(t)
-        counts = f"{k:,} / {s:,}" if k != s else f"{k:,}"
-        link = f"[{counts} of {total:,}](conformance/fixtures/{folder}/)"
-        rows.append(f"| {name} | {', '.join('`' + w + '`' for w in words)} | {link} | {notes} |")
+        name, words, note = FAMILIES[t]
+        figure, folder = corpus_figure(t)
+        link = f"[{figure}](conformance/fixtures/{folder}/)"
+        rows.append(row_text([name, ", ".join("`" + w + "`" for w in words), link,
+                              features_cell(page_name(t), counts[t]), note]))
     return "\n".join(rows)
 
 
-def tables(families):
+def tables(families, counts):
     """Both tables, each under its heading and line, with the families in the registry's order."""
     parts = []
     for maturity, heading, line in GROUPS:
         group = [f for f in families if MERMAID_MATURITY[f] == maturity]
-        parts.append(f"### {heading}\n\n{line}\n\n{table(group)}")
+        parts.append(f"### {heading}\n\n{line}\n\n{table(group, counts)}")
     return "\n\n".join(parts)
+
+
+INDEX_ROW = re.compile(r"^\| \[[^\]]+\]\((\w+)\.md\) \|")
+
+
+def index_text(index, families, counts, common, problems):
+    """docs/features/README.md with each linked row's corpus figure and status counts rewritten."""
+    by_page = {page_name(t): t for t in families}
+    seen = set()
+    out = []
+    for line in index.split("\n"):
+        m = INDEX_ROW.match(line)
+        if not m:
+            out.append(line)
+            continue
+        page = m.group(1)
+        row = cells(line)
+        if page == COMMON_PAGE:
+            page_counts_ = common
+            figure = None
+        elif page in by_page:
+            page_counts_ = counts[by_page[page]]
+            figure = corpus_figure(by_page[page])
+        else:
+            problems.append(f"docs/features/README.md: a row for {page}.md, which is no registered family's page")
+            out.append(line)
+            continue
+        if len(row) != 9:
+            problems.append(f"docs/features/README.md: the row for {page}.md has {len(row)} cells, not 9")
+            out.append(line)
+            continue
+        seen.add(page)
+        if figure is not None:
+            text, folder = figure
+            row[3] = f"[{text}](../../conformance/fixtures/{folder}/)"
+        row[4:9] = [str(page_counts_[s]) for s in STATUSES]
+        out.append(row_text(row))
+    for page in [COMMON_PAGE] + [page_name(t) for t in families]:
+        if page not in seen:
+            problems.append(f"docs/features/README.md has no row linking {page}.md in its table of diagram types")
+    return "\n".join(out)
 
 
 def main(argv):
@@ -252,28 +355,51 @@ def main(argv):
     families, problems = registry()
     with open(README, encoding="utf-8") as f:
         readme = f.read()
+    with open(INDEX, encoding="utf-8") as f:
+        index = f.read()
     if BEGIN not in readme or END not in readme:
         problems.append(f"README.md has no {BEGIN} … {END} block")
     if re.search(r"flowcharts? only", readme, re.I):
         problems.append("README.md still says 'flowcharts only'")
+    counts = {}
+    for t in families:
+        if t not in FAMILIES:
+            continue
+        c = page_counts(page_name(t), problems)
+        if c is None:
+            problems.append(f"the family {t} has no feature page, docs/features/{page_name(t)}.md: write one, "
+                            "following docs/features/README.md")
+        counts[t] = c
+    common = page_counts(COMMON_PAGE, problems)
+    if common is None:
+        problems.append(f"docs/features/{COMMON_PAGE}.md is missing")
     if problems:
         for p in problems:
             print("readme-families: " + p)
         return 1
     start = readme.index(BEGIN) + len(BEGIN)
     end = readme.index(END)
-    want = "\n" + tables(families) + "\n"
-    if readme[start:end] == want:
-        print(f"readme-families: README.md lists the {len(families)} families of the registry, counts current")
+    want_readme = readme[:start] + "\n" + tables(families, counts) + "\n" + readme[end:]
+    want_index = index_text(index, families, counts, common, problems)
+    if problems:
+        for p in problems:
+            print("readme-families: " + p)
+        return 1
+    stale = [path for path, have, want in ((README, readme, want_readme), (INDEX, index, want_index)) if have != want]
+    if not stale:
+        print(f"readme-families: README.md and docs/features/README.md list the {len(families)} families of the "
+              "registry, counts current")
         return 0
     if argv == ["--write"]:
-        with open(README, "w", encoding="utf-8") as f:
-            f.write(readme[:start] + want + readme[end:])
-        print(f"readme-families: wrote the tables of {len(families)} families to README.md")
+        for path, want in ((README, want_readme), (INDEX, want_index)):
+            if path in stale:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(want)
+        print(f"readme-families: wrote {', '.join(os.path.relpath(p, ROOT) for p in stale)}")
         return 0
-    print("readme-families: README.md's family tables are out of date "
-          "(a family, its maturity in Mermaid, or a corpus's agreement, changed).")
-    print("readme-families: run tools/readme-families.py --write and commit README.md.")
+    print("readme-families: " + " and ".join(os.path.relpath(p, ROOT) for p in stale) + " out of date "
+          "(a family, its maturity in Mermaid, a corpus's count, or a feature page's rows changed).")
+    print("readme-families: run tools/readme-families.py --write and commit the result.")
     return 1
 
 

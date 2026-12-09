@@ -49,6 +49,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:34-08:00 (the requirement diagram page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:34-08:00 (the C4 counts after its review fixes)
 - **Revised**: 2026-12-09T03:46-08:00 (the info, Ishikawa and event modeling pages and their counts; the kanban counts after its review fixes)
+- **Revised**: 2026-12-09T03:50-08:00 (the counts are written by tools/readme-families.py, which CI runs)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -87,7 +88,7 @@ Drawing is checked in other ways:
 
 ## Diagram types
 
-The counts are the rows on each page with that status. A row is one feature a user would look for: one arrow, one participant type, one setting.
+The counts are the rows on each page with that status. A row is one feature a user would look for: one arrow, one participant type, one setting. `tools/readme-families.py` counts them from the pages and writes them here and in [the README's table](../../README.md#diagrams); CI fails when a count is out of date, when a row's status is not one of the five above, or when a diagram type merfolk draws has no page.
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|

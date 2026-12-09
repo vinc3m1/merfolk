@@ -4,6 +4,7 @@ Every feature of Mermaid's mindmaps, and what merfolk does with it. The statuses
 
 - **Date**: 2026-12-09T02:46-08:00
 - **Revised**: 2026-12-09T03:16-08:00 (review fixes: an icon or class on the node's own line, a comment after a node's brackets, which nodes Mermaid's `padding` changes, square, rounded and hexagon labels wrap at `flowchart.wrappingWidth`)
+- **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 
 | | |
 |---|---|
@@ -67,7 +68,7 @@ The shapes are drawn as Mermaid draws them, at merfolk's own sizes: 18 across an
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `::icon()` | `B(B)` then `::icon(mdi mdi-skull-outline)` | Data only | Not drawn: the node is drawn without it. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. Mermaid 12.2.0 does not draw it either: it keeps the icon in its database, but none of its mindmap shapes draws one, so the two pictures match ([mindmap icons](../differences-from-mermaid.md#mindmap-icon)). The icon is in the parsed diagram as written, `MindmapNode.icon`, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift). Why: merfolk has no icon fonts or icon packs ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
+| `::icon()` | `B(B)` then `::icon(mdi mdi-skull-outline)` | Supported | Read as Mermaid reads it, and not drawn, as in Mermaid 12.2.0: Mermaid keeps the icon in its database, but none of its mindmap shapes draws one, so the two pictures match ([mindmap icons](../differences-from-mermaid.md#mindmap-icon)). `Merfolk.validate` (and `merfolk check`) still warns with `MF2009`, whose message says merfolk draws the node without it; the views draw without a word. The icon is in the parsed diagram as written, `MindmapNode.icon`, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift). Should Mermaid start drawing it, merfolk has no icon fonts or icon packs to draw it with ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
 | An icon or class decorates the node written last | `A` / `  A1` / `::icon(fa fa-book)` | Supported | The icon goes to `A1`, wherever it is in the tree, and a later icon replaces an earlier one, as in Mermaid. |
 | An icon on the node's own line | `A ::icon(fa fa-book)`, `A[x] ::icon(fa)` | Supported | Read as Mermaid reads it, which is not as an icon: an icon goes on a line of its own, under its node. After text without brackets the rest of the line is part of the node, so `A ::icon(fa fa-book)` is a rounded node with id `A ::icon` and text `fa fa-book`, and no icon, in both. After brackets, Mermaid rejects it, and so does merfolk (`MF1003`). |
 | An icon before any node | `mindmap` / `::icon(fa fa-book)` / `root` | Supported | Mermaid rejects it (a TypeError in its code), and so does merfolk (`MF1542`). |
@@ -158,7 +159,7 @@ Syntax Mermaid 12.2.0's grammar takes that its mindmap page does not describe.
 | HTML in labels | `root[<b>Bold</b> and <i>italic</i>]`, `B[a &lt; b]` | Drawn differently | Drawn as written, tags and all, and `&lt;` as typed. Mermaid draws mindmap labels as HTML: bold, italics, `<`. Why: deliberate ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). Use Markdown, which both draw. |
 | Entity codes | `root[Fish #amp; chips #9829;]` | Drawn differently | Read as Mermaid reads them, drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself. |
 | Math | `root[$$x^2$$]` | Drawn differently | Drawn as the source text. Mermaid draws `$$…$$` with KaTeX in a mindmap too. Why: not yet; no decision records it. |
-| Font Awesome codes in a label | `root[fa:fa-book Read]` | Drawn differently | merfolk draws `fa:fa-book` as written. Mermaid puts the Font Awesome icon in its place, which shows only when the web page has loaded Font Awesome or registered that icon pack (otherwise nothing shows). Why: not yet ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
+| Font Awesome codes in a label | `root[fa:fa-book Read]` | Drawn differently | merfolk draws `fa:fa-book` as written. Mermaid puts the Font Awesome icon in its place, which shows only when the web page has loaded Font Awesome or registered that icon pack (otherwise nothing shows). Why: not decided yet ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
 | A word longer than the wrapping width | `root[https://example.com/a/very/long/path/that/goes/on]` | Drawn differently | Mermaid never breaks it and widens the node; on a device merfolk breaks it where the platform's line breaker allows (after the slashes of a URL). |
 
 ## At a phone's width

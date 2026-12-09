@@ -52,6 +52,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:50-08:00 (the counts are written by tools/readme-families.py, which CI runs)
 - **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: a row in the table of types, out of the types merfolk does not draw)
 - **Revised**: 2026-12-09T03:59-08:00 (the treemap page and its counts)
+- **Revised**: 2026-12-09T04:01-08:00 (the counts after icons follow one rule on every page)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -94,7 +95,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
-| [Every type](common.md) | | | | 30 | 18 | 4 | 29 | 14 |
+| [Every type](common.md) | | | | 31 | 20 | 4 | 29 | 11 |
 | [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |
@@ -102,7 +103,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 14 | 0 | 21 | 7 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
 | [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |
-| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 49 | 13 | 2 | 13 | 3 |
+| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 50 | 13 | 1 | 13 | 3 |
 | [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 54 | 11 | 0 | 19 | 4 |
 | [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 86 | 14 | 0 | 20 | 6 |
 | [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 58 | 11 | 0 | 10 | 3 |
@@ -119,7 +120,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 42 | 13 | 4 | 4 | 3 |
 | [Treemap](treemap.md) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | 50 | 10 | 0 | 7 | 3 |
 | [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
-| [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
+| [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 18 | 0 | 14 | 7 |
 
 ## Types merfolk does not draw
 

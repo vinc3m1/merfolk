@@ -4,6 +4,7 @@ Every feature of Mermaid's requirement diagrams, and what merfolk does with it. 
 
 - **Date**: 2026-12-09T03:15-08:00
 - **Revised**: 2026-12-09T03:34-08:00 (text without quotes that starts with a letter outside ASCII; `title` among the keywords; a `}` after text without quotes is part of the text; names with spaces or `-` in `style` and `class`; class names with `-`; a quoted class name at the end of a `class` line, which merfolk wrongly rejects; style values merfolk cannot use; `useMaxWidth` and the views' fit)
+- **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 
 | | |
 |---|---|
@@ -208,7 +209,7 @@ Syntax Mermaid 12.2.0's grammar takes that its requirement diagram page does not
 | A field taller than one line | `id: 1`, then `text: "one<br>two<br>three"` | Drawn differently | merfolk stacks the lines one under the other. Mermaid places each field as if the one above were one line high, so a taller field is drawn over the line above it (here `ID: 1` and `Text: one` on top of each other). Why: deliberate, Mermaid's picture is unreadable there ([kanban, requirement and C4](../differences-from-mermaid.md#kanban-requirement-and-c4)). |
 | HTML in quoted text | `text: "<b>bold</b> <i>it</i>"` | Drawn differently | merfolk draws the tags as written; Mermaid draws `bold` in bold and `it` in italics. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). For bold and italic in both, use Markdown ([above](#markdown-formatting)). |
 | Entity codes | `text: fish #amp; chips #9829;` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#amp;` and `#9829;` where Mermaid shows `&` and ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself where you can. |
-| Font Awesome names | `text: "fa:fa-check done"` | Drawn differently | merfolk draws `fa:fa-check` as written. Mermaid puts an icon in its place, which shows only when the web page has loaded Font Awesome or an icon pack holding it, and nothing otherwise. Why: not yet ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
+| Font Awesome names | `text: "fa:fa-check done"` | Drawn differently | merfolk draws `fa:fa-check` as written. Mermaid puts an icon in its place, which shows only when the web page has loaded Font Awesome or an icon pack holding it, and nothing otherwise. Why: not decided yet ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
 | Math | `text: "$$x^2$$"` | Drawn differently | Drawn as the source text. Mermaid draws it with KaTeX. Why: not yet; no decision records it. |
 
 ## At a phone's width

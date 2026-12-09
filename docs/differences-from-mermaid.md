@@ -13,6 +13,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T03:50-08:00 (the intro says the corpus checks reading only, and links the feature pages, which list every feature with its status; DOMPurify can change Mermaid's picture, and in a Sankey diagram which nodes it draws)
 - **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: 23 families, treemap leaves "Being added", a new entry "Treemaps" with its deliberate differences, treemaps among the types that draw the frontmatter title; Mermaid's beta-policy test cited as evidence for treemap and Ishikawa)
 - **Revised**: 2026-12-09T03:42-08:00 (treemaps merged after event modeling: 25 families, "Being added" is gone, since every type Mermaid 12.2.0 calls stable is drawn; Ishikawa and treemap share the paragraph on close calls under "Supported")
+- **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading only; it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -183,11 +184,11 @@ ZenUML is not on either list: it is a separate package (`@mermaid-js/mermaid-zen
 
 merfolk never fetches anything from the network, and bundles no icon packs or icon fonts. So it cannot draw an icon or image that Mermaid would load from an icon pack, a font or a URL.
 
-**What it would take:** an API through which the app supplies icons and images (a name or URL in, a picture out), drawn where the placeholder is now. *Open question for the owner:* whether to offer one, and in what shape.
+**What it would take:** an API through which the app supplies icons and images (a name or URL in, a picture out), drawn where the placeholder is now. *Not decided yet:* whether to offer one, and in what shape.
 
 ### Flowchart icon and image shapes
 
-*Planned, waiting on the icon question above.* A node with `icon:` or `img:` shape data is drawn as a placeholder: a box with a cross, at the size and in the frame (`form`) Mermaid gives it, with its label where Mermaid puts it. Mermaid draws its `?` icon for an icon pack it has not been given (here, Font Awesome), and fetches the image.
+*Not decided yet: drawing them waits on the icon question above.* A node with `icon:` or `img:` shape data is drawn as a placeholder: a box with a cross, at the size and in the frame (`form`) Mermaid gives it, with its label where Mermaid puts it. Mermaid draws its `?` icon for an icon pack it has not been given (here, Font Awesome), and fetches the image.
 
 Two more things differ in the pictures. Mermaid draws the `circle` frame too, but in the node's fill colour (white here, so it does not show on white); merfolk outlines the frame in the node border's colour, so the placeholder reads as a node. And Mermaid puts a grey background behind an icon's or image's label; merfolk draws the label on nothing.
 
@@ -210,7 +211,7 @@ flowchart LR
 
 ### Mindmap `::icon()`
 
-*No difference in what is drawn today; open question, as above, for drawing it.* merfolk keeps a mindmap node's `::icon(…)` in its model and does not draw it. Mermaid 12.2.0 does not draw it either: it keeps the icon in its database and hands it to its renderer, but none of its mindmap node shapes draws one (seen in the render below, and in its source). The pictures differ only in layout (see [Mindmap layout](#mindmap-layout)).
+*No difference in what is drawn today.* Whether merfolk would draw it, should Mermaid start to, is not decided yet, as above. merfolk keeps a mindmap node's `::icon(…)` in its model and does not draw it. Mermaid 12.2.0 does not draw it either: it keeps the icon in its database and hands it to its renderer, but none of its mindmap node shapes draws one (seen in the render below, and in its source). The pictures differ only in layout (see [Mindmap layout](#mindmap-layout)).
 
 ```text
 mindmap
@@ -235,7 +236,7 @@ Kanban cards' icons are kept as data the same way; Mermaid's kanban renderer dra
 
 ### Architecture icons
 
-*Deliberate for Mermaid's five built-in icons, which are drawn; open question for the rest.* merfolk draws Mermaid's built-in icons (`cloud`, `database`, `disk`, `internet`, `server`) as Mermaid does. Any other name belongs to an icon pack, which Mermaid also needs the page to register: without it Mermaid draws `?`, and merfolk draws the blue square labelled with the icon's name after its pack prefix.
+*No difference for Mermaid's five built-in icons, which are drawn as Mermaid draws them; not decided yet for the rest, drawn as a placeholder.* merfolk draws Mermaid's built-in icons (`cloud`, `database`, `disk`, `internet`, `server`) as Mermaid does. Any other name belongs to an icon pack, which Mermaid also needs the page to register: without it Mermaid draws `?`, and merfolk draws the blue square labelled with the icon's name after its pack prefix.
 
 ```text
 architecture-beta

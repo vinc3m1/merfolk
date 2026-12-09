@@ -4,6 +4,7 @@ Every feature of Mermaid's architecture diagrams, and what merfolk does with it.
 
 - **Date**: 2026-12-09T03:07-08:00
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: the header lists only what is not supported, and what is ignored on a line of its own; positions are said once, in the header, not in a row as well; HTML in the text in place of an icon, which Mermaid draws as HTML; an unclosed quoted text; what `MF1003` says for an id starting with `L`, `R`, `T` or `B`)
+- **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 
 | | |
 |---|---|
@@ -143,9 +144,9 @@ Mermaid's page has two headings here, `randomize` and "Layout tuning". Each key 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | Mermaid's built-in icons: `cloud`, `database`, `disk`, `internet`, `server` | `service db(database)[DB]` | Supported | Drawn from Mermaid's own icon data, white on Mermaid's blue square, scaled to `iconSize`. On services and on groups. |
-| Icons from an icon pack | `service db(logos:aws-aurora)[Database]` | Not supported | merfolk has no icon packs and never fetches one. A service gets the blue square with the icon's name after its pack prefix (`aws-aurora`); a group gets a plain blue square. Mermaid draws the pack's icon when the page has registered the pack, else a question mark. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. Why: not yet ([architecture icons](../differences-from-mermaid.md#architecture-icons)). |
-| Registering an icon pack | `mermaid.registerIconPacks([…])` | Not supported | merfolk has no call for it. Why: not yet, as above. |
-| Mermaid's `blank` and `unknown` icons, and a name with no pack | `service a(blank)[A]`, `service b(unknown)[B]`, `service c(foo)[C]` | Not supported | Drawn as the blue square with the name in it (`blank`, `unknown`, `foo`), with `MF2009` from `Merfolk.validate`. Mermaid draws `blank` as an empty blue square and the other two as its question mark. Why: not yet. |
+| Icons from an icon pack | `service db(logos:aws-aurora)[Database]` | Drawn differently | Read as Mermaid reads it, and drawn as a placeholder: merfolk has no icon packs and never fetches one, so a service gets the blue square with the icon's name after its pack prefix (`aws-aurora`); a group gets a plain blue square. Mermaid draws the pack's icon when the page has registered the pack, else a question mark. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. Why: not decided yet ([architecture icons](../differences-from-mermaid.md#architecture-icons)). |
+| Registering an icon pack | `mermaid.registerIconPacks([…])` | Not supported | merfolk has no call for it. Why: not decided yet, as above. |
+| Mermaid's `blank` and `unknown` icons, and a name with no pack | `service a(blank)[A]`, `service b(unknown)[B]`, `service c(foo)[C]` | Drawn differently | Drawn as a placeholder: the blue square with the name in it (`blank`, `unknown`, `foo`), with `MF2009` from `Merfolk.validate`. Mermaid draws `blank` as an empty blue square and the other two as its question mark. Why: not decided yet, as above. |
 
 ## Settings
 

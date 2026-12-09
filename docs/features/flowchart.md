@@ -4,6 +4,7 @@ Every feature of Mermaid's flowcharts, and what merfolk does with it. The status
 
 - **Date**: 2026-12-09T02:36-08:00
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: shape and edge data merfolk or Mermaid cannot read, a label that is a number, header directions Mermaid does not know, emoji in ids, the icon and image shapes parameter by parameter, how the steps are drawn, which labels wrap and where a long word breaks, nested subgraphs, the subgraph theme colours, theme colours Mermaid rejects, and what is drawn differently versus not supported)
+- **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 
 | | |
 |---|---|
@@ -157,13 +158,13 @@ Shape data names a shape: `A@{ shape: name, label: "text" }`. Every name Mermaid
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Icon shape: the icon | `A@{ icon: "fa:user" }` | Drawn differently | The icon is not drawn: a box with a cross stands in its place. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. The icon's name is in the parsed diagram (`FlowNode.asset.icon`). Why: not yet; merfolk has no icon packs and never fetches anything ([icon and image shapes](../differences-from-mermaid.md#flowchart-icon-and-image-shapes)). |
+| Icon shape: the icon | `A@{ icon: "fa:user" }` | Drawn differently | The icon is not drawn: a box with a cross stands in its place. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. The icon's name is in the parsed diagram (`FlowNode.asset.icon`). Why: not decided yet; merfolk has no icon packs and never fetches anything ([icon and image shapes](../differences-from-mermaid.md#flowchart-icon-and-image-shapes)). |
 | Icon shape: `form: square` or `rounded`, or none | `A@{ icon: "fa:user", form: "rounded" }` | Supported | The frame around the icon's place, as Mermaid frames it. |
 | Icon shape: `form: circle` | `A@{ icon: "fa:user", form: "circle" }` | Drawn differently | A circle around the icon's place, outlined in the border colour, where Mermaid fills it with the node colour. |
 | Icon shape: `label` | `A@{ icon: "fa:user", label: "User Icon" }` | Drawn differently | Drawn as text below (or above) the icon's place, with no background; Mermaid puts a grey background behind it. |
 | Icon shape: `pos` | `A@{ icon: "fa:user", label: "User", pos: "t" }` | Supported | `t` puts the label above, `b` (the default) below, as in Mermaid. |
 | Icon shape: `h` | `A@{ icon: "fa:user", h: 60 }` | Supported | The size of the icon's place (48 square when not set), as Mermaid sizes the icon. |
-| Image shape: the image | `A@{ img: "https://example.com/image.png" }` | Drawn differently | The image is not fetched: a box with a cross stands in its place, 48 square when `w` and `h` are not set (Mermaid uses the image's own size). `MF2009` from `Merfolk.validate`, as for icons; the URL is in the parsed diagram (`FlowNode.asset.image`). Why: not yet ([icon and image shapes](../differences-from-mermaid.md#flowchart-icon-and-image-shapes)). |
+| Image shape: the image | `A@{ img: "https://example.com/image.png" }` | Drawn differently | The image is not fetched: a box with a cross stands in its place, 48 square when `w` and `h` are not set (Mermaid uses the image's own size). `MF2009` from `Merfolk.validate`, as for icons; the URL is in the parsed diagram (`FlowNode.asset.image`). Why: not decided yet ([icon and image shapes](../differences-from-mermaid.md#flowchart-icon-and-image-shapes)). |
 | Image shape: `label` and `pos` | `A@{ img: "https://example.com/image.png", label: "Image Label", pos: "t" }` | Supported | The label below the image's place, or above with `pos: "t"`. |
 | Image shape: `w` and `h` | `A@{ img: "https://example.com/image.png", w: 60, h: 60 }` | Supported | The place is `w` by `h`, `w` at least 120 with a label, as in Mermaid. Each is drawn within 0 to 10,000 (Mermaid takes any number; a negative one puts its label outside the node). |
 | Image shape: `constraint` | `A@{ img: "https://example.com/image.png", h: 60, constraint: "on" }` | Drawn differently | With `on`, Mermaid keeps the image's own proportions at height `h`; merfolk does not know them, so the place is `h` square. `off` (the default) is as Mermaid draws it. |
@@ -353,7 +354,7 @@ Not a heading of Mermaid's page, but how its themes colour a flowchart.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Font Awesome icons in a label | `B["fa:fa-twitter for peace"]`, `C[fa:fa-ban forbidden]` | Drawn differently | Not drawn: the label shows the text written (`fa:fa-twitter for peace`), with no note. Mermaid draws the icon when the page has registered the icon pack or loaded Font Awesome's stylesheet (`fa`, `fab`, `fas`, `far`, `fal`, `fad`), and nothing in its place otherwise. Why: not yet; merfolk has no icon fonts or packs ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
+| Font Awesome icons in a label | `B["fa:fa-twitter for peace"]`, `C[fa:fa-ban forbidden]` | Drawn differently | Not drawn: the label shows the text written (`fa:fa-twitter for peace`), with no note. Mermaid draws the icon when the page has registered the icon pack or loaded Font Awesome's stylesheet (`fa`, `fab`, `fas`, `far`, `fal`, `fad`), and nothing in its place otherwise. Why: not decided yet; merfolk has no icon fonts or packs ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
 | Custom icons | `E(fak:fa-custom-icon-name)` | Drawn differently | As above: the label shows the text written. |
 
 ## Graph declarations with spaces between vertices and link and without semicolon

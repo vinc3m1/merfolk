@@ -45,7 +45,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | [110 supported, 14 drawn differently, 21 ignored, 7 not supported](docs/features/er.md) | Positions come from merfolk's own layered layout, not dagre or ELK. |
 | Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | [62 supported, 11 drawn differently, 1 data only, 5 ignored, 3 not supported](docs/features/pie.md) | |
 | Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | [104 supported, 20 drawn differently, 4 data only, 11 ignored, 5 not supported](docs/features/gantt.md) | |
-| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | [49 supported, 13 drawn differently, 2 data only, 13 ignored, 3 not supported](docs/features/mindmap.md) | Positions come from merfolk's own tree layout, not Mermaid's force layout. |
+| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | [50 supported, 13 drawn differently, 1 data only, 13 ignored, 3 not supported](docs/features/mindmap.md) | Positions come from merfolk's own tree layout, not Mermaid's force layout. |
 | Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | [54 supported, 11 drawn differently, 19 ignored, 4 not supported](docs/features/timeline.md) | Positions come from Pele's timeline layout, not Mermaid's renderer. |
 | Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | [86 supported, 14 drawn differently, 20 ignored, 6 not supported](docs/features/gitgraph.md) | Commits are spaced as Pele spaces them, not at Mermaid's fixed steps. |
 | User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | [58 supported, 11 drawn differently, 10 ignored, 3 not supported](docs/features/journey.md) | |
@@ -69,7 +69,7 @@ Diagram types Mermaid 12.2.0 still calls beta: it takes them only under a keywor
 | Diagram | Starts with | Reads the same as Mermaid 12.2.0 (Kotlin / Swift) | Features: what merfolk does with each | Note |
 |---|---|---|---|---|
 | Radar | `radar-beta` | [103 of 103](conformance/fixtures/mermaid-radar/) | [90 supported, 13 drawn differently, 7 ignored, 4 not supported](docs/features/radar.md) | |
-| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | [64 supported, 16 drawn differently, 14 ignored, 9 not supported](docs/features/architecture.md) | Positions come from a grid, not Mermaid's force layout. |
+| Architecture | `architecture-beta` | [78 of 78](conformance/fixtures/mermaid-architecture/) | [64 supported, 18 drawn differently, 14 ignored, 7 not supported](docs/features/architecture.md) | Positions come from a grid, not Mermaid's force layout. |
 <!-- families:end -->
 
 What every type gets (the details, and the exceptions, are on [the common features page](docs/features/common.md)):

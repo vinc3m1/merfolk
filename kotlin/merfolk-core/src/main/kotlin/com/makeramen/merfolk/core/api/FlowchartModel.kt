@@ -6,8 +6,8 @@ package com.makeramen.merfolk.core
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
  * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel], [GitGraphModel], [JourneyModel],
  * [QuadrantModel], [XyChartModel], [RadarModel], [SankeyModel], [BlockModel], [PacketModel],
- * [ArchitectureModel], [KanbanModel], [RequirementModel], [C4Model], [InfoModel], [IshikawaModel] or
- * [EventModelingModel].
+ * [ArchitectureModel], [KanbanModel], [RequirementModel], [C4Model], [InfoModel], [IshikawaModel],
+ * [EventModelingModel] or [TreemapModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {

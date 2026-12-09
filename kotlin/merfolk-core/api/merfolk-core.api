@@ -557,6 +557,7 @@ public final class com/makeramen/merfolk/core/DiagramType {
 	public static final field SEQUENCE Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field STATE Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field TIMELINE Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field TREEMAP Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field XY_CHART Lcom/makeramen/merfolk/core/DiagramType;
 	public fun <init> (Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -3569,6 +3570,62 @@ public final class com/makeramen/merfolk/core/TooLarge {
 	public fun <init> (JI)V
 	public final fun getItems ()J
 	public final fun getLimit ()I
+}
+
+public final class com/makeramen/merfolk/core/TreemapClassDef {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TreemapModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getNodes ()Ljava/util/List;
+	public final fun getRoots ()Ljava/util/List;
+	public final fun getSettings ()Lcom/makeramen/merfolk/core/TreemapSettings;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TreemapNode {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getClassSelector ()Ljava/lang/String;
+	public final fun getDepth ()I
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getIndent ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParent ()I
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getValue ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public final fun isLeaf ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TreemapSettings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagramPadding ()D
+	public final fun getHeight ()D
+	public final fun getNodeHeight ()D
+	public final fun getNodeWidth ()D
+	public final fun getPadding ()D
+	public final fun getShowValues ()Z
+	public final fun getValueFormat ()Ljava/lang/String;
+	public final fun getWidth ()D
+	public fun hashCode ()I
 }
 
 public final class com/makeramen/merfolk/core/Validation {

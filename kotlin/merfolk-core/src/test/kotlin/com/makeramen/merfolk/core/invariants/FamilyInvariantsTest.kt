@@ -41,6 +41,7 @@ import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.SequenceNotePlacement
 import com.makeramen.merfolk.core.StateModel
 import com.makeramen.merfolk.core.TimelineModel
+import com.makeramen.merfolk.core.TreemapModel
 import com.makeramen.merfolk.core.XyChartModel
 import com.makeramen.merfolk.core.XyChartOrientation
 import com.makeramen.merfolk.core.XyChartPlotKind
@@ -95,6 +96,7 @@ class FamilyInvariantsTest {
         "info" to ::info,
         "ishikawa" to ::ishikawa,
         "eventmodeling" to ::eventModeling,
+        "treemap" to ::treemap,
     )
 
     // ---- shared checks ----
@@ -345,6 +347,31 @@ class FamilyInvariantsTest {
             for (r in 0 until s.relations) if (s.target[r] == i) order.add("relation:$r")
         }
         readingOrder(case, f, scene, order, "swimlanes, then frames each with the relations into it")
+    }
+
+    private fun treemap(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as TreemapModel
+        val els = byId(scene)
+        // d3's tiles: the leaves apart, each item inside its section, siblings apart.
+        noOverlap(case, f, scene.elements.filter { it.kind == ElementKind.NODE }, "leaves")
+        for (node in model.nodes) {
+            val el = els[node.elementId] ?: continue
+            val parent = if (node.parent < 0) null else els[model.nodes[node.parent].elementId]
+            if (parent != null) {
+                val a = el.bounds
+                val b = parent.bounds
+                f.check(case, a.x >= b.x - EPS && a.y >= b.y - EPS && a.x + a.width <= b.x + b.width + EPS && a.y + a.height <= b.y + b.height + EPS) {
+                    "${node.elementId} $a is not inside ${parent.id} $b"
+                }
+            }
+            f.check(case, el.parent == parent?.id) { "${node.elementId}'s parent is ${el.parent}, not ${parent?.id}" }
+        }
+        for (node in model.nodes) {
+            val siblings = node.children.mapNotNull { els[model.nodes[it].elementId] }
+            noOverlap(case, f, siblings, "${node.elementId}'s items")
+        }
+        noOverlap(case, f, model.roots.mapNotNull { els[model.nodes[it].elementId] }, "top-level items")
+        readingOrder(case, f, scene, model.nodes.map { it.elementId }, "items")
     }
 
     private fun mindmap(case: InvariantCase, scene: Scene, f: Failures) {

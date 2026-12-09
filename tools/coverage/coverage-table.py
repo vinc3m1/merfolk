@@ -45,6 +45,7 @@ FAMILIES = [
     ("sequence", ["Sequence"]),
     ("state", ["State"]),
     ("timeline", ["Timeline"]),
+    ("treemap", ["Treemap"]),
     ("xychart", ["XyChart"]),
 ]
 

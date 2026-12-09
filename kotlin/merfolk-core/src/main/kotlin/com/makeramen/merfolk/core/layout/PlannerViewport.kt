@@ -210,7 +210,8 @@ public object Adaptations {
      * 500 points, an XY chart instead of its 700 (crowded x-axis labels turned), a radar chart instead of
      * its 700 (the radius as large as its labels leave room for), a Sankey diagram instead of its 600 (its
      * labels wrapped between the columns and the chart taller to hold them), an info diagram on the left
-     * half of its 400 points, which holds its text.
+     * half of its 400 points, which holds its text, a treemap instead of its 1000 (taller, so its tiles
+     * keep their area).
      */
     public const val FIT_CHART: String = "fitChart"
 

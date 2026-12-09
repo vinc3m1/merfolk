@@ -74,6 +74,7 @@ families:
   info: [info, Info]
   ishikawa: [ishikawa, Ishikawa]
   eventmodeling: [eventmodeling, EventModeling]
+  treemap: [treemap, Treemap]
 
 # family: [families whose declarations its code uses]. A change to one of those runs this family too
 # (transitively). What each uses, as the guard finds it (both languages): the ER scene lays out with

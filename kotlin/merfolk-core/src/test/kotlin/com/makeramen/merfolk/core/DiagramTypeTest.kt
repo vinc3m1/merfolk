@@ -88,5 +88,6 @@ internal object SummaryCases {
             "eventmodeling", "eventmodeling\n  tf 01 ui CartScreen\n  tf 02 cmd AddItem\n  tf 03 evt ItemAdded\n", "swimlane frame relation",
             "Event modeling diagram, 3 frames, 3 swimlanes, 2 relations",
         ),
+        Case("treemap", "treemap\n  \"Pets\"\n    \"Dogs\": 3\n    \"Cats\": 2\n", "section leaf", "Treemap, 1 section, 2 leaves"),
     )
 }

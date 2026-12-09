@@ -62,6 +62,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T02:07-08:00 (event modeling diagrams: their section below, the range `MFx880` to `MFx899` (taken on their branch; the merge moves it to the next free block if another family took it first), new `MF1881` for a frame name given twice; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T03:20-08:00 (C4: the per-type colours are used, so `MF2008` names the `c4:` keys merfolk does not use and a colour it cannot read)
 - **Revised**: 2026-12-09T03:32-08:00 (event modeling diagrams: the range `MFx880` to `MFx899` is final, as merged; no other family took it)
+- **Revised**: 2026-12-09T01:40-08:00 (treemaps: the block `MFx840` to `MFx859`, `MF1841` for white space at a line's end that Mermaid's treemap grammar rejects, `MF2841` for a `classDef` that takes the next line as its styles; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -164,6 +165,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
 | C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
 | info diagram | `MF1820` to `MF1839` | `MF2820` to `MF2839` | `MF3820` to `MF3839` | `MF4820` to `MF4839` |
+| treemap | `MF1840` to `MF1859` | `MF2840` to `MF2859` | `MF3840` to `MF3859` | `MF4840` to `MF4859` |
 | Ishikawa diagram | `MF1860` to `MF1879` | `MF2860` to `MF2879` | `MF3860` to `MF3879` | `MF4860` to `MF4879` |
 | event modeling diagram | `MF1880` to `MF1899` | `MF2880` to `MF2899` | `MF3880` to `MF3899` | `MF4880` to `MF4899` |
 
@@ -417,3 +419,11 @@ The event modeling parser (`EventModelingParser.kt`, `EventModelingParser.swift`
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1881` | <a id="mf1881"></a>`EventModelingParser.DUPLICATE_FRAME` | A frame name given twice, by a time frame or a reset frame (`01` and `1` are two names): Mermaid's database throws (`Duplicate event modeling frame ID "01" on line 4`), so strict mode rejects the source. Message: `Duplicate event modeling frame ID "<name>"`. Lenient mode leaves the later frame out. | the frame's statement |
+### Treemaps
+
+The treemap parser (`TreemapParser.kt`, `TreemapParser.swift`, on Mermaid 12.2.0's Langium grammar `treemap.langium`, its value converter and the populate step of `diagrams/treemap/parser.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected a number after the ':', …`, `Expected a class name after ':::', …`, `Expected a quoted name or 'classDef' after the indentation, …`, `Expected an item such as "name": 10, …` for a word, a number or a `:` where a row should start), `MF1004` for text no lexer rule reads (`Unrecognized text '@'`, a lone `%`, a `-`, a `{`), `MF1005` for a name whose closing quote never comes, `MF2008` for a `treemap:` setting merfolk does not use or a `valueFormat` d3-format cannot read (Mermaid formats the values with `,` then), `MF3002` past `maxNodes` items, `MF3007` past `maxSubgraphDepth` levels of nested sections, and `MF4002` for a `classDef` declaration whose value merfolk cannot read. Strict mode accepts and rejects what Mermaid does (all 50 `mermaid-treemap` fixtures); lenient mode skips the bad statement, on from the next line, and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1841` | <a id="mf1841"></a>`TreemapParser.TRAILING_WHITE_SPACE` | White space at the end of a line that Mermaid's grammar reads as an indentation no rule takes: before an indented row (two indentations in a row: `White space at the end of a line before an indented row: …`), before a title or accessibility statement, or at the end of the source (`White space at the end of the source: Mermaid rejects it`). Lenient mode drops it and reads the row with its own line's indentation. (White space at the end of a line before a row at the start of the next line is no problem in Mermaid: it indents that row, and merfolk reads it the same.) | the white space |
+| `MF2841` | <a id="mf2841"></a>`TreemapParser.CLASS_DEF_SPANS_LINES` | A warning in both modes: `classDef name` with nothing after the name on its line. Mermaid's pattern lets the white space after the name run over the line break, so the next line becomes the class's styles and its items are not drawn; merfolk reads it the same. Message: `'classDef name' has no styles on its line, so Mermaid reads the next line as its styles; what is on that line is not drawn`. | the `classDef` and the line it took |

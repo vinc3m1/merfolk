@@ -96,6 +96,7 @@ internal object InvariantSources {
         InvariantFamily("info", 20261223, 50, ::info),
         InvariantFamily("ishikawa", 20261223, 50, ::ishikawa),
         InvariantFamily("eventmodeling", 20261223, 50, ::eventModeling),
+        InvariantFamily("treemap", 20261223, 50, ::treemap),
     )
 
     /**
@@ -860,6 +861,31 @@ internal object InvariantSources {
         val links = g.int(n + 1)
         for (k in 0 until links) {
             sb.append("  ").append(g.pick(rels)).append("(e").append(g.int(n)).append(", e").append(g.int(n)).append(", \"").append(g.label()).append("\")\n")
+        }
+        return sb.toString()
+    }
+
+    fun treemap(g: Gen): String {
+        val sb = StringBuilder(if (g.chance(2)) "treemap-beta\n" else "treemap\n")
+        if (g.chance(3)) sb.append("title ").append(g.label()).append('\n')
+        val classed = g.chance(3)
+        if (classed) sb.append("classDef hot fill:#f96,color:#000\n")
+        val n = 1 + g.int(14)
+        // The level of the last section, which the next item may go inside.
+        var open = -1
+        for (i in 0 until n) {
+            val level = g.int(open + 2)
+            for (k in 0 until level) sb.append("  ")
+            sb.append('"').append(g.label()).append('"')
+            if (g.chance(3)) {
+                open = level
+            } else {
+                open = level - 1
+                sb.append(if (g.chance(4)) ", " else ": ").append(1 + g.int(500))
+                if (g.chance(4)) sb.append('.').append(g.int(100))
+            }
+            if (classed && g.chance(4)) sb.append(":::hot")
+            sb.append('\n')
         }
         return sb.toString()
     }

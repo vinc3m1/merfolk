@@ -54,6 +54,9 @@ public object ThemeTokens {
         for (k in 1..12) out.add("pie$k")
         for (k in 0 until 10) out.add("sankeyNode$k")
         for (k in 0 until 8) out.add("fillType$k")
+        for (k in 0 until 12) out.add("treemapSectionFill$k")
+        for (k in 0 until 12) out.add("treemapSectionStroke$k")
+        for (k in 0 until 12) out.add("treemapLeafFill$k")
         out
     }
 

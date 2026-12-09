@@ -169,6 +169,7 @@ val pitFamilies: Map<String, Pair<List<String>, String>> = mapOf(
     "sequence" to (listOf("Sequence") to "sequence-,mermaid-sequence/"),
     "state" to (listOf("State") to "state-,mermaid-state/"),
     "timeline" to (listOf("Timeline") to "timeline-,mermaid-timeline/"),
+    "treemap" to (listOf("Treemap") to "treemap-,mermaid-treemap/"),
     "xychart" to (listOf("XyChart") to "xychart-,mermaid-xychart/"),
 )
 

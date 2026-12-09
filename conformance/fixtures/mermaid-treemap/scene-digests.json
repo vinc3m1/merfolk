@@ -1,0 +1,202 @@
+{
+  "demo-treemap-001": {
+    "unbounded": "646bb529ff7d3c1e",
+    "w320": "7ff703b68a64504e"
+  },
+  "demo-treemap-002": {
+    "unbounded": "211060c95308f565",
+    "w320": "79857d9cc0716f6c"
+  },
+  "docs-syntax-treemap-001": {
+    "unbounded": "8f1eea93f73ab04d",
+    "w320": "88b7a7c8f33bf470"
+  },
+  "docs-syntax-treemap-002": {
+    "unbounded": "9bed73785677b3b0",
+    "w320": "d9e4096c1cb6b9fc"
+  },
+  "docs-syntax-treemap-003": {
+    "unbounded": "518444da39bb6f1b",
+    "w320": "12aceb15459fbf0b"
+  },
+  "docs-syntax-treemap-004": {
+    "unbounded": "69d562d8a2020217",
+    "w320": "8b98ac15bda3b6f7"
+  },
+  "docs-syntax-treemap-005": {
+    "unbounded": "752473b0c88f73f2",
+    "w320": "252100b720c4e563"
+  },
+  "docs-syntax-treemap-006": {
+    "unbounded": "8976eb1b78952727",
+    "w320": "27b729868ccebd28"
+  },
+  "docs-syntax-treemap-007": {
+    "unbounded": "b3f9445909127343",
+    "w320": "2159d2a13c059643"
+  },
+  "docs-syntax-treemap-008": {
+    "unbounded": "3cbeb04cecaf7cf5",
+    "w320": "d375d60c0e681d53"
+  },
+  "e2e-platform-dev-diagrams-knsv-knsv2-02-treemap": {
+    "unbounded": "2535d145f06b0e32",
+    "w320": "181bf01263206ef7"
+  },
+  "e2e-treemap-nightly-check-12-should-apply-classdef-fill-color-to-leaf-nodes": {
+    "unbounded": "d08dc37ef99c2f9d",
+    "w320": "1878227b5286b092"
+  },
+  "e2e-treemap-nightly-check-14-should-apply-classdef-color-to-text-labels": {
+    "unbounded": "8c2395e2101a75af",
+    "w320": "e3e35bd5a4a4ed5a"
+  },
+  "e2e-treemap-nightly-check-15-should-apply-multiple-classdef-properties-simultaneously": {
+    "unbounded": "0ed1191a454ae2f0",
+    "w320": "84c853964076362a"
+  },
+  "e2e-treemap-nightly-check-16-should-handle-classdef-on-nested-sections-and-leaves": {
+    "unbounded": "6a2a66e1de76ac9b",
+    "w320": "4645fa3216d1a586"
+  },
+  "e2e-treemap-nightly-check-17-should-render-treemap-with-readable-text-on-dark-theme": {
+    "unbounded": "82a9909b45060604",
+    "w320": "72d961502ae6b56e"
+  },
+  "e2e-treemap-nightly-check-2-should-render-a-hierarchical-treemap": {
+    "unbounded": "850a28bccb24b8ce",
+    "w320": "dce8bf759743c634"
+  },
+  "e2e-treemap-nightly-check-4-should-handle-long-text-that-wraps": {
+    "unbounded": "a7028cf006c28a87",
+    "w320": "09f572d90bfbdb2c"
+  },
+  "e2e-treemap-nightly-check-6-should-handle-multiple-levels-of-nesting": {
+    "unbounded": "9761e60db70b9957",
+    "w320": "2c0e8cdaa3b35d19"
+  },
+  "e2e-treemap-nightly-check-8-should-handle-dollar-value-formatting-with-thousands-separator": {
+    "unbounded": "eb9dbf12b22137d5",
+    "w320": "a5c63a15ea55c561"
+  },
+  "e2e-treemap-nightly-check-8a-should-handle-percentage-formatting": {
+    "unbounded": "d99769c041fabff1",
+    "w320": "5dcf7da99c105c4c"
+  },
+  "e2e-treemap-nightly-check-8b-should-handle-decimal-formatting": {
+    "unbounded": "b2343b9b7aa9f8c6",
+    "w320": "04a08e39652ca829"
+  },
+  "e2e-treemap-nightly-check-8c-should-handle-dollar-sign-with-decimal-places": {
+    "unbounded": "7d2454c9959adecf",
+    "w320": "d68ab8199e732451"
+  },
+  "e2e-treemap-nightly-check-8e-should-handle-simple-thousands-separator": {
+    "unbounded": "dfd585bc98bd96c5",
+    "w320": "6c31a72196257c27"
+  },
+  "e2e-treemap-nightly-check-8f-should-handle-valueformat-set-via-directive-with-dollar-and-t": {
+    "unbounded": "c8e5262265a2e991",
+    "w320": "174045ae1334d97d"
+  },
+  "e2e-treemap-nightly-check-8g-should-handle-scientific-notation-format": {
+    "unbounded": "bbcca21ce3aa2e8d",
+    "w320": "3176bb0a78bbd476"
+  },
+  "e2e-treemap-pr-check-10-should-render-the-example-from-documentation": {
+    "unbounded": "41b69a1c621d7ae7",
+    "w320": "682d7c93274e3c63"
+  },
+  "e2e-treemap-pr-check-11-should-handle-comments": {
+    "unbounded": "36c1e1f91e091b2c",
+    "w320": "68c2470c5865a849"
+  },
+  "e2e-treemap-pr-check-13-should-apply-classdef-stroke-styles-to-sections": {
+    "unbounded": "c32ee211d7bb5bb7",
+    "w320": "5872445f47e23953"
+  },
+  "e2e-treemap-pr-check-19-should-render-labels-in-complex-treemap-with-many-nested-blocks": {
+    "unbounded": "e3f66c335887e2f6",
+    "w320": "fd9fb524d74931c6"
+  },
+  "e2e-treemap-pr-check-7-should-handle-classdef-with-multiple-styles": {
+    "unbounded": "c30ed92b3db996cc",
+    "w320": "c10ff916cce794df"
+  },
+  "e2e-treemap-pr-check-8d-should-handle-dollar-sign-with-thousands-separator-and-decimal-pla": {
+    "unbounded": "e0c0a5b38bef2108",
+    "w320": "b5396bcf5c0ce9a3"
+  },
+  "e2e-treemap-pr-check-9-should-handle-a-complex-example-with-multiple-features": {
+    "unbounded": "f6217e51dad0a67a",
+    "w320": "ab339f60872b87ba"
+  },
+  "test-treemap-001": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-002": {
+    "unbounded": "aba4691fa3efcceb",
+    "w320": "aba4691fa3efcceb"
+  },
+  "test-treemap-003": {
+    "unbounded": "d6f1ad6d1a917d0c",
+    "w320": "b6388e7f29b85e32"
+  },
+  "test-treemap-004": {
+    "unbounded": "3fef265853362964",
+    "w320": "3fef265853362964"
+  },
+  "test-treemap-005": {
+    "unbounded": "3842efa8c2b46bbc",
+    "w320": "f6c339e51a2085ee"
+  },
+  "test-treemap-006": {
+    "unbounded": "a109550e6506f77f",
+    "w320": "a109550e6506f77f"
+  },
+  "test-treemap-007": {
+    "unbounded": "6151ee8512001b5a",
+    "w320": "1a97aeef25858ae5"
+  },
+  "test-treemap-008": {
+    "unbounded": "fee8c7943c929d1d",
+    "w320": "22ab13a0f7ef9070"
+  },
+  "test-treemap-009": {
+    "unbounded": "5421f361e4da8f16",
+    "w320": "6d7fe601b4dd07ec"
+  },
+  "test-treemap-010": {
+    "unbounded": "862d07ab48aa98cc",
+    "w320": "25476f55c4f5574f"
+  },
+  "test-treemap-011": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-012": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-013": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-014": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-015": {
+    "unbounded": "73784f022e5c9e61",
+    "w320": "5b4f1821ff235fa9"
+  },
+  "test-treemap-016": {
+    "unbounded": "249efeed4771a95c",
+    "w320": "249efeed4771a95c"
+  },
+  "test-treemap-017": {
+    "unbounded": "8178c0213b14b828",
+    "w320": "bdce23380a39dd7a"
+  }
+}

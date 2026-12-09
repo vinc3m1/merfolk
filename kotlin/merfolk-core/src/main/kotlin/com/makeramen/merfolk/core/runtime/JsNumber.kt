@@ -254,7 +254,7 @@ internal object JsNumber {
     }
 
     /** The shortest digits of the positive finite [v], closest on a tie, into [out]; returns n for 0.digits × 10^n. */
-    private fun shortest(v: Double, out: StringBuilder): Int {
+    fun shortest(v: Double, out: StringBuilder): Int {
         val bits = v.toRawBits()
         val biased = ((bits ushr 52) and 0x7ff).toInt()
         val fraction = bits and 0xfffffffffffffL

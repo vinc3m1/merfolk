@@ -97,7 +97,7 @@ public class MermaidAdaptationKind(public val id: String) {
          * A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
          * XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
          * Sankey diagram with its labels wrapped between the columns, an info diagram on the half of its canvas
-         * that holds its text.
+         * that holds its text, a treemap taller so its tiles keep their size.
          */
         @JvmField
         public val FIT_CHART: MermaidAdaptationKind = MermaidAdaptationKind("fitChart")

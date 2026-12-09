@@ -14,6 +14,7 @@ internal object ValidationHints {
         "gantt", "pie", "quadrantChart", "requirementDiagram", "gitGraph", "C4Context", "C4Container", "C4Component",
         "C4Dynamic", "C4Deployment", "mindmap", "timeline", "sankey-beta", "sankey", "xychart-beta", "xychart", "block-beta",
         "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta", "info", "eventmodeling",
+        "treemap-beta", "treemap",
     )
 
     /**

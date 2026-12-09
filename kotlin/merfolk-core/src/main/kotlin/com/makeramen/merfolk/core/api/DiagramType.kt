@@ -48,6 +48,7 @@ public class DiagramType(
         @JvmField public val INFO: DiagramType = DiagramType("info")
         @JvmField public val ISHIKAWA: DiagramType = DiagramType("ishikawa")
         @JvmField public val EVENT_MODELING: DiagramType = DiagramType("eventmodeling")
+        @JvmField public val TREEMAP: DiagramType = DiagramType("treemap")
     }
 }
 

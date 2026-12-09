@@ -22,10 +22,12 @@
 // level), then a `classDef` or an item: a leaf `"name" [ws] (':' | ',') [ws] number [':::' class]` or a
 // section `"name" [':::' class]`. White space anywhere but before an item is a token too: white space at
 // a line's end indents the next row, and before an indented row, or at the end of the source, it is a
-// parse error. Mermaid's cleanupText runs first: inside an HTML tag, `="…"` becomes `='…'`.
+// parse error. Mermaid's cleanupText has run first, in MermaidSource: inside an HTML tag, `="…"` is
+// `='…'`.
 
 final class TreemapParser {
     private let ctx: ParseContext
+    // The text after Mermaid's cleanupText (MermaidSource rewrites attribute quotes in tags).
     private let text: [UInt16]
     private let n: Int
     private let t: LangiumTerminals
@@ -68,7 +70,7 @@ final class TreemapParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        text = MermaidLexing.attributeQuotes(ctx.text)
+        text = ctx.text
         n = text.count
         t = LangiumTerminals(text, ctx.virtualNewline)
     }

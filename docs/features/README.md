@@ -42,6 +42,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:24-08:00 (the packet page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:25-08:00 (the XY chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:25-08:00 (the radar chart page's counts after its review fixes)
+- **Revised**: 2026-12-09T03:28-08:00 (the block diagram page's counts, after its review)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -99,7 +100,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
 | [XY chart](xychart.md) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | 111 | 13 | 0 | 7 | 3 |
 | [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
-| [Block](block.md) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | 102 | 14 | 0 | 10 | 5 |
+| [Block](block.md) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | 105 | 18 | 0 | 12 | 6 |
 | [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
 | [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 56 | 12 | 2 | 3 | 2 |
 | Requirement (page coming) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | | | | | |

@@ -3,6 +3,7 @@
 Every feature of Mermaid's block diagrams, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T03:08-08:00
+- **Revised**: 2026-12-09T03:28-08:00 (review fixes: a two-headed link and a link's text are drawn differently; the frontmatter title is not an accessibility label; rows for `~~~`, shapes in a link, the thick and dotted lines with no head, `:::` and `@{ }`; which theme colours a source can set, and what a value that is not a colour does)
 
 | | |
 |---|---|
@@ -10,8 +11,8 @@ Every feature of Mermaid's block diagrams, and what merfolk does with it. The st
 | Starts with | `block`, or the older `block-beta` |
 | Mermaid 12.2.0 calls it | stable |
 | Reads the same as Mermaid | [118 of 118](../../conformance/fixtures/mermaid-block/) sources harvested from Mermaid's own repository (its documentation page, demos, end-to-end tests and parser tests), in both Kotlin and Swift. Mermaid 12.2.0 accepts all 118, and so does merfolk's strict parser; on every one it reads the same diagram: the same blocks in the same order, with their ids (ids Mermaid makes up are matched by order), shapes, labels, widths in columns, column counts, block arrow directions, nesting, classes, styles and composite colour slots; the same links, with their ends, arrowheads, thickness, dotted or solid line and labels; and the same `classDef`s. None of the 118 is a source Mermaid rejects; rejections were checked once with 27,000 generated sources run through Mermaid and both of merfolk's parsers, which agreed on every verdict and every database (that run is not in the repository). No settings are compared: Mermaid's block database holds none, so a source's `padding` or theme is not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (three block scenes: every shape, nested composites, styles and classes); the one-off side-by-side audit did not include block diagrams (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
-| Where it is drawn differently | Positions and sizes follow Mermaid's own block layout, ported operation for operation, and each shape is the one Mermaid draws under its `neo` look; text is in the app's font, so sizes differ a little. Mermaid 12.2.0 draws block diagrams in its older `default` theme and `classic` look; merfolk draws them in neo-lite ([below](#default-theme-and-look)). In a view of fixed width, a grid too wide to read is laid out again with fewer columns ([below](#at-a-phones-width)). `columns 0` and a link to or from a diamond, which Mermaid fails to draw, are drawn. |
-| Not supported or not drawn | HTML formatting and entity codes in labels (`<b>`, `&nbsp;`, `#9829;`) are drawn as written; `classDef default`, CSS properties other than fill, stroke, line width and dashes and text colour, weight, slant and size (such as `opacity` and `font-family`), the `strokeWidth` theme variable and the `useMaxWidth`, `useWidth`, `theme`, `look` and `layout` settings have no effect; a block inside 16 nested composites is too large to lay out. |
+| Where it is drawn differently | Positions and sizes follow Mermaid's own block layout, ported operation for operation, and each shape is the one Mermaid draws under its `neo` look; text is in the app's font, so sizes differ a little. Mermaid 12.2.0 draws block diagrams in its older `default` theme and `classic` look; merfolk draws them in neo-lite ([below](#default-theme-and-look)). In a view of fixed width, a grid too wide to read is laid out again with fewer columns ([below](#at-a-phones-width)). `columns 0` and a link to or from a diamond, which Mermaid fails to draw, are drawn. A link with heads at both ends has its first head pointing the wrong way ([below](#basic-linking-and-arrow-types)); a link's text sits on a solid background, and every link is drawn before every link's text ([below](#text-on-links)). |
+| Not supported or not drawn | HTML formatting and entity codes in labels (`<b>`, `&nbsp;`, `#9829;`) are drawn as written; `classDef default`, CSS properties other than fill, stroke, line width and dashes and text colour, weight, slant and size (such as `opacity` and `font-family`), the `strokeWidth` theme variable and the `useMaxWidth`, `useWidth`, `theme`, `look` and `layout` settings have no effect; a `lineColor` or `background` theme colour that is not a colour makes merfolk's strict check reject a source Mermaid draws ([below](#settings)); a block inside 16 nested composites is too large to lay out. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/block.html) · [merfolk's block design](../design/2026-11-22-block-diagrams.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#block-diagrams) |
 
 The tables follow the headings of Mermaid 12.2.0's block diagram page, then list [every block setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
@@ -135,8 +136,12 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 | Dotted arrow | `A -.-> B` | Supported | |
 | Cross at the end | `A --x B` | Supported | |
 | Circle at the end | `A --o B` | Supported | |
-| Heads at both ends | `A <--> B`, `A <==> B` | Supported | |
-| Longer links | `A ----> B`, `A === B`, `A -.- B` | Supported | Drawn as their shorter forms; length changes nothing, as in Mermaid. |
+| Heads at both ends | `A <--> B`, `A <==> B`, `A <-.-> B` | Drawn differently | Read as Mermaid reads it, but merfolk draws the head at the start pointing the same way as the one at the end, towards `B` (▶—▶), where Mermaid draws it pointing back at `A` (◀—▶). Why: a bug in merfolk's block drawing, in both Kotlin and Swift, not fixed yet; the golden images show it (`block_shapes_light.png`, between Inverted and Odd). |
+| Thick line with no head | `A === B` | Supported | 3.5 wide, as the thick arrow. |
+| Dotted line with no head | `A -.- B` | Supported | |
+| Longer links | `A ----> B`, `A =====> B`, `A -..-> B` | Supported | Drawn as their shorter forms; length changes nothing, as in Mermaid. |
+| An invisible link | `a ~~~ b` | Supported | Block diagrams have no invisible link. Mermaid's lexer reads `~~~` as a block id before it tries its link rule, so `a ~~~ b` is three blocks, `a`, `~~~` and `b`, and no link; merfolk reads and draws the same. |
+| A shape and label given in a link | `a["A"] --> b("B")`, `a --> b<["x"]>(right)` | Supported | Each end of a link can be a full block, with its shape and label (a block arrow too), as in a flowchart. A block first placed earlier keeps its place and takes this shape and label, as [a block declared again](#not-in-mermaids-docs) does. |
 | A cross or circle at the start | `a x--x b`, `a o--o b` | Supported | Mermaid's lexer reads the `x` or `o` as a block named `x` or `o`, so this is a block `x` and a link from it to `b` with a cross at `b`. merfolk reads it the same and draws the same. |
 | A link to a composite | `ID --> D` | Supported | Cut at the composite's outline. |
 | A link from a block to itself | `a --> a` | Supported | A short arrow from the block's centre, as Mermaid draws it. |
@@ -147,8 +152,8 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Text on a link | `A-- "X" -->B` | Supported | Halfway along, on the link label's background, wrapped at 200 points as Mermaid wraps it. |
-| Text on a thick or dotted link | `a == "t" ==> b`, `a -. "t" .-> b` | Supported | |
+| Text on a link | `A-- "X" -->B` | Drawn differently | Halfway along, wrapped at 200 points as Mermaid wraps it. Two differences: merfolk draws the text on a solid rectangle of the `edgeLabelBackground` colour, where Mermaid's background is that colour on the text's own box and can be see-through (its default theme's is 80% opaque, so the line shows faintly through it); and merfolk draws every link before any link's text, so no link crosses a link's text, where Mermaid draws each link's text right after its link, so a later link can cross an earlier one's text. Why: not decided; recorded in [the block design](../design/2026-11-22-block-diagrams.md#where-merfolk-draws-differently-from-mermaid). |
+| Text on a thick or dotted link | `a == "t" ==> b`, `a -. "t" .-> b` | Drawn differently | As text on a link. |
 | Text without quotes | `a -- x --> b` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 
 ## Individual Block Styling
@@ -171,6 +176,7 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 | A space after the comma | `class a, b x` | Supported | Mermaid looks up `" b"`, and its database ends up with a second, unstyled `b` that is the one drawn; only `a` takes the class. merfolk reads and draws the same. Write `class a,b x`. |
 | Two classes on one block | `class a x` then `class a y` | Supported | Both apply, in order. |
 | `classDef default` | `classDef default fill:#f00` | Ignored | No note. Mermaid applies it to every block with no class of its own; merfolk applies it to none. Why: not yet, and no decision records it (flowchart and ER diagrams apply it). |
+| The `:::` shorthand | `a:::x` | Supported | Block diagrams have no `:::`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004` at the first `:`). Use `class a x`. |
 | A `class` before the block | `class a x` then `a` | Supported | Mermaid's database then never places the block, so it is not drawn, in Mermaid or merfolk. A diagram with nothing else draws nothing (`MF5002` from `Merfolk.validate`, as for [an empty diagram](common.md#reading-a-source)). |
 
 ## Detailed Examples Illustrating Various Features
@@ -208,7 +214,11 @@ Every key of the `block:` section of Mermaid 12.2.0's configuration (its own `pa
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
 | `look` | `look: handDrawn` | Ignored | Info `MF2008`. |
 | `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid's block renderer has its own layout and does not use it either. |
-| Colours through `themeVariables` | `themeVariables:` `mainBkg: '#ffe'`, `nodeBorder: '#f00'` | Supported | merfolk reads `mainBkg`, `nodeBorder`, `nodeTextColor`, `lineColor`, `edgeLabelBackground` and `background`, and the palette each composite's colour comes from. A value that is not a colour is ignored with warning `MF4001`. |
+| Colours through `themeVariables` | `themeVariables:` `mainBkg: '#ffe'`, `nodeBorder: '#f00'` | Supported | merfolk reads `mainBkg`, `nodeBorder`, `lineColor`, `edgeLabelBackground` and `background`, and the palette each composite's colour comes from. |
+| The blocks' text colour | `themeVariables:` `nodeTextColor: '#f00'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid drops `nodeTextColor` from a source too, so neither draws the text red. |
+| A theme colour that is not a colour, for `nodeBorder` or `edgeLabelBackground` | `nodeBorder: notacolor` | Ignored | Warning `MF4001`; merfolk uses its own colour. Mermaid accepts the source too. |
+| `mainBkg` that is not a colour | `mainBkg: notacolor` | Drawn differently | Mermaid reads the source, then its renderer throws ("Unsupported color format") and draws nothing. merfolk's views draw the diagram in their own colour, with error `MF4001`; `merfolk check --strict` rejects the source, as Mermaid fails to draw it. |
+| `lineColor` or `background` that is not a colour | `lineColor: notacolor` | Not supported | Mermaid accepts and draws the source. merfolk's views draw it in their own colour; `merfolk check` reports error `MF4001` and says Mermaid 12.2.0 rejects the source, which is wrong, and `merfolk check --strict` rejects it. Why: a bug in merfolk's check, not fixed yet. |
 | Line width | `themeVariables:` `strokeWidth: 3` | Ignored | No note. Mermaid's block stylesheet reads it for the blocks' outline width; merfolk draws its own widths. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 
 ## Not in Mermaid's docs
@@ -222,13 +232,14 @@ Syntax Mermaid 12.2.0's grammar takes, or rejects, that its block page does not 
 | A header in another case | `BLOCK` | Supported | Mermaid rejects it, and so does merfolk (`MF1001`). |
 | Keywords in another case | `COLUMNS 2` | Supported | Not a keyword: Mermaid's keywords are lower case only, so `COLUMNS` and `2` are blocks, as in merfolk. |
 | `title` | `title Hello` | Supported | Block diagrams have no `title` statement: `title` and `Hello` are two blocks, in Mermaid and merfolk. |
-| A frontmatter title | `---` `title: Hello` `---` | Supported | Not drawn, as in Mermaid; merfolk uses it as the diagram's accessibility label. |
+| A frontmatter title | `---` `title: Hello` `---` | Supported | Read and not used, as in Mermaid: it is not drawn, and it is not the diagram's accessibility label (Mermaid's block SVG has no title either). A screen reader hears merfolk's summary of the diagram for the whole, then each block, composite and link. |
 | `direction` | `direction LR` | Supported | Not a statement: `direction` and `LR` are blocks, as in Mermaid. |
 | `accTitle` and `accDescr` | `accTitle: Checkout`, `accDescr: …`, `accDescr { … }` | Supported | Mermaid's block grammar has no statement for them, so it rejects the source, and so does merfolk (`MF1003`). merfolk's views still give the screen reader each block (its label, or its id), each composite ("Group: label") and each link ("start to end", and its label). |
 | An empty description block | `accDescr { }` | Supported | Accepted with no effect, as in Mermaid. |
 | `click`, `linkStyle`, `interpolate`, `default` | `click a href "https://…"` | Supported | Not block statements: Mermaid rejects them, and so does merfolk (`MF1003`). Block diagrams have no links or callbacks. |
 | A flowchart link label | `a -->\|x\| b` | Supported | Not a label: Mermaid reads `\|x\|` as a block, linked from `a`, then `b`. merfolk reads and draws the same. |
 | `&` between blocks | `a & b` | Supported | A block named `&`, as in Mermaid. |
+| Shape data | `a@{ shape: rect }` | Supported | Block diagrams have no `@{ }`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004`). Give the shape with brackets (`a["x"]`). |
 | Markdown labels | ``a["`**bold**`"]`` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "found a Markdown text, which block diagrams do not take"). |
 | Line breaks | `a["one<br>two"]` | Supported | `<br>`, `<br/>` and `<br />`. Also in link text. |
 | HTML in labels | `a["<b>Bold</b> text"]` | Drawn differently | merfolk draws the tags as written; Mermaid draws block labels as HTML and shows **Bold** in bold. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |

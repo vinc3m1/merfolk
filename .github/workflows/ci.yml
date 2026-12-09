@@ -71,8 +71,10 @@ jobs:
         run: python3 tools/check-parity.py
 
       # README.md's table of diagram families lists exactly the families of DiagramFamily (both
-      # languages) with each corpus's current agreement with Mermaid. A second.
-      - name: README family table matches the registry and the corpus
+      # languages), each with the corpus sources it reads the same as Mermaid and its feature page's
+      # rows per status; every family has a page in docs/features/, whose index counts are current.
+      # A second.
+      - name: README family table matches the registry, the corpus and the feature pages
         run: python3 tools/readme-families.py --check
 
       # tools/oracle/provenance.json lists every folder of both cores, and the oracle's install pins

@@ -6,6 +6,7 @@ Every feature of Mermaid's flowcharts, and what merfolk does with it. The status
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: shape and edge data merfolk or Mermaid cannot read, a label that is a number, header directions Mermaid does not know, emoji in ids, the icon and image shapes parameter by parameter, how the steps are drawn, which labels wrap and where a long word breaks, nested subgraphs, the subgraph theme colours, theme colours Mermaid rejects, and what is drawn differently versus not supported)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
+- **Revised**: 2026-12-09T04:05-08:00 (a link to an edge's id: strict mode rejects a source Mermaid accepts, and why)
 
 | | |
 |---|---|
@@ -434,7 +435,7 @@ Syntax Mermaid 12.2.0's grammar takes that its flowchart page does not describe.
 | Keys Mermaid does not use | `A@{ shape: rect, foo: 1 }`, `e1@{ foo: 1 }` | Supported | Ignored with no note, in both. |
 | Edges whose two ends do not match | `A x-- a --> B`, `A <-- a --- B` | Not supported | Mermaid accepts the source and draws a plain arrow, by accident of its code. merfolk warns with `MF2003`: the views leave the statement out, and strict mode rejects the source. Why: not yet ([`MF2003`](../../conformance/diagnostics.md#mf2003)). |
 | A mark at the start only | `A x--> B`, `A <--- B` | Supported | Read as Mermaid reads it: a link with no start mark (here an arrow, and an open link), the start mark counted as one more dash (`A ---> B`, `A ---- B`). Only the same mark at both ends changes a link. |
-| A link to an edge's id | `C --> e1@{ animate: true }` where `e1` is an edge | Not supported | Mermaid applies the data and keeps a link with no node at its end, which its layout cannot draw. merfolk warns with `MF2003` and leaves the link out; strict mode rejects the source. |
+| A link to an edge's id | `C --> e1@{ animate: true }` where `e1` is an edge | Not supported | Mermaid applies the data and keeps a link with no node at its end, which its layout cannot draw. merfolk warns with `MF2003` and leaves the link out; strict mode rejects the source although Mermaid accepts it. Why: not decided yet; no decision records it. |
 | Subgraphs that list each other | `subgraph A` … `B` … `end`, `subgraph B` … `A` … `end` | Drawn differently | Mermaid accepts the source but cannot lay it out: with its default ELK layout the subgraphs and nodes get no positions (`NaN`), and with dagre the render fails. merfolk leaves out the nesting that would close the loop, warns with `MF2006`, and draws the rest. |
 | Two subgraphs with the same id | `subgraph A` … `end` twice | Supported | One subgraph holding both blocks' nodes, as in Mermaid. |
 | A node and a subgraph with the same id | `subgraph S` … `end` then `S[label]` | Supported | The subgraph, as in Mermaid: edges to `S` go to it. |

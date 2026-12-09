@@ -74,7 +74,7 @@ Diagram types Mermaid 12.2.0 still calls beta: it takes them only under a keywor
 
 What every type gets (the details, and the exceptions, are on [the common features page](docs/features/common.md)):
 
-- **Lenient parsing.** In merfolk's views, a broken or unsupported statement is skipped with a warning and the rest of the diagram is drawn, so a model's half-right diagram still shows something useful. Strict mode (`Merfolk.validate`) rejects what Mermaid rejects.
+- **Lenient parsing.** In merfolk's views, a broken or unsupported statement is skipped with a warning and the rest of the diagram is drawn, so a model's half-right diagram still shows something useful. Strict mode (`Merfolk.validate`) rejects what Mermaid rejects, and on a few sources more, such as YAML merfolk does not read yet or a diagram past its size limits: [every case known today](docs/differences-from-mermaid.md#where-strict-mode-does-not-give-mermaids-verdict).
 - **Phone-width layouts.** Where a diagram would be unreadable at a phone's width as written, most types are laid out again to fit; each type's page says how, under "At a phone's width".
 - **Light and dark, accessibility, Mermaid's settings.** `accTitle` and `accDescr`, frontmatter, `%%{init}%%` directives and `themeVariables` are read. Which settings each type uses, and which it ignores with an `MF2008` note, is on its page.
 - **Labels are text, never HTML.** HTML is drawn as written, never interpreted, which differs from Mermaid in the types Mermaid draws with HTML labels. `<br>` breaks a line where Mermaid breaks it, with the exceptions on [the common features page](docs/features/common.md#labels-and-text).

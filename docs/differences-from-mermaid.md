@@ -16,8 +16,9 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:01-08:00 (the corpus compares a few numbers of the drawing for four types, not Sankey alone)
 - **Revised**: 2026-12-09T04:04-08:00 (the status words are the feature pages' (deliberate, not yet, not decided yet) in place of planned and open question; settings merfolk does not use point at their rows instead of marks the README does not have)
+- **Revised**: 2026-12-09T04:05-08:00 (where strict mode does not give Mermaid's verdict: every case known today, in one place, linked from the intro and the README)
 
-merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading: apart from a few numbers for four types ([which](features/README.md#what-reads-the-same-as-mermaid-means)), it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
+merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading: apart from a few numbers for four types ([which](features/README.md#what-reads-the-same-as-mermaid-means)), it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: the sources where strict mode does not give Mermaid's verdict, such as [YAML merfolk does not read](#yaml-merfolk-does-not-read), a theme colour in a pie chart that is not a colour, or a diagram past merfolk's size limits ([every case known today](#where-strict-mode-does-not-give-mermaids-verdict)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
 This page shows the differences that matter most, with pictures. For every feature of every diagram type, one row each, with its status (Supported, Drawn differently, Data only, Ignored or Not supported) and why, see [what merfolk supports](features/README.md); its rows link back to the entries here.
 
@@ -594,6 +595,35 @@ flowchart LR
 </table>
 
 Why: [the native architecture](design/2026-11-16-native-architecture.md) and [the validation design](design/2026-11-29-validation.md).
+
+### Where strict mode does not give Mermaid's verdict
+
+Strict mode rejects what Mermaid 12.2.0 rejects, and on every source harvested from Mermaid's repository it gives Mermaid's verdict. But it does not always reject only what Mermaid rejects. These are all the cases known today where `Merfolk.validate`, `merfolk check` or strict mode gives another verdict than Mermaid's, or reads another diagram; a check in CI can fail on the first group although Mermaid draws the source. Each has a row on [the feature pages](features/README.md) with the details.
+
+Rejected by merfolk, accepted by Mermaid:
+
+| What | Code | Why |
+|---|---|---|
+| YAML merfolk does not read ([above](#yaml-merfolk-does-not-read)), in frontmatter, flowchart shape and edge data, sequence participant data and kanban metadata; and in flowchart shape data, a `label`, `icon`, `img`, `form`, `pos` or `constraint` that is not text, such as `label: 2024` | warning `MF2004` | not yet |
+| Flowchart direction `BR` | warning `MF2004` | not yet |
+| Flowchart edges whose two ends do not match (`x-- a -->`) | warning `MF2003` | not yet |
+| A flowchart link to an edge's id (`C --> e1@{ animate: true }` where `e1` is an edge): Mermaid keeps a link with nothing at its end, which its layout cannot draw | warning `MF2003` | not decided yet |
+| A theme colour that is not a colour, in the types Mermaid draws in its older `default` theme (pie charts, git graphs, timelines, radar charts and the others on [the common features page](features/common.md#settings)), when the source names no theme | error `MF4001` | not yet |
+| A quoted class name at the end of a requirement diagram's `class` line (`class a "hot"`) | error `MF1003` | not yet: a bug |
+| More than merfolk's size limits, where Mermaid has none: 2,000 nodes or other elements (`MF3002`), 500 edges, links or relations outside flowcharts (`MF3003`), 5,000 sequence messages and notes (`MF3009`), 10,000 class or ER members (`MF3010`), subgraphs or blocks nested 64 deep (`MF3007`) or 1,000 of them (`MF3008`), and the work budget (`MF3004`); an app can raise each ([limits](features/common.md#limits)) | error | deliberate |
+| A diagram with nothing to draw, such as a header alone: strict mode accepts it, as Mermaid does, but `Merfolk.validate` and `merfolk check` fail it, since the phone shows an empty placeholder where Mermaid draws an empty picture | error `MF5002` | deliberate ([`MF5002`](../conformance/diagnostics.md#mf5002)) |
+
+Accepted by merfolk, rejected by Mermaid:
+
+| What | Code | Why |
+|---|---|---|
+| A packet diagram's `bitsPerRow` that is not a whole number, with a field ending on the bit a row's end falls inside (`bitsPerRow: 7.5` and `0-7: "a"`): merfolk uses rows of 32 bits, Mermaid fails ([packet](features/packet.md#a-bitsperrow-that-is-not-a-whole-number)) | info `MF2008` | not yet |
+
+Accepted by both, read differently:
+
+| What | Code | Why |
+|---|---|---|
+| A setting outside the range merfolk takes, in the types whose settings Mermaid's database keeps (Sankey, packet, kanban, architecture and event modeling diagrams): merfolk keeps its default or uses the nearer end, where Mermaid keeps the value as written. No harvested source has such a value. | `MF2008` | deliberate, so no setting can make a size merfolk's layout cannot take |
 
 ### Sankey links that close a loop
 

@@ -3,8 +3,9 @@
 Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, whether it will change, and what it looks like. Each entry has a small source and, where the difference shows, two pictures of it: Mermaid 12.2.0 on the left, merfolk on the right.
 
 - **Date**: 2026-12-09T01:27-08:00 (first version)
+- **Revised**: 2026-12-09T01:50-08:00 (review fixes, brought up to date with main: labels are compared as DOMPurify writes them and the attribute-quote rewrite is ported, so every harvested source agrees; the beta types' decision record is number 0013, with the header test and treemap's and Ishikawa's warnings; the intro says where strict parsing still differs; new entries for entity codes, the frontmatter title in seven families (with a sequence pair), more YAML, the icon frame and label background, more sources Mermaid fails to draw, limits, curves, style properties and mismatched edge ends; fcose and cose-bilkent are seeded; where `MF2681` appears)
 
-merfolk reads Mermaid's language as Mermaid does: the same sources are accepted and rejected, and the same diagram is read from them (the [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository). The differences below are in what is drawn, and in the few things merfolk reads but does not act on.
+merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
 **How the pictures were made.** Both sides are real renders of the same source. Mermaid's: `mermaid@12.2.0` in headless Chromium, default configuration, at twice the page's pixel density. merfolk's: Android's renderer drawing what the core makes of the source, through `MermaidDiagram.render`, on the JVM (Robolectric), at two pixels a point, laid out as written unless the entry says otherwise. Text is in each side's own font: the fonts Mermaid's themes name, as Chromium finds them, and Roboto on Android. The generator is in [tools/differences/](../tools/differences/README.md), so the pictures can be drawn again after any change.
 
@@ -28,7 +29,9 @@ Contents:
 
 ## Diagram types
 
-> **Owner decision, 2026-12-09.** merfolk builds and ships only the diagram types that are stable in Mermaid 12.2.0. The types Mermaid still marks beta are deliberately not built until Mermaid graduates them; this is checked again on each Mermaid upgrade. The reasoning is in [the decision record on Mermaid's beta diagram types](decisions/0012-mermaid-beta-diagram-types.md).
+> **Owner decision, 2026-12-09.** merfolk builds and ships only the diagram types that are stable in Mermaid 12.2.0. The types Mermaid still marks beta are deliberately not built until Mermaid graduates them; this is checked again on each Mermaid upgrade. Keeping radar and architecture, the two beta types merfolk already draws, is proposed and waits for the owner. The reasoning is in [the decision record on Mermaid's beta diagram types](decisions/0013-mermaid-beta-diagram-types.md).
+
+The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a header ending in `-beta`. Once Mermaid also takes the plain word, the type counts as stable.
 
 **This section is the one place to update** when a type is added, or when Mermaid graduates one.
 
@@ -45,7 +48,7 @@ The 21 families in the [README's table](../README.md#diagrams). Two of them are 
 
 ### Being added
 
-Stable in Mermaid 12.2.0, and being built now. Until each lands, merfolk fails it with `MF1001`, which names the type.
+Stable in Mermaid 12.2.0 by the header test, and being built now. Until each lands, merfolk fails it with `MF1001`, which names the type.
 
 | Type | Header |
 |---|---|
@@ -54,9 +57,11 @@ Stable in Mermaid 12.2.0, and being built now. Until each lands, merfolk fails i
 | Ishikawa (fishbone) | `ishikawa` (also `ishikawa-beta`) |
 | Event modeling | `eventmodeling` |
 
+Treemap and Ishikawa are close calls. Mermaid 12.2.0 takes their plain headers, but its own pages for both write every example with `treemap-beta` and `ishikawa-beta`, and carry the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never graduated either, as it did XY chart, block and Sankey. So their syntax may change in a later Mermaid release, as a beta type's may; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move them to the list below.
+
 ### Not built while Mermaid calls them beta
 
-*Deliberate.* Each of these is a beta in Mermaid 12.2.0: its header carries `-beta`, and Mermaid may still change its syntax. merfolk fails each with `MF1001`, which names the type, so an app can show the source as text instead. No pictures: merfolk draws none of them.
+*Deliberate.* Each of these is a beta in Mermaid 12.2.0: Mermaid takes it only under a header ending in `-beta`, and may still change its syntax. merfolk fails each with `MF1001`, which names the type, so an app can show the source as text instead. No pictures: merfolk draws none of them.
 
 | Type | Header |
 |---|---|
@@ -183,6 +188,8 @@ merfolk never fetches anything from the network, and bundles no icon packs or ic
 ### Flowchart icon and image shapes
 
 *Planned, waiting on the icon question above.* A node with `icon:` or `img:` shape data is drawn as a placeholder: a box with a cross, at the size and in the frame (`form`) Mermaid gives it, with its label where Mermaid puts it. Mermaid draws its `?` icon for an icon pack it has not been given (here, Font Awesome), and fetches the image.
+
+Two more things differ in the pictures. Mermaid draws the `circle` frame too, but in the node's fill colour (white here, so it does not show on white); merfolk outlines the frame in the node border's colour, so the placeholder reads as a node. And Mermaid puts a grey background behind an icon's or image's label; merfolk draws the label on nothing.
 
 ```text
 flowchart LR
@@ -315,7 +322,7 @@ flowchart TD
 
 ### Architecture: a grid, not a force layout
 
-*Deliberate.* Mermaid places architecture services with cytoscape's fcose, a force-directed solver whose result depends on random numbers and moves when the source is edited. merfolk ports Pele's grid placement: each edge's named sides decide where the next service goes, `align` hints are followed, and parts no edge joins wrap into rows. Every side an edge names is kept; the distances, and where unconnected services go, differ.
+*Deliberate.* Mermaid places architecture services with cytoscape's fcose, a force-directed solver. Mermaid 12.2.0 seeds its random numbers (`architecture.seed`, 1 by default), so the same source always gives the same layout; but the layout moves around when the source is edited, since nothing ties a service to the side of its neighbour the edge names. merfolk ports Pele's grid placement: each edge's named sides decide where the next service goes, `align` hints are followed, and parts no edge joins wrap into rows. Every side an edge names is kept; the distances, and where unconnected services go, differ.
 
 ```text
 architecture-beta
@@ -344,7 +351,7 @@ The group's border is a different colour too: merfolk draws every family in its 
 
 ### Mindmap layout
 
-*Deliberate.* Mermaid lays a mindmap out with cose-bilkent, another force-directed layout started from random positions, so the same source can come out differently. merfolk ports Pele's mindmap tree: the root's branches split to its left and right, each subtree in a band of its own, so a mindmap reads outwards from the middle instead of radiating in every direction.
+*Deliberate.* Mermaid lays a mindmap out with cose-bilkent, another force-directed layout. Its starting positions come from a fixed sequence of numbers that starts again on each page load, so a page drawing one mindmap gets the same picture every time, but where each branch goes can change with any edit to the source, and with what else the page laid out before it. merfolk ports Pele's mindmap tree: the root's branches split to its left and right, each subtree in a band of its own, so a mindmap reads outwards from the middle instead of radiating in every direction.
 
 ```text
 mindmap
@@ -461,15 +468,40 @@ flowchart LR
 
 For emphasis that both draw, use a Markdown label: ``A["`**Bold** and *italic*`"]``. Why: [flowchart parser choice 3](../conformance/README.md#the-flowchart-parser) and [the README](../README.md#diagrams).
 
-### DOMPurify and the attribute-quote rewrite are not ported
+### DOMPurify is not ported
 
-*Deliberate.* Before Mermaid stores a label it runs it through DOMPurify, which rewrites HTML (`<` becomes `&lt;` in some places, attribute quotes change, unknown tags are dropped), and its preprocessing rewrites quotes inside tags. merfolk keeps the label as written. This changes no picture merfolk draws, since merfolk draws the text either way, but it is why a handful of harvested sources hold a different label in Mermaid's database than in merfolk's: they are the only disagreements in the README's "Agrees" counts (six flowcharts, three class diagrams, five mindmaps and five state diagrams, plus one flowchart and one state diagram that only Mermaid's quote rewriting makes legal or changes). [The oracle's categories](../conformance/README.md#categories) count them as `html-label`.
+*Deliberate.* Before Mermaid stores most labels it runs them through DOMPurify, which rewrites HTML: `<` that does not start a tag becomes `&lt;`, `<br/>` becomes `<br>`, attributes get double quotes, unknown tags are dropped. merfolk keeps the label as written. This changes no picture merfolk draws, since merfolk draws the text either way (above). The conformance corpus compares labels as DOMPurify would write merfolk's ("[Labels Mermaid sanitised](../conformance/README.md#labels-mermaid-sanitised)"), so such a label agrees; since 2026-12-09 every harvested source agrees in every family.
+
+Mermaid's other rewrite of HTML is ported: its preprocessing changes the quotes of attributes inside a tag, which can change an id or make a source legal, and merfolk does the same ([flowchart parser choice 2](../conformance/README.md#the-flowchart-parser)).
+
+### Entity codes are drawn as written
+
+*Open question.* Mermaid's documentation teaches `#quot;`, `#amp;`, `#9829;` and the like as the way to put a quote, an ampersand or a symbol in a label, and Mermaid draws the character. merfolk reads them as Mermaid does (so `A#quot;B` is one name, as in Mermaid) and keeps them in its model as written, and its scene draws the code, not the character. Every family does the same.
+
+```text
+flowchart LR
+    A["Fish #amp; chips"] --> B["#quot;Fresh#quot; #9829;"]
+```
+
+<table>
+<tr><th>Mermaid 12.2.0</th><th>merfolk</th></tr>
+<tr>
+<td valign="top"><img src="images/differences/entity-codes-mermaid.png" width="392" alt="Mermaid: Fish &amp; chips, and &quot;Fresh&quot; with a heart"></td>
+<td valign="top"><img src="images/differences/entity-codes-merfolk.png" width="400" alt="merfolk: Fish #amp; chips, and #quot;Fresh#quot; #9829; as written, over two lines"></td>
+</tr>
+</table>
+
+Where the syntax allows, write the character itself: both draw `"Fish & chips"` and `♥` alike. A `"` inside a quoted label has no other spelling than `#quot;`. Why: [flowchart parser choice 2](../conformance/README.md#the-flowchart-parser) ("Entity codes inside labels stay as written") and each family's design (for example [the sequence diagrams design](design/2026-11-22-sequence-diagrams.md)).
 
 ## Configuration and frontmatter
 
-### YAML merfolk's frontmatter reader does not read
+### YAML merfolk does not read
 
-*Planned.* merfolk reads frontmatter with js-yaml's rules, but not all of YAML: anchors and aliases, tags, block scalars, complex keys, and flow collections as keys are not read yet. Such frontmatter is ignored as a whole, with an `MF2004` warning, and the diagram is drawn with the defaults. Mermaid reads all of it.
+*Planned.* merfolk reads frontmatter with js-yaml's rules, but not all of YAML. Not read yet: anchors and aliases, tags, block scalars (`|`, `>`), plain scalars over several lines, text after a quoted scalar over several lines on its closing line, complex keys (`? `), flow collections as keys, and nested sequences on one line. Such frontmatter is ignored as a whole, with an `MF2004` warning, and the diagram is drawn with the defaults. Mermaid reads all of it.
+
+The same reader reads shape and edge data (`@{ … }`) and kanban card metadata, with the same gaps and more: a collection, an anchor or a tag as a value, hex numbers (`0x10`), exponents (`1e3`), and in one-line data a key without a value (`@{ hello }`). Mermaid reads `0x10` as 16 and `1e3` as 1000. merfolk gives `MF2004` and, in its lenient views, leaves out the statement, so the node, edge or card is not drawn.
+
+In strict mode each of these is an error, so here `Merfolk.validate` rejects a source Mermaid accepts.
 
 ```text
 ---
@@ -490,11 +522,13 @@ flowchart LR
 </tr>
 </table>
 
-Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-configuration-accessibility-and-markdown) and [conformance/diagnostics.md, `MF2004`](../conformance/diagnostics.md#mf2004).
+Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-configuration-accessibility-and-markdown), [the kanban design](design/2026-11-22-kanban-boards-and-requirement-diagrams.md#where-merfolk-differs-from-mermaid) and [conformance/diagnostics.md, `MF2004`](../conformance/diagnostics.md#mf2004).
 
-### A flowchart's frontmatter title is not drawn
+### A frontmatter title is not drawn in seven families
 
-*Open question.* Mermaid draws a frontmatter `title:` above a flowchart. merfolk keeps it as the diagram's accessibility label (when there is no `accTitle`) and does not draw it. Families with a `title` statement of their own (pie, Gantt, XY, and others) draw it, as Mermaid does.
+*Open question.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
+
+Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture and C4 diagrams, and neither does merfolk.
 
 ```text
 ---
@@ -509,6 +543,25 @@ flowchart LR
 <tr>
 <td valign="top"><img src="images/differences/frontmatter-title-mermaid.png" width="390" alt="Mermaid: Checkout written above the three boxes"></td>
 <td valign="top"><img src="images/differences/frontmatter-title-merfolk.png" width="400" alt="merfolk: the three boxes, no title"></td>
+</tr>
+</table>
+
+A sequence diagram, which has a `title` statement of its own:
+
+```text
+---
+title: Checkout
+---
+sequenceDiagram
+    Customer->>Shop: Pay
+    Shop-->>Customer: Receipt
+```
+
+<table>
+<tr><th>Mermaid 12.2.0</th><th>merfolk</th></tr>
+<tr>
+<td valign="top"><img src="images/differences/frontmatter-title-sequence-mermaid.png" width="400" alt="Mermaid: Checkout written above the two participants"></td>
+<td valign="top"><img src="images/differences/frontmatter-title-sequence-merfolk.png" width="400" alt="merfolk: the two participants and their messages, no title"></td>
 </tr>
 </table>
 
@@ -541,7 +594,7 @@ Why: [the native architecture](design/2026-11-16-native-architecture.md) and [th
 
 ### Sankey links that close a loop
 
-*Deliberate.* Mermaid's parser accepts a Sankey diagram with a loop, then d3-sankey throws `circular link` and Mermaid draws its error picture (it says "Syntax error in text", though the source parsed). merfolk leaves out each link that would close a loop, with an `MF2681` warning naming it, and draws the rest.
+*Deliberate.* Mermaid's parser accepts a Sankey diagram with a loop, then d3-sankey throws `circular link` and Mermaid draws its error picture (it says "Syntax error in text", though the source parsed). merfolk leaves out each link that would close a loop and draws the rest. `Merfolk.validate` and `Merfolk.scene` give an `MF2681` warning naming each link left out; the views do not pass this warning on to the app yet (*planned*): the diagnostics of `MermaidDiagram` hold the parser's warnings only, not the scene's.
 
 ```text
 sankey
@@ -558,7 +611,17 @@ Grid,Plant,2
 </tr>
 </table>
 
-Why: [the Sankey design](design/2026-11-22-sankey-diagrams.md), choice 6. Requirement diagrams do the same with a relationship to a missing name, and C4 diagrams with elements Mermaid's renderer fails on: merfolk leaves that part out and draws the rest.
+Why: [the Sankey design](design/2026-11-22-sankey-diagrams.md), choice 6.
+
+merfolk draws other sources Mermaid parses but then fails to draw:
+
+- **Flowchart subgraphs that contain each other** (`MF2006`): Mermaid's layout throws; merfolk leaves out the link that would close the loop.
+- **Gantt charts Mermaid cannot schedule** (`MF2521`, for example a first task with no start): Mermaid draws nothing; merfolk draws the tasks it can place.
+- **Block diagrams with `columns 0` or a link to a diamond** (`MF2701`): Mermaid's renderer throws; merfolk lays out `columns 0` as `columns auto` and clips the link at the diamond.
+- **XY bar values Mermaid's renderer throws on** (`showDataLabel` with a first series shorter than a bar series): merfolk draws the chart and leaves out those values.
+- **Requirement relationships to a missing name, and C4 elements Mermaid's renderer fails on**: merfolk leaves that part out and draws the rest.
+
+The codes are in [conformance/diagnostics.md](../conformance/diagnostics.md); `MF2006` and `MF2701` come from the parser and reach the views, while `MF2521`, like `MF2681`, comes from `Merfolk.scene` and does not reach them yet. The Gantt and XY cases are in [the Gantt design](design/2026-11-22-gantt-charts.md) and [the XY and radar design](design/2026-11-22-xy-and-radar-charts.md).
 
 ## Each family
 
@@ -607,7 +670,11 @@ Small drawing differences, each where Mermaid's own picture is broken or unreada
 
 | What | merfolk | Status |
 |---|---|---|
-| Limits | Each render has a work budget, the same on every device (`MF3004`), and the parser has limits on source length, nodes, edges and nesting (`MF3001` to `MF3003`), which the app can change. Mermaid has `maxTextSize` and `maxEdges`. | deliberate ([render limits](design/2026-12-01-render-limits.md)) |
+| Limits | Each render has a work budget, the same on every device (`MF3004`), and the parser has limits on source length (`MF3001`), nodes (`MF3002`), edges (`MF3003`), subgraph nesting and count (`MF3007`, `MF3008`), sequence messages (`MF3009`) and class or ER members (`MF3010`), which the app can change. Mermaid has `maxTextSize` and `maxEdges`. | deliberate ([render limits](design/2026-12-01-render-limits.md)) |
+| Long labels | A label longer than 2,000 characters (UTF-16 units) is drawn as its first 1,999 and `…`, with an `MF3011` warning; Mermaid draws it whole. | deliberate ([`MF3011`](../conformance/diagnostics.md#mf3011)) |
+| Curves | A `flowchart.curve` other than `basis`, `linear`, `step`, `stepBefore` and `stepAfter` (`cardinal`, `monotoneX`, `natural`, …) is drawn as merfolk's default curve, with an `MF2008` note; a `linkStyle … interpolate` curve the same, with no note. | open question |
+| Style properties | `style`, `classDef` and `linkStyle` properties other than `fill`, `stroke`, `color`, `stroke-width`, `stroke-dasharray`, `font-weight`, `font-style` and `font-size` (`opacity`, `rx`, …) are ignored, with no note. Mermaid applies them as CSS. | open question |
+| Edges whose two ends do not match | `x-- a -->` and `<-- a ---` are `MF2003`: strict mode rejects the source, and the lenient views leave the edge out. Mermaid accepts it and draws a plain arrow (by accident of its code). | planned ([`MF2003`](../conformance/diagnostics.md#mf2003)) |
 | Tooltips | Handed to the tap handler; nothing shows on hover. | deliberate |
 | Animation | Edge `animate` and `animation` shape data is read and kept in the model; edges are drawn still. | open question |
 | Accessibility | Every node, edge, participant and slice is a screen-reader element, announced by `accTitle`/`accDescr` or a summary. Mermaid adds the title and description to the SVG only. | deliberate ([accessibility](accessibility.md)) |

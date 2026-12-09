@@ -401,7 +401,11 @@ internal class TreemapParser(private val ctx: ParseContext) {
             if (kind == ERROR && errorWhy != LangiumTerminals.PLAIN) cutShort = true
             advance()
         }
-        addStatementSkipped(s, prevEnd, kind != EOF && !cutShort)
+        val complete = kind != EOF && !cutShort
+        addStatementSkipped(s, prevEnd, complete)
+        // More text on its line may still mend it (`"a":` then ` 1`, a quote closed), so the streaming
+        // session parses again however the text grows.
+        if (!complete) ctx.holdIfLast(prevEnd)
     }
 
     private fun addStatementSkipped(s: Int, e: Int, complete: Boolean) {

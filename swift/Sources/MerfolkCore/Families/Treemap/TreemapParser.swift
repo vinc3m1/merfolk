@@ -470,7 +470,11 @@ final class TreemapParser {
             if kind == TreemapParser.error && errorWhy != LangiumTerminals.plain { cutShort = true }
             advance()
         }
-        addStatementSkipped(s, prevEnd, kind != TreemapParser.eof && !cutShort)
+        let complete = kind != TreemapParser.eof && !cutShort
+        addStatementSkipped(s, prevEnd, complete)
+        // More text on its line may still mend it (`"a":` then ` 1`, a quote closed), so the streaming
+        // session parses again however the text grows.
+        if !complete { ctx.holdIfLast(prevEnd) }
     }
 
     private func addStatementSkipped(_ s: Int, _ e: Int, _ complete: Bool) {

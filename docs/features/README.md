@@ -24,6 +24,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:07-08:00 (the packet page and its counts)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:10-08:00 (the architecture page and its counts)
+- **Revised**: 2026-12-09T03:11-08:00 (the kanban page, with its counts)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the flowchart page's counts after its review fixes)
@@ -98,7 +99,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
 | Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
 | [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
-| Kanban (page coming) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | | | | | |
+| [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 56 | 12 | 2 | 3 | 2 |
 | Requirement (page coming) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | | | | | |
 | C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |
 | Info (page coming) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | | | | | |
@@ -106,7 +107,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
 | [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
 
-The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `kanban.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `radar.md` and `architecture.md`.
+The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `radar.md` and `architecture.md`.
 
 ## Types merfolk does not draw
 

@@ -186,6 +186,12 @@ internal object FlowchartGenerator {
         "C4Dynamic",
         "C4Deployment",
         "C4ContextX",
+        "eventmodeling",
+        "eventmodeling",
+        "eventmodelingX",
+        "eventModeling",
+        "eventmodeling title Cart",
+        "eventmodeling tf 01 ui A",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -768,6 +774,67 @@ internal object FlowchartGenerator {
         "",
     )
 
+    // An event modeling diagram's statements: frames of every keyword and entity type, sources, data references, inline values of every kind, data blocks (empty, running on, with comment lines, unclosed), notes, entities, GWT lists, titles and accessibility at a line's start and after a space, comments, long namespaced names, and Mermaid's rejects.
+    private val eventModelingStatements = listOf(
+        "tf 01 ui CartUI",
+        "tf 02 cmd AddItem ->> 01",
+        "tf 03 evt Cart.ItemAdded ->> 02 ->> 01",
+        "timeframe 04 rmo CartView [[CartData]]",
+        "timeframe 05 readmodel Totals [[ Missing ]]",
+        "rf 06 pcr Checkout",
+        "resetframe 07 processor Billing.Charge",
+        "tf 08 command Pay `json` { \"total\": 1 }",
+        "tf 09 event Paid \"quoted\"",
+        "tf 10 evt Refund 'single'",
+        "tf 11 evt A . B . C",
+        "tf 12 ui Form `jsobj` {a} {b}",
+        "tf 13 ui Sketch `figma` { unclosed",
+        "tf 14 evt Done `yaml` {a:1}",
+        "tf 1234 evt TooLong",
+        "tf 01 evt Again",
+        "rf 1 evt One",
+        "tf x ui Bad",
+        "tf 15 bogus Name",
+        "tf 16 evt events",
+        "tf 17 evt tf01",
+        "tf 18 evt data",
+        "tf 19 evt Late ->> 99",
+        "tf 20 evt Back->>19",
+        "tf 21 evt Shipping.AVeryLongNamespacedEventNameThatWrapsInsideItsBox",
+        "tf 22 rmo LongNamespaceThatRunsOnPastTheFirstBoxOfItsLane.View",
+        "tf 23 evt é",
+        "data CartData {\n  a: 1\n}",
+        "data Block `json` {\n  \"items\": [\n    1\n  ]\n}",
+        "data Empty {\n}",
+        "data RunsOn {\n}\n  x\n}",
+        "data Commented {\n  %% kept\n  x\n}",
+        "data Open {\n  a",
+        "data Inline { a }",
+        "note 01 {\n  remember\n}",
+        "note 02 `md` {\n  *b*\n}",
+        "entity Cart.Item",
+        "entity Order",
+        "gwt 02 given evt ItemAdded when cmd AddItem then evt ItemAdded",
+        "gwt 03 given ui CartUI then rmo CartView",
+        "gwt 04 given then evt X",
+        "gwt 05 given evt A when then evt B",
+        " title Cart",
+        "title Cart",
+        " accTitle: The cart",
+        "accTitle: t",
+        " accDescr: d",
+        " accDescr {\n  a\n  b\n}",
+        "// line comment",
+        "/* block\n comment */",
+        "/* unclosed",
+        "%% c",
+        "---\nhidden\n---",
+        "%%{ \ntf 01 ui X\n}%%",
+        "tf 24 evt After %% c",
+        "eventmodeling",
+        "",
+    )
+
     // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
     // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
     private val pieStatements = listOf(
@@ -995,6 +1062,7 @@ internal object FlowchartGenerator {
         val radar = header.startsWith("radar")
         val arch = header.startsWith("architecture")
         val packet = header.startsWith("packet")
+        val em = header.startsWith("eventmodeling")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -1012,6 +1080,13 @@ internal object FlowchartGenerator {
                     } else if (packet) {
                         // Packet fields one after another, towards the field limit.
                         for (k in 0 until times) sb.append(k).append(": \"f").append(k).append("\"\n")
+                    } else if (em) {
+                        // Frames one after another, each from the one before, towards the frame and source limits.
+                        for (k in 0 until times) {
+                            sb.append("tf ").append(k).append(" evt E").append(k)
+                            if (k > 0) sb.append(" ->> ").append(k - 1)
+                            sb.append('\n')
+                        }
                     } else if (arch) {
                         // A chain of services, towards the node and edge limits.
                         for (k in 0 until times) {
@@ -1038,6 +1113,8 @@ internal object FlowchartGenerator {
                         c.pick(architectureStatements)
                     } else if (packet && c.int(4) != 0) {
                         c.pick(packetStatements)
+                    } else if (em && c.int(4) != 0) {
+                        c.pick(eventModelingStatements)
                     } else {
                         c.pick(familyStatements)
                     },

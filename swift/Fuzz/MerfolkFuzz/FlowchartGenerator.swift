@@ -205,6 +205,12 @@ enum FlowchartGenerator {
         "C4Dynamic",
         "C4Deployment",
         "C4ContextX",
+        "eventmodeling",
+        "eventmodeling",
+        "eventmodelingX",
+        "eventModeling",
+        "eventmodeling title Cart",
+        "eventmodeling tf 01 ui A",
     ]
     // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
     // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
@@ -838,6 +844,67 @@ enum FlowchartGenerator {
         "",
     ]
 
+    // An event modeling diagram's statements: frames of every keyword and entity type, sources, data references, inline values of every kind, data blocks (empty, running on, with comment lines, unclosed), notes, entities, GWT lists, titles and accessibility at a line's start and after a space, comments, long namespaced names, and Mermaid's rejects.
+    private static let eventModelingStatements = [
+        "tf 01 ui CartUI",
+        "tf 02 cmd AddItem ->> 01",
+        "tf 03 evt Cart.ItemAdded ->> 02 ->> 01",
+        "timeframe 04 rmo CartView [[CartData]]",
+        "timeframe 05 readmodel Totals [[ Missing ]]",
+        "rf 06 pcr Checkout",
+        "resetframe 07 processor Billing.Charge",
+        "tf 08 command Pay `json` { \"total\": 1 }",
+        "tf 09 event Paid \"quoted\"",
+        "tf 10 evt Refund 'single'",
+        "tf 11 evt A . B . C",
+        "tf 12 ui Form `jsobj` {a} {b}",
+        "tf 13 ui Sketch `figma` { unclosed",
+        "tf 14 evt Done `yaml` {a:1}",
+        "tf 1234 evt TooLong",
+        "tf 01 evt Again",
+        "rf 1 evt One",
+        "tf x ui Bad",
+        "tf 15 bogus Name",
+        "tf 16 evt events",
+        "tf 17 evt tf01",
+        "tf 18 evt data",
+        "tf 19 evt Late ->> 99",
+        "tf 20 evt Back->>19",
+        "tf 21 evt Shipping.AVeryLongNamespacedEventNameThatWrapsInsideItsBox",
+        "tf 22 rmo LongNamespaceThatRunsOnPastTheFirstBoxOfItsLane.View",
+        "tf 23 evt é",
+        "data CartData {\n  a: 1\n}",
+        "data Block `json` {\n  \"items\": [\n    1\n  ]\n}",
+        "data Empty {\n}",
+        "data RunsOn {\n}\n  x\n}",
+        "data Commented {\n  %% kept\n  x\n}",
+        "data Open {\n  a",
+        "data Inline { a }",
+        "note 01 {\n  remember\n}",
+        "note 02 `md` {\n  *b*\n}",
+        "entity Cart.Item",
+        "entity Order",
+        "gwt 02 given evt ItemAdded when cmd AddItem then evt ItemAdded",
+        "gwt 03 given ui CartUI then rmo CartView",
+        "gwt 04 given then evt X",
+        "gwt 05 given evt A when then evt B",
+        " title Cart",
+        "title Cart",
+        " accTitle: The cart",
+        "accTitle: t",
+        " accDescr: d",
+        " accDescr {\n  a\n  b\n}",
+        "// line comment",
+        "/* block\n comment */",
+        "/* unclosed",
+        "%% c",
+        "---\nhidden\n---",
+        "%%{ \ntf 01 ui X\n}%%",
+        "tf 24 evt After %% c",
+        "eventmodeling",
+        "",
+    ]
+
     // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
     // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
     private static let pieStatements = [
@@ -1020,6 +1087,7 @@ enum FlowchartGenerator {
         let radar = header.hasPrefix("radar")
         let arch = header.hasPrefix("architecture")
         let packet = header.hasPrefix("packet")
+        let em = header.hasPrefix("eventmodeling")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -1039,6 +1107,13 @@ enum FlowchartGenerator {
                 } else if packet {
                     // Packet fields one after another, towards the field limit.
                     for k in 0..<times { sb += String(k) + ": \"f" + String(k) + "\"\n" }
+                } else if em {
+                    // Frames one after another, each from the one before, towards the frame and source limits.
+                    for k in 0..<times {
+                        sb += "tf " + String(k) + " evt E" + String(k)
+                        if k > 0 { sb += " ->> " + String(k - 1) }
+                        sb += "\n"
+                    }
                 } else if arch {
                     // A chain of services, towards the node and edge limits.
                     for k in 0..<times {
@@ -1065,6 +1140,8 @@ enum FlowchartGenerator {
                     sb += c.pick(architectureStatements)
                 } else if packet && c.int(4) != 0 {
                     sb += c.pick(packetStatements)
+                } else if em && c.int(4) != 0 {
+                    sb += c.pick(eventModelingStatements)
                 } else {
                     sb += c.pick(familyStatements)
                 }

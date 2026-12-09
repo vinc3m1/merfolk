@@ -3,15 +3,16 @@
 Every feature of Mermaid's sequence diagrams, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T02:02-08:00
+- **Revised**: 2026-12-09T02:24-08:00 (review fixes: what happens at a phone's width, the arrows the golden images show, the word `end` in quotes or brackets, keywords in any case, stray block keywords, names with spaces, the activation colours, the CSS classes by name)
 
 | | |
 |---|---|
 | What it is | Messages passed between participants, in time order from top to bottom. |
 | Starts with | `sequenceDiagram` |
 | Mermaid 12.2.0 calls it | stable |
-| Reads the same as Mermaid | [400 of 400](../../conformance/fixtures/mermaid-sequence/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (391 accepted, 9 rejected), and on the 391 it reads the same diagram: the same participants, types, aliases, boxes, messages, arrows, notes, blocks, activations, numbering, created and destroyed participants, links, titles and accessibility text as Mermaid's database holds. This checks reading only. Drawing is checked against merfolk's own golden images and a one-off side-by-side audit (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
-| Where it is drawn differently | Positions follow Mermaid's own sequence layout, ported number for number, so they match Mermaid's given the same text sizes; text is in the app's font, so sizes differ a little. At a phone's width merfolk lays the diagram out again ([below](#at-a-phones-width)). |
-| Not supported or not drawn | Participant data written with YAML anchors, aliases or tags; link menus are not drawn (the links go to the app as data); `properties` icons and CSS classes, `details` menus, CSS styling and the font settings have no effect; entity codes such as `#9829;` and `#59;` are drawn as written. |
+| Reads the same as Mermaid | [400 of 400](../../conformance/fixtures/mermaid-sequence/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (391 accepted, 9 rejected), and on the 391 it reads the same diagram: the same participants, types, aliases, boxes, messages, arrows, notes, blocks, activations, numbering, created and destroyed participants, links, titles and accessibility text as Mermaid's database holds. No settings are compared: Mermaid's sequence database holds none, so a source's `mirrorActors`, `wrap` or theme is not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images and a one-off side-by-side audit (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
+| Where it is drawn differently | Positions follow Mermaid's own sequence layout, ported number for number, so they match Mermaid's given the same text sizes; text is in the app's font, so sizes differ a little. In a view of fixed width merfolk leaves out the bottom row of participants, and wraps labels and moves participants closer when the diagram is too wide ([below](#at-a-phones-width)). |
+| Not supported or not drawn | Participant data written with YAML anchors, aliases or tags; link menus are not drawn (the links go to the app as data); `properties` icons and CSS classes, `details` menus, CSS styling, the activation colours and the font settings have no effect; entity codes such as `#9829;` and `#59;` are drawn as written. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/sequenceDiagram.html) · [merfolk's sequence design](../design/2026-11-22-sequence-diagrams.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#sequence-diagrams) |
 
 The tables follow the headings of Mermaid 12.2.0's sequence diagram page, then list [every sequence setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
@@ -32,6 +33,7 @@ The tables follow the headings of Mermaid 12.2.0's sequence diagram page, then l
 | Participants named by messages | `Alice->>Bob: Hi` | Supported | Drawn left to right in order of first mention. |
 | Declared participants, to set the order | `participant Bob` | Supported | |
 | The word `end` as a participant | `end->>B: x` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). The word is fine inside message text. |
+| `end` in quotes or brackets | `A->>"end": x`, `A->>{end}: x`, `participant [end]` | Supported | Mermaid's page suggests this to use the word as a name. The quotes or brackets are part of the name, in Mermaid and in merfolk, so `"end"` is what is drawn. Mermaid's page also suggests `(end)`, but Mermaid rejects `A->>(end): x`, and so does merfolk (`MF1003`). |
 
 ## Participant types
 
@@ -90,10 +92,11 @@ Mermaid's page has a heading for each of these.
 | A message with empty text | `Alice->>Bob:` | Supported | |
 | A message without `:` | `Alice->>Bob` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A message to oneself | `Bob->>Bob: think` | Supported | Drawn as Mermaid's loop back to the same lifeline. |
+| Participant names with spaces or dashes | `Web App->>my-db: x` | Supported | The name runs up to the arrow, spaces and dashes included, as in Mermaid: this message is between `Web App` and `my-db`. |
 
 ### Arrow types
 
-Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn with Mermaid's line and head; the golden images include every one.
+Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn with Mermaid's line and head. The golden images show the ten standard arrows and the eight solid half arrows; the eight dotted half arrows draw the same heads on a dotted line, and no golden image shows them yet.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
@@ -157,6 +160,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 | `loop` | `loop Every minute` … `end` | Supported | Framed, with the label in brackets, as Mermaid draws it. |
 | A block left open at the end | `loop forever` with no `end` | Supported | Mermaid rejects it, and so does merfolk (`MF1005`). While a diagram streams in, merfolk draws an open block as if closed. |
 | An empty block | `loop` then `end` | Supported | Mermaid's layout gives an empty block no size (its arithmetic makes NaN); merfolk draws nothing for it. |
+| An `end` that closes nothing | `A->>B: x` then `end` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "'end' does not close a block or a box"). |
 
 ## Alt
 
@@ -172,6 +176,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 |---|---|---|---|
 | `par` with `and` | `par Alice to Bob` … `and Alice to John` … `end` | Supported | |
 | Nested `par` | a `par` inside an `and` | Supported | |
+| `and` outside a `par` | `and y` with no `par` open, or inside an `alt` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "'and' only belongs in a 'par' block"). |
 
 ## Critical region
 
@@ -179,6 +184,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 |---|---|---|---|
 | `critical` with `option` | `critical Connect` … `option Timeout` … `end` | Supported | |
 | `critical` without options | `critical Connect` … `end` | Supported | |
+| `option` outside a `critical` | `option y` with no `critical` open, or inside a `loop` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "'option' only belongs in a 'critical' block"). |
 
 ## Break
 
@@ -229,8 +235,10 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| CSS classes (`actor`, `messageLine0`, `note`, …) and a stylesheet | `.actor { fill: #ececff; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `themeVariables`, below, or from the app ([theming guide](../theming.md)). |
+| CSS classes and a stylesheet: `actor`, `actor-top`, `actor-bottom`, `text.actor`, `text.actor-box`, `text.actor-man`, `actor-line`, `messageLine0`, `messageLine1`, `messageText`, `labelBox`, `labelText`, `loopText`, `loopLine`, `note`, `noteText` | `.actor { fill: #ececff; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `themeVariables`, below, or from the app ([theming guide](../theming.md)). |
 | Colours through `themeVariables` | `themeVariables:` `actorBkg: '#ffcc00'` | Supported | merfolk reads `actorBkg`, `actorBorder`, `actorTextColor`, `actorLineColor`, `signalColor`, `signalTextColor`, `noteBkgColor`, `noteBorderColor`, `noteTextColor`, `labelBoxBkgColor`, `labelBoxBorderColor`, `labelTextColor`, `loopTextColor`, `sequenceNumberColor` and `rectBkgColor`, and the palette each participant's colour comes from. A value that is not a colour is ignored with warning `MF4001`. |
+| Activation colours | `themeVariables:` `activationBkgColor: '#ff0000'` | Ignored | No note. `activationBkgColor` and `activationBorderColor` are accepted and change nothing: an activation takes its fill and border from its participant's palette colour. Mermaid 12.2.0's default theme (`redux-color`) does the same and ignores them too; they take effect in Mermaid only under its other themes (`redux`, `default`, `dark` and the rest), which merfolk does not draw ([one look](../differences-from-mermaid.md#one-look)). |
+| Line width and shadow | `themeVariables:` `strokeWidth: 3`, `dropShadow: none` | Ignored | No note. Mermaid's sequence stylesheet reads them for the participant boxes' border width and the `neo` look's shadow; merfolk draws its own widths and shadow. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 
 ## Configuration
 
@@ -244,7 +252,7 @@ Every key of the `sequence:` section of Mermaid 12.2.0's configuration, set in t
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `mirrorActors` | `mirrorActors: false` | Supported | `false` drops the row of participants at the bottom. At a phone's width merfolk drops it anyway ([below](#at-a-phones-width)). |
+| `mirrorActors` | `mirrorActors: false` | Supported | `false` drops the row of participants at the bottom. merfolk's views drop it anyway, whatever the setting, in every view of fixed width; `true` keeps it only with `MermaidAdaptation.AS_AUTHORED` or in a view that can grow sideways ([below](#at-a-phones-width)). |
 | `showSequenceNumbers` | `showSequenceNumbers: true` | Supported | As `autonumber`. |
 | `rightAngles` | `rightAngles: true` | Supported | Messages to oneself drawn with square corners. |
 | `hideUnusedParticipants` | `hideUnusedParticipants: true` | Supported | Participants no message, note or activation names are left out. |
@@ -289,6 +297,7 @@ Syntax Mermaid 12.2.0's grammar takes that its sequence page does not describe.
 | `accTitle` and `accDescr` | `accTitle: Checkout` | Supported | The screen reader's label and description for the diagram ([common features](common.md#accessibility)). |
 | A description over several lines | `accDescr {` … `}` | Supported | |
 | `#` comments | `# a comment` | Supported | In a sequence diagram `#` starts a comment, as in Mermaid. |
+| Keywords in any case | `PARTICIPANT A`, `NOTE RIGHT OF A: hi`, `LOOP x` … `END` | Supported | Every keyword after the header, as in Mermaid's grammar. The header itself must be written `sequenceDiagram`: Mermaid rejects `SEQUENCEDIAGRAM`, and so does merfolk (`MF1001`, with a hint). |
 | `;` between statements | `A->>B: one; B->>A: two` | Supported | Also right after the header: `sequenceDiagram; A->>B: x`. |
 | `par_over` | `par_over Together` … `and` … `end` | Supported | Drawn as a `par` block, as Mermaid draws it. |
 | `autonumber off` | `autonumber off` | Supported | Messages after it are not numbered. |
@@ -305,14 +314,14 @@ Syntax Mermaid 12.2.0's grammar takes that its sequence page does not describe.
 
 ## At a phone's width
 
-When a diagram would be too small to read at the view's width, merfolk lays it out again (`MermaidAdaptation.ADAPTIVE`, the default; Swift `.adaptive`). Mermaid draws one picture and the page scales it. Each step below is taken only while it makes the diagram narrower, and the scene reports the steps it took. `MermaidAdaptation.AS_AUTHORED` (Swift `.asAuthored`) draws the diagram as written. Why: deliberate ([at a phone's width](../differences-from-mermaid.md#at-a-phones-width)).
+Mermaid draws one picture and the page scales it. merfolk's views change the layout for the view's width, with `MermaidAdaptation.ADAPTIVE` (the default; Swift `.adaptive`) in a view of fixed width, which is the usual case. `MermaidAdaptation.AS_AUTHORED` (Swift `.asAuthored`), or a view that can grow sideways, draws the diagram as written. The scene reports the steps it took (`hideFooter`, `wrapLabels`, `compactSpacing`). Why: deliberate ([at a phone's width](../differences-from-mermaid.md#at-a-phones-width)).
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The bottom row of participants is left out | any diagram, in a narrow view | Drawn differently | `hideFooter`. The view keeps the top row in sight instead (next row). |
-| The participant row stays pinned | a long diagram in a scrolling list | Drawn differently | When the participant row scrolls out of sight, the view draws it again at the top of what is visible, in every view. An Android `MermaidView` hosted inside Compose does not pin it; `Mermaid()` does. |
-| Labels wrap | long messages, in a narrow view | Drawn differently | `wrapLabels`: messages, notes and names wrap at the participant width, never splitting a word, and block labels wrap at least a participant wide. |
-| Participants closer together | many participants, in a narrow view | Drawn differently | `compactSpacing`: participants 100 wide and 20 apart (Mermaid's defaults are 150 and 50). |
+| The bottom row of participants is left out | any diagram, in a view of fixed width | Drawn differently | `hideFooter`. Taken in every such view, whatever the diagram's width, even when it already fits, as if the source set `mirrorActors: false`. The view keeps the top row in sight instead (next row). |
+| The participant row stays pinned | a long diagram in a scrolling list | Drawn differently | Not one of the steps: every sequence diagram has it, with `AS_AUTHORED` too. When the participant row scrolls out of sight, the view draws it again at the top of what is visible. An Android `MermaidView` hosted inside Compose does not pin it; `Mermaid()` does. |
+| Labels wrap | long messages, in a narrow view | Drawn differently | `wrapLabels`, taken only when the diagram is too wide to read at the view's width, or a note's text runs out of its note; kept when it makes the diagram narrower, and always when a note's text ran out: messages, notes and names wrap at the participant width, never splitting a word, and block labels wrap at least a participant wide. |
+| Participants closer together | many participants, in a narrow view | Drawn differently | `compactSpacing`, taken only when the diagram is still too wide after `wrapLabels`, and kept only when it makes the diagram narrower: participants 100 wide and 20 apart (Mermaid's defaults are 150 and 50). |
 | The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Drawn differently | Only when the app asks: participants as chips, one row per message (`Alice → Bob: Hello`), notes and blocks as indented rows. |
 
 ## Limits

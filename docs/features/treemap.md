@@ -3,6 +3,7 @@
 Every feature of Mermaid's treemaps, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T03:57-08:00
+- **Revised**: 2026-12-09T04:06-08:00 (the reason in the index's three words)
 
 | | |
 |---|---|
@@ -58,7 +59,7 @@ Every key of the `treemap:` section of Mermaid 12.2.0's configuration, set in th
 | `borderWidth` | `borderWidth: 3` | Ignored | Info `MF2008`. Mermaid's page lists it, but its renderer never reads it: outlines are 2 wide for sections and 3 for leaves in both. |
 | `labelFontSize`, `valueFontSize` | `labelFontSize: 20` | Ignored | Info `MF2008`. Mermaid's page lists them, but its renderer never reads them: the sizes are the ones under [Syntax](#syntax), in both. |
 | The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ treemap: { padding: 4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ treemap: { padding: 4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 
 ## Value Formatting
 

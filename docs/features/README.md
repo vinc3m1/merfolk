@@ -55,6 +55,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T04:01-08:00 (the counts after icons follow one rule on every page)
 - **Revised**: 2026-12-09T04:01-08:00 (what the corpus compares, exactly: which types' settings, and the four types where it compares more than the parsed diagram (Gantt schedules, event modeling lanes and arrows, the info text, Sankey layout))
 - **Revised**: 2026-12-09T04:04-08:00 (the three words for why, deliberate, not yet and not decided yet, defined once and used by the differences page too)
+- **Revised**: 2026-12-09T04:06-08:00 (treemaps among the types whose settings the corpus compares, and among those where it compares merfolk's layout with Mermaid's drawing)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -96,6 +97,7 @@ For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid'
    - kanban boards: `ticketBaseUrl` and `sectionWidth`;
    - architecture diagrams: `iconSize`, `padding` and `fontSize`;
    - event modeling diagrams: `padding`;
+   - treemaps: the settings Mermaid's renderer reads (`padding`, `diagramPadding`, `showValues`, `nodeWidth`, `nodeHeight`, `valueFormat`);
    - Gantt charts: the chart's own statements (`dateFormat`, `axisFormat`, `excludes` and the like), not the `gantt:` settings;
    - XY charts: the orientation (from the header or `chartOrientation`);
    - mindmaps: no setting as such, but each node's colour section, so `colorBy` is checked through them.
@@ -104,14 +106,15 @@ For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid'
 
 "400 of 400" for sequence diagrams means all 400 harvested sequence sources pass both checks. Today every source of every type passes.
 
-**More than reading, for four types.** For four types the corpus compares something besides the parsed diagram, and each type's page says exactly what:
+**More than reading, for five types.** For five types the corpus compares something besides the parsed diagram, and each type's page says exactly what:
 
 - **Gantt charts**: the start and end Mermaid works out for every task, to the millisecond, under a fixed clock in UTC. This is the schedule, not where the bars are drawn ([the Gantt page](gantt.md)).
 - **Event modeling diagrams**: the swimlanes, which lane each box goes in, and the arrows, as Mermaid's layout makes them; not positions or sizes ([the event modeling page](eventmodeling.md)).
 - **Info diagrams**: the one text Mermaid draws, its words, place and size, with the numbers merfolk's scene draws it with ([the info page](info.md)).
+- **Treemaps**: merfolk's layout, as written, against what Mermaid's renderer drew: every rectangle's place and size, its colour slot and its value text ([the treemap page](treemap.md)).
 - **Sankey diagrams**: merfolk's layout, as written, against what Mermaid's renderer drew: every node's box and every link's path and width, number for number, along with the label positions and colours merfolk's rules give ([the Sankey page](sankey.md)).
 
-**What this does not check: drawing.** Apart from those four, the corpus never compares positions, sizes, colours or what is drawn at all. Even for those four, what merfolk's drawing code finally puts on the screen, its fonts and its look are never compared with Mermaid's. A row can read the same and still be Drawn differently, Data only or Ignored; a flowchart's icon, for example, is read as Mermaid reads it and drawn as a placeholder. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
+**What this does not check: drawing.** Apart from those five, the corpus never compares positions, sizes, colours or what is drawn at all. Even for those five, what merfolk's drawing code finally puts on the screen, its fonts and its look are never compared with Mermaid's. A row can read the same and still be Drawn differently, Data only or Ignored; a flowchart's icon, for example, is read as Mermaid reads it and drawn as a placeholder. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
 
 Drawing is checked in other ways:
 

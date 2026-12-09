@@ -369,7 +369,8 @@ internal class TreemapParser(private val ctx: ParseContext) {
      * Lenient mode's skip over a statement that began at [s] and failed at the current token: on from
      * the first line that starts after [s]'s (read again from there when the statement ran past it),
      * recorded as skipped. It is incomplete when the input ended first or an unterminated quote made it
-     * fail: more text may mend it.
+     * fail: more text may mend it. It is incomplete too when it ran past its line, as it is recorded only
+     * to its line's end: a streaming cut there would read that line alone as a row the whole text drops.
      */
     private fun skip(s: Int) {
         if (ctx.stopped) return
@@ -387,8 +388,9 @@ internal class TreemapParser(private val ctx: ParseContext) {
                     return
                 }
             } else {
-                // The statement ran onto later lines: go on from the first of them.
-                addStatementSkipped(s, lineEnd, true)
+                // The statement ran onto later lines: go on from the first of them. Its span ends at its
+                // line's end, where its line alone may read as a row, so the stream holds it to the end.
+                addStatementSkipped(s, lineEnd, false)
                 reset(lineEnd + 1)
                 return
             }

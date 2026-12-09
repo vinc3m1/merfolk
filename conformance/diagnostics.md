@@ -63,6 +63,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T03:20-08:00 (C4: the per-type colours are used, so `MF2008` names the `c4:` keys merfolk does not use and a colour it cannot read)
 - **Revised**: 2026-12-09T03:32-08:00 (event modeling diagrams: the range `MFx880` to `MFx899` is final, as merged; no other family took it)
 - **Revised**: 2026-12-09T01:40-08:00 (treemaps: the block `MFx840` to `MFx859`, `MF1841` for white space at a line's end that Mermaid's treemap grammar rejects, `MF2841` for a `classDef` that takes the next line as its styles; Kotlin first, then Swift)
+- **Revised**: 2026-12-09T03:49-08:00 (treemaps: the range `MFx840` to `MFx859` is final, as merged; no other family took it)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode

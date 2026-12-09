@@ -4,6 +4,7 @@ Every feature of Mermaid's pie charts, and what merfolk does with it. The status
 
 - **Date**: 2026-12-09T02:32-08:00
 - **Revised**: 2026-12-09T03:09-08:00 (an open quote or `accDescr {` block, `MF1005`; a very large value's result; number settings in quotes and a `textPosition` outside 0 to 10 are drawn differently; the header's summary lists every row that is not Supported)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -71,7 +72,7 @@ The tables follow the headings of Mermaid 12.2.0's pie chart page, then list [ev
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | The four settings of Mermaid's page | `textPosition`, `donutHole`, `legendPosition`, `highlightSlice` | Supported | Set in the frontmatter (`config:` `pie:` …) or a directive (`%%{init: {"pie": {…}}}%%`). Each is listed with the rest of the pie settings [below](#settings). |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ pie: { donutHole: 0.4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ pie: { donutHole: 0.4 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Settings
 
@@ -104,7 +105,7 @@ The theme variables a pie chart reads, set in the frontmatter (`config:` `themeV
 | Text sizes | `pieTitleTextSize: 40px`, `pieSectionTextSize`, `pieLegendTextSize` | Supported | A number, with `px` or without, above 0 and up to 200; the defaults are Mermaid's (title 25, percentages and legend 17). |
 | Outline widths | `pieStrokeWidth: 5px`, `pieOuterStrokeWidth: "5px"` | Supported | A number, with `px` or without, from 0 to 200. As in Mermaid, `pieOuterStrokeWidth` also pushes the outer circle out by half its width. |
 | A text size or outline width over 200, or written another way | `pieTitleTextSize: 250px`, `pieStrokeWidth: 1em` | Drawn differently | merfolk keeps the default, with no note. Mermaid hands the value to the browser's CSS, which draws a size over 200 as written and may take other CSS units. Why: deliberate, so no source can make a size the layout cannot take (as for [settings out of range](common.md#settings)). |
-| See-through slices | `pieOpacity: "0.5"` | Drawn differently | Slices are drawn at that opacity (default 0.7, a number from 0 to 1), as in Mermaid. One small difference: Mermaid fades a slice and its outline together, while merfolk fades each on its own, so where the outline crosses the slice's edge a little of the slice's colour shows through it. A highlighted slice is not see-through, in both. Why: merfolk's drawing has no group opacity ([pie chart design](../design/2026-11-22-pie-charts.md), choice 7). |
+| See-through slices | `pieOpacity: "0.5"` | Drawn differently | Slices are drawn at that opacity (default 0.7, a number from 0 to 1), as in Mermaid. One small difference: Mermaid fades a slice and its outline together, while merfolk fades each on its own, so where the outline crosses the slice's edge a little of the slice's colour shows through it. A highlighted slice is not see-through, in both. Why: deliberate, merfolk's drawing has no group opacity ([pie chart design](../design/2026-11-22-pie-charts.md), choice 7). |
 | CSS classes and a stylesheet: `pieCircle`, `pieOuterCircle`, `pieTitleText`, `slice`, `legend` | `.pieCircle { opacity: 1; }` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with the theme variables above, or from the app ([theming guide](../theming.md)). |
 
 ## Not in Mermaid's docs

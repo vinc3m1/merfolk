@@ -4,6 +4,7 @@ Every feature of Mermaid's state diagrams, and what merfolk does with it. The st
 
 - **Date**: 2026-12-09T02:38-08:00
 - **Revised**: 2026-12-09T03:17-08:00 (review fixes: the rows a reader would look for (names Mermaid rejects, `direction TD`, chained transitions, `:` in notes, the `click` forms state diagrams do not take, a description on a choice), where Mermaid shows Markdown as typed, state widths, how regions are placed, the colours Mermaid reads, and feature names that say when a source is rejected)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -26,17 +27,17 @@ The tables follow the headings of Mermaid 12.2.0's state diagram page, then list
 | Mermaid 12's default appearance (`redux-color` theme, `neo` look) | `stateDiagram-v2` | Supported | merfolk's one look, neo-lite, is this appearance: rounded white states with a soft shadow, composite states in the `redux-color` palette's colours in the order they come, black transitions with Mermaid's barbed arrowhead and labels on a grey patch. Text is in the app's font ([common features](common.md#look-light-and-dark-fonts)). Where a part is drawn differently, its row below says how. |
 | Mermaid 12's default layout, ELK | any state diagram | Drawn differently | merfolk lays every state diagram out with its own layered layout, a port of Pele's, not ELK: the same states, transitions and nesting, in other places, with curved transitions where ELK draws square bends. Why: deliberate; ELK's licence and size ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | The previous appearance | `config:` `theme: default`, `look: classic`, `layout: dagre` | Ignored | Info `MF2008` for each key. merfolk draws one look in light and dark, with its own layout ([one look](../differences-from-mermaid.md#one-look)). |
-| The previous appearance for state diagrams alone, from the web page | `mermaid.initialize({ layout: 'dagre', state: { theme: 'default', look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's settings for every diagram; the same keys in a diagram's own `config:` `state:` are ignored with `MF2008` ([settings](#settings)). Why: not built; no decision records it. |
+| The previous appearance for state diagrams alone, from the web page | `mermaid.initialize({ layout: 'dagre', state: { theme: 'default', look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's settings for every diagram; the same keys in a diagram's own `config:` `state:` are ignored with `MF2008` ([settings](#settings)). Why: not decided yet; no decision records it. |
 
 ## States
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| A state named by its id | `stateId` | Drawn differently | A box with the id in it. merfolk makes each box as wide as its own text; Mermaid widens every state's text area to at least 120 (its `minNodeWidth`), so states with short names all have one width there. Why: merfolk draws Pele's sizes and does not read `minNodeWidth` ([settings](#settings)); no decision records this difference. |
+| A state named by its id | `stateId` | Drawn differently | A box with the id in it. merfolk makes each box as wide as its own text; Mermaid widens every state's text area to at least 120 (its `minNodeWidth`), so states with short names all have one width there. Why: not decided yet; merfolk draws Pele's sizes and does not read `minNodeWidth` ([settings](#settings)), and no decision records this difference. |
 | A description with `state … as` | `state "This is a state description" as s2` | Drawn differently | The description is drawn; `s2` names the state in the source. The box is as wide as its text, as for a state named by its id. |
 | A description with `id : text` | `s2 : This is a state description` | Drawn differently | The description is drawn instead of the id. The box is as wide as its text, as for a state named by its id. A single `:` in the text is fine (`s2 : wait: 10s`); `::` is not ([below](#not-in-mermaids-docs)). |
 | More than one description | `s2 : one` then `s2 : two` | Drawn differently | As in Mermaid, the first is the state's title, above a line, and the others are listed below the line. Three differences: merfolk draws the ones below the line in 12-point text, Mermaid in 14; merfolk centres them, Mermaid puts them at the left edge; and Mermaid shows Markdown in the title and the lines as typed (`**bold**`), where merfolk draws it bold and italic ([Markdown](#not-in-mermaids-docs)). Why: the text size is deliberate, Pele's text sizes ([visual audit](../research/2026-11-22-visual-audit.md), row 19); the alignment and Markdown not yet, and no decision records them. |
-| A long name or description | `A : This is a rather long state description that should wrap` | Drawn differently | Wrapped: merfolk wraps at 200 points, Mermaid at 120 (its `wrappingWidth`), so merfolk's lines are longer and its box wider. `markdownAutoWrap: false` keeps the text on the lines written ([common features](common.md#settings)). Why: Pele's width; the `wrappingWidth` setting is not read ([settings](#settings)). |
+| A long name or description | `A : This is a rather long state description that should wrap` | Drawn differently | Wrapped: merfolk wraps at 200 points, Mermaid at 120 (its `wrappingWidth`), so merfolk's lines are longer and its box wider. `markdownAutoWrap: false` keeps the text on the lines written ([common features](common.md#settings)). Why: not decided yet; merfolk draws Pele's width and does not read the `wrappingWidth` setting ([settings](#settings)), and no decision records it. |
 
 ## Transitions
 
@@ -62,7 +63,7 @@ The tables follow the headings of Mermaid 12.2.0's state diagram page, then list
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| A composite state | `state First {` … `}` | Drawn differently | The states inside are drawn in a rounded box with the name in a title bar, in the next colour of the `redux-color` palette, as in Mermaid. merfolk tints the whole box in the palette's pale colour; Mermaid tints only the title bar and leaves the body white (light grey inside another composite state). Mermaid also shows Markdown in the title as typed, where merfolk draws it bold and italic ([Markdown](#not-in-mermaids-docs)). Why: merfolk draws composite states as Pele does; no decision records these differences. |
+| A composite state | `state First {` … `}` | Drawn differently | The states inside are drawn in a rounded box with the name in a title bar, in the next colour of the `redux-color` palette, as in Mermaid. merfolk tints the whole box in the palette's pale colour; Mermaid tints only the title bar and leaves the body white (light grey inside another composite state). Mermaid also shows Markdown in the title as typed, where merfolk draws it bold and italic ([Markdown](#not-in-mermaids-docs)). Why: not decided yet; merfolk draws composite states as Pele does, and no decision records these differences. |
 | Its name on a separate line | `NamedComposite: Another Composite` then `state NamedComposite {` … `}` | Supported | The description is the box's title. |
 | Composite states inside composite states | `state First {` `state Second {` … `}` `}` | Supported | Each in the next palette colour. |
 | Transitions between composite states | `First --> Second` | Supported | Drawn to and from the boxes' edges. |
@@ -85,7 +86,7 @@ The tables follow the headings of Mermaid 12.2.0's state diagram page, then list
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `<<fork>>` and `<<join>>` | `state fork_state <<fork>>`, `state join_state <<join>>` | Drawn differently | A black bar across the flow, as in Mermaid. merfolk's bar is 8 thick and as long as the transitions meeting it need (40 for each, plus 16, between 72 and 320); Mermaid's is 10 thick and 70 long. Why: merfolk draws Pele's sizes; no decision records this difference. |
+| `<<fork>>` and `<<join>>` | `state fork_state <<fork>>`, `state join_state <<join>>` | Drawn differently | A black bar across the flow, as in Mermaid. merfolk's bar is 8 thick and as long as the transitions meeting it need (40 for each, plus 16, between 72 and 320); Mermaid's is 10 thick and 70 long. Why: not decided yet; merfolk draws Pele's sizes, and no decision records this difference. |
 
 ## Notes
 
@@ -127,7 +128,7 @@ The tables follow the headings of Mermaid 12.2.0's state diagram page, then list
 |---|---|---|---|
 | `classDef` | `classDef badBadEvent fill:#f00,color:white,font-weight:bold,stroke-width:2px,stroke:yellow` | Supported | merfolk draws `fill`, `stroke`, `color` (the text), `stroke-width`, `stroke-dasharray`, `font-weight`, `font-style` and `font-size` (up to 200 px). A value it cannot use is ignored, with warning `MF4002`. |
 | A `;` at the end of a `classDef` | `classDef movement font-style:italic;` | Supported | Drawn as without the `;`, as Mermaid's own example on its page is. But merfolk wrongly warns `MF4002` that `italic;` is not a font style, for every property but `fill` and `stroke` written so, though it applies the value; `merfolk check` then reports the diagram as drawing with warnings. Leave the `;` out to avoid the warning. |
-| Other CSS properties | `classDef faded opacity:0.5` | Ignored | No note, and no effect. Mermaid applies them as CSS. Why: merfolk draws natively, without CSS; which more to draw is an open question ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
+| Other CSS properties | `classDef faded opacity:0.5` | Ignored | No note, and no effect. Mermaid applies them as CSS. Why: deliberate, merfolk draws natively, without CSS; which more to draw is not decided yet ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
 | Mermaid's CSS classes and a stylesheet: `statediagram-state`, `statediagram-cluster`, `statediagram-cluster-alt`, `statediagram-note`, `transition`, `note-edge`, `stateGroup`, `edgeLabel`, `divider` | `themeCSS: '.statediagram-state rect { fill: pink }'` | Ignored | Info `MF2008` for `themeCSS`; no effect. merfolk draws natively, with no CSS. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `classDef`, `style`, `themeVariables` (next row) or from the app ([theming guide](../theming.md)). |
 | Colours through `themeVariables` | `themeVariables:` `mainBkg: '#ffcc00'` | Supported | merfolk reads `mainBkg` (the states' fill), `nodeBorder` (their outline), `primaryTextColor` (the text of states and transition labels), `lineColor` (transitions, start and end states, fork and join bars), `edgeLabelBackground` (the transition labels' patch), `background`, and the palette composite states and notes take their colours from. A value that is not a colour: for `mainBkg`, `background`, `primaryTextColor` and `lineColor`, which Mermaid computes other colours from, Mermaid rejects the whole diagram ("Unsupported color format"), and so does merfolk: error `MF4001`, strict mode rejects the source, and the views draw it with the default colour. For `nodeBorder` and `edgeLabelBackground`, Mermaid accepts the source and merfolk keeps its default with warning `MF4001` ([common features](common.md#settings)). |
 | `titleColor`, `tertiaryTextColor` | `themeVariables:` `titleColor: '#ff0000'` | Drawn differently | merfolk draws composite states' titles in `titleColor`, which follows `tertiaryTextColor` when not set. Mermaid 12.2.0's default look uses neither in a state diagram: its composite titles keep their colour. A value that is not a colour: warning `MF4001`, as Mermaid accepts it. Why: not yet; no decision records it. |
@@ -151,7 +152,7 @@ The tables follow the headings of Mermaid 12.2.0's state diagram page, then list
 |---|---|---|---|
 | `:::` on a state in a transition | `Still --> Moving:::movement` | Supported | |
 | `:::` on a state alone | `Moving:::movement` | Supported | No effect, in Mermaid as in merfolk: `:::` applies only in a transition. |
-| `:::` on the start or end state | `[*]:::notMoving --> Still`, `Crash --> [*]:::badBadEvent` | Drawn differently | merfolk fills the start state's circle and the end state's dot with the class's `fill`. Mermaid 12.2.0 leaves the start state as it is and fills both the end state's ring and its dot. (Mermaid's page says classes cannot be applied to start and end states, then that `:::` can.) Why: not decided; no decision records it. |
+| `:::` on the start or end state | `[*]:::notMoving --> Still`, `Crash --> [*]:::badBadEvent` | Drawn differently | merfolk fills the start state's circle and the end state's dot with the class's `fill`. Mermaid 12.2.0 leaves the start state as it is and fills both the end state's ring and its dot. (Mermaid's page says classes cannot be applied to start and end states, then that `:::` can.) Why: not decided yet; no decision records it. |
 
 ## Spaces in state names
 
@@ -227,7 +228,7 @@ Mermaid draws one picture and the page scales it. merfolk's views change the lay
 |---|---|---|---|
 | A diagram running across, turned to run down | `direction LR` with many states, in a narrow view | Drawn differently | `flipDirection`, taken only when the diagram does not fit the view at readable size and turning it makes it narrower: `LR` becomes `TB`, `RL` becomes `BT`. Composite states keep their own direction. |
 | A diagram still too wide | many states side by side, in a narrow view | Drawn differently | Scaled down to fit the view, but never below readable text. State text is not wrapped narrower and states are not moved closer. |
-| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | Drawn as with `ADAPTIVE`: only sequence diagrams have a list form. Why: not built. |
+| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | Drawn as with `ADAPTIVE`: only sequence diagrams have a list form. Why: not decided yet. |
 
 ## Limits
 

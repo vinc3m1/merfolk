@@ -15,6 +15,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T03:42-08:00 (treemaps merged after event modeling: 25 families, "Being added" is gone, since every type Mermaid 12.2.0 calls stable is drawn; Ishikawa and treemap share the paragraph on close calls under "Supported")
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:01-08:00 (the corpus compares a few numbers of the drawing for four types, not Sankey alone)
+- **Revised**: 2026-12-09T04:04-08:00 (the status words are the feature pages' (deliberate, not yet, not decided yet) in place of planned and open question; settings merfolk does not use point at their rows instead of marks the README does not have)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading: apart from a few numbers for four types ([which](features/README.md#what-reads-the-same-as-mermaid-means)), it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -22,11 +23,11 @@ This page shows the differences that matter most, with pictures. For every featu
 
 **How the pictures were made.** Both sides are real renders of the same source. Mermaid's: `mermaid@12.2.0` in headless Chromium, default configuration, at twice the page's pixel density. merfolk's: Android's renderer drawing what the core makes of the source, through `MermaidDiagram.render`, on the JVM (Robolectric), at two pixels a point, laid out as written unless the entry says otherwise. Text is in each side's own font: the fonts Mermaid's themes name, as Chromium finds them, and Roboto on Android. The generator is in [tools/differences/](../tools/differences/README.md), so the pictures can be drawn again after any change.
 
-**Status** says what to expect:
+**Status** says what to expect, in the words the [feature pages](features/README.md#why) use for why:
 
 - *deliberate*: merfolk chose this and means to keep it;
-- *planned*: merfolk means to close the gap;
-- *open question*: not decided yet.
+- *not yet*: merfolk means to close the gap, and has not yet;
+- *not decided yet*: whether merfolk will close the gap is not decided.
 
 Contents:
 
@@ -478,7 +479,7 @@ Mermaid's other rewrite of HTML is ported: its preprocessing changes the quotes 
 
 ### Entity codes are drawn as written
 
-*Open question.* Mermaid's documentation teaches `#quot;`, `#amp;`, `#9829;` and the like as the way to put a quote, an ampersand or a symbol in a label, and Mermaid draws the character. merfolk reads them as Mermaid does (so `A#quot;B` is one name, as in Mermaid) and keeps them in its model as written, and its scene draws the code, not the character. Every family does the same.
+*Not decided yet.* Mermaid's documentation teaches `#quot;`, `#amp;`, `#9829;` and the like as the way to put a quote, an ampersand or a symbol in a label, and Mermaid draws the character. merfolk reads them as Mermaid does (so `A#quot;B` is one name, as in Mermaid) and keeps them in its model as written, and its scene draws the code, not the character. Every family does the same.
 
 ```text
 flowchart LR
@@ -499,7 +500,7 @@ Where the syntax allows, write the character itself: both draw `"Fish & chips"` 
 
 ### YAML merfolk does not read
 
-*Planned.* merfolk reads frontmatter with js-yaml's rules, but not all of YAML. Not read yet: anchors and aliases, tags, block scalars (`|`, `>`), plain scalars over several lines, text after a quoted scalar over several lines on its closing line, complex keys (`? `), flow collections as keys, and nested sequences on one line. Such frontmatter is ignored as a whole, with an `MF2004` warning, and the diagram is drawn with the defaults. Mermaid reads all of it.
+*Not yet.* merfolk reads frontmatter with js-yaml's rules, but not all of YAML. Not read yet: anchors and aliases, tags, block scalars (`|`, `>`), plain scalars over several lines, text after a quoted scalar over several lines on its closing line, complex keys (`? `), flow collections as keys, and nested sequences on one line. Such frontmatter is ignored as a whole, with an `MF2004` warning, and the diagram is drawn with the defaults. Mermaid reads all of it.
 
 The same reader reads shape and edge data (`@{ … }`) and kanban card metadata, with the same gaps and more: a collection, an anchor or a tag as a value, hex numbers (`0x10`), exponents (`1e3`), and in one-line data a key without a value (`@{ hello }`). Mermaid reads `0x10` as 16 and `1e3` as 1000. merfolk gives `MF2004` and, in its lenient views, leaves out the statement, so the node, edge or card is not drawn.
 
@@ -528,7 +529,7 @@ Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-c
 
 ### A frontmatter title is not drawn in seven families
 
-*Open question.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
+*Not decided yet.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
 
 Pie, XY, radar, quadrant, journey, git graph and packet diagrams and treemaps draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4, info and event modeling diagrams, and neither does merfolk.
 
@@ -569,7 +570,7 @@ sequenceDiagram
 
 ### Settings merfolk does not use
 
-*Planned where marked in the README, deliberate otherwise.* merfolk uses the configuration keys that change what it draws (each family's design lists them) and reports every other key with `MF2008`, an information note: the diagram is drawn, the setting is not applied. Among them: `theme`, `look` and `fontFamily` (above), `layout`, `securityLevel`, `htmlLabels`, and the `er:` and `journey:` keys merfolk does not draw with ([below](#entity-relationship-and-user-journey-settings)). A number outside the range merfolk accepts is clamped, with an `MF2008` warning; in Sankey, packet, block and architecture diagrams the default is kept instead, with an `MF2008` information.
+*Deliberate for the look (`theme`, `look`, `fontFamily`) and for the settings of layouts merfolk does not run; for every other setting, its row on [the feature pages](features/README.md) says whether it is deliberate, not yet or not decided yet.* merfolk uses the configuration keys that change what it draws (each family's design lists them) and reports every other key with `MF2008`, an information note: the diagram is drawn, the setting is not applied. Among them: `theme`, `look` and `fontFamily` (above), `layout`, `securityLevel`, `htmlLabels`, and the `er:` and `journey:` keys merfolk does not draw with ([below](#entity-relationship-and-user-journey-settings)). A number outside the range merfolk accepts is clamped, with an `MF2008` warning; in Sankey, packet, block and architecture diagrams the default is kept instead, with an `MF2008` information.
 
 ## Errors
 
@@ -596,7 +597,7 @@ Why: [the native architecture](design/2026-11-16-native-architecture.md) and [th
 
 ### Sankey links that close a loop
 
-*Deliberate.* Mermaid's parser accepts a Sankey diagram with a loop, then d3-sankey throws `circular link` and Mermaid draws its error picture (it says "Syntax error in text", though the source parsed). merfolk leaves out each link that would close a loop and draws the rest. `Merfolk.validate` and `Merfolk.scene` give an `MF2681` warning naming each link left out; the views do not pass this warning on to the app yet (*planned*): the diagnostics of `MermaidDiagram` hold the parser's warnings only, not the scene's.
+*Deliberate.* Mermaid's parser accepts a Sankey diagram with a loop, then d3-sankey throws `circular link` and Mermaid draws its error picture (it says "Syntax error in text", though the source parsed). merfolk leaves out each link that would close a loop and draws the rest. `Merfolk.validate` and `Merfolk.scene` give an `MF2681` warning naming each link left out; the views do not pass this warning on to the app yet (*not yet*): the diagnostics of `MermaidDiagram` hold the parser's warnings only, not the scene's.
 
 ```text
 sankey
@@ -654,7 +655,7 @@ Why: [the Gantt design](design/2026-11-22-gantt-charts.md), choice 3. merfolk al
 
 ### Links, `click` and link menus
 
-*Deliberate.* Mermaid opens a `click` link or calls a `click` callback in the page, and shows a sequence participant's `link`/`links` menu as a popup. merfolk never opens a link or calls anything: it hands the URL, target, tooltip and callback name to the app's tap handler as data ([the README](../README.md#links-in-diagrams-open-them-yourself-carefully) says why, and how to open them safely). A sequence diagram's link menus are in the model; tap events do not carry them yet (*planned*). No pictures: both draw the same diagram, and the difference is what a tap does.
+*Deliberate.* Mermaid opens a `click` link or calls a `click` callback in the page, and shows a sequence participant's `link`/`links` menu as a popup. merfolk never opens a link or calls anything: it hands the URL, target, tooltip and callback name to the app's tap handler as data ([the README](../README.md#links-in-diagrams-open-them-yourself-carefully) says why, and how to open them safely). A sequence diagram's link menus are in the model; tap events do not carry them yet (*not yet*). No pictures: both draw the same diagram, and the difference is what a tap does.
 
 ### Entity relationship and user journey settings
 
@@ -762,11 +763,11 @@ No pictures: the first shows only in the dark theme, which the pictures here do 
 |---|---|---|
 | Limits | Each render has a work budget, the same on every device (`MF3004`), and the parser has limits on source length (`MF3001`), nodes (`MF3002`), edges (`MF3003`), subgraph nesting and count (`MF3007`, `MF3008`), sequence messages (`MF3009`) and class or ER members (`MF3010`), which the app can change. Mermaid has `maxTextSize` and `maxEdges`. | deliberate ([render limits](design/2026-12-01-render-limits.md)) |
 | Long labels | A label longer than 2,000 characters (UTF-16 units) is drawn as its first 1,999 and `…`, with an `MF3011` warning; Mermaid draws it whole. | deliberate ([`MF3011`](../conformance/diagnostics.md#mf3011)) |
-| Curves | A `flowchart.curve` other than `basis`, `linear`, `step`, `stepBefore` and `stepAfter` (`cardinal`, `monotoneX`, `natural`, …) is drawn as merfolk's default curve, with an `MF2008` note; a `linkStyle … interpolate` curve the same, with no note. | open question |
-| Style properties | `style`, `classDef` and `linkStyle` properties other than `fill`, `stroke`, `color`, `stroke-width`, `stroke-dasharray`, `font-weight`, `font-style` and `font-size` (`opacity`, `rx`, …) are ignored, with no note. Mermaid applies them as CSS. | open question |
-| Edges whose two ends do not match | `x-- a -->` and `<-- a ---` are `MF2003`: strict mode rejects the source, and the lenient views leave the edge out. Mermaid accepts it and draws a plain arrow (by accident of its code). | planned ([`MF2003`](../conformance/diagnostics.md#mf2003)) |
+| Curves | A `flowchart.curve` other than `basis`, `linear`, `step`, `stepBefore` and `stepAfter` (`cardinal`, `monotoneX`, `natural`, …) is drawn as merfolk's default curve, with an `MF2008` note; a `linkStyle … interpolate` curve the same, with no note. | not decided yet |
+| Style properties | `style`, `classDef` and `linkStyle` properties other than `fill`, `stroke`, `color`, `stroke-width`, `stroke-dasharray`, `font-weight`, `font-style` and `font-size` (`opacity`, `rx`, …) are ignored, with no note. Mermaid applies them as CSS. | not decided yet |
+| Edges whose two ends do not match | `x-- a -->` and `<-- a ---` are `MF2003`: strict mode rejects the source, and the lenient views leave the edge out. Mermaid accepts it and draws a plain arrow (by accident of its code). | not yet ([`MF2003`](../conformance/diagnostics.md#mf2003)) |
 | Tooltips | Handed to the tap handler; nothing shows on hover. | deliberate |
-| Animation | Edge `animate` and `animation` shape data is read and kept in the model; edges are drawn still. | open question |
+| Animation | Edge `animate` and `animation` shape data is read and kept in the model; edges are drawn still. | not decided yet |
 | Accessibility | Every node, edge, participant and slice is a screen-reader element, announced by `accTitle`/`accDescr` or a summary. Mermaid adds the title and description to the SVG only. | deliberate ([accessibility](accessibility.md)) |
 | Where Mermaid's drawing has bugs | merfolk ports Mermaid's renderers with their sizes and positions, quirks included, except where the result is broken (overlapping labels, unreadable colours); each family's design lists those. | deliberate |
 

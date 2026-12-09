@@ -4,6 +4,7 @@ Every feature of Mermaid's user journey diagrams, and what merfolk does with it.
 
 - **Date**: 2026-12-09T02:53-08:00
 - **Revised**: 2026-12-09T03:21-08:00 (review fixes: a journey with no tasks, task names that start with a keyword, `%%` after text, `click` and `style` in a journey, `primaryColor` and the section fills, when the cards are used, and the summary split by status)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -103,7 +104,7 @@ Every key of the `journey:` section of Mermaid 12.2.0's configuration, set in th
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ journey: { width: 200 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ journey: { width: 200 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 | `diagramMarginX` | `diagramMarginX: 60` | Supported | The space a section box spans between two of its tasks (Mermaid's section box uses it there, not `taskMargin`), and it moves where the timeline arrow ends. |
 | `diagramMarginY` | `diagramMarginY: 20` | Supported | The space between the section boxes and the tasks. |
 | `leftMargin` | `leftMargin: 200` | Supported | The room at the left for the people, before the first task; a name wider than half of it makes it wider. |

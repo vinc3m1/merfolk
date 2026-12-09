@@ -4,6 +4,7 @@ Every feature of Mermaid's sequence diagrams, and what merfolk does with it. The
 
 - **Date**: 2026-12-09T02:02-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: what happens at a phone's width, the arrows the golden images show, the word `end` in quotes or brackets, keywords in any case, stray block keywords, names with spaces, the activation colours, the CSS classes by name)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -228,7 +229,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `link` | `link Alice: Dashboard @ https://dashboard.example.com/alice` | Data only | No popup menu is drawn, and a tap on the participant does not carry the links yet. The links are in the parsed diagram, in order: `SequenceModel.participants[i].links`, name and URL, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift). URLs are kept as Mermaid's database keeps them, a `javascript:` one too, so open only the schemes you mean to ([README](../../README.md#links-in-diagrams-open-them-yourself-carefully)). Why: merfolk never opens a link itself (deliberate); tap events carrying them is planned ([links and link menus](../differences-from-mermaid.md#links-click-and-link-menus)). |
+| `link` | `link Alice: Dashboard @ https://dashboard.example.com/alice` | Data only | No popup menu is drawn, and a tap on the participant does not carry the links yet. The links are in the parsed diagram, in order: `SequenceModel.participants[i].links`, name and URL, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift). URLs are kept as Mermaid's database keeps them, a `javascript:` one too, so open only the schemes you mean to ([README](../../README.md#links-in-diagrams-open-them-yourself-carefully)). Why: merfolk never opens a link itself (deliberate); tap events carrying them: not yet ([links and link menus](../differences-from-mermaid.md#links-click-and-link-menus)). |
 | `links` with JSON | `links Alice: {"Dashboard": "https://…", "Wiki": "https://…"}` | Data only | As `link`. Values that are not text are kept for comparison with Mermaid but not handed to the app. A value nested more than 64 levels deep is ignored with warning `MF2103` (Mermaid keeps it). |
 
 ## Styling
@@ -244,7 +245,7 @@ Mermaid's page lists ten standard arrows and sixteen half arrows. Each is drawn 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Settings from the web page (`mermaid.sequenceConfig`, `mermaid.initialize`) | `mermaid.initialize({ sequence: { mirrorActors: false } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.sequenceConfig`, `mermaid.initialize`) | `mermaid.initialize({ sequence: { mirrorActors: false } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Settings
 

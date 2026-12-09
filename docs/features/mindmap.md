@@ -5,6 +5,7 @@ Every feature of Mermaid's mindmaps, and what merfolk does with it. The statuses
 - **Date**: 2026-12-09T02:46-08:00
 - **Revised**: 2026-12-09T03:16-08:00 (review fixes: an icon or class on the node's own line, a comment after a node's brackets, which nodes Mermaid's `padding` changes, square, rounded and hexagon labels wrap at `flowchart.wrappingWidth`)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -169,7 +170,7 @@ Mermaid draws one picture and the page scales it. merfolk's views change the lay
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | The map as an outline | a map of more than one node, too wide for the view | Drawn differently | `flipDirection`, taken only when the map is too wide to read at the view's width, and kept only when the outline is narrower: the root at the top, each level set in 28 under its parent, links dropping from under the parent and turning in, labels wrapped to the room left (at least 72 wide). A circle, cloud, bang or hexagon root is drawn as a pill. Once turned, the map turns back only when it fits with room to spare, and stays turned while the source streams. |
-| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | merfolk's own option, not Mermaid's: only sequence diagrams have a list form. A mindmap is drawn as with `ADAPTIVE`. Why: not built; no decision records it. |
+| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | merfolk's own option, not Mermaid's: only sequence diagrams have a list form. A mindmap is drawn as with `ADAPTIVE`. Why: not decided yet; no decision records it. |
 
 ## Limits
 

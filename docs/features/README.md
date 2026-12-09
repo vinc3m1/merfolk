@@ -54,6 +54,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:59-08:00 (the treemap page and its counts)
 - **Revised**: 2026-12-09T04:01-08:00 (the counts after icons follow one rule on every page)
 - **Revised**: 2026-12-09T04:01-08:00 (what the corpus compares, exactly: which types' settings, and the four types where it compares more than the parsed diagram (Gantt schedules, event modeling lanes and arrows, the info text, Sankey layout))
+- **Revised**: 2026-12-09T04:04-08:00 (the three words for why, deliberate, not yet and not decided yet, defined once and used by the differences page too)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -69,9 +70,21 @@ Each row has one of five statuses:
 | **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
 | **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
 | **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |
-| **Not supported** | merfolk cannot do it. The row says what happens instead (a statement skipped with a warning in the views and rejected by the strict parser, or a diagram that fails) and why: deliberate, with a link to the decision, or not done yet. |
+| **Not supported** | merfolk cannot do it. The row says what happens instead (a statement skipped with a warning in the views and rejected by the strict parser, or a diagram that fails) and why ([below](#why)). |
 
 The codes (`MF2008`, `MF1003`, …) are listed, with their exact meaning, in [the diagnostic codes](../../conformance/diagnostics.md). Run `merfolk check` on a source to see which ones it gets ([validation](../validation.md)).
+
+## Why
+
+Where a row that is not Supported says why, it starts with one of three words. [Differences from Mermaid](../differences-from-mermaid.md), which the rows link to for the longer story, uses the same three:
+
+| Why | Meaning |
+|---|---|
+| **deliberate** | merfolk chose this and means to keep it. The row links the decision or design that says so. |
+| **not yet** | merfolk means to close the gap, a missing feature or a bug, and has not yet. Where no decision or design records the plan, the row says so. |
+| **not decided yet** | Whether merfolk will close the gap is not decided. |
+
+A row about two things can give each its own word: in a block diagram, for example, CSS font properties are dropped deliberately, the app setting the fonts, and the other CSS properties not yet.
 
 ## What "reads the same as Mermaid" means
 

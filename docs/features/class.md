@@ -4,6 +4,7 @@ Every feature of Mermaid's class diagrams, and what merfolk does with it. The st
 
 - **Date**: 2026-12-09T02:43-08:00
 - **Revised**: 2026-12-09T03:22-08:00 (review fixes: `classDef` applies only to the classes before it in Mermaid; member and annotation text smaller than Mermaid's; every theme colour by what it does; names `style` and `classDef` cannot take; `name : Type` one member at a time; a diagram whose statements make nothing; examples Mermaid accepts)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -216,7 +217,7 @@ Mermaid's page shows these with a web page around the diagram. merfolk never ope
 | `stroke-dasharray` | `style Mineral fill:#bbf,stroke-dasharray: 5 5` | Drawn differently | merfolk dashes the outline and draws the compartment lines solid; Mermaid dashes both. Why: not yet; no decision records it. |
 | `font-size` and `font-style` | `style A fill:#ff0,font-style:italic,font-size:24px` | Drawn differently | The name at that size and in italics, as in Mermaid; the members at seven eighths of that size and annotations at four fifths ([the class box](#class)). |
 | `font-weight` | `style A fill:#ff0,font-weight:normal` | Ignored | No note. merfolk keeps names bold and members regular; Mermaid applies it. Why: not yet; no decision records it. |
-| Other CSS properties | `style A fill:#ff0,opacity:0.5` | Ignored | No note. Mermaid applies them as CSS. Why: open question ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
+| Other CSS properties | `style A fill:#ff0,opacity:0.5` | Ignored | No note. Mermaid applies them as CSS. Why: not decided yet ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
 | A value that is not a colour or size | `style A fill:notacolor,stroke:#f00` | Supported | The declaration is left out and the others apply, as Mermaid leaves it out: both draw `A` in its palette fill with a red outline. No note in a class diagram (a flowchart warns with `MF4002`). |
 | A first property with a `-` in its name | `style A font-size:30px` | Supported | Mermaid's grammar takes a `-` in a `style` or `classDef` only after a `:`, so Mermaid rejects this, and so does merfolk (`MF1003`). Put another property first: `style A fill:#fff,font-size:30px`. |
 | A class whose name is not plain letters, digits and `_` | `style my-class fill:#f00`, `style com.ex.Foo fill:#f00`, ``style `A b` fill:#f00``, `style 日本 fill:#f00` | Supported | Mermaid's grammar takes only ASCII letters, digits and `_` after `style`, so Mermaid rejects these, and so does merfolk (`MF1003`). Give the class a `classDef` instead: `cssClass "com.ex.Foo" red` or `class com.ex.Foo:::red`, with `classDef red fill:#f00` after it. |
@@ -294,7 +295,7 @@ Mermaid 12.2.0's class renderer reads several of these from the `state:` section
 | `theme` | `theme: default` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. This is the key `mermaid.initialize({ class: { theme: 'default' } })` sets, as Mermaid's page shows. |
 | `look` | `look: classic` | Ignored | Info `MF2008`. |
 | `layout` | `layout: dagre` | Ignored | Info `MF2008`. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', class: { look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', class: { look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Not in Mermaid's docs
 

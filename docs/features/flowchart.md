@@ -5,6 +5,7 @@ Every feature of Mermaid's flowcharts, and what merfolk does with it. The status
 - **Date**: 2026-12-09T02:36-08:00
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: shape and edge data merfolk or Mermaid cannot read, a label that is a number, header directions Mermaid does not know, emoji in ids, the icon and image shapes parameter by parameter, how the steps are drawn, which labels wrap and where a long word breaks, nested subgraphs, the subgraph theme colours, theme colours Mermaid rejects, and what is drawn differently versus not supported)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -249,7 +250,7 @@ Shape data names a shape: `A@{ shape: name, label: "text" }`. Every name Mermaid
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| A collapsed subgraph | `one@{ view: collapsed }` | Ignored | No note. The subgraph is drawn open, with its nodes and edges inside. Mermaid draws it as one node carrying the subgraph's title, with the edges that cross its border redirected to that node and those inside it dropped. Why: not built yet; no decision records it. |
+| A collapsed subgraph | `one@{ view: collapsed }` | Ignored | No note. The subgraph is drawn open, with its nodes and edges inside. Mermaid draws it as one node carrying the subgraph's title, with the edges that cross its border redirected to that node and those inside it dropped. Why: not decided yet; no decision records it. |
 | An expanded subgraph | `one@{ view: expanded }` | Supported | The default, in both. |
 
 ## Markdown Strings

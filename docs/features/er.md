@@ -4,6 +4,7 @@ Every feature of Mermaid's entity relationship (ER) diagrams, and what merfolk d
 
 - **Date**: 2026-12-09T02:36-08:00
 - **Revised**: 2026-12-09T03:13-08:00 (review fixes: dark mode's entity fills and a subgraph's own direction are drawn differently; `themeCSS` is ignored; every theme variable by what it does; the keywords a label cannot be; names in quotes with `%` or `\`; labels cut at 2,000 characters and the layout's share of the work budget)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -24,7 +25,7 @@ The tables follow the headings of Mermaid 12.2.0's entity relationship diagram p
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | Mermaid 12's default appearance (`redux-color` theme, `neo` look) | `erDiagram` | Supported | merfolk's one look, neo-lite, is this appearance: each entity takes its fill and outline from the `redux-color` palette by its position (the thirteenth entity takes the first one's colours), with the `neo` look's strokes and shadows; subgraphs are filled with `clusterBkg` and outlined in `nodeBorder`; relationship labels sit on `erEdgeLabelBackground` (white in light mode). Text is in the app's font ([common features](common.md#look-light-and-dark-fonts)). |
-| The same appearance in dark mode (`redux-dark-color`) | `erDiagram`, with the device in dark mode | Drawn differently | Entities are filled with `clusterBkg`, where Mermaid's dark theme, which has no palette of entity fills, falls back to `mainBkg`: a small difference in shade. Why: not done yet; the [ER design](../design/2026-11-22-er-diagrams.md), choice 7, records the difference. |
+| The same appearance in dark mode (`redux-dark-color`) | `erDiagram`, with the device in dark mode | Drawn differently | Entities are filled with `clusterBkg`, where Mermaid's dark theme, which has no palette of entity fills, falls back to `mainBkg`: a small difference in shade. Why: not yet; the [ER design](../design/2026-11-22-er-diagrams.md), choice 7, records the difference. |
 | Mermaid's default layout, ELK | `erDiagram` | Drawn differently | merfolk lays every ER diagram out with its own layered layout (a port of Pele's), so positions and the bends of the lines differ from Mermaid's. ELK is not shipped: its licence and size keep it out. Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | The previous appearance | `config:` `theme: default`, `look: classic`, `layout: dagre` | Ignored | Info `MF2008` for each key. merfolk draws one look in light and dark, with one layout ([why](../differences-from-mermaid.md#one-look)). |
 
@@ -157,7 +158,7 @@ Each end of a relationship is a cardinality: how many of the entity at that end 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| A subgraph's own direction | `subgraph B1` `direction RL` … `end` | Drawn differently | When no relationship crosses the subgraph's edge, its entities are laid out in that direction. When one does (`B \|\|--\|\| C : y` with `B` inside and `C` outside), merfolk drops the subgraph's direction and lays it out in the diagram's, as Mermaid does with `layout: dagre`. Mermaid's default layout for ER diagrams, ELK, keeps the subgraph's own direction whatever crosses its edge. Why: merfolk has one layout, not ELK ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| A subgraph's own direction | `subgraph B1` `direction RL` … `end` | Drawn differently | When no relationship crosses the subgraph's edge, its entities are laid out in that direction. When one does (`B \|\|--\|\| C : y` with `B` inside and `C` outside), merfolk drops the subgraph's direction and lays it out in the diagram's, as Mermaid does with `layout: dagre`. Mermaid's default layout for ER diagrams, ELK, keeps the subgraph's own direction whatever crosses its edge. Why: deliberate, merfolk has one layout, not ELK ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 
 ## Styling a node
 
@@ -167,7 +168,7 @@ Each end of a relationship is a cardinality: how many of the entity at that end 
 | Dashed outline | `style id2 stroke-dasharray:5` | Supported | |
 | Spaces inside a value | `stroke-dasharray: 5 5` | Supported | Mermaid's style reader drops the spaces, so this is `stroke-dasharray:55`, and merfolk reads it the same way: long dashes, not the short ones Mermaid's page means. A `,` starts a new declaration, so there is no way to write two dash lengths. |
 | Font weight and size | `style A font-weight:bold,font-size:20px` | Supported | For the name and every attribute cell. |
-| A font size in a unit other than `px` | `classDef c font-size:12pt` | Ignored | Warning `MF4002`; the other declarations apply. Mermaid applies it as CSS. Why: merfolk draws sizes in points from `px` only, up to 200. |
+| A font size in a unit other than `px` | `classDef c font-size:12pt` | Ignored | Warning `MF4002`; the other declarations apply. Mermaid applies it as CSS. Why: not decided yet; merfolk draws sizes in points from `px` only, up to 200, and no decision records it. |
 | `font-style` | `style A font-style:italic` | Ignored | No note. Mermaid draws the entity's text in italics; merfolk's ER diagrams do not read it. Why: not yet; no decision records it. |
 | Other CSS properties | `style A opacity:1,font-family:serif` | Ignored | No note, as for flowcharts ([style properties](../differences-from-mermaid.md#smaller-differences)). Mermaid applies them as CSS. |
 | `rgb()` and other colour functions | `style A fill:rgb(1,2,3)` | Supported | Mermaid rejects it (its ER style reader has no rule for `(`), and so does merfolk (`MF1004`). Use `#hex` or a colour name. |
@@ -204,7 +205,7 @@ Each end of a relationship is a cardinality: how many of the entity at that end 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `layout: dagre` or `layout: elk` | `config:` `layout: dagre` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"; the same layout draws ER diagrams). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', er: { theme: 'default' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', er: { theme: 'default' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Settings
 
@@ -215,7 +216,7 @@ Every key of the `er:` section of Mermaid 12.2.0's configuration, set in the fro
 | `diagramPadding` | `diagramPadding: 30` | Supported | The padding beside the text in an entity's box (default 20): in a box with attributes, each column is its widest cell plus 1.25 times it, as Mermaid's `erBox` draws it. 0 to 1,000. Text that is a number (`"30"`) and `true` or `false` are read as JavaScript's `Number()` reads them, as Mermaid's arithmetic does. |
 | `entityPadding` | `entityPadding: 20` | Supported | The padding above and below the text (default 15): the header and each row are their text plus 1.25 times it. 0 to 1,000. Read as `diagramPadding`. |
 | `minEntityWidth` | `minEntityWidth: 150` | Supported | The least width of a box without attributes (default 100); Mermaid does not apply it to a box with attributes, nor does merfolk. 0 to 10,000. Read as `diagramPadding`. |
-| `nodeSpacing` | `nodeSpacing: 100` | Drawn differently | The space between entities in a rank, 0 to 2,000 (0 is unset, as in Mermaid). merfolk always uses it; Mermaid 12.2.0 uses it only with `layout: dagre`, and its default layout, ELK, ignores it. merfolk's default is 48 (Pele's), not Mermaid's 140. Why: merfolk has one layout ([ER settings](../differences-from-mermaid.md#entity-relationship-and-user-journey-settings)). |
+| `nodeSpacing` | `nodeSpacing: 100` | Drawn differently | The space between entities in a rank, 0 to 2,000 (0 is unset, as in Mermaid). merfolk always uses it; Mermaid 12.2.0 uses it only with `layout: dagre`, and its default layout, ELK, ignores it. merfolk's default is 48 (Pele's), not Mermaid's 140. Why: deliberate, merfolk has one layout ([ER settings](../differences-from-mermaid.md#entity-relationship-and-user-journey-settings)). |
 | `rankSpacing` | `rankSpacing: 100` | Drawn differently | The space between ranks (default 80), as `nodeSpacing`. |
 | `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
 | `titleTopMargin` | `titleTopMargin: 30` | Ignored | Info `MF2008`. merfolk does not draw an ER diagram's title ([below](#not-in-mermaids-docs)). |
@@ -265,7 +266,7 @@ Syntax Mermaid 12.2.0's grammar takes that its ER page does not describe, and ho
 | CSS classes and a stylesheet | `themeCSS: '.relationshipLine { stroke: red }'` | Ignored | Info `MF2008` ("merfolk draws without CSS"); the rest of the diagram is drawn. Mermaid applies the stylesheet. Why: deliberate, merfolk draws natively ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `style` and `classDef`, with `themeVariables` (next rows), or from the app ([theming guide](../theming.md)). |
 | Theme variables ER diagrams draw with | `themeVariables:` `lineColor: '#ff00ff'` | Supported | `lineColor` (lines and markers), `mainBkg` (the inside of the markers' circles), `clusterBkg`, `nodeBorder` and `titleColor` (subgraphs). A name these are derived from works too, as Mermaid derives them: `background` (the lines, through `lineColor`), `primaryTextColor` (entity and relationship label text, through `nodeTextColor`) and, in light mode, `tertiaryColor` (subgraph titles, through `titleColor`). No note. |
 | Theme variables a source cannot set | `themeVariables:` `nodeTextColor: '#f00'`, `erEdgeLabelBackground`, `bkgColorArray`, `borderColorArray` | Ignored | Info `MF2008` ("Mermaid does not know it"): Mermaid's own check drops these names from a source, so its drawing does not change either. They are the entities' text colour, the label background and the entities' palette of fills and outlines. An app can set every one of them ([theming guide](../theming.md)). |
-| Attribute row colours | `themeVariables:` `rowOdd: '#f00'`, `rowEven: '#0f0'` | Ignored | No note. merfolk draws the attribute rows on the entity's fill. Mermaid's entity box fills the rows with these two; in light mode its entity palette's fill is painted over them, so they show only in dark mode, whose theme has no palette of entity fills. Why: not done yet; no decision records it. |
+| Attribute row colours | `themeVariables:` `rowOdd: '#f00'`, `rowEven: '#0f0'` | Ignored | No note. merfolk draws the attribute rows on the entity's fill. Mermaid's entity box fills the rows with these two; in light mode its entity palette's fill is painted over them, so they show only in dark mode, whose theme has no palette of entity fills. Why: not yet; no decision records it. |
 | Theme variables an ER diagram does not use | `themeVariables:` `clusterBorder: '#00f'`, `edgeLabelBackground`, `textColor`, `primaryColor` | Ignored | No note: they are names Mermaid knows, which other diagram types draw with. Mermaid's default look does not show them in an ER diagram either: its `neo` look outlines subgraphs in `nodeBorder`, not `clusterBorder`; its colour themes put relationship labels on `erEdgeLabelBackground`, not `edgeLabelBackground`; text takes `nodeTextColor` and `titleColor` before `textColor`; and in these themes `mainBkg` and the entity palette do not follow `primaryColor`. |
 
 ## At a phone's width
@@ -275,7 +276,7 @@ Mermaid draws one picture and the page scales it. merfolk's ER diagrams are not 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | A diagram wider than the view | `direction LR` with many entities, on a phone | Drawn differently | The view scales the diagram down to fit its width, but never below readable text (11 points by default); past that, it keeps the text readable and pans sideways. Mermaid scales its picture down to the page's width, however small the text gets. Why: deliberate for the readable size ([at a phone's width](../differences-from-mermaid.md#at-a-phones-width)); a layout for a phone's width (turning the direction, as flowcharts do) is not built yet. |
-| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | Drawn as with `MermaidAdaptation.ADAPTIVE`: only sequence diagrams have a list form. Why: not built. |
+| The diagram as a list | `MermaidAdaptation.TRANSCRIPT` (Swift `.transcript`) | Not supported | Drawn as with `MermaidAdaptation.ADAPTIVE`: only sequence diagrams have a list form. Why: not decided yet. |
 
 ## Limits
 

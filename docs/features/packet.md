@@ -4,6 +4,7 @@ Every feature of Mermaid's packet diagrams, and what merfolk does with it. The s
 
 - **Date**: 2026-12-09T03:07-08:00
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: a packet with no fields, the general theme variables in dark mode, label and title sizes merfolk does not take, a `bitsPerRow` that is not a whole number read differently, and more than 10,000 rows as Not supported at the default limits)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -94,7 +95,7 @@ Mermaid's page sends the reader to its configuration reference; the keys are in 
 |---|---|---|---|
 | Settings in the frontmatter | `config:` `packet:` `bitsPerRow: 16` | Supported | |
 | Settings in a directive | `%%{init: {"packet": {"bitsPerRow": 8}}}%%` | Supported | A directive's `config` key stands for the `packet:` section too, as in Mermaid ([directives](common.md#directives)). |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ packet: { showBits: false } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ packet: { showBits: false } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Theme Variables
 

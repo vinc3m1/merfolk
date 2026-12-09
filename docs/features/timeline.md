@@ -4,6 +4,7 @@ Every feature of Mermaid's timelines, and what merfolk does with it. The statuse
 
 - **Date**: 2026-12-09T02:51-08:00
 - **Revised**: 2026-12-09T03:19-08:00 (review fixes: periods that start with a keyword, no white space after a `:`, the `disableMultiColor` spelling, `%%` after a period, theme colours that are not colours, which `timeline:` settings Mermaid reads, and when the views draw nothing)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -70,7 +71,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | Long text wraps | `2002 : a fairly long event text that has to wrap` | Supported | Wrapped at white space to the column's width (152, as text in the app's font measures on the device; Mermaid wraps at 150). Runs of white space are drawn as one space, as in Mermaid. |
 | A word too long for its column | `Supercalifragilisticexpialidocious : x` | Drawn differently | merfolk widens the columns so the word fits whole (every column takes the widest one's width). Mermaid keeps the column 150 wide and lets the word run out of its box, where the next box covers it. Why: deliberate ([design](../design/2026-11-22-mindmaps-and-timelines.md), choice 9). |
 | `<br>` in a period, event or section | `Industry 1.0 : Steam <br>power` | Supported | Breaks the line. |
-| `<br/>`, `<br />` and `<br>` in capitals | `Two<br/>lines : a<br />b`, `A<BR>b` | Drawn differently | merfolk breaks the line, as it does in every type ([common features](common.md#labels-and-text)). Mermaid's timeline breaks only at `<br>` written exactly so, and draws the others as text: `Two<br/>lines`. Why: not decided; no decision records it. |
+| `<br/>`, `<br />` and `<br>` in capitals | `Two<br/>lines : a<br />b`, `A<BR>b` | Drawn differently | merfolk breaks the line, as it does in every type ([common features](common.md#labels-and-text)). Mermaid's timeline breaks only at `<br>` written exactly so, and draws the others as text: `Two<br/>lines`. Why: not decided yet; no decision records it. |
 | `<br>` in the `title` | `title One<br>two` | Drawn differently | merfolk breaks the line. Mermaid draws the title on one line with `<br>` as text. |
 
 ## Direction
@@ -90,7 +91,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | `disableMulticolor` | `config:` `timeline:` `disableMulticolor: true` | Supported | Every period and event in the first slot's colour, in frontmatter or a directive (`%%{init: {"timeline": {"disableMulticolor": true}}}%%`). Any value JavaScript counts as true turns it on, as in Mermaid, so the text `"no"` turns it on too. |
 | `disableMultiColor`, with a capital C | `timeline:` `disableMultiColor: true` | Ignored | Info `MF2008` ("Mermaid does not know it"), and the colours do not change. Mermaid's page spells the option this way in its prose, but setting names are case-sensitive and Mermaid reads only `disableMulticolor`, so this spelling changes nothing in Mermaid either. Write `disableMulticolor`. |
 | `disableMulticolor` with sections | `disableMulticolor: true` and `section` lines | Supported | No effect, as in Mermaid: sections keep their colours. |
-| Setting it from the web page (`mermaid.initialize`) | `mermaid.initialize({ timeline: { disableMulticolor: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle`. Why: not built; no decision records it. |
+| Setting it from the web page (`mermaid.initialize`) | `mermaid.initialize({ timeline: { disableMulticolor: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle`. Why: not decided yet; no decision records it. |
 
 ### Customizing Color scheme
 

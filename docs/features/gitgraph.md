@@ -4,6 +4,7 @@ Every feature of Mermaid's git graphs, and what merfolk does with it. The status
 
 - **Date**: 2026-12-09T02:54-08:00
 - **Revised**: 2026-12-09T03:21-08:00 (review fixes: which look the Supported rows compare with; an `id:` that spells a made-up id, for commits and merges; a theme colour that is not a colour, which Mermaid accepts in a git graph; `lineColor` and `primaryColor`; the directions a git graph does not take)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -150,7 +151,7 @@ Mermaid's page lists five settings here; each has its own heading below, and eve
 | Left to right (the default) | `gitGraph LR:` | Supported | Commits run left to right, branches stacked top to bottom. |
 | Top to bottom | `gitGraph TB:` | Supported | Commits run down, branches side by side. |
 | Bottom to top | `gitGraph BT:` | Drawn differently | Commits run up, as in Mermaid, but merfolk draws the graph as its top-to-bottom layout mirrored, so turned commit ids turn the other way (+45 degrees, reading down to the right) where Mermaid turns them −45 degrees in every direction. Why: deliberate, so the ids keep clear of the lines coming into each commit ([git graph design](../design/2026-11-22-git-graphs.md), choice 5). |
-| Tags top to bottom and bottom to top | `gitGraph TB:` then `commit tag: "v1"` | Drawn differently | merfolk draws the flags flat, in a row beside the commit; Mermaid turns them 45 degrees. Why: merfolk's layout is Pele's, not ported from Mermaid's renderer (choice 5). |
+| Tags top to bottom and bottom to top | `gitGraph TB:` then `commit tag: "v1"` | Drawn differently | merfolk draws the flags flat, in a row beside the commit; Mermaid turns them 45 degrees. Why: deliberate, merfolk's layout is Pele's, not ported from Mermaid's renderer (choice 5). |
 | A direction without its colon | `gitGraph TB` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected ':' after the direction"). |
 | Right to left, or a direction in lower case | `gitGraph RL:`, `gitGraph lr:` | Supported | Mermaid rejects them, and so does merfolk (`MF1003`, "Expected a line break, found 'RL'"). A git graph takes only `LR`, `TB` and `BT`, in capitals. |
 

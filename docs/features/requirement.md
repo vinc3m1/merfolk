@@ -5,6 +5,7 @@ Every feature of Mermaid's requirement diagrams, and what merfolk does with it. 
 - **Date**: 2026-12-09T03:15-08:00
 - **Revised**: 2026-12-09T03:34-08:00 (text without quotes that starts with a letter outside ASCII; `title` among the keywords; a `}` after text without quotes is part of the text; names with spaces or `-` in `style` and `class`; class names with `-`; a quoted class name at the end of a `class` line, which merfolk wrongly rejects; style values merfolk cannot use; `useMaxWidth` and the views' fit)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -27,7 +28,7 @@ The tables follow the headings of Mermaid 12.2.0's requirement diagram page, the
 | Mermaid 12's default appearance (`redux-color` theme, `neo` look) | `requirementDiagram` | Supported | merfolk's one look, neo-lite, is this appearance. Each requirement, then each element, takes the next slot of the `redux-color` palette (Mermaid's `data-color-id`): a pale fill, an outline 2 wide in the slot's colour, the divider in the same colour, text in `nodeTextColor`. Text is in the app's font ([common features](common.md#look-light-and-dark-fonts)). |
 | Mermaid's default layout, ELK | any requirement diagram | Drawn differently | merfolk lays out every requirement diagram with its own layered layout (a port of Pele's), with boxes 40 apart and ranks 56 apart; the boxes, lines, markers and labels are Mermaid's, their positions are not. Why: deliberate, ELK's licence and size ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | The previous appearance | `config:` `theme: default`, `look: classic`, `layout: dagre` | Ignored | Info `MF2008` for each key. Mermaid then draws lavender boxes in its older look, laid out by dagre; merfolk draws one look in light and dark, with its own layout. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). The same keys under `requirement:` are [settings](#settings), ignored the same way. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', requirement: { theme: 'default', look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', requirement: { theme: 'default', look: 'classic' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Syntax
 
@@ -110,7 +111,7 @@ The tables follow the headings of Mermaid 12.2.0's requirement diagram page, the
 | A value that is not CSS | `style a fill:notacolor`, `style a stroke-width:abc` | Supported | Not applied, as a browser does not apply it in Mermaid; the rest of the style applies (`style a fill:notacolor,stroke:#f00` gives the red outline). merfolk gives no note here: flowcharts, state and ER diagrams give warning [`MF4002`](../../conformance/diagnostics.md#mf4002) for the same value, requirement diagrams do not yet. |
 | A `font-size` over 200 | `style a font-size:300px` | Drawn differently | merfolk takes sizes above 0 and up to 200, as in every diagram type with styles ([`MF4002`](../../conformance/diagnostics.md#mf4002)), and draws the text at its usual size; Mermaid draws it at 300. No note: requirement diagrams do not report `MF4002` yet. Why: 200 is merfolk's limit for a style's text size in every diagram type, and no decision records it; the missing note is not yet done. |
 | `font-style` | `style a font-style:italic` | Drawn differently | Read, and not applied: merfolk draws the text upright, Mermaid in italics. Why: not yet; no decision records it. |
-| Other CSS properties | `style a opacity:0` | Ignored | No note. Mermaid applies them as CSS. Why: open question ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
+| Other CSS properties | `style a opacity:0` | Ignored | No note. Mermaid applies them as CSS. Why: not decided yet ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
 
 ### Class definitions
 

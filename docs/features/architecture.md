@@ -5,6 +5,7 @@ Every feature of Mermaid's architecture diagrams, and what merfolk does with it.
 - **Date**: 2026-12-09T03:07-08:00
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: the header lists only what is not supported, and what is ignored on a line of its own; positions are said once, in the header, not in a row as well; HTML in the text in place of an icon, which Mermaid draws as HTML; an unclosed quoted text; what `MF1003` says for an id starting with `L`, `R`, `T` or `B`)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -137,7 +138,7 @@ Mermaid's page has two headings here, `randomize` and "Layout tuning". Each key 
 |---|---|---|---|
 | `randomize` | `randomize: true` | Ignored | Info `MF2008`. It changes where Mermaid's force-directed layout starts; merfolk's grid layout has no random start. Why: deliberate ([architecture layout](../differences-from-mermaid.md#architecture-a-grid-not-a-force-layout)). |
 | Layout tuning: `nodeSeparation`, `idealEdgeLengthMultiplier`, `edgeElasticity`, `numIter`, `seed` | `idealEdgeLengthMultiplier: 3` | Ignored | Info `MF2008` for each. They tune Mermaid's force-directed solver (fcose), which merfolk does not run. merfolk's gaps are 1.5 × `iconSize` (Mermaid's default edge length), widened for an edge label. Why: deliberate, as above. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ architecture: { randomize: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ architecture: { randomize: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Icons
 

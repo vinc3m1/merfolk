@@ -4,6 +4,7 @@ Every feature of Mermaid's quadrant charts, and what merfolk does with it. The s
 
 - **Date**: 2026-12-09T02:57-08:00
 - **Revised**: 2026-12-09T03:20-08:00 (review fixes: the HTML Mermaid's label cleaner changes, `<br/>` and `<br />`, an axis with only its second label or none, the characters a class name takes, `click` on its own row, what the corpus figure checks)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -86,8 +87,8 @@ The two notes at the top of Mermaid's syntax section.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The settings in the table on Mermaid's page | `config:` `quadrantChart:` `chartWidth: 400` | Ignored | Info `MF2008` for each key ("merfolk does not use it"); the chart is drawn with Mermaid's defaults. Every key, with what Mermaid does with it, is under [Settings](#settings). Why: not built yet. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ quadrantChart: { chartWidth: 400 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| The settings in the table on Mermaid's page | `config:` `quadrantChart:` `chartWidth: 400` | Ignored | Info `MF2008` for each key ("merfolk does not use it"); the chart is drawn with Mermaid's defaults. Every key, with what Mermaid does with it, is under [Settings](#settings). Why: not yet. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ quadrantChart: { chartWidth: 400 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Chart Theme Variables
 
@@ -109,7 +110,7 @@ Set in the frontmatter (`config:` `themeVariables:` …) or a directive. An app 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The chart size in Mermaid's example | `quadrantChart:` `chartWidth: 400`, `chartHeight: 400` | Ignored | Info `MF2008` for each. Mermaid draws this chart 400 by 400; merfolk draws it 500 by 500 ([settings](#settings)). Why: not built yet. |
+| The chart size in Mermaid's example | `quadrantChart:` `chartWidth: 400`, `chartHeight: 400` | Ignored | Info `MF2008` for each. Mermaid draws this chart 400 by 400; merfolk draws it 500 by 500 ([settings](#settings)). Why: not yet. |
 | A theme colour without `#`, as in Mermaid's example | `quadrant1TextFill: "ff0000"` | Supported | Not a colour: merfolk keeps its own colour for quadrant 1's label, with warning `MF4001`. Mermaid accepts it and writes it into its SVG, which cannot read it either, so Mermaid's label is not red. Write `"#ff0000"`. |
 | A quoted label with a symbol | `y-axis Not Important --> "Important ❤"` | Supported | |
 
@@ -143,7 +144,7 @@ Styles follow a point's coordinates, separated by commas, or are shared through 
 
 ## Settings
 
-Every key of the `quadrantChart:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `quadrantChart:` …) or a directive (`%%{init: {"quadrantChart": {…}}}%%`). merfolk reads none of them yet: each gives info `MF2008` ("merfolk does not use it"), and the chart is drawn with Mermaid's default, given in each row. A key Mermaid does not know gives info `MF2008` too ("Mermaid does not know it"). Why: not built yet. [The quadrant chart design](../design/2026-11-22-journeys-and-quadrant-charts.md) (choice 9) lists them as `MF2008` notes, and no decision makes ignoring them deliberate.
+Every key of the `quadrantChart:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `quadrantChart:` …) or a directive (`%%{init: {"quadrantChart": {…}}}%%`). merfolk reads none of them yet: each gives info `MF2008` ("merfolk does not use it"), and the chart is drawn with Mermaid's default, given in each row. A key Mermaid does not know gives info `MF2008` too ("Mermaid does not know it"). Why: not yet. [The quadrant chart design](../design/2026-11-22-journeys-and-quadrant-charts.md) (choice 9) lists them as `MF2008` notes, and no decision makes ignoring them deliberate.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|

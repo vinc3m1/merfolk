@@ -4,6 +4,7 @@ Every feature of Mermaid's Gantt charts, and what merfolk does with it. The stat
 
 - **Date**: 2026-12-09T02:39-08:00
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: the golden images as they are, other weekend and weekday words, the date formats that read nothing or stop Mermaid, unclosed links and descriptions, a task with no name, a click above its task, the pinned column's width, and the excluded-day walk where merfolk stops and Mermaid does not)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -173,7 +174,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `displayMode: compact` | `---` `displayMode: compact` `---`, or `config:` `gantt:` `displayMode: compact` | Not supported | Read as Mermaid reads it, with no note, but the rows are not shared: each task keeps a row of its own, as without compact mode, while the chart is made one row tall for each section, so the lower rows run over the axis and past the bottom of the chart. On a phone, where the task names are pinned ([below](#at-a-phones-width)), compact mode has no effect and the chart is drawn whole. Why: a bug, in both Kotlin and Swift: merfolk uses the same value to mean "no time yet" and "an empty row", so no task ever finds a free row. Not fixed yet; leave compact mode out for now. |
+| `displayMode: compact` | `---` `displayMode: compact` `---`, or `config:` `gantt:` `displayMode: compact` | Not supported | Read as Mermaid reads it, with no note, but the rows are not shared: each task keeps a row of its own, as without compact mode, while the chart is made one row tall for each section, so the lower rows run over the axis and past the bottom of the chart. On a phone, where the task names are pinned ([below](#at-a-phones-width)), compact mode has no effect and the chart is drawn whole. Why: not yet, a bug in both Kotlin and Swift: merfolk uses the same value to mean "no time yet" and "an empty row", so no task ever finds a free row. Not fixed yet; leave compact mode out for now. |
 
 ## Comments
 
@@ -204,7 +205,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Settings from the web page (`mermaid.ganttConfig`, `mermaid.initialize`) | `mermaid.ganttConfig = { barHeight: 30 }` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.ganttConfig`, `mermaid.initialize`) | `mermaid.ganttConfig = { barHeight: 30 }` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each chart takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 | `mirrorActor` and `bottomMarginAdj`, which Mermaid's page lists | `gantt:` `mirrorActor: true` | Ignored | Info `MF2008`. Neither is a Gantt setting in Mermaid 12.2.0 (they belong to sequence diagrams), and Mermaid's Gantt renderer does not read them either. |
 
 ## Interaction

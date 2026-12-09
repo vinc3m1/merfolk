@@ -4,6 +4,7 @@ Every feature of Mermaid's block diagrams, and what merfolk does with it. The st
 
 - **Date**: 2026-12-09T03:08-08:00
 - **Revised**: 2026-12-09T03:28-08:00 (review fixes: a two-headed link and a link's text are drawn differently; the frontmatter title is not an accessibility label; rows for `~~~`, shapes in a link, the thick and dotted lines with no head, `:::` and `@{ }`; which theme colours a source can set, and what a value that is not a colour does)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -136,7 +137,7 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 | Dotted arrow | `A -.-> B` | Supported | |
 | Cross at the end | `A --x B` | Supported | |
 | Circle at the end | `A --o B` | Supported | |
-| Heads at both ends | `A <--> B`, `A <==> B`, `A <-.-> B` | Drawn differently | Read as Mermaid reads it, but merfolk draws the head at the start pointing the same way as the one at the end, towards `B` (▶—▶), where Mermaid draws it pointing back at `A` (◀—▶). Why: a bug in merfolk's block drawing, in both Kotlin and Swift, not fixed yet; the golden images show it (`block_shapes_light.png`, between Inverted and Odd). |
+| Heads at both ends | `A <--> B`, `A <==> B`, `A <-.-> B` | Drawn differently | Read as Mermaid reads it, but merfolk draws the head at the start pointing the same way as the one at the end, towards `B` (▶—▶), where Mermaid draws it pointing back at `A` (◀—▶). Why: not yet, a bug in merfolk's block drawing, in both Kotlin and Swift; the golden images show it (`block_shapes_light.png`, between Inverted and Odd). |
 | Thick line with no head | `A === B` | Supported | 3.5 wide, as the thick arrow. |
 | Dotted line with no head | `A -.- B` | Supported | |
 | Longer links | `A ----> B`, `A =====> B`, `A -..-> B` | Supported | Drawn as their shorter forms; length changes nothing, as in Mermaid. |
@@ -152,7 +153,7 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| Text on a link | `A-- "X" -->B` | Drawn differently | Halfway along, wrapped at 200 points as Mermaid wraps it. Two differences: merfolk draws the text on a solid rectangle of the `edgeLabelBackground` colour, where Mermaid's background is that colour on the text's own box and can be see-through (its default theme's is 80% opaque, so the line shows faintly through it); and merfolk draws every link before any link's text, so no link crosses a link's text, where Mermaid draws each link's text right after its link, so a later link can cross an earlier one's text. Why: not decided; recorded in [the block design](../design/2026-11-22-block-diagrams.md#where-merfolk-draws-differently-from-mermaid). |
+| Text on a link | `A-- "X" -->B` | Drawn differently | Halfway along, wrapped at 200 points as Mermaid wraps it. Two differences: merfolk draws the text on a solid rectangle of the `edgeLabelBackground` colour, where Mermaid's background is that colour on the text's own box and can be see-through (its default theme's is 80% opaque, so the line shows faintly through it); and merfolk draws every link before any link's text, so no link crosses a link's text, where Mermaid draws each link's text right after its link, so a later link can cross an earlier one's text. Why: not decided yet; recorded in [the block design](../design/2026-11-22-block-diagrams.md#where-merfolk-draws-differently-from-mermaid). |
 | Text on a thick or dotted link | `a == "t" ==> b`, `a -. "t" .-> b` | Drawn differently | As text on a link. |
 | Text without quotes | `a -- x --> b` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 
@@ -218,7 +219,7 @@ Every key of the `block:` section of Mermaid 12.2.0's configuration (its own `pa
 | The blocks' text colour | `themeVariables:` `nodeTextColor: '#f00'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid drops `nodeTextColor` from a source too, so neither draws the text red. |
 | A theme colour that is not a colour, for `nodeBorder` or `edgeLabelBackground` | `nodeBorder: notacolor` | Ignored | Warning `MF4001`; merfolk uses its own colour. Mermaid accepts the source too. |
 | `mainBkg` that is not a colour | `mainBkg: notacolor` | Drawn differently | Mermaid reads the source, then its renderer throws ("Unsupported color format") and draws nothing. merfolk's views draw the diagram in their own colour, with error `MF4001`; `merfolk check --strict` rejects the source, as Mermaid fails to draw it. |
-| `lineColor` or `background` that is not a colour | `lineColor: notacolor` | Not supported | Mermaid accepts and draws the source. merfolk's views draw it in their own colour; `merfolk check` reports error `MF4001` and says Mermaid 12.2.0 rejects the source, which is wrong, and `merfolk check --strict` rejects it. Why: a bug in merfolk's check, not fixed yet. |
+| `lineColor` or `background` that is not a colour | `lineColor: notacolor` | Not supported | Mermaid accepts and draws the source. merfolk's views draw it in their own colour; `merfolk check` reports error `MF4001` and says Mermaid 12.2.0 rejects the source, which is wrong, and `merfolk check --strict` rejects it. Why: not yet, a bug in merfolk's check. |
 | Line width | `themeVariables:` `strokeWidth: 3` | Ignored | No note. Mermaid's block stylesheet reads it for the blocks' outline width; merfolk draws its own widths. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 
 ## Not in Mermaid's docs

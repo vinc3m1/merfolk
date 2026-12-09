@@ -4,6 +4,7 @@ Every feature of Mermaid's XY charts, and what merfolk does with it. The statuse
 
 - **Date**: 2026-12-09T02:58-08:00
 - **Revised**: 2026-12-09T03:25-08:00 (review fixes: what the views do after a character no word may hold or an unclosed quote, the label length limit, a line written before the categories and a value too large for a number, a palette entry that is not a colour, HTML Mermaid's sanitizer removes, and which demo charts were compared with Mermaid's render)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -135,7 +136,7 @@ The tables follow the headings of Mermaid 12.2.0's XY chart page, then list [eve
 | Settings in the frontmatter | `config:` `xyChart:` `width: 900` | Supported | Every key is listed under [Settings](#settings). |
 | Settings in a directive | `%%{init: {"xyChart": {"showDataLabel": true}}}%%` | Supported | |
 | A directive's `config` key | `%%{init: {"config": {"width": 900}}}%%` | Supported | Mermaid moves it to `xychart`, which is not a settings key, so it changes nothing, and merfolk does the same (info `MF2008`). Use `xyChart`. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ xyChart: { width: 900 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ xyChart: { width: 900 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Chart Theme Variables
 
@@ -150,7 +151,7 @@ Set under `themeVariables:` `xyChart:`. A value that is not a colour is ignored 
 | `xAxisLabelColor`, `xAxisTitleColor`, `xAxisTickColor`, `xAxisLineColor` | `xAxisLineColor: '#16a34a'` | Supported | |
 | `yAxisLabelColor`, `yAxisTitleColor`, `yAxisTickColor`, `yAxisLineColor` | `yAxisTickColor: '#777777'` | Supported | |
 | `plotColorPalette` | `plotColorPalette: '#e11d48, #0ea5e9'` | Supported | See the next section. |
-| Other theme colours | `themeVariables:` `primaryTextColor: '#ff0000'` | Drawn differently | merfolk colours the XY chart's title, legend and axes from `primaryTextColor`, as its look derives the `xyChart` colours. Mermaid 12.2.0's XY chart reads only the `xyChart` colours a source sets, so there the text stays `#131300`. Set `xyChart.titleColor` and the others to colour both alike. Why: not decided; no decision records it. |
+| Other theme colours | `themeVariables:` `primaryTextColor: '#ff0000'` | Drawn differently | merfolk colours the XY chart's title, legend and axes from `primaryTextColor`, as its look derives the `xyChart` colours. Mermaid 12.2.0's XY chart reads only the `xyChart` colours a source sets, so there the text stays `#131300`. Set `xyChart.titleColor` and the others to colour both alike. Why: not decided yet; no decision records it. |
 
 ### Setting Colors for Lines and Bars
 
@@ -158,7 +159,7 @@ Set under `themeVariables:` `xyChart:`. A value that is not a colour is ignored 
 |---|---|---|---|
 | One colour per series, in order | `plotColorPalette: '#000000, #0000FF, #00FF00, #FF0000'` | Supported | The first series takes the first colour, and so on, bars and lines alike. |
 | More series than colours | eleven series with the default palette | Supported | The colours are taken round again, as in Mermaid. |
-| An entry that is not a colour | `plotColorPalette: 'red, nope'` | Drawn differently | merfolk draws that series black, bars and lines alike, with no note. Mermaid writes the entry into its picture as it is; a browser ignores the colour, so its bars take the chart's text fill, `#333`, and its line is not drawn at all (a line has no other stroke to take). Why: not decided; no decision records it. Write a colour. |
+| An entry that is not a colour | `plotColorPalette: 'red, nope'` | Drawn differently | merfolk draws that series black, bars and lines alike, with no note. Mermaid writes the entry into its picture as it is; a browser ignores the colour, so its bars take the chart's text fill, `#333`, and its line is not drawn at all (a line has no other stroke to take). Why: not decided yet; no decision records it. Write a colour. |
 
 ## Displaying individual values on a bar chart
 

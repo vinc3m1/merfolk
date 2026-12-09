@@ -23,6 +23,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T03:48-08:00 (`<br>`: the types where it breaks a line, the types where Mermaid and merfolk both draw it as written, and the two exceptions)
 - **Revised**: 2026-12-09T03:59-08:00 (treemaps are drawn: the example of a type merfolk does not draw is a beta type; treemaps among the types Mermaid draws in its older look, and among those that draw `<br>` as written)
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -108,7 +109,7 @@ Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's 
 | `legacyMathML`, `forceLegacyMathML` | `legacyMathML: true` | Ignored | Info `MF2008`. merfolk draws no math ([labels](#labels-and-text)). |
 | Each diagram type's section | `sequence:`, `flowchart:`, `gantt:` … | Supported | Read by its own type; each type's page lists every key. In a diagram of another type it is ignored with no note, as in Mermaid. The sections of types merfolk does not draw (`venn`, `treeView`, `swimlane`, …) are likewise ignored. |
 | A number outside the range merfolk takes | `sequence:` `width: 100000` | Drawn differently | merfolk uses the nearer end of its range, with warning `MF2008`; Sankey, packet, block and architecture diagrams keep the default instead, with info `MF2008`. Mermaid uses any number. The ranges are in [the `MF2008` entry](../../conformance/diagnostics.md#mf2008). Why: deliberate, so no setting can make a size the layout cannot take. |
-| Settings for every diagram from the web page (`mermaid.initialize`) | `mermaid.initialize({ theme: 'dark' })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own source; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings for every diagram from the web page (`mermaid.initialize`) | `mermaid.initialize({ theme: 'dark' })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own source; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Accessibility
 

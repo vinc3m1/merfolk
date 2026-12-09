@@ -4,6 +4,7 @@ Every feature of Mermaid's radar charts, and what merfolk does with it. The stat
 
 - **Date**: 2026-12-09T02:58-08:00
 - **Revised**: 2026-12-09T03:25-08:00 (review fixes: theme colours that are not colours, HTML in the title, settings out of range, `min` above or equal to `max`, curves with the same name, an unclosed quote, why a header alone fails, and what the drawing check is)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -113,7 +114,7 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | The `radar:` settings in a diagram | `config:` `radar:` `width: 400` | Supported | Each key is a row of [the settings](#settings) below. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ radar: { width: 400 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ radar: { width: 400 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Theme Variables
 
@@ -146,7 +147,7 @@ Set under `themeVariables:` `radar:`. Mermaid's page lists defaults that are not
 | `graticuleStrokeWidth` | `radar:` `graticuleStrokeWidth: 2` | Supported | 1 by default. |
 | `legendBoxSize` | `radar:` `legendBoxSize: 20` | Supported | Read with no note. Mermaid 12.2.0's radar renderer draws its legend boxes 12 wide whatever it says, so it changes nothing in either. |
 | `legendFontSize` | `radar:` `legendFontSize: 16` | Supported | 12 by default (Mermaid's page says 14). |
-| A font size written with `px` | `radar:` `axisLabelFontSize: 14px`, `legendFontSize: 16px` | Drawn differently | merfolk draws the text at 14 (or 16). Mermaid adds its own `px`, writes `14pxpx`, which the browser drops, and draws the text at the diagram's font size (16) instead. Mermaid's page shows the defaults this way (`12px`), so a source copied from it can hit this. Why: merfolk reads the number as written; no decision records it. |
+| A font size written with `px` | `radar:` `axisLabelFontSize: 14px`, `legendFontSize: 16px` | Drawn differently | merfolk draws the text at 14 (or 16). Mermaid adds its own `px`, writes `14pxpx`, which the browser drops, and draws the text at the diagram's font size (16) instead. Mermaid's page shows the defaults this way (`12px`), so a source copied from it can hit this. Why: not decided yet; merfolk reads the number as written, and no decision records it. |
 
 ## Example on config and theme
 
@@ -188,7 +189,7 @@ Syntax Mermaid 12.2.0's grammar takes that its radar page does not describe.
 | Axes written after the curves that name them | `curve x{b: 2, a: 1}` then `axis a, b` | Supported | Mermaid reads every axis before any curve, and so does merfolk. |
 | Spaces around a label | `axis a [ "Label" ]` | Supported | |
 | Backslash escapes in a quoted label | `axis a["Say \"hi\""]` | Supported | `\"`, `\'`, `\t` and the like are read as Mermaid's parser reads them. |
-| `\n` in a quoted label | `axis b["one\ntwo"]` | Drawn differently | Read as a line break, as Mermaid reads it. merfolk draws two lines; Mermaid's SVG text shows a space and keeps one line. Why: not decided; no decision records it. |
+| `\n` in a quoted label | `axis b["one\ntwo"]` | Drawn differently | Read as a line break, as Mermaid reads it. merfolk draws two lines; Mermaid's SVG text shows a space and keeps one line. Why: not decided yet; no decision records it. |
 | `accTitle` and `accDescr` | `accTitle: Skills` | Supported | The screen reader's label and description for the chart ([common features](common.md#accessibility)). Each axis and each curve is its own screen-reader element ("Alice: Math 85, Science 90, …"). |
 | A description over several lines | `accDescr {` … `}` | Supported | The description runs to the first `}` after it, as in Mermaid, even one that closes a curve's values. An `accDescr {` with no `}` anywhere after it is rejected by Mermaid, and by merfolk (`MF1003`). |
 | `%%` comments, also at the end of a line | `axis a %% the first axis` | Supported | |

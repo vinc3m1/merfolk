@@ -5,6 +5,7 @@ Every feature of Mermaid's Sankey diagrams, and what merfolk does with it. The s
 - **Date**: 2026-12-09T03:01-08:00
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: spaces around a quoted field, a quote inside a field without quotes, negative values alone, the link count that passes the work budget, and exactly what the corpus compares of the drawing)
 - **Revised**: 2026-12-09T04:01-08:00 (the corpus compares a few numbers of the drawing for four types, not Sankey alone)
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -82,7 +83,7 @@ The tables follow the headings of Mermaid 12.2.0's Sankey diagram page, then lis
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | Settings in the diagram | `config:` `sankey:` `linkColor: source` in the frontmatter, or `%%{init: {"sankey": {"linkColor": "source"}}}%%` | Supported | Every key is in [Settings](#settings). A directive may also sit between records, as in Mermaid. |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ sankey: { width: 800 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ sankey: { width: 800 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ### Links Coloring
 
@@ -108,7 +109,7 @@ The tables follow the headings of Mermaid 12.2.0's Sankey diagram page, then lis
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `legacy` (the default) | `labelStyle: legacy` | Supported | 14-point text 6 points beside its node: to the right of a node in the left half of the chart, else to the left. With values shown, the value follows the name on the same line (`Coal 75.57`), as Mermaid's SVG shows it. Links are drawn over the labels, as Mermaid draws them. |
-| `outlined` | `labelStyle: outlined` | Drawn differently | Placed as Mermaid places it: left of a node in a column before the one holding the node with the most flow, else right. Mermaid draws a 4-point outline in the background colour (`mainBkg`) around the letters; merfolk draws a `mainBkg` box behind the text, 2 points wider on each side, with rounded corners. Why: merfolk draws text without an outline ([the Sankey design](../design/2026-11-22-sankey-diagrams.md), choice 11). |
+| `outlined` | `labelStyle: outlined` | Drawn differently | Placed as Mermaid places it: left of a node in a column before the one holding the node with the most flow, else right. Mermaid draws a 4-point outline in the background colour (`mainBkg`) around the letters; merfolk draws a `mainBkg` box behind the text, 2 points wider on each side, with rounded corners. Why: deliberate, merfolk draws text without an outline ([the Sankey design](../design/2026-11-22-sankey-diagrams.md), choice 11). |
 | Another value | `labelStyle: default` | Supported | Info `MF2008`. Drawn as `legacy`, as Mermaid draws it (Mermaid's own demo page writes `default`). |
 
 ### Node Width and Padding (v11.15.0+)
@@ -183,7 +184,7 @@ Syntax Mermaid 12.2.0's grammar takes, or turns away, that its Sankey page does 
 | Label and outline colours through `themeVariables` | `themeVariables:` `textColor: '#ff0000'`, `mainBkg: '#ffffff'` | Supported | `textColor` colours the labels (and a node whose `nodeColors` text is not a colour); `mainBkg` the outlined labels' outline. These are the two Mermaid's Sankey stylesheet reads. An app can drop them ([`sourceStyles`](../theming.md#sourcestyles)). |
 | Mermaid's look for Sankey diagrams | any diagram | Drawn differently | Mermaid 12.2.0 draws Sankey diagrams in its older `default` theme: labels in `#333` and Trebuchet MS, the outlined labels' outline lavender (`#ECECFF`). merfolk draws them in its one look, neo-lite: labels in `#28253D` and the app's font, outlines white. Nodes and links have the same colours in both. Why: deliberate ([the same look in every family](../differences-from-mermaid.md#the-same-look-in-every-family)). |
 | Dark | `theme: dark` | Drawn differently | Light or dark comes from the system or the app, never the source ([common features](common.md#look-light-and-dark-fonts)). In dark, nodes keep the same ten colours and the labels take the dark palette's text colour. |
-| Where links cross | two links whose bands overlap | Drawn differently | Mermaid multiplies the colours where links overlap (`mix-blend-mode: multiply`), so overlaps are darker. merfolk lays the later link over the earlier one at half opacity. Why: merfolk's renderers draw without blend modes ([the Sankey design](../design/2026-11-22-sankey-diagrams.md), choice 9). |
+| Where links cross | two links whose bands overlap | Drawn differently | Mermaid multiplies the colours where links overlap (`mix-blend-mode: multiply`), so overlaps are darker. merfolk lays the later link over the earlier one at half opacity. Why: deliberate, merfolk's renderers draw without blend modes ([the Sankey design](../design/2026-11-22-sankey-diagrams.md), choice 9). |
 | CSS classes and a stylesheet: `node`, `link`, `label`, `node-labels`, `sankey-label-bg`, `sankey-label-fg` | `themeCSS: ".link { stroke-opacity: 1 }"` | Not supported | merfolk draws natively, with no CSS. A source's `themeCSS` is ignored with info `MF2008`. Why: deliberate ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `nodeColors`, `linkColor` and `themeVariables`, above, or from the app ([theming guide](../theming.md)). |
 
 ## At a phone's width

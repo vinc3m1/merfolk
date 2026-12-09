@@ -3,6 +3,7 @@
 Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T03:42-08:00
+- **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 
 | | |
 |---|---|
@@ -43,7 +44,7 @@ Every key of the `ishikawa:` section of Mermaid 12.2.0's configuration, set in t
 | `theme`, `look`, `layout` in the section | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
 | The hand-drawn look | `look: handDrawn` | Not supported | Info `MF2008`; drawn in merfolk's one look. Mermaid draws the bones and boxes as if by hand (roughjs). Why: deliberate, merfolk draws one look in every type ([one look](../differences-from-mermaid.md#one-look)). |
 | The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). Mermaid lays the fishbone out with it; merfolk lays it out with the app's font size ([common features](common.md#settings)). |
-| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ ishikawa: { diagramPadding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not built; no decision records it. |
+| Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ ishikawa: { diagramPadding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 
 ## Look
 

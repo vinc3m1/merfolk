@@ -5,6 +5,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Date**: 2026-12-09T02:07-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: which settings the corpus compares, and for which types; the types merfolk lays out itself, by name; ZenUML; the `flowchart-elk` header)
 - **Revised**: 2026-12-09T02:36-08:00 (the pie chart page and its counts)
+- **Revised**: 2026-12-09T02:40-08:00 (the entity relationship page and its counts)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: their rows move from the types merfolk does not draw to the diagram types, pages coming)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 
@@ -54,7 +55,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | State (page coming) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | | | | | |
 | Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
-| Entity relationship (page coming) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | | | | | |
+| [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 10 | 0 | 17 | 8 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
 | Gantt (page coming) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | | | | | |
 | Mindmap (page coming) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | | | | | |

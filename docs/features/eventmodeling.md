@@ -8,6 +8,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 - **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
+- **Revised**: 2026-12-09T04:36-08:00 (review against Mermaid 12.2.0's grammar, configuration and renderer: `theme`, `look` and `layout` in the `eventmodeling:` section each in a row of its own, `look` and `layout` Supported, since Mermaid's renderer reads neither; a lane is at least 130 tall; a data type Mermaid does not know; a frame with both a block and inline data, inline data before the block, two blocks of one name; sources of a kind the method does not expect; a `title` at a line's start is rejected indented too)
 
 | | |
 |---|---|
@@ -18,7 +19,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 | Layout | The layout is Mermaid's arithmetic: the same lanes, box order, 70-point overlap between lanes, minimum and maximum box sizes and arrows. The differences: boxes are sized from the text merfolk draws, not Mermaid's markup, so they are narrower; a box is never placed over an earlier box of its own lane; data is shown as written, line by line; long lane labels wrap; text is in `textColor` and the app's font; in dark mode merfolk takes Mermaid's dark theme's colours; entity codes and HTML are drawn as written; a diagram with no frames shows the empty placeholder; in a narrow view the timeline runs down ([below](#at-a-phones-width)). |
 | Drawn differently | Data in braces or quotes and a frame that refers to a block (shown as written, line by line); long lane labels (wrapped); colours in dark mode and the text colour; box sizes (from the text merfolk draws); a box over an earlier box of its own lane (moved off it); the font; the header with nothing after it (an empty placeholder); HTML and entity codes (drawn as written); and the timeline turned to run down at a phone's width. |
 | Data only | A data block no frame refers to, `note`, `entity` and given-when-then lists: read into the parsed diagram, not drawn, as in Mermaid's renderer. |
-| Ignored | `useMaxWidth`, and `theme`, `look` and `layout` in the `eventmodeling:` section. |
+| Ignored | `useMaxWidth` and `theme` in the `eventmodeling:` section. |
 | Not supported | Settings from the web page (`mermaid.initialize`); more than 2,000 statements or 500 sources (the diagram fails). |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/eventmodeling.html) · [merfolk's event modeling design](../design/2026-12-09-event-modeling-diagrams.md) · [Differences from Mermaid](../differences-from-mermaid.md#event-modeling-a-box-is-moved-off-an-earlier-box-of-its-lane-and-lane-labels-wrap) · [diagnostic codes](../../conformance/diagnostics.md#event-modeling-diagrams) |
 
@@ -53,6 +54,10 @@ The tables follow the headings of Mermaid 12.2.0's event modeling page, then lis
 | A data block | `data AddItem01 {` … `}` | Supported | Read as Mermaid reads it: `{`, a line break, any lines, then `}` at the start of a line. |
 | A frame that refers to a block | `tf 02 cmd AddItem [[AddItem01]]` | Drawn differently | merfolk shows the block's lines between its braces under the name, each on its own line, their common indentation removed. Mermaid's `<code>` joins the lines with spaces and wraps only there. Lines that do not fit the box's maximum height are not drawn, as Mermaid's box clips them. Why: deliberate, to show the data as written ([event modeling design](../design/2026-12-09-event-modeling-diagrams.md), choice 5). |
 | A reference to a block that does not exist | `tf 01 ui A [[Missing]]` | Supported | Accepted, and the box shows no data, as in Mermaid: references are never checked. |
+| A block defined before the frame that refers to it | `data D {` … `}` then `tf 01 cmd A [[D]]` | Supported | Order does not matter, as in Mermaid. |
+| Two blocks of the same name | `data D {` … `}` twice | Supported | Both are read; a frame that refers to `D` shows the first, as in Mermaid. |
+| A block and inline data on one frame | `tf 01 cmd A [[D]] { a: 1 }` | Supported | The block is shown, as in Mermaid, which shows the block when it exists and the inline data only when it does not. |
+| Inline data before the block reference | `tf 01 cmd A { a: 1 } [[D]]` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`): the reference comes first. |
 | A block no frame refers to | `data Unused {` … `}` | Data only | Read and not drawn, as in Mermaid. The app finds it in the parsed diagram from `Merfolk.parse`: `EventModelingModel.data` (preview API). |
 | Comment lines inside a block | `data D {`, `%% kept`, `}` | Supported | Part of the block's text, as in Mermaid, which keeps comment lines when it parses event modeling diagrams. |
 
@@ -70,6 +75,7 @@ The tables follow the headings of Mermaid 12.2.0's event modeling page, then lis
 |---|---|---|---|
 | Several sources | `tf 01 rmo CartUI ->> 02 ->> 03 ->> 04` | Supported | One arrow from each named frame that already has a box, in the order written, as in Mermaid. A frame written later in the source has no box yet, so it gets no arrow, in Mermaid and in merfolk. |
 | A source that names no frame | `tf 02 cmd AddItem ->> 99` | Supported | Accepted, with no arrow, as in Mermaid. |
+| A source of a kind the method does not expect | `tf 01 evt E` then `tf 02 ui U ->> 01` | Supported | Accepted, with the arrow, as in Mermaid. Mermaid's grammar package has a check that a command takes its input from a screen or processor, an event from a command and so on, but Mermaid 12.2.0's parser does not run it, so nothing is reported. |
 
 ## Event Modeling patterns
 
@@ -96,7 +102,7 @@ The tables follow the headings of Mermaid 12.2.0's event modeling page, then lis
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The three lanes | `UI/Automation`, `Command/Read Model`, `Events` | Supported | Drawn top to bottom in that order, each as tall as its tallest box plus 30 (at least 100), 10 apart, filled light grey, as Mermaid draws them. |
+| The three lanes | `UI/Automation`, `Command/Read Model`, `Events` | Supported | Drawn top to bottom in that order, each as tall as its tallest box plus 30 (a box is at least 100 tall, so a lane is at least 130), 10 apart, filled light grey, as Mermaid draws them. A lane with no box is not drawn. |
 | A namespace | `rf 01 evt Inventory.InventoryChanged` | Supported | A name of exactly two parts opens a new lane after its type's other lanes, labelled `UI/A: Inventory`, `C/RM: Inventory` or `Stream: Inventory`, and the box shows the second part. As in Mermaid, every namespaced frame opens a lane of its own, even when an earlier frame has the same namespace (Mermaid's page says the namespace and type form one lane; its code does not find the earlier one). |
 | A name of three parts or more | `tf 01 cmd A.B.C` | Supported | No namespace: the box goes in its type's lane and shows the whole name, as in Mermaid. |
 | A long lane label | `rf 01 evt OrderFulfilmentAndExpressShipping.E` | Drawn differently | merfolk wraps the label at 210 points, before the first box at 250; the lane keeps Mermaid's height. Mermaid draws it on one line, running on under the boxes. Why: deliberate ([the pictures](../differences-from-mermaid.md#event-modeling-a-box-is-moved-off-an-earlier-box-of-its-lane-and-lane-labels-wrap); [event modeling design](../design/2026-12-09-event-modeling-diagrams.md), choice 7). |
@@ -107,6 +113,7 @@ The tables follow the headings of Mermaid 12.2.0's event modeling page, then lis
 |---|---|---|---|
 | A data type | `` tf 01 rmo UserAdded `json`{ "name": "foo" } `` | Supported | Read, and the data shown the same whatever the type, as Mermaid's page says of its renderer. The types are `json`, `jsobj`, `figma`, `salt`, `uri`, `md`, `html` and `text`. |
 | A data type on a block | ``data UserAdded01 `json`{`` … `}` | Supported | |
+| A data type Mermaid does not know | ``tf 01 cmd A `xml`{ a }`` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected a data type (json, jsobj, figma, salt, uri, md, html or text) after '`'"). |
 
 ## Settings
 
@@ -118,7 +125,9 @@ Every key of the `eventmodeling:` section of Mermaid 12.2.0's configuration, set
 | `rowHeight` | `rowHeight: 40` | Supported | Info `MF2008`. Mermaid's renderer never reads it either. |
 | `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
 | `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
-| `theme`, `look`, `layout` in the section | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `look: handDrawn` | Supported | Info `MF2008`. Mermaid's event modeling renderer does not read the look, so it changes nothing there either. |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's event modeling renderer has one layout too, so it changes nothing there either. |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ eventmodeling: { padding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 
 ## Look
@@ -147,8 +156,8 @@ Syntax Mermaid 12.2.0's grammar takes that its event modeling page does not desc
 | `note` | `note 01 {` … `}` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram from `Merfolk.parse`: `EventModelingModel.notes` (preview API). |
 | `entity` | `entity Cart` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram: `EventModelingModel.entities`. |
 | Given-when-then lists | `gwt 01 given evt ItemAdded then rmo CartItems` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram: `EventModelingModel.gwts`, each entry with its type, which Mermaid's tree drops. |
-| `title`, `accTitle` and `accDescr` after a space | `eventmodeling title Cart` | Supported | Read, and not drawn, as in Mermaid. merfolk gives the last `accTitle` and `accDescr` to screen readers as the diagram's title and description; Mermaid does not. A `title` statement is not used for that: the accessibility title is `accTitle`, else the frontmatter title. |
-| `title`, `accTitle` and `accDescr` at the start of a line | `eventmodeling` then `title Cart` on the next line | Supported | Rejected, as in Mermaid. Mermaid's lexer reads the word there as a name, and rejects the source; so does merfolk (`MF1003`, "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line"). |
+| `title`, `accTitle` and `accDescr` after a space | `eventmodeling title Cart`, `tf 01 ui A title Cart` | Supported | On the line of the header or of another statement. Read, and not drawn, as in Mermaid. merfolk gives the last `accTitle` and `accDescr` to screen readers as the diagram's title and description; Mermaid does not. A `title` statement is not used for that: the accessibility title is `accTitle`, else the frontmatter title. |
+| `title`, `accTitle` and `accDescr` at the start of a line | `eventmodeling` then `title Cart` on the next line, indented or not | Supported | Rejected, as in Mermaid. Mermaid's lexer reads the word there as a name, even after spaces that start the line, and rejects the source; so does merfolk (`MF1003`, "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line"). |
 | A title in the frontmatter | `---` `title: Cart` `---` | Supported | Not drawn, as in Mermaid. merfolk uses it as the diagram's accessibility title when there is no `accTitle`. |
 | Comments | `%% a comment`, `// a comment`, `/* … */` | Supported | All three, as in Mermaid's grammar. |
 | HTML in a name or data | `tf 01 cmd A { <b>x</b> }` | Drawn differently | Drawn as written, tags and all. Mermaid draws box text as HTML, so `<b>x</b>` is bold there. Why: deliberate, merfolk draws text, never HTML ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |

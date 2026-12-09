@@ -59,7 +59,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | [96 supported, 24 rejected by both, 15 drawn differently, 7 ignored, 4 not supported](docs/features/c4.md) | |
 | Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | [15 supported, 5 rejected by both, 4 drawn differently, 2 ignored](docs/features/info.md) | |
 | Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | [24 supported, 4 rejected by both, 7 drawn differently, 3 ignored, 4 not supported](docs/features/ishikawa.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
-| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [38 supported, 6 rejected by both, 13 drawn differently, 4 data only, 2 ignored, 3 not supported](docs/features/eventmodeling.md) | |
+| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [44 supported, 8 rejected by both, 13 drawn differently, 4 data only, 2 ignored, 3 not supported](docs/features/eventmodeling.md) | |
 | Treemap | `treemap`, `treemap-beta` | [50 of 50](conformance/fixtures/mermaid-treemap/) | [45 supported, 8 rejected by both, 10 drawn differently, 4 ignored, 3 not supported](docs/features/treemap.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
 
 ### Beta in Mermaid

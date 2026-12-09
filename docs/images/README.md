@@ -1,6 +1,8 @@
 # Images for the README
 
-Screenshots of the demo apps, taken 2026-11-27, cropped to the diagram and reduced to 400 px wide palette PNGs (about 280 KB for all of them). Keep the folder under 2 MB.
+Screenshots of the demo apps, taken 2026-11-27, cropped to the diagram and reduced to 400 px wide palette PNGs (about 280 KB for all of them). Keep the folder under 2 MB, not counting `differences/`.
+
+`differences/` holds the side-by-side pictures of [docs/differences-from-mermaid.md](../differences-from-mermaid.md), Mermaid's and merfolk's render of each source, made by [tools/differences/](../../tools/differences/README.md) (about 600 KB; keep it under 4 MB).
 
 | Files | Where from |
 |---|---|

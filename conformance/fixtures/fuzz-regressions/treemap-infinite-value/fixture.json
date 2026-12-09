@@ -1,0 +1,13 @@
+{
+  "description": "A leaf whose value is past the largest double, which Mermaid's value converter reads as Infinity: d3's treemap gives its tile and its neighbour NaN places, which Mermaid draws where nothing shows. merfolk draws no label for them, and keeps their element boxes inside the drawing (fuzzing found a text box and an element box of NaN).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "adapt"
+  ]
+}

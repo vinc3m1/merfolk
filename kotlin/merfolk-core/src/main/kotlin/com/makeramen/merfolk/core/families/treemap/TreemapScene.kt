@@ -293,7 +293,9 @@ internal object TreemapScene {
             val valueTall = if (s.showValues) first[valueAt[i]].height / valueBase else tall
             val availW = w - 2.0 * sizes.padding
             val availH = h - 2.0 * sizes.padding
-            if (availW < sizes.threshold || availH < sizes.threshold) continue
+            // A tile with no place (an infinite value leaves d3's arithmetic NaN) has no label either; Mermaid
+            // draws its label at NaN, which shows nothing.
+            if (!(availW >= sizes.threshold) || !(availH >= sizes.threshold)) continue
             // Width: a point smaller at a time while too wide.
             var size = base
             while (measured * size / base > availW && size > sizes.minLabel) size -= 1.0
@@ -461,7 +463,10 @@ internal object TreemapScene {
         return Scene(sceneWidth, sceneHeight, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
     }
 
-    /** [b] inside [outer]: each edge that lies past it moved onto it. */
+    /**
+     * [b] inside [outer]: each edge that lies past it moved onto it, and one that is NaN (a tile an
+     * infinite value left with no place) onto its near side.
+     */
     private fun clamp(b: Box, outer: Box): Box {
         val ox1 = outer.x + outer.width
         val oy1 = outer.y + outer.height
@@ -469,13 +474,13 @@ internal object TreemapScene {
         var y0 = b.y
         var x1 = b.x + b.width
         var y1 = b.y + b.height
-        if (x0 < outer.x) x0 = outer.x
+        if (!(x0 >= outer.x)) x0 = outer.x
         if (x0 > ox1) x0 = ox1
-        if (y0 < outer.y) y0 = outer.y
+        if (!(y0 >= outer.y)) y0 = outer.y
         if (y0 > oy1) y0 = oy1
-        if (x1 < x0) x1 = x0
+        if (!(x1 >= x0)) x1 = x0
         if (x1 > ox1) x1 = ox1
-        if (y1 < y0) y1 = y0
+        if (!(y1 >= y0)) y1 = y0
         if (y1 > oy1) y1 = oy1
         if (x0 == b.x && y0 == b.y && x1 == b.x + b.width && y1 == b.y + b.height) return b
         return Box(x0, y0, x1 - x0, y1 - y0)

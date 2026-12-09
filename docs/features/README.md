@@ -15,6 +15,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:52-08:00 (timelines among the types merfolk lays out itself)
 - **Revised**: 2026-12-09T02:55-08:00 (the user journey page and its counts)
 - **Revised**: 2026-12-09T02:57-08:00 (the quadrant chart's page and its counts)
+- **Revised**: 2026-12-09T02:59-08:00 (git graphs are among the types merfolk lays out itself)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
@@ -35,7 +36,7 @@ Each row has one of five statuses:
 
 | Status | Meaning |
 |---|---|
-| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout) and timelines (Pele's timeline layout, not Mermaid's renderer). The type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
+| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout), timelines (Pele's timeline layout, not Mermaid's renderer) and git graphs (Pele's spacing, not Mermaid's fixed steps). The type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
 | **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
 | **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
 | **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |

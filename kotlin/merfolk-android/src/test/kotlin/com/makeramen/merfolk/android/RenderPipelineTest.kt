@@ -157,7 +157,7 @@ class RenderPipelineTest {
 
     @Test
     fun anErrorFails() {
-        val result = render("info\n")
+        val result = render("venn-beta\n")
         result as RenderResult.Failed
         assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, result.diagnostics.first().code)
     }
@@ -166,12 +166,12 @@ class RenderPipelineTest {
     fun aFailureKeepsTheLastGoodDiagram() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidRendering.next(RenderResult.Ready(good), true, MermaidState.Placeholder())
-        val failed = MermaidRendering.next(render("info\n"), true, ready)
+        val failed = MermaidRendering.next(render("venn-beta\n"), true, ready)
         failed as MermaidState.Failed
         assertSame(good, failed.lastGood)
         assertTrue(failed.message.startsWith("MF1001"))
         // Failing again keeps the same last good diagram.
-        val again = MermaidRendering.next(render("info\n"), true, failed) as MermaidState.Failed
+        val again = MermaidRendering.next(render("venn-beta\n"), true, failed) as MermaidState.Failed
         assertSame(good, again.lastGood)
     }
 
@@ -179,7 +179,7 @@ class RenderPipelineTest {
     fun errorsAreHeldBackWhileStreaming() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val ready = MermaidState.Ready(good)
-        assertSame(ready, MermaidRendering.next(render("info\n"), false, ready))
+        assertSame(ready, MermaidRendering.next(render("venn-beta\n"), false, ready))
     }
 
     @Test
@@ -431,7 +431,7 @@ class RenderPipelineTest {
         ) as RenderResult.Ready
         val shown = MermaidState.Ready(good.diagram)
         // The same stream fails: its last good diagram stays.
-        val broken = render("info\n")
+        val broken = render("venn-beta\n")
         val same = MermaidRendering.next(broken, true, shown, aRequest.lineage) as MermaidState.Failed
         assertSame(good.diagram, same.lastGood)
         // Another stream fails: nothing of A stays, not even behind the error.

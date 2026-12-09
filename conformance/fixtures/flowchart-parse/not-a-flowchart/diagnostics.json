@@ -2,10 +2,10 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "message": "Venn diagrams are not supported yet (Mermaid diagram type 'venn')",
       "range": {
-        "end": 4,
-        "endColumn": 5,
+        "end": 9,
+        "endColumn": 10,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,
@@ -17,10 +17,10 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "message": "Venn diagrams are not supported yet (Mermaid diagram type 'venn')",
       "range": {
-        "end": 4,
-        "endColumn": 5,
+        "end": 9,
+        "endColumn": 10,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,

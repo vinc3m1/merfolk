@@ -163,7 +163,7 @@ class StreamingTest {
     @Test
     fun anotherDiagramTypeFailsOnlyOnceComplete() {
         val s = launch(Variant.View)
-        val states = typeInto(s, "info\n  showInfo\n")
+        val states = typeInto(s, "venn-beta\n  set A\n")
         for ((state, complete) in states) {
             if (state is MermaidState.Failed) assertTrue("failed while streaming: ${state.message}", complete)
         }

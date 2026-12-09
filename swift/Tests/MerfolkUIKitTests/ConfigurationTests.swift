@@ -65,7 +65,7 @@ struct ConfigurationTests {
     }
 
     @Test func aFailureSaysWhy() {
-        let state = TestSupport.render("info\n  showInfo", measurer)
+        let state = TestSupport.render("venn-beta\n  set A", measurer)
         guard case .failed(let diagnostics) = state else {
             Issue.record("expected a failure")
             return

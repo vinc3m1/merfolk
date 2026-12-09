@@ -101,7 +101,7 @@ class MermaidContentTest {
         val a = (states.last() as MermaidState.Ready).diagram
         val before = states.size
         // Recomposed with an unrelated, broken source.
-        compose.runOnIdle { source = unique("info\n") }
+        compose.runOnIdle { source = unique("venn-beta\n") }
         compose.waitForIdle()
         compose.waitUntil(20_000) { states.lastOrNull() is MermaidState.Failed }
         val after = states.subList(before, states.size)

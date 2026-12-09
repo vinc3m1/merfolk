@@ -132,7 +132,7 @@ class ContentIdentityTest {
         assertTrue(accessibilityChildren(v) > 0)
         // Bound to an unrelated message whose diagram is broken: A is gone on this frame.
         onMain {
-            v.setSource(unique("info\n"))
+            v.setSource(unique("venn-beta\n"))
             assertNull("the previous diagram is gone at once", v.diagram)
             // A placeholder, or already the new source's failure: a parse that finishes before the
             // main thread waits for it goes on on the spot (kotlinx's withContext does not dispatch a

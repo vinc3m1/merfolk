@@ -83,7 +83,7 @@ struct HostRow {
         case .tall:
             return "flowchart TD\n  A[Row \(i)] --> n1[Box 1]\n" + (1..<6).map { "  n\($0)[Box \($0)] --> n\($0 + 1)[Box \($0 + 1)]" }.joined(separator: "\n") + foot
         case .broken:
-            return "info\n  showInfo" + foot
+            return "venn-beta\n  set A" + foot
         }
     }
 }

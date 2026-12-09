@@ -308,10 +308,10 @@ class StreamingSessionTest {
     @Test
     fun anotherDiagramTypeFailsOnlyWhenFinal() {
         val session = StreamingSession()
-        val r = render(session.update("info\n", false))
+        val r = render(session.update("venn-beta\n", false))
         assertNull(r.model)
         assertTrue(r.diagnostics.isEmpty() && r.heldBack.isEmpty())
-        val final = render(session.update("info\n", true))
+        val final = render(session.update("venn-beta\n", true))
         assertNull(final.model)
         assertEquals(listOf(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE), final.diagnostics.map { it.code })
     }

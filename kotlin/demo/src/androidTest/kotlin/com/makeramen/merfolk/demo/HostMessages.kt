@@ -48,7 +48,7 @@ object HostMessages {
         HostMessage.Kind.WIDE ->
             "flowchart LR\n%% $salt\n  M[Msg $n] --> W1[Write the code] --> W2[Open a pull request] --> W3{Review passes?}\n" +
                 "  W3 -->|yes| W4[Merge to main] --> W5([Build the release]) --> W6[Ship to the store] --> W7[Tell the users] --> W8((Done))\n"
-        HostMessage.Kind.BROKEN -> "info\n  showInfo\n%% $salt Msg $n\n"
+        HostMessage.Kind.BROKEN -> "venn-beta\n  set A\n%% $salt Msg $n\n"
         HostMessage.Kind.STREAM -> streamSteps(n, salt).last()
     }
 

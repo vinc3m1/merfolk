@@ -76,7 +76,7 @@ class HeadlessGoldenTest {
     fun aSourceThatCannotBeDrawnThrowsItsFailure() {
         val context = activity(360.0)
         try {
-            runBlocking { MermaidDiagram.render(context, "info\n  showInfo") }
+            runBlocking { MermaidDiagram.render(context, "venn-beta\n  set A") }
             fail("expected a failure")
         } catch (e: MermaidRenderException) {
             assertEquals(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, e.failure.diagnostics.first().code)

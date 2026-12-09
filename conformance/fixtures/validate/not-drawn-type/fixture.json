@@ -2,7 +2,7 @@
   "description": "A diagram type merfolk does not draw: Mermaid's id, and a failure.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "merfolk does not parse info diagrams",
+  "mermaidException": "merfolk does not parse Venn diagrams",
   "provenance": "hand-written for merfolk",
   "stages": [
     "validate"

@@ -1,5 +1,5 @@
-fails: the phone draws nothing; Mermaid 12.2.0 rejects it (info)
+fails: the phone draws nothing; Mermaid 12.2.0 rejects it (venn)
 
-error MF1001 (parse) at line 1, column 1: Info diagrams are not supported yet (Mermaid diagram type 'info')
-  1 | info
-    | ^^^^
+error MF1001 (parse) at line 1, column 1: Venn diagrams are not supported yet (Mermaid diagram type 'venn')
+  1 | venn-beta
+    | ^^^^^^^^^

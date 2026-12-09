@@ -1,8 +1,8 @@
 {
-  "description": "Another diagram type (an info diagram) is not a flowchart: an error in both modes, naming the type, and no model.",
+  "description": "Another diagram type (a Venn diagram) is not a flowchart: an error in both modes, naming the type, and no model.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "a valid info diagram; merfolk does not parse info diagrams",
+  "mermaidException": "a valid Venn diagram; merfolk does not parse Venn diagrams",
   "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [

@@ -435,7 +435,7 @@ class MermaidViewZoomTest {
         s.onActivity {
             val v = MermaidView(it)
             v.options = MermaidOptions(MermaidAdaptation.AS_AUTHORED)
-            v.setSource("info\n  showInfo")
+            v.setSource("venn-beta\n  set A")
             it.findViewById<FrameLayout>(android.R.id.content).addView(v, FrameLayout.LayoutParams(600, 200))
             view = v
         }

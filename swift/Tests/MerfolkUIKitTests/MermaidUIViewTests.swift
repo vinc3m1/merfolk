@@ -288,7 +288,7 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(view) })
         let good = try #require(view.diagram)
         view.setSource("flowchart TD\n  X1 --> X2\n%% \(UUID().uuidString)")
-        view.setSource("info\n")
+        view.setSource("venn-beta\n")
         #expect(await waitUntil {
             if case .failed = view.state { return true }
             return false
@@ -723,7 +723,7 @@ struct MermaidUIViewTests {
         #expect(delegate.gestureRecognizer?(tap, shouldRequireFailureOf: doubleTap) == false, "at once")
         // Nothing on an error with no diagram.
         heard.removeAll()
-        view.setSource("info\n%% background error \(UUID().uuidString)")
+        view.setSource("venn-beta\n%% background error \(UUID().uuidString)")
         #expect(await waitUntil { if case .failed = view.state { true } else { false } })
         view.handleTap(at: empty)
         #expect(heard.isEmpty)

@@ -160,7 +160,7 @@ class MermaidViewContentTest {
         assertEquals(listOf("node:A"), tap(view, ax, ay).map { it.id })
         assertTrue(accessibilityChildren(view) > 0)
         // Bound to an unrelated message whose diagram is broken: A goes on this frame, before any render.
-        view.setSource(unique("info\n"))
+        view.setSource(unique("venn-beta\n"))
         assertNull("the previous diagram is gone at once", view.diagram)
         // A placeholder, or B's failure already: the render can end inside setSource, on the main
         // thread, when its parse off the main thread is done before setSource asks for it (withContext
@@ -1412,7 +1412,7 @@ class MermaidViewContentTest {
     fun nothingFiresOnAPlaceholderOrAnErrorWithNoDiagram() {
         val view = view()
         val heard = Heard(view, clicks = false, longClicks = false)
-        view.setSource(unique("info\n"))
+        view.setSource(unique("venn-beta\n"))
         idleUntil("failed") { view.state is MermaidState.Failed && view.height > 0 }
         press(view, 10f, 10f)
         looper.idleFor(Duration.ofMillis(400))

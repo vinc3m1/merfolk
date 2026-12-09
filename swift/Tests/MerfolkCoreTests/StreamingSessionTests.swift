@@ -323,10 +323,10 @@ struct StreamingSessionTests {
 
     @Test func anotherDiagramTypeFailsOnlyWhenFinal() throws {
         let session = StreamingSession()
-        let r = try render(session.update("info\n", isComplete: false))
+        let r = try render(session.update("venn-beta\n", isComplete: false))
         #expect(r.model == nil)
         #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
-        let final = try render(session.update("info\n", isComplete: true))
+        let final = try render(session.update("venn-beta\n", isComplete: true))
         #expect(final.model == nil)
         #expect(final.diagnostics.map(\.code) == [.unknownDiagramType])
     }

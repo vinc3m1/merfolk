@@ -101,7 +101,7 @@ public class MermaidDiagramsJavaTest {
     @Test
     public void aFailedRenderThrowsTheCheckedException() throws Exception {
         try {
-            MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, "info\n  showInfo");
+            MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, "venn-beta\n  set A");
             fail("expected a failure");
         } catch (MermaidRenderException e) {
             assertTrue(e.getMessage(), e.getMessage().startsWith("MF1001"));

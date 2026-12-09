@@ -1,10 +1,10 @@
 {
   "steps": [
     {
-      "end": 5
+      "end": 10
     },
     {
-      "end": 14
+      "end": 18
     },
     {
       "isFinal": true

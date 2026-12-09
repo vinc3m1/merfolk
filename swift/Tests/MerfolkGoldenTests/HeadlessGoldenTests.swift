@@ -42,7 +42,7 @@ struct HeadlessGoldenTests {
 
     @Test func aSourceThatCannotBeDrawnThrowsItsFailure() async throws {
         do {
-            _ = try await MermaidDiagram.render("info\n  showInfo")
+            _ = try await MermaidDiagram.render("venn-beta\n  set A")
             Issue.record("expected a failure")
         } catch {
             #expect(error.diagnostics.first?.code == .unknownDiagramType)

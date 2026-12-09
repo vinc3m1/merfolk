@@ -249,7 +249,7 @@ struct RenderPipelineTests {
     }
 
     @Test func anErrorFails() {
-        guard case .failed(let diagnostics) = render("info\n") else {
+        guard case .failed(let diagnostics) = render("venn-beta\n") else {
             Issue.record("not failed")
             return
         }
@@ -259,7 +259,7 @@ struct RenderPipelineTests {
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidRendering.next(.ready(good), isComplete: true, current: .placeholder(estimate: .zero))
-        let broken = render("info\n")
+        let broken = render("venn-beta\n")
         let failed = MermaidRendering.next(broken, isComplete: true, current: readyState)
         guard case .failed(_, let lastGood) = failed else {
             Issue.record("not failed")
@@ -275,7 +275,7 @@ struct RenderPipelineTests {
     @Test func errorsAreHeldBackWhileStreaming() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidState.ready(good)
-        let broken = render("info\n")
+        let broken = render("venn-beta\n")
         #expect(MermaidRendering.next(broken, isComplete: false, current: readyState) == readyState)
     }
 
@@ -502,7 +502,7 @@ struct RenderPipelineTests {
             return
         }
         let shown = MermaidState.ready(good)
-        let broken = render("info\n")
+        let broken = render("venn-beta\n")
         // The same stream fails: its last good diagram stays.
         #expect(MermaidRendering.next(broken, isComplete: true, current: shown, lineage: aRequest.lineage).diagram === good)
         // Another stream fails: nothing of A stays, not even behind the error.

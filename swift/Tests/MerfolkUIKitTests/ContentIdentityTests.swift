@@ -86,7 +86,7 @@ struct ContentIdentityTests {
         #expect(view.element(at: point, tolerance: 12)?.id == "node:A")
         #expect(accessibilityChildren(view) > 0)
         // Bound to an unrelated message whose diagram is broken: A goes on this turn, before any render.
-        view.setSource(unique("info\n"))
+        view.setSource(unique("venn-beta\n"))
         #expect(view.diagram == nil, "the previous diagram is gone at once")
         if case .placeholder = view.state {} else { Issue.record("not a placeholder: \(view.state)") }
         #expect(view.element(at: point, tolerance: 12) == nil, "no tap reaches the previous diagram")
@@ -169,7 +169,7 @@ struct ContentIdentityTests {
         #expect(await waitUntil { if case .ready = states.last { true } else { false } })
         let a = states.last?.diagram
         let before = states.count
-        model.source = unique("info\n")
+        model.source = unique("venn-beta\n")
         #expect(await waitUntil { if case .failed = states.last { true } else { false } })
         let after = states[before...]
         #expect(after.allSatisfy { $0.diagram == nil || $0.diagram !== a })
@@ -381,7 +381,7 @@ struct ContentIdentityTests {
         let window = host(view)
         defer { window.isHidden = true }
         // One very long broken line: the error quotes it.
-        view.setSource(unique("info " + String(repeating: "x", count: 20_000)))
+        view.setSource(unique("venn-beta " + String(repeating: "x", count: 20_000)))
         #expect(await waitUntil { isFailed(view) })
         window.layoutIfNeeded()
         let frame = try #require(view.errorMessageFrame)
@@ -505,7 +505,7 @@ struct ContentIdentityTests {
             #expect(view.backgroundColor == .systemTeal, "drawBackground \(draws)")
             // The palette's background is a layer of its own, over the host's colour, when drawn.
             #expect((view.paletteBackground != nil) == draws)
-            view.setSource(unique("info\n"))
+            view.setSource(unique("venn-beta\n"))
             #expect(await waitUntil { isFailed(view) })
             #expect(view.backgroundColor == .systemTeal)
         }

@@ -1,0 +1,12 @@
+{
+  "description": "A tab at the end of the header's line, then a blank line: one SPACELINE, a statement without a stop; the message names both; lenient mode goes on.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

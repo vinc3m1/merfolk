@@ -87,6 +87,11 @@ final class IshikawaParser {
 
     private func hasNewline(_ i: Int) -> Bool { find("\n", start(i), end(i)) >= 0 }
 
+    /// Whether the SPACELINE `i` starts with white space on the line before it, not with a line break or a comment.
+    private func endsHeaderLine(_ i: Int) -> Bool {
+        !hasComment(i) && find("\n", start(i), start(i) + 1) < 0 && find("\r", start(i), start(i) + 1) < 0
+    }
+
     private func describe(_ i: Int) -> String {
         switch type(i) {
         case IshikawaTok.nl: return "a line break"
@@ -208,10 +213,20 @@ final class IshikawaParser {
             // A blank line (or a comment) as a statement needs a stop after it: so Mermaid rejects a
             // blank line right after `ishikawa` before an indented line. Lenient mode goes on.
             if !isStop(type(i + 1)) {
-                let afterHeader = i > 0 && (type(i - 1) == IshikawaTok.ishikawa || type(i - 1) == IshikawaTok.nl)
-                let what = hasComment(i) ? "a comment" : "a blank line"
-                let place = afterHeader ? "right after 'ishikawa'" : "before \(describe(i + 1))"
-                ctx.problem(.unexpectedToken, "Mermaid does not allow \(what) \(place)", start(i), end(i))
+                let message: String
+                if i > 0 && type(i - 1) == IshikawaTok.ishikawa && endsHeaderLine(i) {
+                    // White space after the header and the line break after it lex as one SPACELINE,
+                    // which then needs a stop: the header line's trailing white space, not a blank line.
+                    let nl = find("\n", start(i), end(i))
+                    let blank = find("\n", nl + 1, end(i)) >= 0 ? ", nor a blank line after it" : ""
+                    message = "Mermaid does not allow white space at the end of the line of '\(ctx.quote(tokenUnits(i - 1)))'\(blank)"
+                } else {
+                    let afterHeader = i > 0 && (type(i - 1) == IshikawaTok.ishikawa || type(i - 1) == IshikawaTok.nl)
+                    let what = hasComment(i) ? "a comment" : "a blank line"
+                    let place = afterHeader ? "right after 'ishikawa'" : "before \(describe(i + 1))"
+                    message = "Mermaid does not allow \(what) \(place)"
+                }
+                ctx.problem(.unexpectedToken, message, start(i), end(i))
                 return ctx.stopped ? tokens.size : i + 1
             }
             return after(i + 1)

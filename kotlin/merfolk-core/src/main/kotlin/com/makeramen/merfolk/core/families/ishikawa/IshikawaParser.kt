@@ -80,6 +80,10 @@ internal class IshikawaParser(private val ctx: ParseContext) {
 
     private fun hasNewline(i: Int): Boolean = find("\n", start(i), end(i)) >= 0
 
+    /** Whether the SPACELINE [i] starts with white space on the line before it, not with a line break or a comment. */
+    private fun endsHeaderLine(i: Int): Boolean =
+        !hasComment(i) && find("\n", start(i), start(i) + 1) < 0 && find("\r", start(i), start(i) + 1) < 0
+
     private fun describe(i: Int): String = when (type(i)) {
         IshikawaTok.NL -> "a line break"
         IshikawaTok.SPACELINE -> if (hasComment(i)) "a comment" else "a blank line"
@@ -206,10 +210,19 @@ internal class IshikawaParser(private val ctx: ParseContext) {
             // A blank line (or a comment) as a statement needs a stop after it: so Mermaid rejects a
             // blank line right after `ishikawa` before an indented line. Lenient mode goes on.
             if (!isStop(type(i + 1))) {
-                val afterHeader = i > 0 && (type(i - 1) == IshikawaTok.ISHIKAWA || type(i - 1) == IshikawaTok.NL)
-                val what = if (hasComment(i)) "a comment" else "a blank line"
-                val where = if (afterHeader) "right after 'ishikawa'" else "before ${describe(i + 1)}"
-                ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, "Mermaid does not allow $what $where", start(i), end(i))
+                val message = if (i > 0 && type(i - 1) == IshikawaTok.ISHIKAWA && endsHeaderLine(i)) {
+                    // White space after the header and the line break after it lex as one SPACELINE,
+                    // which then needs a stop: the header line's trailing white space, not a blank line.
+                    val nl = find("\n", start(i), end(i))
+                    val blank = if (find("\n", nl + 1, end(i)) >= 0) ", nor a blank line after it" else ""
+                    "Mermaid does not allow white space at the end of the line of '${ctx.quote(tokenText(i - 1))}'$blank"
+                } else {
+                    val afterHeader = i > 0 && (type(i - 1) == IshikawaTok.ISHIKAWA || type(i - 1) == IshikawaTok.NL)
+                    val what = if (hasComment(i)) "a comment" else "a blank line"
+                    val where = if (afterHeader) "right after 'ishikawa'" else "before ${describe(i + 1)}"
+                    "Mermaid does not allow $what $where"
+                }
+                ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, message, start(i), end(i))
                 return if (ctx.stopped) tokens.size else i + 1
             }
             return after(i + 1)

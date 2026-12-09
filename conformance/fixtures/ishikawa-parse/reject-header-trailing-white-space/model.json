@@ -1,0 +1,75 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 24,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Cause",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 32,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": false,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

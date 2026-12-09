@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow white space at the end of the line of 'ishikawa', nor a blank line after it",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow white space at the end of the line of 'ishikawa', nor a blank line after it",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

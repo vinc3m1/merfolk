@@ -8,7 +8,7 @@ The first release, 0.1.0: Mermaid diagrams drawn natively on Android and iOS, wi
 
 ### Highlights
 
-- **21 diagram families**: flowcharts, sequence, state, class and entity relationship diagrams, pie, Gantt, XY, radar, quadrant and Sankey charts, mindmaps, timelines, git graphs, user journeys, block, packet, architecture, kanban, requirement and C4 diagrams. Each is a port of Mermaid 12.2.0's own grammar and database, and agrees with Mermaid on at least 99% of the sources harvested from Mermaid's repository (all of them for 19 families; labels Mermaid's HTML sanitiser rewrote are compared as it writes them); the README's table has the numbers and the known gaps.
+- **21 diagram families**: flowcharts, sequence, state, class and entity relationship diagrams, pie, Gantt, XY, radar, quadrant and Sankey charts, mindmaps, timelines, git graphs, user journeys, block, packet, architecture, kanban, requirement and C4 diagrams. Each is a port of Mermaid 12.2.0's own grammar and database, and agrees with Mermaid on every one of the sources harvested from Mermaid's repository (labels Mermaid's HTML sanitiser rewrote compared as it writes them); the README's table has the numbers and the known gaps.
 - **Four views**: `MermaidView` (Android Views) and `Mermaid()` (Jetpack Compose) in `com.makeramen:merfolk-android` and `merfolk-compose`; `MermaidUIView` (UIKit) and `MermaidView` (SwiftUI) in the Swift package's `MerfolkUIKit` and `MerfolkSwiftUI`. The parser, layout and scene are in `merfolk-core` and `MerfolkCore`, usable without a view.
 - **Streaming**: pass the whole text so far with `isComplete` false; only complete statements are drawn and errors wait for the end, so a diagram in a streamed chat reply grows without flicker.
 - **Made for phones**: diagrams are laid out for the view's width where they would not be readable as written (tighter spacing, narrower labels, a left-to-right chart turned to run down, pinned sequence participants and Gantt task names, stacked cards), never drawn below readable text, and pan and zoom inside a scrolling list without fighting it.
@@ -36,6 +36,10 @@ For apps built from the development snapshots of `main`, the sections below list
 ### Changed since the development snapshots: the Kotlin floor
 
 - **Apps need Kotlin 2.3 and Android Gradle plugin 8.13.2 or newer** (were Kotlin 2.1 and AGP 8.6; [decision](docs/decisions/0012-kotlin-2-3-floor.md)). merfolk is built with Kotlin 2.5, which no longer compiles at language version 2.1 and warns that 2.2 is deprecated, so the published modules now compile at Kotlin language and API version 2.3 and depend on kotlin-stdlib 2.3.21. R8 reads Kotlin 2.3 metadata from version 8.13.19, which AGP 8.13.2 is the first to bring: with an older AGP, R8 warns that it cannot parse the Kotlin metadata. `compileSdk` 35, `minSdk` 24 and Compose 1.11.4 are unchanged. No API change.
+
+### Fixed since the development snapshots: attribute quotes in HTML tags
+
+- **Every family reads `="…"` inside an HTML tag as `='…'`**, as Mermaid's preprocessing does before parsing: a flowchart label such as `C[<img src="logo.svg"> more text]` parses (it was `MF1003`), a state id written as page HTML is the id Mermaid makes, and frontmatter and directives see the same rewrite. Pie, architecture, packet and radar charts already did this in their own parsers, and XY charts in Swift only; it is now one step of the shared preprocessing in both cores. Labels are still drawn as text. No API change.
 
 ### New since the development snapshots: validation
 

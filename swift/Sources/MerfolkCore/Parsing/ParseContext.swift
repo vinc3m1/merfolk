@@ -29,7 +29,8 @@ enum SourceConfig {
     /// frontmatter nor directives. Check `ProblemSink.isStopped` after.
     static func read(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection, _ sink: ProblemSink) -> ConfigReader? {
         if src.frontmatter == nil && src.directives.isEmpty { return nil }
-        let reader = ConfigReader(source, src, section, ConfigCharge { sink.charge($0) })
+        // Mermaid reads them after cleanupText, as `MermaidSource.quotedSource` holds the source.
+        let reader = ConfigReader(src.quotedSource, src, section, ConfigCharge { sink.charge($0) })
         reader.read()
         if sink.isStopped { return reader }
         for p in reader.problems {

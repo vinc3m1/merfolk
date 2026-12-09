@@ -21,9 +21,8 @@ package com.makeramen.merfolk.core
 // hidden rules) are LangiumTerminals'; only NUMBER_PIE is the pie grammar's own.
 
 internal class PieParser(private val ctx: ParseContext) {
-    // Mermaid's cleanupText rewrites `="…"` inside HTML tags as `='…'` before anything else; the
-    // rewrite keeps every offset, so the lexer reads this copy and ranges stay the text's.
-    private val text: String = MermaidLexing.attributeQuotes(ctx.text)
+    // The text after Mermaid's cleanupText (MermaidSource rewrites attribute quotes in tags).
+    private val text: String = ctx.text
     private val n = text.length
     private val t = LangiumTerminals(text, ctx.virtualNewline)
 

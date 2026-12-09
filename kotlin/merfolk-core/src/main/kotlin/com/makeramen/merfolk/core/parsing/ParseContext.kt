@@ -39,7 +39,8 @@ internal object SourceConfig {
      */
     fun read(source: String, src: MermaidSource, section: ConfigSection, sink: ProblemSink): ConfigReader? {
         if (src.frontmatter == null && src.directives.isEmpty()) return null
-        val reader = ConfigReader(source, src, section, ConfigCharge(sink::charge))
+        // Mermaid reads them after cleanupText, as [MermaidSource.quotedSource] holds the source.
+        val reader = ConfigReader(src.quotedSource, src, section, ConfigCharge(sink::charge))
         reader.read()
         if (sink.isStopped) return reader
         for (p in reader.problems) {

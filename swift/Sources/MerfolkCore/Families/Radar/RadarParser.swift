@@ -32,7 +32,7 @@
 
 final class RadarParser {
     private let ctx: ParseContext
-    // Mermaid's cleanupText (attribute quotes) keeps every offset; encodeEntities' placeholders are mapped back.
+    // encodeEntities' placeholders are mapped back (MermaidSource already did cleanupText's attribute quotes).
     private let enc: ClassEntityText
     private let text: [UInt16]
     private let n: Int
@@ -77,7 +77,7 @@ final class RadarParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
+        enc = ClassEntityText(ctx.text)
         text = enc.text
         n = text.count
         t = LangiumTerminals(text, enc.firstFrom(ctx.virtualNewline))

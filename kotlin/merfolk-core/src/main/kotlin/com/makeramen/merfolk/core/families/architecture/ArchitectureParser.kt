@@ -28,7 +28,7 @@ package com.makeramen.merfolk.core
 // `align`), each followed by a line break or the end.
 
 internal class ArchitectureParser(private val ctx: ParseContext) {
-    private val text: String = MermaidLexing.attributeQuotes(ctx.text)
+    private val text: String = ctx.text
     private val n = text.length
     private val t = LangiumTerminals(text, ctx.virtualNewline)
 

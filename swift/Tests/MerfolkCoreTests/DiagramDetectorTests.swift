@@ -54,6 +54,25 @@ struct DiagramDetectorTests {
         #expect(detect("---\nflowchart TD\nA") == "--- - ---")
     }
 
+    @Test func cleanupTextRewritesAttributeQuotes() {
+        // Mermaid's cleanupText, after the line endings and before anything else: in each `<tag …>`
+        // (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`, the frontmatter's too, every offset kept.
+        // Each expectation was checked with Mermaid 12.2.0's regular expressions.
+        func text(_ s: String) -> [UInt16] { MermaidSource(Array(s.utf16)).text }
+        let src = MermaidSource(Array("---\r\ntitle: <b class=\"t\">T</b>\r\n---\r\nflowchart TD\r\nA[<img src=\"x\" alt=\"y\"> \"q\" <br>]\n".utf16))
+        #expect(src.text == Array("flowchart TD\nA[<img src='x' alt='y'> \"q\" <br>]\n\n".utf16))
+        #expect(src.quotedSource == Array("---\r\ntitle: <b class='t'>T</b>\r\n---\r\nflowchart TD\r\nA[<img src='x' alt='y'> \"q\" <br>]\n".utf16))
+        // No closing quote before the tag's `>`: nothing changes. A digit or `_` is a word character;
+        // `-` is not.
+        #expect(text("a<b x=\"y>\"") == Array("a<b x=\"y>\"\n".utf16))
+        #expect(text("<1 a=\"b\"> <_ c=\"\"d=\"e\"> <-x a=\"b\">") == Array("<1 a='b'> <_ c=''d='e'> <-x a=\"b\">\n".utf16))
+        // The rewrite runs before comments are removed, so a tag may start in one and run on past it.
+        #expect(text("%% <i\ngraph TD\nA[x=\"y\" >]") == Array("graph TD\nA[x='y' >]\n".utf16))
+        #expect(text("graph TD\nA[\"<span style=\"color:red\">x</span>\"]") == Array("graph TD\nA[\"<span style='color:red'>x</span>\"]\n".utf16))
+        let plain = Array("graph TD\nA[\"x\"]".utf16)
+        #expect(MermaidSource(plain).quotedSource == plain)
+    }
+
     @Test func mermaidsQuirks() {
         // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
         #expect(detect("flowchart TD\n  A[C4Container]") == "c4 c4 flowchart")

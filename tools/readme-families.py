@@ -37,7 +37,7 @@ FAMILIES = {
     "sequence": ("Sequence", ["sequenceDiagram"],
                  "The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data."),
     "state": ("State", ["stateDiagram", "stateDiagram-v2"],
-              "Composite states, regions, fork/join/choice, notes. One harvested source, page HTML after a diagram, differs where Mermaid rewrites the HTML."),
+              "Composite states, regions, fork/join/choice, notes."),
     "class": ("Class", ["classDiagram", "classDiagram-v2"],
               "Members, generics, every relation, lollipops, namespaces, notes."),
     "er": ("Entity relationship", ["erDiagram"],

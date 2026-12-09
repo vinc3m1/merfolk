@@ -22,7 +22,7 @@ package com.makeramen.merfolk.core
 import kotlin.math.floor
 
 internal class PacketParser(private val ctx: ParseContext) {
-    private val text: String = MermaidLexing.attributeQuotes(ctx.text)
+    private val text: String = ctx.text
     private val n = text.length
     private val t = LangiumTerminals(text, ctx.virtualNewline)
 

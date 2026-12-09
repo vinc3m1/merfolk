@@ -20,8 +20,7 @@
 
 final class PieParser {
     private let ctx: ParseContext
-    // Mermaid's cleanupText rewrites `="…"` inside HTML tags as `='…'` before anything else; the
-    // rewrite keeps every offset, so the lexer reads this copy and ranges stay the text's.
+    // The text after Mermaid's cleanupText (MermaidSource rewrites attribute quotes in tags).
     private let text: [UInt16]
     private let n: Int
     private let t: LangiumTerminals
@@ -52,7 +51,7 @@ final class PieParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        text = MermaidLexing.attributeQuotes(ctx.text)
+        text = ctx.text
         n = text.count
         t = LangiumTerminals(text, ctx.virtualNewline)
     }

@@ -2,7 +2,8 @@
 /// family parses this text: `mermaid.parse` preprocesses the same way whatever the diagram type, and
 /// `DiagramDetector.detect` reads its first word.
 ///
-/// Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
+/// Steps, as `mermaid.parse` does them: line endings become `\n`, and in each `<tag …>` `="…"`
+/// becomes `='…'` (Mermaid's cleanupText, `MermaidLexing.attributeQuotes`); frontmatter at the start and
 /// every `%%{ … }%%` directive, wherever it starts, are cut out (`matchDirective`; the parser reads
 /// them with `ConfigReader`); then lines that start with `%%` plus at least one more character, not
 /// `{`, are comments and are removed with their newline (and any blank lines before them); leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
@@ -25,6 +26,10 @@ final class MermaidSource {
     /// detectType reads (`DiagramDetector.detect`). The same as `text` up to `virtualNewline` unless a
     /// style line lost a `;`.
     let detectionText: [UInt16]
+
+    /// The original source with cleanupText's attribute quotes rewritten, at the same offsets: what the
+    /// frontmatter and directive readers read (`frontmatter` and `directives` are offsets into it).
+    let quotedSource: [UInt16]
 
     /// The frontmatter that was cut out, as a (start, end) pair of original offsets.
     let frontmatter: [Int]?
@@ -65,6 +70,20 @@ final class MermaidSource {
         }
         normOrig.checkedSet(norm.count, original.count, fault: &fault)
         let n = norm.count
+
+        // Then, still in cleanupText, `/<(\w+)([^>]*)>/g` rewrites `="([^"]*)"` as `='$1'` in each tag's
+        // attributes. Each `"` becomes a `'` in place, so every offset stays.
+        let quoted = MermaidLexing.attributeQuotes(norm)
+        var rewritten: [UInt16]?
+        for k in 0..<n {
+            let q = quoted.checked(k, or: 0, fault: &fault)
+            if q == norm[k] { continue }
+            norm[k] = q
+            if rewritten == nil { rewritten = original }
+            let at = normOrig.checked(k, or: 0, fault: &fault)
+            rewritten?.checkedSet(at, q, fault: &fault)
+        }
+        quotedSource = rewritten ?? original
 
         // 2. Frontmatter, then every directive wherever it starts (Mermaid's removeDirectives), as
         // (start, end) pairs of indices into norm, in order.

@@ -5,7 +5,8 @@ package com.makeramen.merfolk.core
  * family parses this text: `mermaid.parse` preprocesses the same way whatever the diagram type, and
  * [DiagramDetector.detect] reads its first word.
  *
- * Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
+ * Steps, as `mermaid.parse` does them: line endings become `\n`, and in each `<tag …>` `="…"`
+ * becomes `='…'` (Mermaid's cleanupText, [MermaidLexing.attributeQuotes]); frontmatter at the start and
  * every `%%{ … }%%` directive, wherever it starts, are cut out ([matchDirective]; the parser reads
  * them with [ConfigReader]); then lines that start with `%%` plus at least one more character, not
  * `{`, are comments and are removed with their newline (and any blank lines before them); leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
@@ -27,6 +28,12 @@ internal class MermaidSource(private val original: String) {
      * style line lost a `;`.
      */
     val detectionText: String
+
+    /**
+     * The original source with cleanupText's attribute quotes rewritten, at the same offsets: what the
+     * frontmatter and directive readers read ([frontmatter] and [directives] are offsets into it).
+     */
+    val quotedSource: String
 
     /** The frontmatter that was cut out, as a (start, end) pair of original offsets. */
     val frontmatter: IntArray?
@@ -62,6 +69,18 @@ internal class MermaidSource(private val original: String) {
         }
         normOrig[norm.length] = original.length
         val n = norm.length
+
+        // Then, still in cleanupText, `/<(\w+)([^>]*)>/g` rewrites `="([^"]*)"` as `='$1'` in each tag's
+        // attributes. Each `"` becomes a `'` in place, so every offset stays.
+        val quoted = MermaidLexing.attributeQuotes(norm.toString())
+        var rewritten: CharArray? = null
+        for (k in 0 until n) {
+            if (quoted[k] == norm[k]) continue
+            norm.setCharAt(k, quoted[k])
+            val r = rewritten ?: original.toCharArray().also { rewritten = it }
+            r[normOrig[k]] = quoted[k]
+        }
+        quotedSource = rewritten?.let { String(it) } ?: original
 
         // 2. Frontmatter, then every directive wherever it starts (Mermaid's removeDirectives), as
         // (start, end) pairs of indices into norm, in order.

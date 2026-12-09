@@ -43,7 +43,7 @@ final class PacketParser {
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
-        text = MermaidLexing.attributeQuotes(ctx.text)
+        text = ctx.text
         n = text.count
         t = LangiumTerminals(text, ctx.virtualNewline)
     }

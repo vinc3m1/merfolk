@@ -33,8 +33,8 @@ package com.makeramen.merfolk.core
 // (`ticks` at most 32).
 
 internal class RadarParser(private val ctx: ParseContext) {
-    // Mermaid's cleanupText (attribute quotes) keeps every offset; encodeEntities' placeholders are mapped back.
-    private val enc = ClassEntityText(MermaidLexing.attributeQuotes(ctx.text))
+    // encodeEntities' placeholders are mapped back (MermaidSource already did cleanupText's attribute quotes).
+    private val enc = ClassEntityText(ctx.text)
     private val text: String = enc.text
     private val n = text.length
 

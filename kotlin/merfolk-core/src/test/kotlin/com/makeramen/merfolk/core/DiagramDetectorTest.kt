@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // Mermaid 12.2.0's detectType, as DiagramDetector ports it. Each expectation was checked with
 // tools/oracle (mermaid.parse's diagramType, or its UnknownDiagramError). Same cases, in the same
@@ -58,6 +59,25 @@ class DiagramDetectorTest {
         assertEquals("flowchart-v2 flowchart ---", detect("---\ntitle: x\n---\n---\na: 1\n---\nflowchart TD\nA"))
         // An unclosed frontmatter is text: Mermaid's `---` diagram, which always fails.
         assertEquals("--- - ---", detect("---\nflowchart TD\nA"))
+    }
+
+    @Test
+    fun cleanupTextRewritesAttributeQuotes() {
+        // Mermaid's cleanupText, after the line endings and before anything else: in each `<tag …>`
+        // (`<(\w+)([^>]*)>`), `="…"` becomes `='…'`, the frontmatter's too, every offset kept.
+        // Each expectation was checked with Mermaid 12.2.0's regular expressions.
+        val src = MermaidSource("---\r\ntitle: <b class=\"t\">T</b>\r\n---\r\nflowchart TD\r\nA[<img src=\"x\" alt=\"y\"> \"q\" <br>]\n")
+        assertEquals("flowchart TD\nA[<img src='x' alt='y'> \"q\" <br>]\n\n", src.text)
+        assertEquals("---\r\ntitle: <b class='t'>T</b>\r\n---\r\nflowchart TD\r\nA[<img src='x' alt='y'> \"q\" <br>]\n", src.quotedSource)
+        // No closing quote before the tag's `>`: nothing changes. A digit or `_` is a word character;
+        // `-` is not.
+        assertEquals("a<b x=\"y>\"\n", MermaidSource("a<b x=\"y>\"").text)
+        assertEquals("<1 a='b'> <_ c=''d='e'> <-x a=\"b\">\n", MermaidSource("<1 a=\"b\"> <_ c=\"\"d=\"e\"> <-x a=\"b\">").text)
+        // The rewrite runs before comments are removed, so a tag may start in one and run on past it.
+        assertEquals("graph TD\nA[x='y' >]\n", MermaidSource("%% <i\ngraph TD\nA[x=\"y\" >]").text)
+        assertEquals("graph TD\nA[\"<span style='color:red'>x</span>\"]\n", MermaidSource("graph TD\nA[\"<span style=\"color:red\">x</span>\"]").text)
+        val plain = "graph TD\nA[\"x\"]"
+        assertTrue(MermaidSource(plain).quotedSource === plain)
     }
 
     @Test

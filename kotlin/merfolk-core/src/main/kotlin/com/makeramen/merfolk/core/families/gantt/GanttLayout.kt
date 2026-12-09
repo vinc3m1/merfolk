@@ -829,7 +829,7 @@ internal object GanttLayout {
         val categoryOf = sorted.of
         val showSections = categories.size > 1 || (categories.size == 1 && categories[0].isNotEmpty())
 
-        // The column: as wide as the widest name, but at most 40% of the width (and at least 96 points).
+        // The column: as wide as the widest name, but at most 40% of the width, or 96 points when that is less.
         val nameRequests = ArrayList<TextRequest>()
         for (k in 0 until n) if (!tasks[k].vert) nameRequests.add(TextRequest(MermaidLexing.jsTrim(tasks[k].label), m.font))
         val sectionRequests = ArrayList<TextRequest>()

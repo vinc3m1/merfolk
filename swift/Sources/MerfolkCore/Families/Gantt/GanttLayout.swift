@@ -892,7 +892,7 @@ enum GanttLayout {
         let categoryOf = sorted.of
         let showSections = categories.count > 1 || (categories.count == 1 && !(categories.first?.isEmpty ?? true))
 
-        // The column: as wide as the widest name, but at most 40% of the width (and at least 96 points).
+        // The column: as wide as the widest name, but at most 40% of the width, or 96 points when that is less.
         var nameRequests: [TextRequest] = []
         for k in 0..<n where !tasks[k].vert { nameRequests.append(TextRequest(MermaidLexing.jsTrim(tasks[k].label), size: m.font)) }
         var sectionRequests: [TextRequest] = []

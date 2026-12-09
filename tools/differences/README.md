@@ -4,6 +4,7 @@ The generator of the side-by-side pictures in [docs/differences-from-mermaid.md]
 
 - **Date**: 2026-12-09T01:27-08:00 (first version: 16 cases)
 - **Revised**: 2026-12-09T01:48-08:00 (18 cases: `entity-codes` and `frontmatter-title-sequence`)
+- **Revised**: 2026-12-09T02:15-08:00 (19 cases: `info-canvas`; Mermaid's side draws an SVG with no view box, an info diagram's, as wide as its `max-width`)
 
 ## What is here
 
@@ -11,7 +12,7 @@ The generator of the side-by-side pictures in [docs/differences-from-mermaid.md]
 |---|---|
 | `cases/<case>.mmd` | The sources, each exactly as the page shows it. |
 | `cases.properties` | Per-case settings: `<case>.width`, the width in points merfolk's view lays the case out for (as written when absent). |
-| `mermaid.mjs` | Mermaid's side: `mermaid@12.2.0` (the oracle's pinned build) in headless Chromium through Playwright, default configuration, device scale factor 2, cropped to the diagram with a 16-pixel margin on white. Nothing is fetched from the network: the one image a case links to is a plain square the script serves, and the clock is fixed at 2026-12-09 12:00 in Los Angeles (a Gantt chart's today line). When Mermaid fails, its error picture is drawn 480 wide. |
+| `mermaid.mjs` | Mermaid's side: `mermaid@12.2.0` (the oracle's pinned build) in headless Chromium through Playwright, default configuration, device scale factor 2, cropped to the diagram with a 16-pixel margin on white. Nothing is fetched from the network: the one image a case links to is a plain square the script serves, and the clock is fixed at 2026-12-09 12:00 in Los Angeles (a Gantt chart's today line). An SVG with no view box (an info diagram's) is drawn as wide as its `max-width`, as a block on a page shows it, at the height Chromium gives it. When Mermaid fails, its error picture is drawn 480 wide. |
 | `generate.sh` | Runs both sides, then reduces each picture to a 256-colour palette PNG with ffmpeg into `docs/images/differences/`. |
 | `package.json`, `package-lock.json` | Pin Playwright for `mermaid.mjs`. Like the oracle's modules, never installed in the repo. |
 

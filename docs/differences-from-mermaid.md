@@ -5,6 +5,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Date**: 2026-12-09T01:27-08:00 (first version)
 - **Revised**: 2026-12-09T01:50-08:00 (review fixes, brought up to date with main: labels are compared as DOMPurify writes them and the attribute-quote rewrite is ported, so every harvested source agrees; the beta types' decision record is number 0013, with the header test and treemap's and Ishikawa's warnings; the intro says where strict parsing still differs; new entries for entity codes, the frontmatter title in seven families (with a sequence pair), more YAML, the icon frame and label background, more sources Mermaid fails to draw, limits, curves, style properties and mismatched edge ends; fcose and cose-bilkent are seeded; where `MF2681` appears)
 - **Revised**: 2026-12-09T02:11-08:00 (the `er:` and `journey:` settings are used: the entry says which differences remain)
+- **Revised**: 2026-12-09T02:15-08:00 (info diagrams are drawn: 22 families, info leaves "Being added", a new entry "Info diagrams" with a picture pair (its canvas, its accessibility texts, its half canvas on a phone), and info among the types whose frontmatter title neither draws)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -38,7 +39,7 @@ The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a
 
 ### Supported
 
-The 21 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
+The 22 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
 
 | Type | Header | Why it counts as beta |
 |---|---|---|
@@ -53,7 +54,6 @@ Stable in Mermaid 12.2.0 by the header test, and being built now. Until each lan
 
 | Type | Header |
 |---|---|
-| Info | `info` |
 | Treemap | `treemap` (also `treemap-beta`) |
 | Ishikawa (fishbone) | `ishikawa` (also `ishikawa-beta`) |
 | Event modeling | `eventmodeling` |
@@ -529,7 +529,7 @@ Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-c
 
 *Open question.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
 
-Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture and C4 diagrams, and neither does merfolk.
+Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4 and info diagrams, and neither does merfolk.
 
 ```text
 ---
@@ -670,6 +670,28 @@ Why: [the Gantt design](design/2026-11-22-gantt-charts.md), choice 3. merfolk al
 ### Kanban, requirement and C4
 
 Small drawing differences, each where Mermaid's own picture is broken or unreadable: a kanban ticket and assignee too wide for one row are stacked instead of drawn over each other, the eleventh column on gets a colour instead of black, a requirement label taller than one line is stacked instead of overlapping, a C4 person's edge follows its exact outline. Listed in [the kanban and requirement design](design/2026-11-22-kanban-boards-and-requirement-diagrams.md#where-merfolk-differs-from-mermaid) and [the C4 design](design/2026-11-22-c4-diagrams.md).
+
+### Info diagrams
+
+*Deliberate.* An info diagram draws the version of Mermaid that drew it: `v12.2.0`, in 32-point text centred on x 100. merfolk draws the version of Mermaid it follows, so with Mermaid 12.2.0 the text is the same. What differs:
+
+- **The canvas is 400 by 100**, the size Mermaid's renderer asks for. Mermaid's SVG has no height and no view box, so a browser shows it 400 by 150 (the height it gives an SVG with none), with 50 more points empty below the text. In a 360-point row on a phone, merfolk's picture is 90 points tall instead of 135.
+- **The title and accessibility texts reach the screen reader.** Mermaid reads `title`, `accTitle` and `accDescr` and drops them: its SVG has none of them. Neither draws them, but merfolk uses `accTitle`, else the `title` statement, else the frontmatter title, as the diagram's accessibility title, and `accDescr` as its description.
+- **On a phone with a large minimum text size**, merfolk keeps only the left half of the canvas, 200 points wide, which holds the whole text, so the text is drawn larger. Mermaid always draws the whole canvas.
+
+```text
+info
+```
+
+<table>
+<tr><th>Mermaid 12.2.0</th><th>merfolk</th></tr>
+<tr>
+<td valign="top"><img src="images/differences/info-canvas-mermaid.png" width="400" alt="Mermaid: v12.2.0 near the top left of a canvas 400 wide and 150 tall, empty below the text"></td>
+<td valign="top"><img src="images/differences/info-canvas-merfolk.png" width="400" alt="merfolk: the same v12.2.0 at the same place, on a canvas 400 wide and 100 tall"></td>
+</tr>
+</table>
+
+Why: [the info design](design/2026-12-09-info.md), choices 2, 3 and 5, and its section on phone width.
 
 ## Smaller differences
 

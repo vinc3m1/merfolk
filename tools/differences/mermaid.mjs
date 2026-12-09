@@ -137,6 +137,10 @@ try {
         svg.setAttribute('width', String(vb.width * scale));
         svg.setAttribute('height', String(vb.height * scale));
         svg.style.maxWidth = 'none';
+      } else if (svg.style.maxWidth) {
+        // No view box (an info diagram): as wide as its max-width, as a page's block shows it, and
+        // the height the browser gives an SVG with none (this inline-block would shrink it to 300).
+        svg.setAttribute('width', String(parseFloat(svg.style.maxWidth)));
       }
       await document.fonts.ready;
       return { error, svg: svg.outerHTML };

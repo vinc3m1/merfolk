@@ -12,6 +12,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T03:16-08:00 (`markdownAutoWrap` has no effect in mindmaps)
 - **Revised**: 2026-12-09T03:17-08:00 (which `click` forms each type takes; the limits a diagram can still meet past the defaults: the layout's ceiling and the views' 30-second stop, and the codes for a cancelled render and an internal error)
 - **Revised**: 2026-12-09T03:21-08:00 (a theme colour that is not a colour: Mermaid rejects it only in the types it draws in `redux-color`, or when the source names a theme; the layout of git graphs)
+- **Revised**: 2026-12-09T03:22-08:00 (a diagram with only its header: the types where Mermaid rejects it or draws something, and a diagram whose statements make nothing)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -26,7 +27,7 @@ These rows were checked against `merfolk check` (strict and lenient) and Mermaid
 | Comments | `%% a comment` | Supported | A line starting with `%%`, before the header too. Some types take more comment forms; their pages say. |
 | Strict parsing | `Merfolk.validate(source)`, `merfolk check` | Supported | Accepts and rejects what Mermaid 12.2.0 accepts and rejects, and stops at the first error, as Mermaid does. Where it does not, the row on the type's page says so. |
 | Lenient parsing (the views) | `A[Start] --> B[End (done)]` | Drawn differently | Where Mermaid fails the whole diagram and draws its error picture, merfolk's views skip the statement they cannot read, draw the rest, and report each problem with a code. Why: deliberate, so a model's half-right diagram still shows something ([a broken statement is skipped](../differences-from-mermaid.md#a-broken-statement-is-skipped-not-the-whole-diagram)). |
-| A diagram with only its header | `sequenceDiagram` | Drawn differently | Mermaid accepts it and draws an empty picture. merfolk's views show their empty placeholder, and `Merfolk.validate` fails it with `MF5002`. |
+| A diagram with only its header | `sequenceDiagram` | Drawn differently | Mermaid accepts it and draws an empty picture. merfolk's views show their empty placeholder, and `Merfolk.validate` fails it with `MF5002`. The same holds for a diagram whose statements make nothing, such as a class diagram holding only a class name on its own line (`Animal`). Not every type is like this: Mermaid rejects a class, sankey, block or C4 diagram with only its header, and so does merfolk (`MF1003`); and a `gitGraph` or `info` with only its header has something to draw, which merfolk draws. |
 | A source that is still arriving (streaming) | the text so far, with `isComplete` false | Drawn differently | Mermaid reads only whole sources; a cut-off one is an error. merfolk draws the complete statements so far and holds errors back until the source is complete ([README](../../README.md#streaming-and-diagrams-in-a-chat)). |
 
 ## Frontmatter

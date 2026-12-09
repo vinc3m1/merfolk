@@ -437,9 +437,9 @@ final class JsonConfigReader {
 
 /// The subset of YAML that Mermaid frontmatter uses, read as js-yaml reads it with its JSON schema: block
 /// mappings and sequences, flow `[ ]` and `{ }` collections (over several lines too), plain, single- and
-/// double-quoted scalars, and comments. `problem` is set for what js-yaml rejects (so Mermaid rejects
-/// the source); `unsupported` for what js-yaml reads but merfolk does not yet (anchors, aliases, tags,
-/// block scalars, multi-line scalars, complex keys). Iterative.
+/// double-quoted scalars (quoted ones over several lines too), and comments. `problem` is set for what
+/// js-yaml rejects (so Mermaid rejects the source); `unsupported` for what js-yaml reads but merfolk does
+/// not yet (anchors, aliases, tags, block scalars, multi-line plain scalars, complex keys). Iterative.
 ///
 /// `begin` to `end` are the lines between the fences; `indent` is the fence's indent, which is cut from
 /// each line that starts with it (as Mermaid does before js-yaml reads it).
@@ -880,10 +880,21 @@ final class YamlConfigReader {
         }
         if d == ch("[") || d == ch("{") { return flow(p, line, context != YamlConfigReader.inMapping, flowIndent) }
         if d == ch("\"") || d == ch("'") {
-            let qe = quotedEnd(p, le)
-            if qe < 0 { return notSupported(p, "multi-line scalars") }
-            guard let text = unquote(p, qe) else { return nil }
-            if !restIsComment(qe, le) { return fail(qe, "unexpected text after a quoted scalar") }
+            guard let text = quotedScalar(p, line) else { return nil }
+            let l = quotedLine
+            let qe = quotedClose
+            if !restIsComment(qe, lineEnd(l)) {
+                if l == line { return fail(qe, "unexpected text after a quoted scalar") }
+                if context == YamlConfigReader.inDocument { return fail(qe, YamlConfigReader.endOfStream) }
+                // Over several lines, js-yaml goes on after the closing quote as after a key on that line:
+                // text indented past the entries is bad indentation; anything else may be read as more
+                // entries (`a: "x` newline `y" b: 1` is two), which this reader does not follow.
+                if spaces(lineStart(l), lineEnd(l)) >= flowIndent {
+                    return fail(qe, context == YamlConfigReader.inSequence ? "bad indentation of a sequence entry" : "bad indentation of a mapping entry")
+                }
+                return notSupported(qe, "text after a quoted scalar over several lines")
+            }
+            lastNextLine = l + 1
             return ConfigValue(ConfigValue.string, text, p, qe)
         }
         if d == ch("-") && (p + 1 >= le || c(p + 1) == ch(" ")) { return fail(p, "sequence entries are not allowed here") }
@@ -929,60 +940,160 @@ final class YamlConfigReader {
                 q += 1
                 continue
             }
-            let e: UInt16 = q + 1 < qe - 1 ? c(q + 1) : 0
-            var width = 0
-            switch e {
-            case ch("0"): out.append(0)
-            case ch("a"): out.append(0x07)
-            case ch("b"): out.append(0x08)
-            case ch("t"), ch("\t"): out.append(ch("\t"))
-            case ch("n"): out.append(ch("\n"))
-            case ch("v"): out.append(0x0B)
-            case ch("f"): out.append(0x0C)
-            case ch("r"): out.append(ch("\r"))
-            case ch("e"): out.append(0x1B)
-            case ch(" "): out.append(ch(" "))
-            case ch("\""): out.append(ch("\""))
-            case ch("/"): out.append(ch("/"))
-            case ch("\\"): out.append(ch("\\"))
-            case ch("N"): out.append(0x85)
-            case ch("_"): out.append(0xA0)
-            case ch("L"): out.append(0x2028)
-            case ch("P"): out.append(0x2029)
-            case ch("x"): width = 2
-            case ch("u"): width = 4
-            case ch("U"): width = 8
-            default:
-                fail(q, "unknown escape sequence")
-                return nil
-            }
-            if width > 0 {
-                var v = 0
-                for k in 0..<width {
-                    let h = q + 2 + k < qe - 1 ? JsonConfigReader.hexValue(c(q + 2 + k)) : -1
-                    if h < 0 {
-                        fail(q, "expected hexadecimal character")
-                        return nil
-                    }
-                    v = v * 16 + h
-                }
-                if v > 0x10FFFF {
-                    fail(q, "expected a code point")
-                    return nil
-                }
-                if v >= 0x10000 {
-                    let u = v - 0x10000
-                    out.append(UInt16(truncatingIfNeeded: 0xD800 + (u >> 10)))
-                    out.append(UInt16(truncatingIfNeeded: 0xDC00 + (u & 0x3FF)))
-                } else {
-                    out.append(UInt16(truncatingIfNeeded: v))
-                }
-                q += 2 + width
-            } else {
-                q += 2
-            }
+            guard let next = escape(q, qe - 1, &out) else { return nil }
+            q = next
         }
         return out
+    }
+
+    // Where `quotedScalar`'s closing quote is: its line, and the index after it.
+    private var quotedLine = 0
+    private var quotedClose = 0
+
+    /// The quoted scalar from `p` on `line`, which may run over several lines, as js-yaml 4.3's
+    /// readSingleQuotedScalar and readDoubleQuotedScalar read it (Mermaid 12.2.0 bundles js-yaml 4.3.0):
+    /// at a line break the line's trailing spaces and tabs are dropped, and the break, any blank lines
+    /// after it and the next line's leading white space fold to one space, or to a line break per blank
+    /// line; a `\` at a line's end (double quotes) drops the break and the white space after it with no
+    /// space; `''` is `'` and every escape is read as in `unquote`. Lines may be indented less than the
+    /// entry (js-yaml only warns). `---` or `...` then white space or the line end at the start of a
+    /// line, and a missing closing quote, are js-yaml's errors. Sets `quotedLine` and `quotedClose`.
+    private func quotedScalar(_ p: Int, _ line: Int) -> [UInt16]? {
+        let quote = c(p)
+        var out: [UInt16] = []
+        var l = line
+        var le = lineEnd(l)
+        var q = p + 1
+        var captureStart = q
+        var captureEnd = q
+        let kind = quote == ch("\"") ? "double" : "single"
+        while true {
+            if q >= le {
+                // A line break: the line to its last character that is not white space, then fold.
+                out.append(contentsOf: slice(captureStart, captureEnd))
+                var breaks = 0
+                while true {
+                    if l + 1 >= lineStarts.count {
+                        fail(min(le, end), "unexpected end of the stream within a \(kind) quoted scalar")
+                        return nil
+                    }
+                    l += 1
+                    breaks += 1
+                    le = lineEnd(l)
+                    q = lineStart(l)
+                    while q < le && isSpace(c(q)) { q += 1 }
+                    if q < le { break }
+                }
+                if breaks == 1 {
+                    out.append(ch(" "))
+                } else {
+                    for _ in 1..<breaks { out.append(ch("\n")) }
+                }
+                captureStart = q
+                captureEnd = q
+                continue
+            }
+            let d = c(q)
+            if d == quote {
+                if quote == ch("'") && q + 1 < le && c(q + 1) == ch("'") {
+                    out.append(contentsOf: slice(captureStart, q))
+                    out.append(ch("'"))
+                    q += 2
+                    captureStart = q
+                    captureEnd = q
+                    continue
+                }
+                out.append(contentsOf: slice(captureStart, q))
+                quotedLine = l
+                quotedClose = q + 1
+                return out
+            }
+            if quote == ch("\"") && d == ch("\\") {
+                out.append(contentsOf: slice(captureStart, q))
+                if q + 1 >= le {
+                    // An escaped line break: the break, blank lines and leading white space go, with no space.
+                    while true {
+                        if l + 1 >= lineStarts.count {
+                            fail(min(le, end), "unexpected end of the stream within a double quoted scalar")
+                            return nil
+                        }
+                        l += 1
+                        le = lineEnd(l)
+                        q = lineStart(l)
+                        while q < le && isSpace(c(q)) { q += 1 }
+                        if q < le { break }
+                    }
+                } else {
+                    guard let next = escape(q, le, &out) else { return nil }
+                    q = next
+                }
+                captureStart = q
+                captureEnd = q
+                continue
+            }
+            if q == lineStart(l) && (d == ch("-") || d == ch(".")) && q + 2 < le && c(q + 1) == d && c(q + 2) == d &&
+                (q + 3 >= le || isSpace(c(q + 3)))
+            {
+                fail(q, "unexpected end of the document within a \(kind) quoted scalar")
+                return nil
+            }
+            q += 1
+            if !isSpace(d) { captureEnd = q }
+        }
+    }
+
+    /// The escape whose `\` is at `q` in a double-quoted scalar, appended to `out`; `limit` is where the
+    /// text it may read ends. The index after it, or nil on a problem.
+    private func escape(_ q: Int, _ limit: Int, _ out: inout [UInt16]) -> Int? {
+        let e: UInt16 = q + 1 < limit ? c(q + 1) : 0
+        var width = 0
+        switch e {
+        case ch("0"): out.append(0)
+        case ch("a"): out.append(0x07)
+        case ch("b"): out.append(0x08)
+        case ch("t"), ch("\t"): out.append(ch("\t"))
+        case ch("n"): out.append(ch("\n"))
+        case ch("v"): out.append(0x0B)
+        case ch("f"): out.append(0x0C)
+        case ch("r"): out.append(ch("\r"))
+        case ch("e"): out.append(0x1B)
+        case ch(" "): out.append(ch(" "))
+        case ch("\""): out.append(ch("\""))
+        case ch("/"): out.append(ch("/"))
+        case ch("\\"): out.append(ch("\\"))
+        case ch("N"): out.append(0x85)
+        case ch("_"): out.append(0xA0)
+        case ch("L"): out.append(0x2028)
+        case ch("P"): out.append(0x2029)
+        case ch("x"): width = 2
+        case ch("u"): width = 4
+        case ch("U"): width = 8
+        default:
+            fail(q, "unknown escape sequence")
+            return nil
+        }
+        if width == 0 { return q + 2 }
+        var v = 0
+        for k in 0..<width {
+            let h = q + 2 + k < limit ? JsonConfigReader.hexValue(c(q + 2 + k)) : -1
+            if h < 0 {
+                fail(q, "expected hexadecimal character")
+                return nil
+            }
+            v = v * 16 + h
+        }
+        if v > 0x10FFFF {
+            fail(q, "expected a code point")
+            return nil
+        }
+        if v >= 0x10000 {
+            let u = v - 0x10000
+            out.append(UInt16(truncatingIfNeeded: 0xD800 + (u >> 10)))
+            out.append(UInt16(truncatingIfNeeded: 0xDC00 + (u & 0x3FF)))
+        } else {
+            out.append(UInt16(truncatingIfNeeded: v))
+        }
+        return q + 2 + width
     }
 
     /// One open flow collection: what js-yaml's readFlowCollection holds while it reads entries.
@@ -1175,7 +1286,7 @@ final class YamlConfigReader {
         return true
     }
 
-    /// A scalar in a flow collection at the position: quoted (on one line), or plain as js-yaml's
+    /// A scalar in a flow collection at the position: quoted (over lines too, `quotedScalar`), or plain as js-yaml's
     /// readPlainScalar reads it in a flow: it stops at a flow indicator, a `:` before white space, the
     /// line end or a flow indicator, and a `#` after white space, and runs on over lines indented at
     /// least `flowIndent` spaces (a line break folds to a space, blank lines to line breaks). Nil when
@@ -1184,11 +1295,10 @@ final class YamlConfigReader {
         let le0 = lineEnd(fl)
         let d0 = flowChar()
         if d0 == ch("\"") || d0 == ch("'") {
-            let qe = quotedEnd(fq, le0)
-            if qe < 0 { return notSupported(fq, "multi-line scalars") }
-            guard let text = unquote(fq, qe) else { return nil }
-            let v = ConfigValue(ConfigValue.string, text, fq, qe)
-            fq = qe
+            guard let text = quotedScalar(fq, fl) else { return nil }
+            let v = ConfigValue(ConfigValue.string, text, fq, quotedClose)
+            fl = quotedLine
+            fq = quotedClose
             return v
         }
         if fq >= le0 || isSpace(d0) || isFlowIndicator(d0) || d0 == ch("#") || d0 == ch("|") || d0 == ch(">") || d0 == ch("%") ||

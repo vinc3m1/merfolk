@@ -411,9 +411,9 @@ internal class JsonConfigReader(private val s: String, private val begin: Int, p
 /**
  * The subset of YAML that Mermaid frontmatter uses, read as js-yaml reads it with its JSON schema: block
  * mappings and sequences, flow `[ ]` and `{ }` collections (over several lines too), plain, single- and
- * double-quoted scalars, and comments. [problem] is set for what js-yaml rejects (so Mermaid rejects
- * the source); [unsupported] for what js-yaml reads but merfolk does not yet (anchors, aliases, tags,
- * block scalars, multi-line scalars, complex keys). Iterative.
+ * double-quoted scalars (quoted ones over several lines too), and comments. [problem] is set for what
+ * js-yaml rejects (so Mermaid rejects the source); [unsupported] for what js-yaml reads but merfolk does
+ * not yet (anchors, aliases, tags, block scalars, multi-line plain scalars, complex keys). Iterative.
  *
  * [begin] to [end] are the lines between the fences; [indent] is the fence's indent, which is cut from
  * each line that starts with it (as Mermaid does before js-yaml reads it).
@@ -825,10 +825,21 @@ internal class YamlConfigReader(
         }
         if (c == '[' || c == '{') return flow(p, line, context != IN_MAPPING, flowIndent)
         if (c == '"' || c == '\'') {
-            val qe = quotedEnd(p, le)
-            if (qe < 0) return notSupported(p, "multi-line scalars")
-            val text = unquote(p, qe) ?: return null
-            if (!restIsComment(qe, le)) return fail(qe, "unexpected text after a quoted scalar")
+            val text = quotedScalar(p, line) ?: return null
+            val l = quotedLine
+            val qe = quotedClose
+            if (!restIsComment(qe, lineEnds[l])) {
+                if (l == line) return fail(qe, "unexpected text after a quoted scalar")
+                if (context == IN_DOCUMENT) return fail(qe, END_OF_STREAM)
+                // Over several lines, js-yaml goes on after the closing quote as after a key on that line:
+                // text indented past the entries is bad indentation; anything else may be read as more
+                // entries (`a: "x` newline `y" b: 1` is two), which this reader does not follow.
+                if (spaces(lineStarts[l], lineEnds[l]) >= flowIndent) {
+                    return fail(qe, if (context == IN_SEQUENCE) "bad indentation of a sequence entry" else "bad indentation of a mapping entry")
+                }
+                return notSupported(qe, "text after a quoted scalar over several lines")
+            }
+            lastNextLine = l + 1
             return ConfigValue(ConfigValue.STRING, text, p, qe)
         }
         if (c == '-' && (p + 1 >= le || s[p + 1] == ' ')) return fail(p, "sequence entries are not allowed here")
@@ -874,61 +885,161 @@ internal class YamlConfigReader(
                 q++
                 continue
             }
-            val e = if (q + 1 < qe - 1) s[q + 1] else '\u0000'
-            var width = 0
-            when (e) {
-                '0' -> out.append('\u0000')
-                'a' -> out.append('\u0007')
-                'b' -> out.append('\b')
-                't', '\t' -> out.append('\t')
-                'n' -> out.append('\n')
-                'v' -> out.append('\u000b')
-                'f' -> out.append('\u000c')
-                'r' -> out.append('\r')
-                'e' -> out.append('\u001b')
-                ' ' -> out.append(' ')
-                '"' -> out.append('"')
-                '/' -> out.append('/')
-                '\\' -> out.append('\\')
-                'N' -> out.append('\u0085')
-                '_' -> out.append('\u00a0')
-                'L' -> out.append('\u2028')
-                'P' -> out.append('\u2029')
-                'x' -> width = 2
-                'u' -> width = 4
-                'U' -> width = 8
-                else -> {
-                    fail(q, "unknown escape sequence")
-                    return null
-                }
-            }
-            if (width > 0) {
-                var v = 0L
-                for (k in 0 until width) {
-                    val h = if (q + 2 + k < qe - 1) JsonConfigReader.hexValue(s[q + 2 + k]) else -1
-                    if (h < 0) {
-                        fail(q, "expected hexadecimal character")
-                        return null
-                    }
-                    v = v * 16 + h
-                }
-                if (v > 0x10FFFF) {
-                    fail(q, "expected a code point")
-                    return null
-                }
-                if (v >= 0x10000) {
-                    val u = v - 0x10000
-                    out.append((0xD800 + (u shr 10)).toInt().toChar())
-                    out.append((0xDC00 + (u and 0x3FF)).toInt().toChar())
-                } else {
-                    out.append(v.toInt().toChar())
-                }
-                q += 2 + width
-            } else {
-                q += 2
-            }
+            q = escape(q, qe - 1, out)
+            if (q < 0) return null
         }
         return out.toString()
+    }
+
+    // Where [quotedScalar]'s closing quote is: its line, and the index after it.
+    private var quotedLine = 0
+    private var quotedClose = 0
+
+    /**
+     * The quoted scalar from [p] on [line], which may run over several lines, as js-yaml 4.3's
+     * readSingleQuotedScalar and readDoubleQuotedScalar read it (Mermaid 12.2.0 bundles js-yaml 4.3.0):
+     * at a line break the line's trailing spaces and tabs are dropped, and the break, any blank lines
+     * after it and the next line's leading white space fold to one space, or to a line break per blank
+     * line; a `\` at a line's end (double quotes) drops the break and the white space after it with no
+     * space; `''` is `'` and every escape is read as in [unquote]. Lines may be indented less than the
+     * entry (js-yaml only warns). `---` or `...` then white space or the line end at the start of a
+     * line, and a missing closing quote, are js-yaml's errors. Sets [quotedLine] and [quotedClose].
+     */
+    private fun quotedScalar(p: Int, line: Int): String? {
+        val quote = s[p]
+        val out = StringBuilder()
+        var l = line
+        var le = lineEnds[l]
+        var q = p + 1
+        var captureStart = q
+        var captureEnd = q
+        val kind = if (quote == '"') "double" else "single"
+        while (true) {
+            if (q >= le) {
+                // A line break: the line to its last character that is not white space, then fold.
+                out.append(s, captureStart, captureEnd)
+                var breaks = 0
+                while (true) {
+                    if (l + 1 >= lineStarts.size) {
+                        fail(minOf(le, end), "unexpected end of the stream within a $kind quoted scalar")
+                        return null
+                    }
+                    l++
+                    breaks++
+                    le = lineEnds[l]
+                    q = lineStarts[l]
+                    while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
+                    if (q < le) break
+                }
+                if (breaks == 1) out.append(' ') else for (k in 1 until breaks) out.append('\n')
+                captureStart = q
+                captureEnd = q
+                continue
+            }
+            val d = s[q]
+            if (d == quote) {
+                if (quote == '\'' && q + 1 < le && s[q + 1] == '\'') {
+                    out.append(s, captureStart, q)
+                    out.append('\'')
+                    q += 2
+                    captureStart = q
+                    captureEnd = q
+                    continue
+                }
+                out.append(s, captureStart, q)
+                quotedLine = l
+                quotedClose = q + 1
+                return out.toString()
+            }
+            if (quote == '"' && d == '\\') {
+                out.append(s, captureStart, q)
+                if (q + 1 >= le) {
+                    // An escaped line break: the break, blank lines and leading white space go, with no space.
+                    while (true) {
+                        if (l + 1 >= lineStarts.size) {
+                            fail(minOf(le, end), "unexpected end of the stream within a double quoted scalar")
+                            return null
+                        }
+                        l++
+                        le = lineEnds[l]
+                        q = lineStarts[l]
+                        while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
+                        if (q < le) break
+                    }
+                } else {
+                    q = escape(q, le, out)
+                    if (q < 0) return null
+                }
+                captureStart = q
+                captureEnd = q
+                continue
+            }
+            if (q == lineStarts[l] && (d == '-' || d == '.') && q + 2 < le && s[q + 1] == d && s[q + 2] == d &&
+                (q + 3 >= le || s[q + 3] == ' ' || s[q + 3] == '\t')
+            ) {
+                fail(q, "unexpected end of the document within a $kind quoted scalar")
+                return null
+            }
+            q++
+            if (d != ' ' && d != '\t') captureEnd = q
+        }
+    }
+
+    /**
+     * The escape whose `\` is at [q] in a double-quoted scalar, appended to [out]; [limit] is where the
+     * text it may read ends. The index after it, or -1 on a problem.
+     */
+    private fun escape(q: Int, limit: Int, out: StringBuilder): Int {
+        val e = if (q + 1 < limit) s[q + 1] else '\u0000'
+        var width = 0
+        when (e) {
+            '0' -> out.append('\u0000')
+            'a' -> out.append('\u0007')
+            'b' -> out.append('\b')
+            't', '\t' -> out.append('\t')
+            'n' -> out.append('\n')
+            'v' -> out.append('\u000b')
+            'f' -> out.append('\u000c')
+            'r' -> out.append('\r')
+            'e' -> out.append('\u001b')
+            ' ' -> out.append(' ')
+            '"' -> out.append('"')
+            '/' -> out.append('/')
+            '\\' -> out.append('\\')
+            'N' -> out.append('\u0085')
+            '_' -> out.append('\u00a0')
+            'L' -> out.append('\u2028')
+            'P' -> out.append('\u2029')
+            'x' -> width = 2
+            'u' -> width = 4
+            'U' -> width = 8
+            else -> {
+                fail(q, "unknown escape sequence")
+                return -1
+            }
+        }
+        if (width == 0) return q + 2
+        var v = 0L
+        for (k in 0 until width) {
+            val h = if (q + 2 + k < limit) JsonConfigReader.hexValue(s[q + 2 + k]) else -1
+            if (h < 0) {
+                fail(q, "expected hexadecimal character")
+                return -1
+            }
+            v = v * 16 + h
+        }
+        if (v > 0x10FFFF) {
+            fail(q, "expected a code point")
+            return -1
+        }
+        if (v >= 0x10000) {
+            val u = v - 0x10000
+            out.append((0xD800 + (u shr 10)).toInt().toChar())
+            out.append((0xDC00 + (u and 0x3FF)).toInt().toChar())
+        } else {
+            out.append(v.toInt().toChar())
+        }
+        return q + 2 + width
     }
 
     /** One open flow collection: what js-yaml's readFlowCollection holds while it reads entries. */
@@ -1126,7 +1237,7 @@ internal class YamlConfigReader(
     }
 
     /**
-     * A scalar in a flow collection at the position: quoted (on one line), or plain as js-yaml's
+     * A scalar in a flow collection at the position: quoted (over lines too, [quotedScalar]), or plain as js-yaml's
      * readPlainScalar reads it in a flow: it stops at a flow indicator, a `:` before white space, the
      * line end or a flow indicator, and a `#` after white space, and runs on over lines indented at
      * least [flowIndent] spaces (a line break folds to a space, blank lines to line breaks). Null when
@@ -1136,11 +1247,10 @@ internal class YamlConfigReader(
         val le0 = lineEnds[fl]
         val c = flowChar()
         if (c == '"' || c == '\'') {
-            val qe = quotedEnd(fq, le0)
-            if (qe < 0) return notSupported(fq, "multi-line scalars")
-            val text = unquote(fq, qe) ?: return null
-            val v = ConfigValue(ConfigValue.STRING, text, fq, qe)
-            fq = qe
+            val text = quotedScalar(fq, fl) ?: return null
+            val v = ConfigValue(ConfigValue.STRING, text, fq, quotedClose)
+            fl = quotedLine
+            fq = quotedClose
             return v
         }
         if (fq >= le0 || c == ' ' || c == '\t' || isFlowIndicator(c) || c == '#' || c == '|' || c == '>' || c == '%' || c == '@' || c == '`') {

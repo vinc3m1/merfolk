@@ -33,7 +33,7 @@ Every family Mermaid 12.2.0 draws except the newest experimental ones. "Agrees" 
 | Class | `classDiagram`, `classDiagram-v2` | [599 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
 | Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. `er:` settings are not used yet. |
 | Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | `showData`, donut, legend position, highlighted slice. |
-| Gantt | `gantt` | [128 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. Frontmatter with multi-line quoted values is not read yet. |
+| Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. |
 | Mindmap | `mindmap` | [79 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |
 | Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | Sections, periods with many events, left to right or down. |
 | Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`. |

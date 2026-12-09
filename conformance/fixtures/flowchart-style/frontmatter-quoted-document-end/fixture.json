@@ -1,0 +1,13 @@
+{
+  "description": "A `...` document end marker at the start of a line inside a quoted frontmatter value, which js-yaml rejects.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "unexpected end of the document within a double quoted scalar",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

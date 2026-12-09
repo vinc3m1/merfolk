@@ -45,7 +45,7 @@ FAMILIES = {
     "pie": ("Pie", ["pie"],
             "`showData`, donut, legend position, highlighted slice."),
     "gantt": ("Gantt", ["gantt"],
-              "Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. Frontmatter with multi-line quoted values is not read yet."),
+              "Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time."),
     "mindmap": ("Mindmap", ["mindmap"],
                 "Every node shape, Markdown labels. `::icon()` is kept as data, not drawn."),
     "timeline": ("Timeline", ["timeline"],

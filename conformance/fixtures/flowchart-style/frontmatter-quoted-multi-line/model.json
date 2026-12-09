@@ -1,0 +1,86 @@
+{
+  "model": {
+    "config": {
+      "curve": "linear"
+    },
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 159,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 152,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 153,
+          "endColumn": 4,
+          "endLine": 15,
+          "start": 152,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 159,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 158,
+          "startColumn": 9,
+          "startLine": 15
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "title": "Order flow, step one\nand 'two'",
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 150,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 137,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 152,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    }
+  ]
+}

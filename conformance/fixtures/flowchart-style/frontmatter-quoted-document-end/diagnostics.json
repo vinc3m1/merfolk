@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: unexpected end of the document within a double quoted scalar",
+      "range": {
+        "end": 19,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: unexpected end of the document within a double quoted scalar",
+      "range": {
+        "end": 19,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

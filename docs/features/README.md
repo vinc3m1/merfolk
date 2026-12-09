@@ -6,6 +6,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: which settings the corpus compares, and for which types; the types merfolk lays out itself, by name; ZenUML; the `flowchart-elk` header)
 - **Revised**: 2026-12-09T02:36-08:00 (the pie chart page and its counts)
 - **Revised**: 2026-12-09T02:40-08:00 (the entity relationship page and its counts)
+- **Revised**: 2026-12-09T02:42-08:00 (the flowchart page and its counts)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: their rows move from the types merfolk does not draw to the diagram types, pages coming)
 - **Revised**: 2026-12-09T02:44-08:00 (the Gantt page, and its counts in the table)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
@@ -54,7 +55,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
 | [Every type](common.md) | | | | 29 | 17 | 4 | 29 | 11 |
-| Flowchart (page coming) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | | | | | |
+| [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 164 | 19 | 7 | 17 | 17 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | State (page coming) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | | | | | |
 | Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |

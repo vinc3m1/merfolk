@@ -17,6 +17,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:55-08:00 (the user journey page and its counts)
 - **Revised**: 2026-12-09T02:57-08:00 (the quadrant chart's page and its counts)
 - **Revised**: 2026-12-09T02:59-08:00 (git graphs are among the types merfolk lays out itself)
+- **Revised**: 2026-12-09T03:01-08:00 (the XY chart page and its counts)
 - **Revised**: 2026-12-09T03:04-08:00 (the Sankey page, and its counts in the table)
 - **Revised**: 2026-12-09T03:07-08:00 (the packet page and its counts)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
@@ -89,7 +90,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 86 | 14 | 0 | 20 | 6 |
 | [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 58 | 11 | 0 | 10 | 3 |
 | [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
-| XY chart (page coming) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | | | | | |
+| [XY chart](xychart.md) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | 111 | 9 | 0 | 7 | 3 |
 | [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
 | Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
 | [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |

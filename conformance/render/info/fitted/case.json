@@ -1,0 +1,5 @@
+{
+  "description": "The left half of the canvas, the version centred in it: the adaptive layout where 400 points would make the text too small.",
+  "from": "info-phone-fit/narrow",
+  "fromAdapt": 2
+}

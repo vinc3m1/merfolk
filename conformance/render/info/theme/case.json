@@ -1,0 +1,4 @@
+{
+  "description": "A source textColor colours the version in both schemes.",
+  "from": "info-scene/theme"
+}

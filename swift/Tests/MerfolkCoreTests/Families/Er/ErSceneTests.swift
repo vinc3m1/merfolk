@@ -79,4 +79,44 @@ struct ErSceneTests {
         let b = try bounds(wide, "node:B")
         #expect(b.y - (a.y + a.height) >= 200.0, "the ranks are \(b.y - (a.y + a.height)) apart")
     }
+
+    @Test func subgraphsThatListEachOtherNestNoDeeperThanTheLimit() throws {
+        // A subgraph that lists another one holds it (fuzzing found 65 in a chain, which the layout
+        // refused). Chains, rings, and a ring with a chain under it, around a limit of 4: the `end`
+        // that would nest a chain deeper is MF3007, and what is drawn is nested no deeper. A ring may
+        // stop sooner: its nesting is counted from the subgraphs that list each other, and the scene
+        // breaks it where it comes to it.
+        let limit = 4
+        let merfolk = Merfolk(limits: try Limits(maxSubgraphDepth: limit))
+        for n in 1...(limit + 2) {
+            var chain = "erDiagram\nsubgraph s1\nx\nend\n"
+            for k in stride(from: 2, through: n, by: 1) { chain += "subgraph s\(k)\ns\(k - 1)\nend\n" }
+            // s1 lists the last one, which is defined after it: the ring is n subgraphs long.
+            var ring = "erDiagram\nsubgraph s1\nx\ns\(n)\nend\n"
+            for k in stride(from: 2, through: n, by: 1) { ring += "subgraph s\(k)\ns\(k - 1)\nend\n" }
+            var tail = "erDiagram\nsubgraph t1\nx\nend\n"
+            for k in stride(from: 2, through: n, by: 1) { tail += "subgraph t\(k)\nt\(k - 1)\nend\n" }
+            tail += "subgraph r1\nt\(n)\nr2\nend\nsubgraph r2\nr1\nend\n"
+            let cases: [(String, Bool?)] = [(chain, n > limit), (ring, nil), (tail, nil)]
+            for (source, deep) in cases {
+                let parsed = merfolk.parse(source)
+                let tooDeep = parsed.diagnostics.contains { $0.code == .subgraphsTooDeep }
+                if let deep { #expect(tooDeep == deep, "\(source): \(parsed.diagnostics.map { $0.message })") }
+                guard let model = parsed.model else { throw Failure(description: "\(source): no model") }
+                let result = merfolk.scene(model, TestTextMeasurer())
+                guard let scene = result.scene else { throw Failure(description: "\(source): \(result.diagnostics.map { $0.message })") }
+                var parent: [String: String?] = [:] // parity: element ids, generated ASCII
+                for el in scene.elements { parent[el.id] = el.parent }
+                for el in scene.elements {
+                    var depth = 0
+                    var p = el.parent
+                    while let q = p, depth <= limit {
+                        depth += 1
+                        p = parent[q] ?? nil
+                    }
+                    #expect(depth <= limit, "\(source): \(el.id) is in more than \(limit) subgraphs")
+                }
+            }
+        }
+    }
 }

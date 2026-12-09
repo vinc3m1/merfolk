@@ -64,6 +64,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T03:20-08:00 (C4: the per-type colours are used, so `MF2008` names the `c4:` keys merfolk does not use and a colour it cannot read)
 - **Revised**: 2026-12-09T03:32-08:00 (event modeling diagrams: the range `MFx880` to `MFx899` is final, as merged; no other family took it)
 - **Revised**: 2026-12-09T03:49-08:00 (treemaps: the range `MFx840` to `MFx859` is final, as merged; no other family took it)
+- **Revised**: 2026-12-09T04:25-08:00 (ER diagrams: `MF3007` also for subgraphs nested by listing each other's ids, as in a flowchart, which reached the layout as an `MF9001`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T04:35-08:00 (`MF1001` for a source that still starts with `---` once frontmatter is read says it is not valid, as Mermaid does, no longer that it is not supported yet; both languages)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
@@ -222,7 +223,7 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF1005` | `An attribute block is not closed with '}'`, `A subgraph is not closed with 'end'`, `An accessibility description is not closed with '}'`, `A quoted text is not closed with '"'`. Lenient mode keeps a subgraph's statements without the subgraph. |
 | `MF2008` | A key under `er:` in the frontmatter `config:` or a directive that merfolk does not draw with, with the reason: `titleTopMargin`, `useMaxWidth`, `theme`, `look`, `layout`, and the keys Mermaid 12.2.0's renderer does not read either (`layoutDirection`, `minEntityHeight`, `stroke`, `fill`, `fontSize`, `useWidth`). A value of `diagramPadding`, `entityPadding`, `minEntityWidth`, `nodeSpacing` or `rankSpacing`, which merfolk draws with, that is not a number is ignored (information); one outside its range (the paddings 0 to 1,000, `minEntityWidth` 0 to 10,000, the spacing 0 to 2,000) is the nearer end, a warning. |
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
-| `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
+| `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`, as written or by listing another subgraph's id (a subgraph takes the names it lists that no earlier subgraph took, a subgraph's id among them, so subgraphs that list each other in a chain nest; the `end` that would nest one past the limit is not applied, as in a flowchart); an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
 
 ### Pie charts

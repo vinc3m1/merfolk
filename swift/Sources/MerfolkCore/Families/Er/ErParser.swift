@@ -37,7 +37,11 @@ final class ErParser {
     private var classDefIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var subgraphs: [SubgraphBuilder] = []
     private var subgraphLookup: [[UInt16]: Int] = [:] // lookup only, never iterated
-    private var claimed = Set<[UInt16]>() // lookup only, never iterated
+    // The nesting subgraphs make by listing each other: each name a subgraph took and the subgraph
+    // that took it (its parent: ErDB's getData puts a member in the first subgraph that lists it), and
+    // each subgraph's height, the most subgraphs on a chain down from it (1 for one with none inside).
+    private var claimer: [[UInt16]: [UInt16]] = [:] // lookup only, never iterated
+    private var height: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var attributeCount = 0
     private var direction = FlowDirection.tb
     private var accTitle: String?
@@ -676,8 +680,15 @@ final class ErParser {
         if ctx.overLimit(subgraphs.count, ctx.limits.maxSubgraphs, .tooManySubgraphs, "subgraphs", frame.start, frame.headerEnd) {
             return -(i + 1)
         }
+        let id = MermaidLexing.jsTrim(frame.id)
+        let members = membersOf(frame)
+        if nestingWith(id, members) > ctx.limits.maxSubgraphDepth {
+            let message = "Subgraph '\(ctx.quote(Array(id.utf16)))' would be nested more than \(ctx.limits.maxSubgraphDepth) deep"
+            ctx.fatal(.subgraphsTooDeep, message, frame.start, frame.headerEnd, ctx.mode == .strict)
+            return -(i + 1)
+        }
         frames.removeLast()
-        let id = addSubGraph(frame, ctx.range(frame.start, keywordEnd(i)))
+        addSubGraph(frame, id, members, ctx.range(frame.start, keywordEnd(i)))
         hand(.text(id))
         statement(i, i + 1, .end)
         return i + 1
@@ -803,26 +814,80 @@ final class ErParser {
         }
     }
 
-    /// ErDB's addSubGraph: the members without duplicates, directions or names an earlier subgraph has.
-    private func addSubGraph(_ frame: Frame, _ range: SourceRange) -> String {
-        let id = MermaidLexing.jsTrim(frame.id)
+    /// ErDB's addSubGraph's members: without duplicates, directions or names an earlier subgraph has.
+    private func membersOf(_ frame: Frame) -> [String] {
         var seen = Set<[UInt16]>() // lookup only, never iterated
         var members: [String] = []
+        for item in frame.list {
+            guard case .text(let s) = item else { continue }
+            let trimmed = MermaidLexing.jsTrim(s)
+            if trimmed.isEmpty || !seen.insert(Array(trimmed.utf16)).inserted { continue }
+            if claimer[Array(s.utf16)] == nil { members.append(s) }
+        }
+        return members
+    }
+
+    /// How deep subgraph `id` would nest subgraphs once it takes `members`: `id`'s own chain of
+    /// subgraphs up, each counted once, or a member's height added to the chain above it. That bounds
+    /// the scene's nesting, which only leaves links out (`SceneEr` breaks a ring of subgraphs that take
+    /// each other wherever it comes to it). Where `id` takes the top of its own chain, closing a ring,
+    /// the count may take some of the ring's subgraphs twice, which only makes the limit stricter for
+    /// rings, which Mermaid does not lay out either. Earlier `end`s kept every chain within the depth
+    /// limit, so this takes at most that many steps.
+    private func nestingWith(_ id: String, _ members: [String]) -> Int {
+        let key = Array(id.utf16)
+        var taken = Set<[UInt16]>() // lookup only, never iterated
+        for m in members { taken.insert(Array(m.utf16)) }
+        // `id`'s chain up as it will be: a member on it leads back to `id`, closing a ring.
+        var position: [[UInt16]: Int] = [:] // lookup only, never iterated
+        var up = 0
+        var at: [UInt16]? = key
+        while let a = at, position[a] == nil {
+            up += 1
+            position[a] = up
+            if up > ctx.limits.maxSubgraphDepth { return up }
+            at = taken.contains(a) ? key : claimer[a]
+        }
+        var deepest = up
+        for m in members {
+            let mk = Array(m.utf16)
+            guard let below = height[mk] else { continue }
+            // A member on the chain: from below it the chain comes round to the subgraphs before it.
+            let p = position[mk]
+            let depth = below + (p.map { $0 - 1 } ?? up)
+            if depth > deepest { deepest = depth }
+        }
+        return deepest
+    }
+
+    /// ErDB's addSubGraph, with `members` from `membersOf`; also the heights of `id` and the subgraphs above it.
+    private func addSubGraph(_ frame: Frame, _ id: String, _ members: [String], _ range: SourceRange) {
+        let key = Array(id.utf16)
         var dir: FlowDirection?
         for item in frame.list {
-            switch item {
-            case .dir(let d):
-                dir = d
-            case .text(let s):
-                let trimmed = MermaidLexing.jsTrim(s)
-                if trimmed.isEmpty || !seen.insert(Array(trimmed.utf16)).inserted { continue }
-                if !claimed.contains(Array(s.utf16)) { members.append(s) }
-            }
+            if case .dir(let d) = item { dir = d }
         }
-        for m in members { claimed.insert(Array(m.utf16)) }
-        subgraphLookup[Array(id.utf16)] = subgraphs.count
+        var h = height[key] ?? 1
+        for m in members {
+            let mk = Array(m.utf16)
+            claimer[mk] = key
+            if mk != key, let below = height[mk], below + 1 > h { h = below + 1 }
+        }
+        height[key] = h
+        // Up the chain while a height grows, once round a ring at most.
+        var seen = Set<[UInt16]>() // lookup only, never iterated
+        seen.insert(key)
+        var child = key
+        var p = claimer[key]
+        while let q = p, seen.insert(q).inserted {
+            let grown = (height[child] ?? 1) + 1
+            if (height[q] ?? 1) >= grown { break }
+            height[q] = grown
+            child = q
+            p = claimer[q]
+        }
+        subgraphLookup[key] = subgraphs.count
         subgraphs.append(SubgraphBuilder(id, MermaidLexing.jsTrim(frame.title), members, dir, range))
-        return id
     }
 
     private func model(_ reader: ConfigReader?, _ section: ErConfigSection) -> ErModel {

@@ -1,0 +1,11 @@
+{
+  "description": "An ER diagram whose 65 subgraphs each list the one before, after a quoted alias that is never closed: lenient mode reaches them and they nested 65 deep, which the layout refused as an internal error; now the end that would go past maxSubgraphDepth (64) is MF3007 and the rest is drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, a Swift fuzzer finding as found",
+  "stages": [
+    "diagnostics",
+    "sceneDiagnostics"
+  ]
+}

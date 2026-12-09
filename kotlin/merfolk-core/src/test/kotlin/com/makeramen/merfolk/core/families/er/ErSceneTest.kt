@@ -72,4 +72,42 @@ class ErSceneTest {
         val b = wide.elements.first { it.id == "node:B" }.bounds
         assertTrue(b.y - (a.y + a.height) >= 200.0, "the ranks are ${b.y - (a.y + a.height)} apart")
     }
+
+    @Test
+    fun subgraphsThatListEachOtherNestNoDeeperThanTheLimit() {
+        // A subgraph that lists another one holds it (fuzzing found 65 in a chain, which the layout
+        // refused). Chains, rings, and a ring with a chain under it, around a limit of 4: the `end`
+        // that would nest a chain deeper is MF3007, and what is drawn is nested no deeper. A ring may
+        // stop sooner: its nesting is counted from the subgraphs that list each other, and the scene
+        // breaks it where it comes to it.
+        val limit = 4
+        val merfolk = Merfolk(Limits(maxSubgraphDepth = limit))
+        for (n in 1..limit + 2) {
+            val chain = StringBuilder("erDiagram\nsubgraph s1\nx\nend\n")
+            for (k in 2..n) chain.append("subgraph s$k\ns${k - 1}\nend\n")
+            // s1 lists the last one, which is defined after it: the ring is n subgraphs long.
+            val ring = StringBuilder("erDiagram\nsubgraph s1\nx\ns$n\nend\n")
+            for (k in 2..n) ring.append("subgraph s$k\ns${k - 1}\nend\n")
+            val tail = StringBuilder("erDiagram\nsubgraph t1\nx\nend\n")
+            for (k in 2..n) tail.append("subgraph t$k\nt${k - 1}\nend\n")
+            tail.append("subgraph r1\nt$n\nr2\nend\nsubgraph r2\nr1\nend\n")
+            for ((source, deep) in listOf(chain.toString() to (n > limit), ring.toString() to null, tail.toString() to null)) {
+                val parsed = merfolk.parse(source)
+                val tooDeep = parsed.diagnostics.any { it.code == DiagnosticCode.SUBGRAPHS_TOO_DEEP }
+                if (deep != null) assertEquals(deep, tooDeep, "$source: ${parsed.diagnostics.map { it.message }}")
+                val result = merfolk.scene(assertNotNull(parsed.model), TestTextMeasurer())
+                val scene = assertNotNull(result.scene, "$source: ${result.diagnostics.map { it.message }}")
+                val parent = scene.elements.associate { it.id to it.parent }
+                for (el in scene.elements) {
+                    var depth = 0
+                    var p = el.parent
+                    while (p != null && depth <= limit) {
+                        depth++
+                        p = parent[p]
+                    }
+                    assertTrue(depth <= limit, "$source: ${el.id} is in more than $limit subgraphs")
+                }
+            }
+        }
+    }
 }

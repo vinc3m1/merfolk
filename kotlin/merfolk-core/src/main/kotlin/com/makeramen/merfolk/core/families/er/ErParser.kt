@@ -38,7 +38,11 @@ internal class ErParser(private val ctx: ParseContext) {
     private val classDefIndex = HashMap<String, Int>() // lookup only, never iterated
     private val subgraphs = ArrayList<SubgraphBuilder>()
     private val subgraphLookup = HashMap<String, Int>() // lookup only, never iterated
-    private val claimed = HashSet<String>() // lookup only, never iterated
+    // The nesting subgraphs make by listing each other: each name a subgraph took and the subgraph
+    // that took it (its parent: ErDB's getData puts a member in the first subgraph that lists it), and
+    // each subgraph's height, the most subgraphs on a chain down from it (1 for one with none inside).
+    private val claimer = HashMap<String, String>() // lookup only, never iterated
+    private val height = HashMap<String, Int>() // lookup only, never iterated
     private var attributeCount = 0
     private var direction = FlowDirection.TB
     private var accTitle: String? = null
@@ -653,8 +657,15 @@ internal class ErParser(private val ctx: ParseContext) {
         if (ctx.overLimit(subgraphs.size, ctx.limits.maxSubgraphs, DiagnosticCode.TOO_MANY_SUBGRAPHS, "subgraphs", frame.start, frame.headerEnd)) {
             return -(i + 1)
         }
+        val id = MermaidLexing.jsTrim(frame.id)
+        val members = membersOf(frame)
+        if (nestingWith(id, members) > ctx.limits.maxSubgraphDepth) {
+            val message = "Subgraph '${ctx.quote(id)}' would be nested more than ${ctx.limits.maxSubgraphDepth} deep"
+            ctx.fatal(DiagnosticCode.SUBGRAPHS_TOO_DEEP, message, frame.start, frame.headerEnd, ctx.mode == ParseMode.STRICT)
+            return -(i + 1)
+        }
         frames.removeAt(frames.size - 1)
-        val id = addSubGraph(frame, ctx.range(frame.start, keywordEnd(i)))
+        addSubGraph(frame, id, members, ctx.range(frame.start, keywordEnd(i)))
         hand(id)
         statement(i, i + 1, StatementKind.END)
         return i + 1
@@ -775,26 +786,78 @@ internal class ErParser(private val ctx: ParseContext) {
         }
     }
 
-    /** ErDB's addSubGraph: the members without duplicates, directions or names an earlier subgraph has. */
-    private fun addSubGraph(frame: Frame, range: SourceRange): String {
-        val id = MermaidLexing.jsTrim(frame.id)
+    /** ErDB's addSubGraph's members: without duplicates, directions or names an earlier subgraph has. */
+    private fun membersOf(frame: Frame): List<String> {
         val seen = HashSet<String>() // lookup only, never iterated
         val members = ArrayList<String>()
-        var dir: FlowDirection? = null
         for (item in frame.list) {
-            if (item is FlowDirection) {
-                dir = item
-                continue
-            }
             val s = item as? String ?: continue
             val trimmed = MermaidLexing.jsTrim(s)
             if (trimmed.isEmpty() || !seen.add(trimmed)) continue
-            if (!claimed.contains(s)) members.add(s)
+            if (!claimer.containsKey(s)) members.add(s)
         }
-        for (m in members) claimed.add(m)
+        return members
+    }
+
+    /**
+     * How deep subgraph [id] would nest subgraphs once it takes [members]: [id]'s own chain of
+     * subgraphs up, each counted once, or a member's height added to the chain above it. That bounds
+     * the scene's nesting, which only leaves links out ([SceneEr] breaks a ring of subgraphs that take
+     * each other wherever it comes to it). Where [id] takes the top of its own chain, closing a ring,
+     * the count may take some of the ring's subgraphs twice, which only makes the limit stricter for
+     * rings, which Mermaid does not lay out either. Earlier `end`s kept every chain within the depth
+     * limit, so this takes at most that many steps.
+     */
+    private fun nestingWith(id: String, members: List<String>): Int {
+        val taken = HashSet<String>(members) // lookup only, never iterated
+        // [id]'s chain up as it will be: a member on it leads back to [id], closing a ring.
+        val position = HashMap<String, Int>() // lookup only, never iterated
+        var up = 0
+        var at: String? = id
+        while (at != null && !position.containsKey(at)) {
+            up++
+            position[at] = up
+            if (up > ctx.limits.maxSubgraphDepth) return up
+            at = if (taken.contains(at)) id else claimer[at]
+        }
+        var deepest = up
+        for (m in members) {
+            val below = height[m] ?: continue
+            // A member on the chain: from below it the chain comes round to the subgraphs before it.
+            val p = position[m]
+            val depth = below + (if (p == null) up else p - 1)
+            if (depth > deepest) deepest = depth
+        }
+        return deepest
+    }
+
+    /** ErDB's addSubGraph, with [members] from [membersOf]; also the heights of [id] and the subgraphs above it. */
+    private fun addSubGraph(frame: Frame, id: String, members: List<String>, range: SourceRange) {
+        var dir: FlowDirection? = null
+        for (item in frame.list) {
+            if (item is FlowDirection) dir = item
+        }
+        var h = height[id] ?: 1
+        for (m in members) {
+            claimer[m] = id
+            val below = height[m]
+            if (m != id && below != null && below + 1 > h) h = below + 1
+        }
+        height[id] = h
+        // Up the chain while a height grows, once round a ring at most.
+        val seen = HashSet<String>() // lookup only, never iterated
+        seen.add(id)
+        var child = id
+        var p = claimer[id]
+        while (p != null && seen.add(p)) {
+            val grown = (height[child] ?: 1) + 1
+            if ((height[p] ?: 1) >= grown) break
+            height[p] = grown
+            child = p
+            p = claimer[p]
+        }
         subgraphLookup[id] = subgraphs.size
         subgraphs.add(SubgraphBuilder(id, MermaidLexing.jsTrim(frame.title), members, dir, range))
-        return id
     }
 
     private fun model(reader: ConfigReader?, section: ErConfigSection): ErModel {

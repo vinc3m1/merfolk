@@ -9,6 +9,7 @@ Every feature of Mermaid's entity relationship (ER) diagrams, and what merfolk d
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 - **Revised**: 2026-12-09T04:21-08:00 (the corpus figure after the harvest read page blocks as a browser does: 672 sources, 636 accepted and 36 rejected)
+- **Revised**: 2026-12-09T04:25-08:00 (subgraphs nested more than 64 deep by listing each other: error `MF3007`, which was an internal error)
 
 | | |
 |---|---|
@@ -294,7 +295,7 @@ Mermaid has no size limits on an ER diagram. merfolk has these defaults, which a
 | More than 2,000 entities | 2,001 entity lines | Not supported | Error `MF3002`. |
 | More than 500 relationships | 501 relationship lines | Not supported | Error `MF3003`. |
 | More than 10,000 attributes in all | an entity with 10,001 attribute rows | Not supported | Error `MF3010`. |
-| Subgraphs nested more than 64 deep | 65 `subgraph` lines, then their `end`s | Not supported | Error `MF3007`. |
+| Subgraphs nested more than 64 deep | 65 `subgraph` lines, then their `end`s; or 65 subgraphs, each listing the one before | Not supported | Error `MF3007`. A subgraph that lists another one's id holds it, so a chain of them nests as deep as subgraphs written inside each other. Mermaid has no such limit. |
 | More than 1,000 subgraphs | 1,001 `subgraph` … `end` blocks | Not supported | Error `MF3008`. |
 | A text longer than 2,000 characters | an entity name, alias, relationship label, attribute cell or subgraph title of 2,001 characters | Drawn differently | Drawn as its first 1,999 characters and `…`, with warning `MF3011`, one for each entity, relationship or subgraph with such a text. Mermaid draws it whole. Why: deliberate, to bound the work ([`MF3011`](../../conformance/diagnostics.md#mf3011)). |
 | The layout's tidying in a dense diagram | many entities with many crossing relationships | Drawn differently | ER diagrams use the layered layout, whose tidying (Pele's crossing-reduction sweeps) may use half of what is left of the work budget; past that it stops, and the diagram is drawn with the best layout found by then, with information `MF3013`. Mermaid has no such limit, so its layout of the same source may be tidier. Why: deliberate, so a dense diagram is drawn rather than failed ([`MF3013`](../../conformance/diagnostics.md#mf3013)). |

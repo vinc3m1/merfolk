@@ -1,0 +1,11 @@
+{
+  "description": "Subgraphs that list each other by id nest too, and count towards maxSubgraphDepth (64): the end that would go deeper is not applied, as in a flowchart.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no subgraph nesting limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics"
+  ]
+}

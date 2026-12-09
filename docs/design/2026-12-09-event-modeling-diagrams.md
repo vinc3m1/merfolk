@@ -6,7 +6,8 @@ How merfolk parses, lays out and draws Mermaid's event modeling diagrams (`event
 - **Revised**: 2026-12-09T02:18-08:00 (title and accessibility statements after a space or tab, comment lines kept in data blocks, a box never drawn over its own lane's last box)
 - **Revised**: 2026-12-09T02:45-08:00 (built in Swift too; the status says how far each language agrees)
 - **Revised**: 2026-12-09T02:59-08:00 (lane labels: merfolk wraps them before the first box, Mermaid draws each on one line; in choice 7 and the differences)
-- **Status**: built in both languages; all 34 harvested sources and 11,000 generated ones agree with Mermaid in each.
+- **Revised**: 2026-12-09T03:02-08:00 (the 11,000 generated sources were a one-off differential run outside the repository; "Checked by" says so)
+- **Status**: built in both languages; all 34 harvested sources agree with Mermaid in each, and so did 11,000 generated ones in a one-off run ("Checked by").
 
 ## What Mermaid 12.2.0 does
 
@@ -67,3 +68,4 @@ Shared codes: `MF1003` for a token the grammar does not allow, `MF1004` for text
 - `conformance/fixtures/mermaid-eventmodeling/`, harvested from Mermaid's docs, end-to-end tests, the database spec and the Langium grammar's tests, with Mermaid's tree and layout.
 - `eventmodeling-parse`, `eventmodeling-scene`, `eventmodeling-phone-fit`, `eventmodeling-stream`.
 - Unit tests in both languages; the invariant generator; renderer cases with Android goldens.
+- A differential run, not in the repo: 11,000 generated sources (frames, sources, references, inline values, blocks with comment lines in them, notes, entities, GWT lists, titles and accessibility statements at a line's start and after a space, keywords as names, unclosed values and comments) through Mermaid 12.2.0's parser and database and both cores' strict mode; every verdict, tree, swimlane, box and relation agreed. Its generator was a scratch script, so the run cannot be repeated from the repository.

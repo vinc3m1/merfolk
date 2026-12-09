@@ -4,6 +4,7 @@ Every feature of Mermaid's info diagrams, and what merfolk does with it. The sta
 
 - **Date**: 2026-12-09T03:40-08:00
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 
 | | |
 |---|---|
@@ -11,8 +12,11 @@ Every feature of Mermaid's info diagrams, and what merfolk does with it. The sta
 | Starts with | `info` |
 | Mermaid 12.2.0 calls it | stable |
 | Reads the same as Mermaid | [7 of 7](../../conformance/fixtures/mermaid-info/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does, and on those both accept it reads the same diagram: the version, and the `title`, `accTitle` and `accDescr` Mermaid's parser reads (and its database then drops). For this type the corpus also compares the one text Mermaid draws (its words, place and size) with merfolk's. Mermaid has no info settings, so none are compared. This checks reading, and the one text's numbers; the colours and the canvas are checked against merfolk's own golden images (`conformance/render/info/`), not against Mermaid's pictures (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
-| Where it is drawn differently | The text is in the app's font and merfolk's colours, not Mermaid's older default theme's; the canvas is 100 tall where a browser shows Mermaid's 150; on a phone with a large minimum text size merfolk keeps only the half of the canvas that holds the text. |
-| Not supported or not drawn | Nothing is not supported. `showInfo` changes nothing, as in Mermaid. The title and accessibility texts are not drawn, as in Mermaid; merfolk gives them to screen readers, which Mermaid does not. |
+| Layout | The text is in the app's font and merfolk's colours, not Mermaid's older default theme's; the canvas is 100 tall where a browser shows Mermaid's 150; on a phone with a large minimum text size merfolk keeps only the half of the canvas that holds the text. |
+| Drawn differently | The canvas's height, the colours and the font; and, with a large minimum text size, only the half of the canvas that holds the text. |
+| Data only | None. |
+| Ignored | `theme`, `look`, `fontFamily` and `fontSize`. |
+| Not supported | None. |
 | More | Mermaid has no documentation page for info diagrams · [merfolk's info design](../design/2026-12-09-info.md) · [Differences from Mermaid](../differences-from-mermaid.md#info-diagrams) · [diagnostic codes](../../conformance/diagnostics.md#info-diagrams) |
 
 Mermaid 12.2.0 has no documentation page for info diagrams, so this page follows its grammar (`info.langium`) instead: [the syntax](#syntax), then [the settings](#settings), [the look](#look), what happens [at a phone's width](#at-a-phones-width) and [the limits](#limits).

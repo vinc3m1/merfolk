@@ -36,7 +36,8 @@ status counts are written by this script too. Every registered family, and the c
 must have a row there, and no row may link a page that does not exist.
 
 Every row of a feature page's tables must have four cells and one of the five statuses, spelled exactly
-as the index defines them.
+as the index defines them. Each type page's header table sums up what is not Supported in four rows, one per
+status (SUMMARY_ROWS), each "None." exactly when the page has no row with that status.
 
 --check (the CI stage-map job, every run) fails when the README's tables or the index's counts are not
 what --write would write, when a page is missing or has a row it cannot read, or when the README still
@@ -294,6 +295,35 @@ def page_counts(name, problems):
     return counts
 
 
+# The rows of a type page's header table (the table under `| | |`) that sum up what is not Supported: one per
+# status, named exactly by it, in this order, each "None." when the page has no row with that status.
+SUMMARY_ROWS = ["Drawn differently", "Data only", "Ignored", "Not supported"]
+
+
+def check_summary(name, counts, problems):
+    """Problems with docs/features/<name>.md's summary rows (a type page; the common page has none)."""
+    with open(os.path.join(FEATURES, name + ".md"), encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    if "| | |" not in lines:
+        problems.append(f"docs/features/{name}.md has no header table (`| | |`)")
+        return
+    i = lines.index("| | |") + 2
+    labels = {}
+    while i < len(lines) and lines[i].startswith("|"):
+        row = cells(lines[i])
+        if len(row) == 2:
+            labels[row[0]] = row[1]
+        i += 1
+    found = [l for l in labels if l in SUMMARY_ROWS]
+    if found != SUMMARY_ROWS:
+        problems.append(f"docs/features/{name}.md: the header table's summary rows are {found}, not {SUMMARY_ROWS}")
+        return
+    for s in SUMMARY_ROWS:
+        if (labels[s] == "None.") != (counts[s] == 0):
+            problems.append(f"docs/features/{name}.md: the header's {s!r} row says {labels[s][:30]!r}, "
+                            f"but the page has {counts[s]} such rows")
+
+
 def features_cell(name, counts):
     """The README's link to a page, with its counts per status (statuses with no rows left out)."""
     parts = [f"{counts[s]:,} {s.lower()}" for s in COLUMNS if counts[s]]
@@ -386,6 +416,8 @@ def main(argv):
             problems.append(f"the family {t} has no feature page, docs/features/{page_name(t)}.md: write one, "
                             "following docs/features/README.md")
         counts[t] = c
+        if c is not None:
+            check_summary(page_name(t), c, problems)
     common = page_counts(COMMON_PAGE, problems)
     if common is None:
         problems.append(f"docs/features/{COMMON_PAGE}.md is missing")

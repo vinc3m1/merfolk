@@ -19,6 +19,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T04:05-08:00 (where strict mode does not give Mermaid's verdict: every case known today, in one place, linked from the intro and the README)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps compare layout numbers too)
 - **Revised**: 2026-12-09T04:08-08:00 (a completeness check against Mermaid 12.2.0: "The rest of Mermaid's registry" accounts for its four entries that are no diagram type (`flowchart-elk`, `flowchart-v2`, `error`, `---`) and its two layout packages; mindmap layout says `layout: tidy-tree` is ignored; math drawn as text joins the smaller differences)
+- **Revised**: 2026-12-09T04:09-08:00 (where strict mode does not give Mermaid's verdict: the diagram types merfolk does not draw, and what `merfolk check` says of them)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading: apart from a few numbers for five types ([which](features/README.md#what-reads-the-same-as-mermaid-means)), it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: the sources where strict mode does not give Mermaid's verdict, such as [YAML merfolk does not read](#yaml-merfolk-does-not-read), a theme colour in a pie chart that is not a colour, or a diagram past merfolk's size limits ([every case known today](#where-strict-mode-does-not-give-mermaids-verdict)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -621,6 +622,7 @@ Rejected by merfolk, accepted by Mermaid:
 
 | What | Code | Why |
 |---|---|---|
+| A diagram type merfolk does not draw: the types Mermaid 12.2.0 calls beta ([above](#not-built-while-mermaid-calls-them-beta)), and Mermaid's `error` diagram ([its registry](#the-rest-of-mermaids-registry)). `merfolk check`'s first line then says "Mermaid 12.2.0 rejects it (venn)": that part of the line reports `mermaidAccepts`, which is strict mode's verdict, so here it is not Mermaid's | error `MF1001` | deliberate; the wording of `merfolk check`'s line: not yet |
 | YAML merfolk does not read ([above](#yaml-merfolk-does-not-read)), in frontmatter, flowchart shape and edge data, sequence participant data and kanban metadata; and in flowchart shape data, a `label`, `icon`, `img`, `form`, `pos` or `constraint` that is not text, such as `label: 2024` | warning `MF2004` | not yet |
 | Flowchart direction `BR` | warning `MF2004` | not yet |
 | Flowchart edges whose two ends do not match (`x-- a -->`) | warning `MF2003` | not yet |

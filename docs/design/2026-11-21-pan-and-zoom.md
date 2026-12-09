@@ -27,7 +27,7 @@
 - **Revised**: 2026-12-01T20:36-08:00 (the SwiftUI state with no view: `viewport` is nil from the turn after its view goes, where it kept the last view's for good, and with no diagram on screen `isTransformed`, `scale` and `snapshot` say what the state holds for the next one, so a fresh `MermaidViewportState(restoring:)` is transformed and a state reset with no view is not; each call asked with no view is published. The state's attached and detached phases are one value, `Phase`)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
-**The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
+**The rules are in one place:** the "Pan and zoom" section of [`docs/android.md`](../android.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
 
 ## Names on iOS
 

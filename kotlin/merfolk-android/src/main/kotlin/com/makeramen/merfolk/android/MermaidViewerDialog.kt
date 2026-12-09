@@ -31,7 +31,7 @@ import com.makeramen.merfolk.core.MermaidViewportSnapshot
  *
  * A framework dialog does not survive the activity being recreated (a rotation, unless the activity
  * handles it): dismiss it in `onDestroy`, or put a [MermaidViewerView] in a `DialogFragment` of your
- * own (`kotlin/merfolk-android/README.md`, "Full screen").
+ * own (`docs/android.md`, "Full screen").
  *
  * [source] and [asAuthored] are as for [MermaidViewerView.setDiagram].
  */

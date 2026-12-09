@@ -127,7 +127,7 @@ import com.makeramen.merfolk.core.MermaidZoom
  * [MermaidPlaceholderScope.isDrawing]; over a streamed source's last good diagram, a pill). A
  * colour-scheme change only redraws.
  *
- * Pan and zoom follow `MermaidView` ([zoom]; `kotlin/merfolk-android/README.md`, "Pan and zoom"):
+ * Pan and zoom follow `MermaidView` ([zoom]; `docs/android.md`, "Pan and zoom"):
  * pinch, double tap, drag and fling move a view transform and never re-render. Horizontal drags pan a
  * wide diagram; vertical drags scroll a parent `LazyColumn` unless the diagram is zoomed in and can
  * move that way, and what it cannot use goes to the parent through nested scrolling.

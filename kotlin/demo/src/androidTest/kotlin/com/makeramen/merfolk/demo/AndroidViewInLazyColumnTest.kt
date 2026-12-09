@@ -46,7 +46,7 @@ import kotlin.math.roundToInt
 
 /**
  * "New hosts old": MermaidView rows in a Compose LazyColumn through AndroidView, as a Compose chat
- * host writes them (docs: kotlin/merfolk-android/README.md): the view made once per reusable slot,
+ * host writes them (docs: docs/android.md): the view made once per reusable slot,
  * `update` binding the message, `onReset` clearing the view for its next message, as
  * [MermaidView.clear] asks of a recycled row. Thirty messages ([HostMessages]) and real touches
  * through the window. Each test logs its numbers (logcat tag `HostListTest`) and fails at the end

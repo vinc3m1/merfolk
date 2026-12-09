@@ -4,7 +4,7 @@ package com.makeramen.merfolk.core
 // changes line by line to MermaidZoom.swift.
 
 /**
- * How a view first fits a diagram (see `kotlin/merfolk-android/README.md`, "Pan and zoom").
+ * How a view first fits a diagram (see `docs/android.md`, "Pan and zoom").
  *
  * An open value, not an enum: a later version adds fits, so a `when` over it keeps an `else`
  * branch. Hosts use the constants; equal by [id].
@@ -44,7 +44,7 @@ public class MermaidFit private constructor(public val id: String) {
 }
 
 /**
- * Which touches move a diagram in its view (see `kotlin/merfolk-android/README.md`, "Pan and zoom").
+ * Which touches move a diagram in its view (see `docs/android.md`, "Pan and zoom").
  * Whatever the gestures, taps and screen-reader activation work, and screen-reader scrolling and
  * focus pan a diagram larger than its view, so no part of it is out of a screen reader's reach.
  *
@@ -79,7 +79,7 @@ public class MermaidGestures private constructor(public val id: String) {
 }
 
 /**
- * How many fingers pan a diagram in its view (see `kotlin/merfolk-android/README.md`, "Pan and zoom").
+ * How many fingers pan a diagram in its view (see `docs/android.md`, "Pan and zoom").
  * Taps, long presses and screen-reader scrolling are the same with either. Ignored with
  * [MermaidGestures.NONE].
  *

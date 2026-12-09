@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 
 /**
  * "Old hosts new": Mermaid() in a ComposeView that is a RecyclerView row, as a View chat host writes
- * it (docs: kotlin/merfolk-android/README.md): the ComposeView made in onCreateViewHolder with
+ * it (docs: docs/android.md): the ComposeView made in onCreateViewHolder with
  * `ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool` (Compose's default, named
  * here: a row's composition lives while the RecyclerView keeps the holder, pooled ones included),
  * `setContent` in onBindViewHolder with the message's id as the content id, and

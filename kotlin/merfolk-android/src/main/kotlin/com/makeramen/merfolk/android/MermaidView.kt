@@ -86,7 +86,7 @@ import kotlin.math.sqrt
  * wider diagram pans sideways and the view grows taller. Pinch, double tap, drag and fling zoom and
  * pan as a view transform, never a re-layout ([MermaidZoom.gestures] says which of them do); vertical
  * drags go to a scrolling parent unless the diagram is zoomed in and can move that way. The rules are
- * in `kotlin/merfolk-android/README.md`.
+ * in `docs/android.md`.
  * A colour-scheme or host-colour change is a repaint only: colours are looked up when drawing.
  *
  * By default ([options]) the diagram is laid out for the view's width: when it would not be

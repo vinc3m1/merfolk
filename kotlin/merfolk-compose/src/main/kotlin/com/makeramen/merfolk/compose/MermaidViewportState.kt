@@ -37,7 +37,7 @@ public fun rememberMermaidViewportState(): MermaidViewportState =
  * `Mermaid(..., viewportState = ...)`; with none, `Mermaid()` keeps its own from
  * [rememberMermaidViewportState], saved across activity recreation.
  *
- * The rules are `MermaidView`'s (`kotlin/merfolk-android/README.md`, "Pan and zoom"): zoom and pan
+ * The rules are `MermaidView`'s (`docs/android.md`, "Pan and zoom"): zoom and pan
  * are a view transform, so nothing here re-measures, re-lays out or rebuilds the scene. A new source
  * that does not continue the previous one resets the transform, as does [resetZoom]. New content and
  * each call ([resetZoom], [zoomTo], [animateZoomTo], [restore]) stop a fling where it is.

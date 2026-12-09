@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  * the diagram under it, filling the rest with the [MermaidZoom.VIEWER] zoom inside a 16 dp margin
  * ([mermaidView]'s padding; view API design, section 3.5). [MermaidViewerDialog] shows it in a
  * full-window dialog; put it in a `DialogFragment` or a screen of your own for a viewer that survives
- * the activity being recreated (`kotlin/merfolk-android/README.md`, "Full screen").
+ * the activity being recreated (`docs/android.md`, "Full screen").
  *
  * It shows the diagram it is given ([setDiagram]: a row's, from the press event's `diagram` or
  * [MermaidView.diagram]) without rendering it again. Hand it the row's zoom with [restoreViewport] and

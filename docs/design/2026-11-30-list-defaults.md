@@ -271,7 +271,7 @@ Besides `cancel()`, `MermaidPrefetch` has `await(millis)` on Android in the inte
 
 ## Commits
 
-Kotlin then Swift for each part, each with its tests, CHANGELOG lines and API dumps: the first-frame height, the accessibility mode, prefetch. Then the READMEs, docs/ios.md, kotlin/merfolk-android/README.md, the review's section 8 and its History.
+Kotlin then Swift for each part, each with its tests, CHANGELOG lines and API dumps: the first-frame height, the accessibility mode, prefetch. Then the READMEs, docs/ios.md, docs/android.md, the review's section 8 and its History.
 
 ## Results
 

@@ -6,7 +6,7 @@
 - **Revised**: 2026-12-01T09:10-08:00 (section 3.5: the UIKit viewer renders as authored only while it is open)
 - **Revised**: 2026-12-01T20:24-08:00 (section 3.5: the UIKit viewer's `onClose` also runs as it is let go, for the two ways out UIKit says nothing of: hidden under another screen of a dismissed stack, and moved while hidden into a container thrown away)
 - **Decides how to build**: items 1 to 3 of [the decision record on the view API's shape](../decisions/0010-api-shape-before-1-0.md) (one gesture value, a full-screen viewer, the shared value types in the cores). Validation, its item 4, is a separate design.
-- **Builds on**: [the API review by use case](../research/2026-11-29-api-use-case-review.md) (sections 1.2, 2, 3, 7 and 8), [pan and zoom on iOS](2026-11-21-pan-and-zoom.md), the "Pan and zoom" rules in [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), [the views' render loop](2026-11-27-view-render-loop.md) and [the native architecture](2026-11-16-native-architecture.md), section 8.
+- **Builds on**: [the API review by use case](../research/2026-11-29-api-use-case-review.md) (sections 1.2, 2, 3, 7 and 8), [pan and zoom on iOS](2026-11-21-pan-and-zoom.md), the "Pan and zoom" rules in [`docs/android.md`](../android.md#pan-and-zoom), [the views' render loop](2026-11-27-view-render-loop.md) and [the native architecture](2026-11-16-native-architecture.md), section 8.
 - **Port rule**: every name and signature below is given in both languages. Kotlin lands first, Swift follows line by line, as everywhere else in merfolk.
 
 ## The choices in brief

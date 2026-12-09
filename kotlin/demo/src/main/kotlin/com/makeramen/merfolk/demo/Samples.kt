@@ -787,6 +787,11 @@ object Samples {
         ),
     )
 
+    /** An info diagram: the Mermaid version merfolk follows, as Mermaid draws its own. Shown after [c4]; not in [all]. */
+    val info: List<Sample> = listOf(
+        Sample("info", "Info: the Mermaid version merfolk follows", "info showInfo\n"),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",
@@ -913,7 +918,7 @@ object Samples {
     const val ganttNow: Long = 1_795_003_200_000L
 
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "info\n  showInfo")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "venn-beta\n  set A")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

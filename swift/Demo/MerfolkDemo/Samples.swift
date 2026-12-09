@@ -517,7 +517,7 @@ enum Samples {
     static let ganttNow = 1_795_003_200_000
 
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "info\n  showInfo")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "venn-beta\n  set A")
 
     /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
     /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
@@ -917,10 +917,16 @@ enum Samples {
         ),
     ]
 
+    /// An info diagram: the Mermaid version merfolk follows, as Mermaid draws its own. Shown after `c4`;
+    /// not in `all`.
+    static let info: [Sample] = [
+        Sample(id: "info", title: "Info: the Mermaid version merfolk follows", source: "info showInfo\n"),
+    ]
+
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
-            + blocks + boards + c4 + [broken]
+            + blocks + boards + c4 + info + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

@@ -1,0 +1,155 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Root1",
+        "range": {
+          "end": 15,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 8,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "a",
+        "parent": 0,
+        "range": {
+          "end": 26,
+          "endColumn": 11,
+          "endLine": 3,
+          "start": 16,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "b",
+        "parent": 0,
+        "range": {
+          "end": 35,
+          "endColumn": 9,
+          "endLine": 4,
+          "start": 27,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "section:3",
+        "kind": "section",
+        "name": "Root2",
+        "range": {
+          "end": 43,
+          "endColumn": 8,
+          "endLine": 5,
+          "start": 36,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "leaf:4",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "c",
+        "parent": 3,
+        "range": {
+          "end": 52,
+          "endColumn": 9,
+          "endLine": 6,
+          "start": 44,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "3"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 15,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 9,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 8,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 9,
+        "endLine": 6,
+        "start": 44,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

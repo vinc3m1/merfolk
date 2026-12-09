@@ -1,0 +1,51 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "leaf:0",
+        "kind": "leaf",
+        "name": "A",
+        "range": {
+          "end": 166,
+          "endColumn": 10,
+          "endLine": 12,
+          "start": 157,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "value": "1234"
+      }
+    ],
+    "settings": {
+      "nodeWidth": "0",
+      "valueFormat": "%%%"
+    },
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 156,
+        "endColumn": 8,
+        "endLine": 11,
+        "start": 149,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 166,
+        "endColumn": 10,
+        "endLine": 12,
+        "start": 157,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: an item is drawn once the token after it has come (a section may still become a leaf, a number grow); ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

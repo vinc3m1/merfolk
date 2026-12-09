@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3007",
+      "message": "More than 2 levels of nested sections",
+      "range": {
+        "end": 25,
+        "endColumn": 8,
+        "endLine": 4,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3007",
+      "message": "More than 2 levels of nested sections",
+      "range": {
+        "end": 25,
+        "endColumn": 8,
+        "endLine": 4,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

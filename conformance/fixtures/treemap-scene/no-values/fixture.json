@@ -1,0 +1,13 @@
+{
+  "description": "showValues false: no sums in the headers and no values under the leaf names, so the names may be larger.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

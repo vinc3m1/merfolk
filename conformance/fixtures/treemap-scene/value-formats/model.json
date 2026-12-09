@@ -1,0 +1,133 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Budget",
+        "range": {
+          "end": 67,
+          "endColumn": 9,
+          "endLine": 7,
+          "start": 59,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Salaries",
+        "parent": 0,
+        "range": {
+          "end": 88,
+          "endColumn": 21,
+          "endLine": 8,
+          "start": 68,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "value": "700000"
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Equipment",
+        "parent": 0,
+        "range": {
+          "end": 110,
+          "endColumn": 22,
+          "endLine": 9,
+          "start": 89,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "value": "200000"
+      },
+      {
+        "elementId": "leaf:3",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Events",
+        "parent": 0,
+        "range": {
+          "end": 129,
+          "endColumn": 19,
+          "endLine": 10,
+          "start": 111,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "value": "100500"
+      }
+    ],
+    "settings": {
+      "valueFormat": "$0,0"
+    },
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 58,
+        "endColumn": 8,
+        "endLine": 6,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 9,
+        "endLine": 7,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 21,
+        "endLine": 8,
+        "start": 68,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 22,
+        "endLine": 9,
+        "start": 89,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 129,
+        "endColumn": 19,
+        "endLine": 10,
+        "start": 111,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

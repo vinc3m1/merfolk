@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of items on one line: each waits for the next one's first token, then is drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Items of value 0 and an empty section: d3 gives them no area, so nothing of them is drawn, but they keep elements inside their sections.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

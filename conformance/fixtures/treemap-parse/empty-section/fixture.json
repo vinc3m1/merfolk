@@ -1,0 +1,12 @@
+{
+  "description": "Sections with nothing under them, at the top and inside another: Mermaid keeps them, and d3 draws them as empty tiles.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

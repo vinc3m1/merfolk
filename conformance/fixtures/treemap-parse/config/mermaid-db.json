@@ -1,0 +1,54 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 12,
+    "nodeHeight": 30,
+    "nodeWidth": 60,
+    "padding": 4,
+    "showValues": false,
+    "valueFormat": "$,.2f"
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 0,
+        "height": "255",
+        "width": "579",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 0,
+        "height": "255",
+        "width": "0",
+        "x": "591",
+        "y": "35"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "300",
+        "hidden": true,
+        "width": "600",
+        "x": "0",
+        "y": "0"
+      }
+    ],
+    "title": "From frontmatter",
+    "titleHeight": "30"
+  },
+  "nodes": [
+    {
+      "kind": "leaf",
+      "name": "A",
+      "value": "1200.5"
+    },
+    {
+      "kind": "leaf",
+      "name": "B",
+      "value": "3"
+    }
+  ]
+}

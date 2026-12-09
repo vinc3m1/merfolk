@@ -1,0 +1,82 @@
+{
+  "model": {
+    "frontmatterTitle": "From frontmatter",
+    "nodes": [
+      {
+        "elementId": "leaf:0",
+        "kind": "leaf",
+        "name": "A",
+        "range": {
+          "end": 215,
+          "endColumn": 12,
+          "endLine": 11,
+          "start": 204,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "value": "1200.5"
+      },
+      {
+        "elementId": "leaf:1",
+        "kind": "leaf",
+        "name": "B",
+        "range": {
+          "end": 222,
+          "endColumn": 7,
+          "endLine": 12,
+          "start": 216,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "value": "3"
+      }
+    ],
+    "settings": {
+      "diagramPadding": "12",
+      "nodeHeight": "30",
+      "nodeWidth": "60",
+      "padding": "4",
+      "showValues": false,
+      "valueFormat": "$,.2f"
+    },
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 203,
+        "endColumn": 8,
+        "endLine": 10,
+        "start": 196,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 215,
+        "endColumn": 12,
+        "endLine": 11,
+        "start": 204,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 222,
+        "endColumn": 7,
+        "endLine": 12,
+        "start": 216,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

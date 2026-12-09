@@ -1,0 +1,105 @@
+{
+  "classDefs": [
+    {
+      "id": "cool",
+      "styles": [
+        "fill:#00f",
+        "stroke:#000"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "hot",
+      "styles": [
+        "fill:#f00",
+        "color:#fff"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "esc",
+      "styles": [
+        "font-family:a,b"
+      ],
+      "textStyles": []
+    }
+  ],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "2",
+        "width": "637",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "1",
+        "width": "313",
+        "x": "667",
+        "y": "70"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "3",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "3",
+        "width": "980",
+        "x": "10",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "classSelector": "cool",
+          "cssCompiledStyles": [
+            "fill:#00f",
+            "stroke:#000"
+          ],
+          "kind": "leaf",
+          "name": "b",
+          "value": "1"
+        },
+        {
+          "classSelector": "missing",
+          "kind": "leaf",
+          "name": "c",
+          "value": "2"
+        }
+      ],
+      "classSelector": "hot",
+      "cssCompiledStyles": [
+        "fill:#f00",
+        "color:#fff"
+      ],
+      "kind": "section",
+      "name": "A"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "classDef: commas split declarations unless escaped, a class defined twice adds to the first, a class used before it is defined, an indented classDef, ':::' on sections and leaves, an unknown class.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

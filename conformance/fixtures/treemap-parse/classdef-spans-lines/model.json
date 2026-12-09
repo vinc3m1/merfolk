@@ -1,0 +1,67 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "foo",
+        "styles": [
+          "\"Lost\": 1"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "leaf:0",
+        "kind": "leaf",
+        "name": "Kept",
+        "range": {
+          "end": 40,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 31,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "value": "2"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 30,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 40,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

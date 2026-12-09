@@ -1,0 +1,60 @@
+{
+  "accDescr": "Two items\nin a tree",
+  "accTitle": "Sizes",
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 0,
+        "height": "355",
+        "value": "2",
+        "width": "650",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 0,
+        "height": "355",
+        "value": "1",
+        "width": "320",
+        "x": "670",
+        "y": "35"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "3",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      }
+    ],
+    "title": "Second title",
+    "titleHeight": "30"
+  },
+  "nodes": [
+    {
+      "kind": "leaf",
+      "name": "A",
+      "value": "1"
+    },
+    {
+      "kind": "leaf",
+      "name": "B",
+      "value": "2"
+    }
+  ],
+  "title": "Second title"
+}

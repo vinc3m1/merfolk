@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1841",
+      "message": "White space at the end of a line before an indented row: Mermaid reads it as more of the row's indentation and rejects it",
+      "range": {
+        "end": 21,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1841",
+      "message": "White space at the end of a line before an indented row: Mermaid reads it as more of the row's indentation and rejects it",
+      "range": {
+        "end": 21,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

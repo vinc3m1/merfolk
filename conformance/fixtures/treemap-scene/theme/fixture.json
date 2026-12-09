@@ -1,0 +1,13 @@
+{
+  "description": "Source themeVariables cScale0 and cScaleLabel0 recolour the first slot (section fill, outline and leaf fill derived from it); a dark palette too.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

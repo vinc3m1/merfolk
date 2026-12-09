@@ -1,0 +1,1114 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "Company budget"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "Engineering, 350",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 355.000,
+        "width": 598.000,
+        "x": 8.000,
+        "y": 66.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 355.000,
+          "width": 598.000,
+          "x": 8.000,
+          "y": 66.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:0",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 42,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Platform, 200",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 310.000,
+        "width": 326.000,
+        "x": 18.000,
+        "y": 101.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 310.000,
+          "width": 326.000,
+          "x": 18.000,
+          "y": 101.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:1",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 55,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Servers, 120",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 155.000,
+        "width": 306.000,
+        "x": 28.000,
+        "y": 136.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 155.000,
+          "width": 306.000,
+          "x": 28.000,
+          "y": 136.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 74,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "Storage, 80",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 100.000,
+        "width": 306.000,
+        "x": 28.000,
+        "y": 301.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 100.000,
+          "width": 306.000,
+          "x": 28.000,
+          "y": 301.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 92,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "accessibilityLabel": "Apps, 150",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 310.000,
+        "width": 242.000,
+        "x": 354.000,
+        "y": 101.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 310.000,
+          "width": 242.000,
+          "x": 354.000,
+          "y": 101.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 106,
+        "endColumn": 14,
+        "endLine": 7,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Sales, 150",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 239.000,
+        "width": 372.000,
+        "x": 616.000,
+        "y": 66.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 239.000,
+          "width": 372.000,
+          "x": 616.000,
+          "y": 66.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:5",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 114,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 107,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "Field, 90",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 194.000,
+        "width": 207.000,
+        "x": 626.000,
+        "y": 101.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 194.000,
+          "width": 207.000,
+          "x": 626.000,
+          "y": 101.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:6",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:5",
+      "sourceRange": {
+        "end": 128,
+        "endColumn": 14,
+        "endLine": 9,
+        "start": 115,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Online, 60",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 194.000,
+        "width": 135.000,
+        "x": 843.000,
+        "y": 101.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 194.000,
+          "width": 135.000,
+          "x": 843.000,
+          "y": 101.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:7",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:5",
+      "sourceRange": {
+        "end": 143,
+        "endColumn": 15,
+        "endLine": 10,
+        "start": 129,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "Rent, 70",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 106.000,
+        "width": 372.000,
+        "x": 616.000,
+        "y": 315.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 106.000,
+          "width": 372.000,
+          "x": 616.000,
+          "y": 315.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:8",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 154,
+        "endColumn": 11,
+        "endLine": 11,
+        "start": 144,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ],
+  "height": 429.750,
+  "ops": [
+    {
+      "box": {
+        "height": 17.500,
+        "width": 113.400,
+        "x": 441.300,
+        "y": 8.000
+      },
+      "color": {
+        "token": "titleColor"
+      },
+      "lines": [
+        {
+          "baseline": 19.200,
+          "end": 14,
+          "start": 0,
+          "width": 113.400,
+          "x": 441.300
+        }
+      ],
+      "op": "text",
+      "size": 14.000,
+      "text": "Company budget",
+      "weight": 400
+    },
+    {
+      "element": "section:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapSectionFill0"
+          },
+          "height": 355.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "treemapSectionStroke0"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 598.000,
+          "x": 8.000,
+          "y": 66.750
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 87.120,
+            "x": 14.000,
+            "y": 71.750
+          },
+          "color": {
+            "token": "cScaleLabel0"
+          },
+          "lines": [
+            {
+              "baseline": 81.350,
+              "end": 11,
+              "start": 0,
+              "width": 87.120,
+              "x": 14.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Engineering",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 18.000,
+            "x": 578.000,
+            "y": 73.000
+          },
+          "color": {
+            "token": "cScaleLabel0"
+          },
+          "lines": [
+            {
+              "baseline": 81.000,
+              "end": 3,
+              "start": 0,
+              "width": 18.000,
+              "x": 578.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "350",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:5",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapSectionFill1"
+          },
+          "height": 239.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "treemapSectionStroke1"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 372.000,
+          "x": 616.000,
+          "y": 66.750
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 39.600,
+            "x": 622.000,
+            "y": 71.750
+          },
+          "color": {
+            "token": "cScaleLabel1"
+          },
+          "lines": [
+            {
+              "baseline": 81.350,
+              "end": 5,
+              "start": 0,
+              "width": 39.600,
+              "x": 622.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Sales",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 18.000,
+            "x": 960.000,
+            "y": 73.000
+          },
+          "color": {
+            "token": "cScaleLabel1"
+          },
+          "lines": [
+            {
+              "baseline": 81.000,
+              "end": 3,
+              "start": 0,
+              "width": 18.000,
+              "x": 960.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "150",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapSectionFill2"
+          },
+          "height": 310.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "treemapSectionStroke2"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 326.000,
+          "x": 18.000,
+          "y": 101.750
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 63.360,
+            "x": 24.000,
+            "y": 106.750
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 116.350,
+              "end": 8,
+              "start": 0,
+              "width": 63.360,
+              "x": 24.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Platform",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 18.000,
+            "x": 316.000,
+            "y": 108.000
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 116.000,
+              "end": 3,
+              "start": 0,
+              "width": 18.000,
+              "x": 316.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "200",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill2"
+          },
+          "height": 155.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale2"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 306.000,
+          "x": 28.000,
+          "y": 136.750
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 159.600,
+            "x": 101.200,
+            "y": 190.500
+          },
+          "color": {
+            "token": "cScaleLabel3"
+          },
+          "lines": [
+            {
+              "baseline": 220.900,
+              "end": 7,
+              "start": 0,
+              "width": 159.600,
+              "x": 101.200
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "Servers",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 41.400,
+            "x": 160.300,
+            "y": 240.000
+          },
+          "color": {
+            "token": "cScaleLabel3"
+          },
+          "lines": [
+            {
+              "baseline": 258.400,
+              "end": 3,
+              "start": 0,
+              "width": 41.400,
+              "x": 160.300
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "120",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill2"
+          },
+          "height": 100.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale2"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 306.000,
+          "x": 28.000,
+          "y": 301.750
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 159.600,
+            "x": 101.200,
+            "y": 328.000
+          },
+          "color": {
+            "token": "cScaleLabel4"
+          },
+          "lines": [
+            {
+              "baseline": 358.400,
+              "end": 7,
+              "start": 0,
+              "width": 159.600,
+              "x": 101.200
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "Storage",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill0"
+          },
+          "height": 310.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 242.000,
+          "x": 354.000,
+          "y": 101.750
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 91.200,
+            "x": 429.400,
+            "y": 233.000
+          },
+          "color": {
+            "token": "cScaleLabel5"
+          },
+          "lines": [
+            {
+              "baseline": 263.400,
+              "end": 4,
+              "start": 0,
+              "width": 91.200,
+              "x": 429.400
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "Apps",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 41.400,
+            "x": 454.300,
+            "y": 282.500
+          },
+          "color": {
+            "token": "cScaleLabel5"
+          },
+          "lines": [
+            {
+              "baseline": 300.900,
+              "end": 3,
+              "start": 0,
+              "width": 41.400,
+              "x": 454.300
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "150",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:6",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill1"
+          },
+          "height": 194.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 207.000,
+          "x": 626.000,
+          "y": 101.750
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 114.000,
+            "x": 672.500,
+            "y": 175.000
+          },
+          "color": {
+            "token": "cScaleLabel6"
+          },
+          "lines": [
+            {
+              "baseline": 205.400,
+              "end": 5,
+              "start": 0,
+              "width": 114.000,
+              "x": 672.500
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "Field",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 27.600,
+            "x": 715.700,
+            "y": 224.500
+          },
+          "color": {
+            "token": "cScaleLabel6"
+          },
+          "lines": [
+            {
+              "baseline": 242.900,
+              "end": 2,
+              "start": 0,
+              "width": 27.600,
+              "x": 715.700
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "90",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:7",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill1"
+          },
+          "height": 194.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 135.000,
+          "x": 843.000,
+          "y": 101.750
+        },
+        {
+          "box": {
+            "height": 43.750,
+            "width": 126.000,
+            "x": 847.500,
+            "y": 176.875
+          },
+          "color": {
+            "token": "cScaleLabel7"
+          },
+          "lines": [
+            {
+              "baseline": 204.875,
+              "end": 6,
+              "start": 0,
+              "width": 126.000,
+              "x": 847.500
+            }
+          ],
+          "op": "text",
+          "size": 35.000,
+          "text": "Online",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 26.250,
+            "width": 25.200,
+            "x": 897.900,
+            "y": 222.625
+          },
+          "color": {
+            "token": "cScaleLabel7"
+          },
+          "lines": [
+            {
+              "baseline": 239.425,
+              "end": 2,
+              "start": 0,
+              "width": 25.200,
+              "x": 897.900
+            }
+          ],
+          "op": "text",
+          "size": 21.000,
+          "text": "60",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:8",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": null,
+          "height": 106.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 372.000,
+          "x": 616.000,
+          "y": 315.750
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 91.200,
+            "x": 756.400,
+            "y": 345.000
+          },
+          "color": {
+            "token": "titleColor"
+          },
+          "lines": [
+            {
+              "baseline": 375.400,
+              "end": 4,
+              "start": 0,
+              "width": 91.200,
+              "x": 756.400
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "Rent",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel0": "#230029ff",
+      "cScaleLabel1": "#000000ff",
+      "cScaleLabel10": "#000000ff",
+      "cScaleLabel11": "#220004ff",
+      "cScaleLabel2": "#000000ff",
+      "cScaleLabel3": "#1a0032ff",
+      "cScaleLabel4": "#000000ff",
+      "cScaleLabel5": "#0b0035ff",
+      "cScaleLabel6": "#230000ff",
+      "cScaleLabel7": "#000000ff",
+      "cScaleLabel8": "#000623ff",
+      "cScaleLabel9": "#000000ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff",
+      "treemapLeafFill0": "#f4a8ff4d",
+      "treemapLeafFill1": "#46ecd54d",
+      "treemapLeafFill10": "#74d4ff4d",
+      "treemapLeafFill11": "#ffa1ad4d",
+      "treemapLeafFill2": "#ffb86a4d",
+      "treemapLeafFill3": "#dab2ff4d",
+      "treemapLeafFill4": "#7bf1a84d",
+      "treemapLeafFill5": "#c4b4ff4d",
+      "treemapLeafFill6": "#ffa2a24d",
+      "treemapLeafFill7": "#ffdf204d",
+      "treemapLeafFill8": "#a3b3ff4d",
+      "treemapLeafFill9": "#bbf4514d",
+      "treemapSectionFill0": "#f4a8ff99",
+      "treemapSectionFill1": "#46ecd599",
+      "treemapSectionFill10": "#74d4ff99",
+      "treemapSectionFill11": "#ffa1ad99",
+      "treemapSectionFill2": "#ffb86a99",
+      "treemapSectionFill3": "#dab2ff99",
+      "treemapSectionFill4": "#7bf1a899",
+      "treemapSectionFill5": "#c4b4ff99",
+      "treemapSectionFill6": "#ffa2a299",
+      "treemapSectionFill7": "#ffdf2099",
+      "treemapSectionFill8": "#a3b3ff99",
+      "treemapSectionFill9": "#bbf45199",
+      "treemapSectionStroke0": "#ee75ff66",
+      "treemapSectionStroke1": "#18e7cb66",
+      "treemapSectionStroke10": "#41c4ff66",
+      "treemapSectionStroke11": "#ff6e8166",
+      "treemapSectionStroke2": "#ffa03766",
+      "treemapSectionStroke3": "#c17fff66",
+      "treemapSectionStroke4": "#4dec8a66",
+      "treemapSectionStroke5": "#9c81ff66",
+      "treemapSectionStroke6": "#ff6f6f66",
+      "treemapSectionStroke7": "#ecca0066",
+      "treemapSectionStroke8": "#7089ff66",
+      "treemapSectionStroke9": "#a8f12166"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel0": "#28253dff",
+      "cScaleLabel1": "#28253dff",
+      "cScaleLabel10": "#28253dff",
+      "cScaleLabel11": "#28253dff",
+      "cScaleLabel2": "#28253dff",
+      "cScaleLabel3": "#28253dff",
+      "cScaleLabel4": "#28253dff",
+      "cScaleLabel5": "#28253dff",
+      "cScaleLabel6": "#28253dff",
+      "cScaleLabel7": "#28253dff",
+      "cScaleLabel8": "#28253dff",
+      "cScaleLabel9": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff",
+      "treemapLeafFill0": "#f4a8ff4d",
+      "treemapLeafFill1": "#46ecd54d",
+      "treemapLeafFill10": "#74d4ff4d",
+      "treemapLeafFill11": "#ffa1ad4d",
+      "treemapLeafFill2": "#ffb86a4d",
+      "treemapLeafFill3": "#dab2ff4d",
+      "treemapLeafFill4": "#7bf1a84d",
+      "treemapLeafFill5": "#c4b4ff4d",
+      "treemapLeafFill6": "#ffa2a24d",
+      "treemapLeafFill7": "#ffdf204d",
+      "treemapLeafFill8": "#a3b3ff4d",
+      "treemapLeafFill9": "#bbf4514d",
+      "treemapSectionFill0": "#f4a8ff99",
+      "treemapSectionFill1": "#46ecd599",
+      "treemapSectionFill10": "#74d4ff99",
+      "treemapSectionFill11": "#ffa1ad99",
+      "treemapSectionFill2": "#ffb86a99",
+      "treemapSectionFill3": "#dab2ff99",
+      "treemapSectionFill4": "#7bf1a899",
+      "treemapSectionFill5": "#c4b4ff99",
+      "treemapSectionFill6": "#ffa2a299",
+      "treemapSectionFill7": "#ffdf2099",
+      "treemapSectionFill8": "#a3b3ff99",
+      "treemapSectionFill9": "#bbf45199",
+      "treemapSectionStroke0": "#ee75ff66",
+      "treemapSectionStroke1": "#18e7cb66",
+      "treemapSectionStroke10": "#41c4ff66",
+      "treemapSectionStroke11": "#ff6e8166",
+      "treemapSectionStroke2": "#ffa03766",
+      "treemapSectionStroke3": "#c17fff66",
+      "treemapSectionStroke4": "#4dec8a66",
+      "treemapSectionStroke5": "#9c81ff66",
+      "treemapSectionStroke6": "#ff6f6f66",
+      "treemapSectionStroke7": "#ecca0066",
+      "treemapSectionStroke8": "#7089ff66",
+      "treemapSectionStroke9": "#a8f12166"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 996.000
+}

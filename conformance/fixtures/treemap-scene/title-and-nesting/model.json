@@ -1,0 +1,277 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Engineering",
+        "range": {
+          "end": 42,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 29,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "section:1",
+        "indent": 2,
+        "kind": "section",
+        "name": "Platform",
+        "parent": 0,
+        "range": {
+          "end": 55,
+          "endColumn": 13,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Servers",
+        "parent": 1,
+        "range": {
+          "end": 74,
+          "endColumn": 19,
+          "endLine": 5,
+          "start": 56,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "value": "120"
+      },
+      {
+        "elementId": "leaf:3",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Storage",
+        "parent": 1,
+        "range": {
+          "end": 92,
+          "endColumn": 18,
+          "endLine": 6,
+          "start": 75,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "80"
+      },
+      {
+        "elementId": "leaf:4",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Apps",
+        "parent": 0,
+        "range": {
+          "end": 106,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 93,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "value": "150"
+      },
+      {
+        "elementId": "section:5",
+        "kind": "section",
+        "name": "Sales",
+        "range": {
+          "end": 114,
+          "endColumn": 8,
+          "endLine": 8,
+          "start": 107,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "leaf:6",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Field",
+        "parent": 5,
+        "range": {
+          "end": 128,
+          "endColumn": 14,
+          "endLine": 9,
+          "start": 115,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "value": "90"
+      },
+      {
+        "elementId": "leaf:7",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Online",
+        "parent": 5,
+        "range": {
+          "end": 143,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 129,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "value": "60"
+      },
+      {
+        "elementId": "leaf:8",
+        "kind": "leaf",
+        "name": "Rent",
+        "range": {
+          "end": 154,
+          "endColumn": 11,
+          "endLine": 11,
+          "start": 144,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "value": "70"
+      }
+    ],
+    "title": "Company budget",
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 28,
+        "endColumn": 21,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 42,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 74,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 106,
+        "endColumn": 14,
+        "endLine": 7,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 114,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 107,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 14,
+        "endLine": 9,
+        "start": 115,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 143,
+        "endColumn": 15,
+        "endLine": 10,
+        "start": 129,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 154,
+        "endColumn": 11,
+        "endLine": 11,
+        "start": 144,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

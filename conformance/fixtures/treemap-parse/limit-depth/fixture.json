@@ -1,0 +1,15 @@
+{
+  "description": "Sections nested past maxSubgraphDepth: MF3007, a documented difference (Mermaid has no limit).",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphDepth": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits section nesting to maxSubgraphDepth",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

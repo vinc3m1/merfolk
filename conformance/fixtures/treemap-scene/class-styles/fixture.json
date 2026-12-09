@@ -1,0 +1,13 @@
+{
+  "description": "classDef styles over the slot colours: a section's fill and dashed outline, a leaf's fill and text colour, bold text.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

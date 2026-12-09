@@ -1,0 +1,223 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Section 1",
+        "range": {
+          "end": 37,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 1.1",
+        "parent": 0,
+        "range": {
+          "end": 56,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 38,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "value": "12"
+      },
+      {
+        "elementId": "section:2",
+        "indent": 4,
+        "kind": "section",
+        "name": "Section 1.2",
+        "parent": 0,
+        "range": {
+          "end": 74,
+          "endColumn": 18,
+          "endLine": 5,
+          "start": 57,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "leaf:3",
+        "indent": 6,
+        "kind": "leaf",
+        "name": "Leaf 1.2.1",
+        "parent": 2,
+        "range": {
+          "end": 97,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 75,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "12"
+      },
+      {
+        "elementId": "section:4",
+        "kind": "section",
+        "name": "Section 2",
+        "range": {
+          "end": 109,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 98,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "leaf:5",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 2.1",
+        "parent": 4,
+        "range": {
+          "end": 128,
+          "endColumn": 19,
+          "endLine": 8,
+          "start": 110,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "value": "20"
+      },
+      {
+        "elementId": "leaf:6",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 2.2",
+        "parent": 4,
+        "range": {
+          "end": 147,
+          "endColumn": 19,
+          "endLine": 9,
+          "start": 129,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "value": "25"
+      }
+    ],
+    "title": "Budget",
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 25,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 74,
+        "endColumn": 18,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 109,
+        "endColumn": 12,
+        "endLine": 7,
+        "start": 98,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 19,
+        "endLine": 8,
+        "start": 110,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 147,
+        "endColumn": 19,
+        "endLine": 9,
+        "start": 129,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

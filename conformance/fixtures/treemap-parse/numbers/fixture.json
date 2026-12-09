@@ -1,0 +1,12 @@
+{
+  "description": "Values as Langium's converter reads them: parseFloat without the commas, so '1,000.5' is 1000.5, '1_000' is 1, '12.5.3' is 12.5, '.5' is 0.5 and '.' is NaN.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

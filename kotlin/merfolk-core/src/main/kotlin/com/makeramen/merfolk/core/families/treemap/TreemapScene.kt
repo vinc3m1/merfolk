@@ -20,7 +20,8 @@ package com.makeramen.merfolk.core
 // first, the root's empty name first, then the leaves), the fills cycling through `transparent` and
 // the twelve `cScale` colours, the labels through the twelve `cScaleLabel` colours. A class's
 // `classDef` styles apply over these (fill, stroke, width, dash; the label's colour, size and weight).
-// The title is centred at the top, 14 points, in `titleColor`.
+// A label on a tile with no fill is in `titleColor` (Mermaid: its `cScaleLabel`, unreadable on a dark
+// canvas). The title is centred at the top, 14 points, in `titleColor`.
 //
 // Text is measured once at its starting size: a leaf's label shrinks in proportion (Mermaid measures
 // again at each size, one point at a time), and a section's name is cut to the longest start that
@@ -198,7 +199,6 @@ internal object TreemapScene {
         val sections = colors.sections
         val leaves = colors.leaves
         val fillSlot = colors.fill
-        val leafFillSlot = colors.fill
         val labelSlot = colors.label
         val sizes = LeafSizes(leaves.size > 20)
 
@@ -383,7 +383,7 @@ internal object TreemapScene {
             val stroke = strokeColor?.let { Stroke(it, st?.strokeWidth ?: SECTION_STROKE, st?.strokeDash ?: emptyList()) }
             val group = ArrayList<DrawOp>(3)
             if (w > 0.0 && h > 0.0) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
-            val color = st?.color?.let { ColorRef.Literal(it) } ?: ColorRef.Token(label(labelSlot[i]))
+            val color = st?.color?.let { ColorRef.Literal(it) } ?: labelColor(fill, labelSlot[i])
             if (drawnLabel[i] >= 0) {
                 val m = measured[drawnLabel[i]]
                 group.add(SceneText.placed(drawn[drawnLabel[i]], m, x + SECTION_LABEL_X, y + HEADER / 2.0 - m.height / 2.0, m.width, TextAlign.LEFT, color))
@@ -404,13 +404,13 @@ internal object TreemapScene {
             val y = layout.y0[i] + dy
             val w = layout.x1[i] - layout.x0[i]
             val h = layout.y1[i] - layout.y0[i]
-            val slot = leafFillSlot[i]
+            val slot = fillSlot[i]
             val fill: ColorRef? = st?.fill?.let { literal(it, LEAF_FILL_ALPHA) } ?: if (slot == 0) null else ColorRef.Token(leafFill(slot - 1))
             val strokeColor: ColorRef? = st?.stroke?.let { ColorRef.Literal(it) } ?: if (slot == 0) null else ColorRef.Token(leafStroke(slot - 1))
             val stroke = strokeColor?.let { Stroke(it, st?.strokeWidth ?: LEAF_STROKE, st?.strokeDash ?: emptyList()) }
             val group = ArrayList<DrawOp>(3)
             if (w > 0.0 && h > 0.0) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
-            val color = st?.color?.let { ColorRef.Literal(it) } ?: ColorRef.Token(label(labelSlot[i]))
+            val color = st?.color?.let { ColorRef.Literal(it) } ?: labelColor(fill, labelSlot[i])
             if (drawnLabel[i] >= 0) {
                 group.add(SceneText.centered(drawn[drawnLabel[i]], measured[drawnLabel[i]], x + w / 2.0, y + h / 2.0, color))
             }
@@ -515,6 +515,13 @@ internal object TreemapScene {
     private fun display(model: TreemapModel, i: Int): String = LabelText.displayText(nameOf(model, i))
 
     private fun literal(c: Rgba, alpha: Int): ColorRef = ColorRef.Literal(faded(c, alpha))
+
+    /**
+     * A label's colour: its slot's `cScaleLabel`, or on a tile with no fill (the root's transparent
+     * slot: a top-level leaf, or a name the fill scale cycles back to) `titleColor`, the canvas's text
+     * colour, where Mermaid keeps `cScaleLabel` (dark ink on a dark canvas).
+     */
+    private fun labelColor(fill: ColorRef?, slot: Int): ColorRef = if (fill == null) ColorRef.Token(Tokens.TITLE_COLOR) else ColorRef.Token(label(slot))
 
     /**
      * Each of [pending]'s names cut to the longest start that, with `...`, is no wider than its room

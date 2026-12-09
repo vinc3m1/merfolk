@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's treemap has no 'class' statement: 'class a b' is two words no rule takes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

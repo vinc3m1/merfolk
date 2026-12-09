@@ -24,10 +24,10 @@ package com.makeramen.merfolk.core
 // level), then a `classDef` or an item: a leaf `"name" [ws] (':' | ',') [ws] number [':::' class]` or a
 // section `"name" [':::' class]`. White space anywhere but before an item is a token too: white space at
 // a line's end indents the next row, and before an indented row, or at the end of the source, it is a
-// parse error.
+// parse error. Mermaid's cleanupText runs first: inside an HTML tag, `="…"` becomes `='…'`.
 
 internal class TreemapParser(private val ctx: ParseContext) {
-    private val text: String = ctx.text
+    private val text: String = MermaidLexing.attributeQuotes(ctx.text)
     private val n = text.length
     private val t = LangiumTerminals(text, ctx.virtualNewline)
 

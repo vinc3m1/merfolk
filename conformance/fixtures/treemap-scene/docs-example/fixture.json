@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's documentation example: d3's squarified tiles in a 1000 by 400 box, sections with their names and sums in their headers, leaves with names and values, colour slots by name.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

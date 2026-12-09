@@ -1,0 +1,11 @@
+{
+  "description": "A ':' with no number after it; lenient mode skips that row and reads the next line's indented row as its own.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

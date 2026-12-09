@@ -1,0 +1,162 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 38,
+        "endColumn": 16,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.borderWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 61,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.labelFontSize' is ignored: merfolk does not use it",
+      "range": {
+        "end": 82,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.padding' is ignored: it is not a number",
+      "range": {
+        "end": 103,
+        "endColumn": 17,
+        "endLine": 7,
+        "start": 100,
+        "startColumn": 14,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.nodeWidth' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 121,
+        "endColumn": 18,
+        "endLine": 8,
+        "start": 119,
+        "startColumn": 16,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.valueFormat' is ignored: d3 cannot read '%%%' as a format, so Mermaid formats the values with ','",
+      "range": {
+        "end": 144,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 139,
+        "startColumn": 18,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 38,
+        "endColumn": 16,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.borderWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 61,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'treemap.labelFontSize' is ignored: merfolk does not use it",
+      "range": {
+        "end": 82,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.padding' is ignored: it is not a number",
+      "range": {
+        "end": 103,
+        "endColumn": 17,
+        "endLine": 7,
+        "start": 100,
+        "startColumn": 14,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.nodeWidth' is outside 0 to 1,000; merfolk uses 0",
+      "range": {
+        "end": 121,
+        "endColumn": 18,
+        "endLine": 8,
+        "start": 119,
+        "startColumn": 16,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'treemap.valueFormat' is ignored: d3 cannot read '%%%' as a format, so Mermaid formats the values with ','",
+      "range": {
+        "end": 144,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 139,
+        "startColumn": 18,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Settings merfolk does not use or cannot take (MF2008): useMaxWidth, borderWidth, labelFontSize, a string padding, a negative nodeWidth (held at 0), a valueFormat d3 cannot read (Mermaid formats with ',' then).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

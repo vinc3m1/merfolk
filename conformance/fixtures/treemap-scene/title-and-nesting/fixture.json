@@ -1,0 +1,13 @@
+{
+  "description": "A title 30 above the tiles, three levels of sections, leaves at the top beside sections (their fill the root's transparent slot).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

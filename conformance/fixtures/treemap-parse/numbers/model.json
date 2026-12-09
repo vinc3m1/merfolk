@@ -1,0 +1,214 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Numbers",
+        "range": {
+          "end": 17,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 8,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "comma",
+        "parent": 0,
+        "range": {
+          "end": 36,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "value": "1000.5"
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "underscore",
+        "parent": 0,
+        "range": {
+          "end": 58,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 37,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "leaf:3",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "dots",
+        "parent": 0,
+        "range": {
+          "end": 75,
+          "endColumn": 17,
+          "endLine": 5,
+          "start": 59,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "value": "12.5"
+      },
+      {
+        "elementId": "leaf:4",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "point",
+        "parent": 0,
+        "range": {
+          "end": 89,
+          "endColumn": 14,
+          "endLine": 6,
+          "start": 76,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "0.5"
+      },
+      {
+        "elementId": "leaf:5",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "nothing",
+        "parent": 0,
+        "range": {
+          "end": 104,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 90,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "value": "NaN"
+      },
+      {
+        "elementId": "leaf:6",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "zero",
+        "parent": 0,
+        "range": {
+          "end": 116,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 105,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "value": "0"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 17,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 19,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 17,
+        "endLine": 5,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 14,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 104,
+        "endColumn": 15,
+        "endLine": 7,
+        "start": 90,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 116,
+        "endColumn": 12,
+        "endLine": 8,
+        "start": 105,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

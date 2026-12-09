@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2841",
+      "message": "'classDef foo' has no styles on its line, so Mermaid reads the next line as its styles; what is on that line is not drawn",
+      "range": {
+        "end": 30,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2841",
+      "message": "'classDef foo' has no styles on its line, so Mermaid reads the next line as its styles; what is on that line is not drawn",
+      "range": {
+        "end": 30,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ]
+}

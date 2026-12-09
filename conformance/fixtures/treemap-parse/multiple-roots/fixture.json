@@ -1,0 +1,12 @@
+{
+  "description": "Several items at the top (the grammar's one-root validator never runs), and an item indented less than the one before going back up.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

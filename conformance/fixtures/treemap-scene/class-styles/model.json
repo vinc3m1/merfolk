@@ -1,0 +1,184 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "team",
+        "styles": [
+          "fill:#fde68a",
+          "stroke:#b45309",
+          "stroke-width:3px",
+          "stroke-dasharray:4 2"
+        ]
+      },
+      {
+        "id": "big",
+        "styles": [
+          "fill:#1e3a8a",
+          "color:#ffffff",
+          "font-weight:bold"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "classSelector": "team",
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Team",
+        "range": {
+          "end": 158,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 145,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "styles": [
+          "fill:#fde68a",
+          "stroke:#b45309",
+          "stroke-width:3px",
+          "stroke-dasharray:4 2"
+        ]
+      },
+      {
+        "classSelector": "big",
+        "elementId": "leaf:1",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Alice",
+        "parent": 0,
+        "range": {
+          "end": 178,
+          "endColumn": 20,
+          "endLine": 5,
+          "start": 159,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "styles": [
+          "fill:#1e3a8a",
+          "color:#ffffff",
+          "font-weight:bold"
+        ],
+        "value": "30"
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Bob",
+        "parent": 0,
+        "range": {
+          "end": 190,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 179,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "20"
+      },
+      {
+        "elementId": "leaf:3",
+        "kind": "leaf",
+        "name": "Other",
+        "range": {
+          "end": 202,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 191,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "value": "25"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 87,
+        "endColumn": 80,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 144,
+        "endColumn": 57,
+        "endLine": 3,
+        "start": 88,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 158,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 145,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 178,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 159,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 190,
+        "endColumn": 12,
+        "endLine": 6,
+        "start": 179,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 202,
+        "endColumn": 12,
+        "endLine": 7,
+        "start": 191,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

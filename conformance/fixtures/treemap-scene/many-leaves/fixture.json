@@ -1,0 +1,13 @@
+{
+  "description": "More than 20 leaves: Mermaid's smaller label sizes (16 at most), labels shrunk to fit narrow tiles and hidden in the smallest.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

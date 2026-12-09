@@ -1,0 +1,13 @@
+{
+  "description": "Section names too long for their headers cut with '...' to leave room for the sum; a leaf name shrunk to its tile's width.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

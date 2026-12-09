@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected an item such as \"name\": 10, a section \"name\", 'classDef', a title or an accessibility statement, found 'C'",
+      "range": {
+        "end": 23,
+        "endColumn": 3,
+        "endLine": 4,
+        "start": 22,
+        "startColumn": 2,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected an item such as \"name\": 10, a section \"name\", 'classDef', a title or an accessibility statement, found 'C'",
+      "range": {
+        "end": 23,
+        "endColumn": 3,
+        "endLine": 4,
+        "start": 22,
+        "startColumn": 2,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

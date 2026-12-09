@@ -1,0 +1,210 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Section 1",
+        "range": {
+          "end": 24,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 1.1",
+        "parent": 0,
+        "range": {
+          "end": 43,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "value": "12"
+      },
+      {
+        "elementId": "section:2",
+        "indent": 4,
+        "kind": "section",
+        "name": "Section 1.2",
+        "parent": 0,
+        "range": {
+          "end": 61,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "leaf:3",
+        "indent": 6,
+        "kind": "leaf",
+        "name": "Leaf 1.2.1",
+        "parent": 2,
+        "range": {
+          "end": 84,
+          "endColumn": 23,
+          "endLine": 5,
+          "start": 62,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "value": "12"
+      },
+      {
+        "elementId": "section:4",
+        "kind": "section",
+        "name": "Section 2",
+        "range": {
+          "end": 96,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 85,
+          "startColumn": 1,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "leaf:5",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 2.1",
+        "parent": 4,
+        "range": {
+          "end": 115,
+          "endColumn": 19,
+          "endLine": 7,
+          "start": 97,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "value": "20"
+      },
+      {
+        "elementId": "leaf:6",
+        "indent": 4,
+        "kind": "leaf",
+        "name": "Leaf 2.2",
+        "parent": 4,
+        "range": {
+          "end": 134,
+          "endColumn": 19,
+          "endLine": 8,
+          "start": 116,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "value": "25"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 19,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 23,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 96,
+        "endColumn": 12,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 19,
+        "endLine": 7,
+        "start": 97,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 134,
+        "endColumn": 19,
+        "endLine": 8,
+        "start": 116,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

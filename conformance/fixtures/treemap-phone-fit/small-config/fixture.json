@@ -1,0 +1,13 @@
+{
+  "description": "A treemap whose nodeWidth already fits a phone is kept as authored at every width.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

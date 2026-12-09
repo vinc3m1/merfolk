@@ -1,0 +1,726 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Teal, 5",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 355.000,
+        "width": 540.000,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 355.000,
+          "width": 540.000,
+          "x": 8.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:0",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 99,
+        "endColumn": 7,
+        "endLine": 8,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "a, 3",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 310.000,
+        "width": 308.000,
+        "x": 18.000,
+        "y": 43.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 310.000,
+          "width": 308.000,
+          "x": 18.000,
+          "y": 43.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 108,
+        "endColumn": 9,
+        "endLine": 9,
+        "start": 100,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "b, 2",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 310.000,
+        "width": 202.000,
+        "x": 336.000,
+        "y": 43.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 310.000,
+          "width": 202.000,
+          "x": 336.000,
+          "y": 43.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 117,
+        "endColumn": 9,
+        "endLine": 10,
+        "start": 109,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "Next, 4",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 355.000,
+        "width": 430.000,
+        "x": 558.000,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 355.000,
+          "width": 430.000,
+          "x": 558.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:3",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 124,
+        "endColumn": 7,
+        "endLine": 11,
+        "start": 118,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "c, 4",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 310.000,
+        "width": 410.000,
+        "x": 568.000,
+        "y": 43.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 310.000,
+          "width": 410.000,
+          "x": 568.000,
+          "y": 43.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "leaf:4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:3",
+      "sourceRange": {
+        "end": 133,
+        "endColumn": 9,
+        "endLine": 12,
+        "start": 125,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ],
+  "height": 371.000,
+  "ops": [
+    {
+      "element": "section:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapSectionFill0"
+          },
+          "height": 355.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "treemapSectionStroke0"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 540.000,
+          "x": 8.000,
+          "y": 8.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 31.680,
+            "x": 14.000,
+            "y": 13.000
+          },
+          "color": {
+            "token": "cScaleLabel0"
+          },
+          "lines": [
+            {
+              "baseline": 22.600,
+              "end": 4,
+              "start": 0,
+              "width": 31.680,
+              "x": 14.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Teal",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 6.000,
+            "x": 532.000,
+            "y": 14.250
+          },
+          "color": {
+            "token": "cScaleLabel0"
+          },
+          "lines": [
+            {
+              "baseline": 22.250,
+              "end": 1,
+              "start": 0,
+              "width": 6.000,
+              "x": 532.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "5",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapSectionFill1"
+          },
+          "height": 355.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "treemapSectionStroke1"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 430.000,
+          "x": 558.000,
+          "y": 8.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 31.680,
+            "x": 564.000,
+            "y": 13.000
+          },
+          "color": {
+            "token": "cScaleLabel1"
+          },
+          "lines": [
+            {
+              "baseline": 22.600,
+              "end": 4,
+              "start": 0,
+              "width": 31.680,
+              "x": 564.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Next",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 6.000,
+            "x": 972.000,
+            "y": 14.250
+          },
+          "color": {
+            "token": "cScaleLabel1"
+          },
+          "lines": [
+            {
+              "baseline": 22.250,
+              "end": 1,
+              "start": 0,
+              "width": 6.000,
+              "x": 972.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "4",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill0"
+          },
+          "height": 310.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 308.000,
+          "x": 18.000,
+          "y": 43.000
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 22.800,
+            "x": 160.600,
+            "y": 174.250
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 204.650,
+              "end": 1,
+              "start": 0,
+              "width": 22.800,
+              "x": 160.600
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "a",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 13.800,
+            "x": 165.100,
+            "y": 223.750
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 242.150,
+              "end": 1,
+              "start": 0,
+              "width": 13.800,
+              "x": 165.100
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "3",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill0"
+          },
+          "height": 310.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 202.000,
+          "x": 336.000,
+          "y": 43.000
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 22.800,
+            "x": 425.600,
+            "y": 174.250
+          },
+          "color": {
+            "token": "cScaleLabel3"
+          },
+          "lines": [
+            {
+              "baseline": 204.650,
+              "end": 1,
+              "start": 0,
+              "width": 22.800,
+              "x": 425.600
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "b",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 13.800,
+            "x": 430.100,
+            "y": 223.750
+          },
+          "color": {
+            "token": "cScaleLabel3"
+          },
+          "lines": [
+            {
+              "baseline": 242.150,
+              "end": 1,
+              "start": 0,
+              "width": 13.800,
+              "x": 430.100
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "2",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "leaf:4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "treemapLeafFill1"
+          },
+          "height": 310.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 3.000
+          },
+          "width": 410.000,
+          "x": 568.000,
+          "y": 43.000
+        },
+        {
+          "box": {
+            "height": 47.500,
+            "width": 22.800,
+            "x": 761.600,
+            "y": 174.250
+          },
+          "color": {
+            "token": "cScaleLabel4"
+          },
+          "lines": [
+            {
+              "baseline": 204.650,
+              "end": 1,
+              "start": 0,
+              "width": 22.800,
+              "x": 761.600
+            }
+          ],
+          "op": "text",
+          "size": 38.000,
+          "text": "c",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 28.750,
+            "width": 13.800,
+            "x": 766.100,
+            "y": 223.750
+          },
+          "color": {
+            "token": "cScaleLabel4"
+          },
+          "lines": [
+            {
+              "baseline": 242.150,
+              "end": 1,
+              "start": 0,
+              "width": 13.800,
+              "x": 766.100
+            }
+          ],
+          "op": "text",
+          "size": 23.000,
+          "text": "4",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#0f766eff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel0": "#f0fdfaff",
+      "cScaleLabel1": "#000000ff",
+      "cScaleLabel10": "#000000ff",
+      "cScaleLabel11": "#220004ff",
+      "cScaleLabel2": "#000000ff",
+      "cScaleLabel3": "#1a0032ff",
+      "cScaleLabel4": "#000000ff",
+      "cScaleLabel5": "#0b0035ff",
+      "cScaleLabel6": "#230000ff",
+      "cScaleLabel7": "#000000ff",
+      "cScaleLabel8": "#000623ff",
+      "cScaleLabel9": "#000000ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff",
+      "treemapLeafFill0": "#0f766e4d",
+      "treemapLeafFill1": "#46ecd54d",
+      "treemapLeafFill10": "#74d4ff4d",
+      "treemapLeafFill11": "#ffa1ad4d",
+      "treemapLeafFill2": "#ffb86a4d",
+      "treemapLeafFill3": "#dab2ff4d",
+      "treemapLeafFill4": "#7bf1a84d",
+      "treemapLeafFill5": "#c4b4ff4d",
+      "treemapLeafFill6": "#ffa2a24d",
+      "treemapLeafFill7": "#ffdf204d",
+      "treemapLeafFill8": "#a3b3ff4d",
+      "treemapLeafFill9": "#bbf4514d",
+      "treemapSectionFill0": "#0f766e99",
+      "treemapSectionFill1": "#46ecd599",
+      "treemapSectionFill10": "#74d4ff99",
+      "treemapSectionFill11": "#ffa1ad99",
+      "treemapSectionFill2": "#ffb86a99",
+      "treemapSectionFill3": "#dab2ff99",
+      "treemapSectionFill4": "#7bf1a899",
+      "treemapSectionFill5": "#c4b4ff99",
+      "treemapSectionFill6": "#ffa2a299",
+      "treemapSectionFill7": "#ffdf2099",
+      "treemapSectionFill8": "#a3b3ff99",
+      "treemapSectionFill9": "#bbf45199",
+      "treemapSectionStroke0": "#09494466",
+      "treemapSectionStroke1": "#18e7cb66",
+      "treemapSectionStroke10": "#41c4ff66",
+      "treemapSectionStroke11": "#ff6e8166",
+      "treemapSectionStroke2": "#ffa03766",
+      "treemapSectionStroke3": "#c17fff66",
+      "treemapSectionStroke4": "#4dec8a66",
+      "treemapSectionStroke5": "#9c81ff66",
+      "treemapSectionStroke6": "#ff6f6f66",
+      "treemapSectionStroke7": "#ecca0066",
+      "treemapSectionStroke8": "#7089ff66",
+      "treemapSectionStroke9": "#a8f12166"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#0f766eff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel0": "#f0fdfaff",
+      "cScaleLabel1": "#28253dff",
+      "cScaleLabel10": "#28253dff",
+      "cScaleLabel11": "#28253dff",
+      "cScaleLabel2": "#28253dff",
+      "cScaleLabel3": "#28253dff",
+      "cScaleLabel4": "#28253dff",
+      "cScaleLabel5": "#28253dff",
+      "cScaleLabel6": "#28253dff",
+      "cScaleLabel7": "#28253dff",
+      "cScaleLabel8": "#28253dff",
+      "cScaleLabel9": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff",
+      "treemapLeafFill0": "#0f766e4d",
+      "treemapLeafFill1": "#46ecd54d",
+      "treemapLeafFill10": "#74d4ff4d",
+      "treemapLeafFill11": "#ffa1ad4d",
+      "treemapLeafFill2": "#ffb86a4d",
+      "treemapLeafFill3": "#dab2ff4d",
+      "treemapLeafFill4": "#7bf1a84d",
+      "treemapLeafFill5": "#c4b4ff4d",
+      "treemapLeafFill6": "#ffa2a24d",
+      "treemapLeafFill7": "#ffdf204d",
+      "treemapLeafFill8": "#a3b3ff4d",
+      "treemapLeafFill9": "#bbf4514d",
+      "treemapSectionFill0": "#0f766e99",
+      "treemapSectionFill1": "#46ecd599",
+      "treemapSectionFill10": "#74d4ff99",
+      "treemapSectionFill11": "#ffa1ad99",
+      "treemapSectionFill2": "#ffb86a99",
+      "treemapSectionFill3": "#dab2ff99",
+      "treemapSectionFill4": "#7bf1a899",
+      "treemapSectionFill5": "#c4b4ff99",
+      "treemapSectionFill6": "#ffa2a299",
+      "treemapSectionFill7": "#ffdf2099",
+      "treemapSectionFill8": "#a3b3ff99",
+      "treemapSectionFill9": "#bbf45199",
+      "treemapSectionStroke0": "#09494466",
+      "treemapSectionStroke1": "#18e7cb66",
+      "treemapSectionStroke10": "#41c4ff66",
+      "treemapSectionStroke11": "#ff6e8166",
+      "treemapSectionStroke2": "#ffa03766",
+      "treemapSectionStroke3": "#c17fff66",
+      "treemapSectionStroke4": "#4dec8a66",
+      "treemapSectionStroke5": "#9c81ff66",
+      "treemapSectionStroke6": "#ff6f6f66",
+      "treemapSectionStroke7": "#ecca0066",
+      "treemapSectionStroke8": "#7089ff66",
+      "treemapSectionStroke9": "#a8f12166"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 996.000
+}

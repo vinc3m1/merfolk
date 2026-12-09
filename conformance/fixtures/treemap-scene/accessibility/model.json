@@ -1,0 +1,154 @@
+{
+  "model": {
+    "accDescr": "Pets by count",
+    "accTitle": "Pets",
+    "nodes": [
+      {
+        "elementId": "section:0",
+        "kind": "section",
+        "name": "Mammals",
+        "range": {
+          "end": 56,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 47,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "leaf:1",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Dogs",
+        "parent": 0,
+        "range": {
+          "end": 68,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 57,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "value": "6"
+      },
+      {
+        "elementId": "leaf:2",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Cats",
+        "parent": 0,
+        "range": {
+          "end": 80,
+          "endColumn": 12,
+          "endLine": 6,
+          "start": 69,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "value": "4"
+      },
+      {
+        "elementId": "leaf:3",
+        "kind": "leaf",
+        "name": "Fish",
+        "range": {
+          "end": 90,
+          "endColumn": 10,
+          "endLine": 7,
+          "start": 81,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "value": "3"
+      }
+    ],
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 22,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 46,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 47,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 68,
+        "endColumn": 12,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 12,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 90,
+        "endColumn": 10,
+        "endLine": 7,
+        "start": 81,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

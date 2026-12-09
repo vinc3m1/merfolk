@@ -1,0 +1,97 @@
+{
+  "classDefs": [],
+  "config": {
+    "diagramPadding": 8,
+    "nodeHeight": 40,
+    "nodeWidth": 100,
+    "padding": 10,
+    "showValues": true,
+    "valueFormat": ","
+  },
+  "diagramType": "treemap",
+  "drawn": {
+    "leaves": [
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "2",
+        "width": "307",
+        "x": "20",
+        "y": "70"
+      },
+      {
+        "fill": 1,
+        "height": "310",
+        "value": "1",
+        "width": "148",
+        "x": "337",
+        "y": "70"
+      },
+      {
+        "fill": 2,
+        "height": "310",
+        "value": "3",
+        "width": "465",
+        "x": "515",
+        "y": "70"
+      }
+    ],
+    "sections": [
+      {
+        "fill": 0,
+        "height": "400",
+        "hidden": true,
+        "value": "6",
+        "width": "1000",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": 1,
+        "height": "355",
+        "value": "3",
+        "width": "485",
+        "x": "10",
+        "y": "35"
+      },
+      {
+        "fill": 2,
+        "height": "355",
+        "value": "3",
+        "width": "485",
+        "x": "505",
+        "y": "35"
+      }
+    ],
+    "titleHeight": "0"
+  },
+  "nodes": [
+    {
+      "children": [
+        {
+          "kind": "leaf",
+          "name": "a",
+          "value": "1"
+        },
+        {
+          "kind": "leaf",
+          "name": "b",
+          "value": "2"
+        }
+      ],
+      "kind": "section",
+      "name": "Root1"
+    },
+    {
+      "children": [
+        {
+          "kind": "leaf",
+          "name": "c",
+          "value": "3"
+        }
+      ],
+      "kind": "section",
+      "name": "Root2"
+    }
+  ]
+}

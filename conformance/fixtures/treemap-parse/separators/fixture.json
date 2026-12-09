@@ -1,0 +1,12 @@
+{
+  "description": "A leaf's value after ':' or ',', with white space or none on either side; single and double quotes; the 'treemap' header.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

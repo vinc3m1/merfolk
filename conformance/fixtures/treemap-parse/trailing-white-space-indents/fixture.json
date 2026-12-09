@@ -1,0 +1,12 @@
+{
+  "description": "White space at the end of a line indents the next row in Mermaid, so 'B', written at the start of its line, goes under 'A'.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

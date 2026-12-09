@@ -1,0 +1,12 @@
+{
+  "description": "A classDef with nothing after its name takes the next line as its styles (its white space runs over the line break), so that line's item is not drawn (MF2841).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

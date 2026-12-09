@@ -1,0 +1,12 @@
+{
+  "description": "title, accTitle and a multi-line accDescr block, each the last one written; an indented title; comments on their own lines and after an item.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

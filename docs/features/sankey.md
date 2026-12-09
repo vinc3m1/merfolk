@@ -3,15 +3,16 @@
 Every feature of Mermaid's Sankey diagrams, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T03:01-08:00
+- **Revised**: 2026-12-09T03:24-08:00 (review fixes: spaces around a quoted field, a quote inside a field without quotes, negative values alone, the link count that passes the work budget, and exactly what the corpus compares of the drawing)
 
 | | |
 |---|---|
 | What it is | Flows from one set of things to another, left to right: each link a band as wide as its value, between nodes as tall as the flow through them. |
 | Starts with | `sankey`, or the older `sankey-beta` |
 | Mermaid 12.2.0 calls it | stable. Mermaid's page still carries an old "experimental" note, but Mermaid takes the plain `sankey`, so merfolk counts it stable ([the decision on Mermaid's beta diagram types](../decisions/0013-mermaid-beta-diagram-types.md)). |
-| Reads the same as Mermaid | [35 of 35](../../conformance/fixtures/mermaid-sankey/) sources harvested from Mermaid's own repository (its end-to-end tests, documentation, demo page and parser tests), in both Kotlin and Swift. Mermaid 12.2.0 accepts all 35, and so does merfolk's strict parser; on every one merfolk reads the same diagram: the same nodes in the same order, the same links and values, and the same `sankey:` settings as Mermaid's database and renderer hold. Sankey is the one type whose corpus also checks the drawing: every node's position, size and colour, every link's path, width and colour, and every label's position, side and text, number for number against what Mermaid's renderer drew, with the diagram laid out as written (not fitted to a phone). It does not check the font, the look, how the outlined labels' outline is drawn, or how crossing links blend (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
+| Reads the same as Mermaid | [35 of 35](../../conformance/fixtures/mermaid-sankey/) sources harvested from Mermaid's own repository (its end-to-end tests, documentation, demo page and parser tests), in both Kotlin and Swift. Mermaid 12.2.0 accepts all 35, and so does merfolk's strict parser; on every one merfolk reads the same diagram: the same nodes in the same order, the same links and values, and the same `sankey:` settings as Mermaid's database and renderer hold. Sankey is the one type whose corpus also compares numbers with Mermaid's drawing, but not merfolk's drawing: it runs merfolk's layout (the diagram as written, not fitted to a phone) and compares every node's box and every link's path and width, number for number, with what Mermaid's renderer drew. Label positions, sides and text, node fills and link colours are compared too, but as the test itself works them out from merfolk's rules, not as merfolk's drawing code places and colours them; so a mistake in that drawing code would not show here (the [golden images](../testing.md#golden-images) check it against merfolk's own approved pictures). Where Mermaid's drawing holds positions that are not numbers (every value 0 or less, a value that is not a number), the drawing is not compared at all, and colours are not compared on the 2 of 35 sources with a node named `__proto__` ([below](#not-in-mermaids-docs)). It never checks the font, the look, how the outlined labels' outline is drawn, or how crossing links blend (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
 | Where it is drawn differently | Positions follow Mermaid's own layout (d3-sankey, ported number for number), so they match Mermaid's. Text is in the app's font. Where links cross, the later one lies over the earlier instead of the two colours multiplying; an outlined label's outline is a box behind the text. A link that would close a loop is left out, where Mermaid draws its error picture instead of the diagram. At a phone's width, labels wrap and the chart narrows ([below](#at-a-phones-width)). |
-| Not supported or not drawn | Mermaid's rewriting of names that hold HTML; settings set for the whole page (`mermaid.initialize`); CSS (`themeCSS`); sizes outside merfolk's ranges; a node with about 250 links or more (over the work budget); more than 500 links. |
+| Not supported or not drawn | Mermaid's rewriting of names that hold HTML; settings set for the whole page (`mermaid.initialize`); CSS (`themeCSS`); sizes outside merfolk's ranges; a node with more than about 230 links (over the work budget); more than 500 links. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/sankey.html) · [merfolk's Sankey design](../design/2026-11-22-sankey-diagrams.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#sankey-diagrams) |
 
 The tables follow the headings of Mermaid 12.2.0's Sankey diagram page, then list [every Sankey setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), [colours and look](#colours-and-look), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
@@ -44,14 +45,14 @@ The tables follow the headings of Mermaid 12.2.0's Sankey diagram page, then lis
 | A comment line | `%% source,target,value` | Supported | Dropped, as in Mermaid. |
 | `%%` inside a record | `A,B,10 %% note`, `A %% x,B,10` | Supported | Not a comment: part of the field, as in Mermaid. The first link's value is 10 (the value is read as JavaScript's `parseFloat` reads it, below); the second names a node `A %% x`. |
 | The same two nodes linked twice | `A,B,10` then `A,B,5` | Supported | Two links, two bands, as in Mermaid. |
-| White space around a field | `A , B , 10` | Supported | Trimmed, so `A ,B,1` and `A,B,1` name the same nodes. |
+| White space around a field | `A , B , 10` | Supported | Trimmed in a field without quotes, so `A ,B,1` and `A,B,1` name the same nodes. Not around a quoted field: there a space is an error ([below](#commas)). |
 | Fewer than three fields | `A,B` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | More than three fields | `A,B,10,note` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | An empty field | `,B,10`, `"",B,10` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A value with text after the number | `A,B,12abc`, `A,B,"1,5"` | Supported | Read as JavaScript's `parseFloat` reads it, as Mermaid reads it: 12 and 1. |
-| A negative value | `A,B,-5` | Supported | Laid out and drawn as Mermaid does, which is not a useful picture: the link is 1 wide and the target node has no height. |
+| A negative value, with other values above 0 | `A,B,10` then `B,C,-5` | Supported | Laid out and drawn as Mermaid does, which is not a useful picture: the link is 1 wide, the target node has no height, and its label shows 0. When no value is above 0, see the last row. |
 | A value that is not a number, or too large to be one | `A,B,abc`, `A,B,1e400` | Drawn differently | Read as Mermaid reads it (not a number, or infinity). Mermaid's layout then computes positions that are not numbers for the nodes, links and labels it touches, so it draws nothing useful there; merfolk lays the value out as 0: those nodes have no height, the links are 1 wide, and the labels show 0. Why: deliberate, to draw what can be drawn ([the Sankey design](../design/2026-11-22-sankey-diagrams.md), choice 5). |
-| Every value 0 | `A,B,0` and `B,C,0` | Drawn differently | As the row above: Mermaid's layout has no positions for anything, so it draws nothing useful; merfolk draws the labels with 0 and 1-wide links. Same reason. |
+| Every value 0 or less | `A,B,0` and `B,C,0`; `A,B,-5` | Drawn differently | As the row above: Mermaid's layout has no positions for anything, so it draws nothing useful; merfolk draws no nodes (none has any height), the labels with 0 and 1-wide links. Same reason. |
 
 ### Empty Lines
 
@@ -66,12 +67,14 @@ The tables follow the headings of Mermaid 12.2.0's Sankey diagram page, then lis
 |---|---|---|---|
 | A comma inside double quotes | `Pumped heat,"Heating and cooling, homes",193.026` | Supported | The quotes are not part of the name. A quoted field may be any field, the value too: `"1,5"` is read as 1, above. |
 | A quote that is never closed | `"A,B,10` | Supported | Mermaid rejects it, and so does merfolk (`MF1005`). |
+| A space before or after a quoted field | `A, "B",1`, `"A" ,B,1`, a line starting ` "A"` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`): a quoted field must start right after the comma (or at the start of the line) and end right before the next comma or the line break. Write `A,"B",1`. |
 
 ### Double Quotes
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `""` for a quote inside a quoted field | `Pumped heat,"Heating and cooling, ""homes""",193.026` | Supported | Read as one `"`, as in Mermaid. |
+| A quote inside a field without quotes | `12" pipe,B,10`, `A"b,C,1` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`): a `"` always starts a quoted field. Quote the field and double the quote: `"12"" pipe",B,10` names the node `12" pipe`. |
 
 ## Configuration
 
@@ -199,4 +202,4 @@ Mermaid has no size limits on a Sankey diagram. merfolk has these defaults, whic
 |---|---|---|---|
 | More than 500 links | 501 records | Not supported | Error `MF3003`. `merfolk check` then also says "Mermaid 12.2.0 rejects it", which is not so: Mermaid draws it. |
 | More than 2,000 nodes | | Not supported | Error `MF3002`. With the default link limit no diagram reaches it (500 links name at most 1,000 nodes); only an app that raises the link limit can. |
-| A node with many links | one node linked to 250 others | Not supported | Error `MF3004`: the layout's sorting grows with the square of a node's links, and passes the work budget (1,000,000 units) at about 250 links on one node. 200 links on one node draws, with warning `MF5003` from `Merfolk.validate` (more than a quarter of the budget). |
+| A node with many links | one node linked to 250 others | Not supported | Error `MF3004`: the layout's sorting grows with the square of a node's links, and passes the work budget (1,000,000 units) at 234 links on one node when the diagram holds nothing else (fewer when the rest of the diagram uses some of the budget); 233 draws. 200 links on one node draws, with warning `MF5003` from `Merfolk.validate` (more than a quarter of the budget). |

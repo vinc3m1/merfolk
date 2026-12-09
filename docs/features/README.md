@@ -27,6 +27,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:20-08:00 (the quadrant chart's counts, after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (the user journey counts after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (Supported, for the types Mermaid draws in its older look, compares with its `redux-color` theme; what Pele is; the git graph and common counts after their review fixes)
+- **Revised**: 2026-12-09T03:24-08:00 (the Sankey page's counts after its review fixes; what the Sankey corpus compares of the drawing, and what it does not)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -55,7 +56,7 @@ For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid'
 
 "400 of 400" for sequence diagrams means all 400 harvested sequence sources pass both checks. Today every source of every type passes.
 
-**What this does not check: drawing.** The corpus never compares positions, sizes, colours or what is drawn at all, with one exception: for Sankey diagrams it also compares the positions, sizes and colours Mermaid's renderer computed, number for number. A row can read the same and still be Drawn differently, Data only or Ignored; an icon, for example, is read as Mermaid reads it and not drawn. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
+**What this does not check: drawing.** The corpus never compares positions, sizes, colours or what is drawn at all, with one partial exception: for Sankey diagrams it also runs merfolk's layout and compares its node boxes and link paths and widths, number for number, with what Mermaid's renderer drew, along with the label positions and colours merfolk's rules give. Even there it never looks at what merfolk's drawing code draws ([the Sankey page](sankey.md) says exactly what it compares). A row can read the same and still be Drawn differently, Data only or Ignored; an icon, for example, is read as Mermaid reads it and not drawn. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
 
 Drawing is checked in other ways:
 
@@ -83,7 +84,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 58 | 11 | 0 | 10 | 3 |
 | [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
 | XY chart (page coming) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | | | | | |
-| [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 63 | 15 | 0 | 6 | 6 |
+| [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
 | Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
 | Packet (page coming) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | | | | | |
 | Kanban (page coming) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | | | | | |

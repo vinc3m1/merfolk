@@ -7,6 +7,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: the example of a type merfolk does not draw is `treemap`, and two stable types are still to come)
 - **Revised**: 2026-12-09T02:44-08:00 (Mermaid draws math in state diagrams too; a directive's `config` key does nothing in state and class diagrams)
 - **Revised**: 2026-12-09T03:16-08:00 (`markdownAutoWrap` has no effect in mindmaps)
+- **Revised**: 2026-12-09T03:17-08:00 (which `click` forms each type takes; the limits a diagram can still meet past the defaults: the layout's ceiling and the views' 30-second stop, and the codes for a cancelled render and an internal error)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -126,6 +127,8 @@ Beyond Mermaid, every node, edge, participant and slice is its own screen-reader
 
 ## Links, callbacks and tooltips
 
+Which `click` forms a source can use depends on the type, as in Mermaid. Flowcharts take every form below. Class diagrams take `href` with a tooltip and a link target, and callbacks written `click A call cb()` or `callback A "cb"` (not `click A callback`). Gantt charts take `click t href "…"` and `click t call cb()`, with no tooltip or link target. State diagrams take only `click A "url" "tooltip"` and `click A href "url"` ([state diagrams](state.md#not-in-mermaids-docs)). Mermaid rejects the other forms in each type, and so does merfolk (`MF1003`).
+
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `click` with a URL | `click A href "https://example.com" _blank` | Data only | Never opened. The tap event carries it (`event.link`, `linkTarget`), cleaned as Mermaid cleans it (`javascript:` and other unsafe schemes become `about:blank`). Why: deliberate ([links](../../README.md#links-in-diagrams-open-them-yourself-carefully)). |
@@ -156,4 +159,8 @@ merfolk's defaults, which an app can change (`Limits`, set for the views with `M
 | Flowchart edges | more than 500 edges | Supported | Error `MF3003`. Mermaid's `maxEdges` is also 500. |
 | Edges in other types, nodes, messages, members, nesting | more than 2,000 nodes | Not supported | Mermaid has no such limits. merfolk fails past 500 edges, links or relations in the other types that have them (`MF3003`), 2,000 nodes, participants or other elements (`MF3002`), 5,000 sequence messages and notes (`MF3009`), 10,000 class or ER members (`MF3010`), subgraphs or blocks nested 64 deep (`MF3007`) or 1,000 of them (`MF3008`). |
 | Work | a very large or very dense diagram | Not supported | Each render may do 1,000,000 units of work, counted the same on every device; past that it fails with `MF3004`. `Merfolk.validate` warns past a quarter of it (`MF5003`). Mermaid has no such limit. |
+| A diagram too large to lay out | more than 100,000 nodes, subgraphs and edges together | Not supported | Error `MF3006` when the scene is made: the most merfolk's layout takes. The default limits above stop a diagram long before this, so it is met only when an app raises them. The same code is given for a label or a size that would measure more than 1,000,000 points. Mermaid has no such limit. |
+| A render that runs too long on the device | a render still working after 30 seconds | Not supported | The views stop a render after 30 seconds of its thread's CPU time, whatever the work budget, with error `MF3014`, and draw nothing; the next attach tries again. It means work the budget did not count, which is a bug in merfolk; `Merfolk.validate` and `merfolk check` never give it, since the core reads no clock ([`MF3014`](../../conformance/diagnostics.md#mf3014)). Mermaid has no such limit. |
 | Optional layout work in a dense diagram | a large flowchart with many crossing edges | Drawn differently | The layout's tidying (Pele's crossing-reduction sweeps, and the phone fit's layouts after the first) may use half of what is left of the work budget; past that it stops, and the diagram is drawn with the best layout found by then, with information `MF3013`. Mermaid has no such limit, so its layout of the same source may be tidier. Why: deliberate, so a dense diagram is drawn rather than failed ([`MF3013`](../../conformance/diagnostics.md#mf3013)). |
+
+Two more codes end a render with nothing drawn, for any type: `MF3005` when the app cancels the render (its `Control`'s `cancel()`), and `MF9001`, an internal error in merfolk, which is a bug (the entry point catches it, so it never reaches the app). See [the diagnostic codes](../../conformance/diagnostics.md#mf3005).

@@ -7,6 +7,7 @@ How merfolk parses, lays out and draws Mermaid's event modeling diagrams (`event
 - **Revised**: 2026-12-09T02:45-08:00 (built in Swift too; the status says how far each language agrees)
 - **Revised**: 2026-12-09T02:59-08:00 (lane labels: merfolk wraps them before the first box, Mermaid draws each on one line; in choice 7 and the differences)
 - **Revised**: 2026-12-09T03:02-08:00 (the 11,000 generated sources were a one-off differential run outside the repository; "Checked by" says so)
+- **Revised**: 2026-12-09T03:32-08:00 (Diagnostics: the block `MFx880` to `MFx899` is final, as merged)
 - **Status**: built in both languages; all 34 harvested sources agree with Mermaid in each, and so did 11,000 generated ones in a one-off run ("Checked by").
 
 ## What Mermaid 12.2.0 does
@@ -57,7 +58,7 @@ Mermaid parses the diagram with a Langium grammar (`packages/parser/src/language
 
 ## Diagnostics
 
-The family's block is `MFx880` to `MFx899` (tentative: the merge step moves it to the next free block if another family took it first). It adds one code:
+The family's block is `MFx880` to `MFx899`. It adds one code:
 
 - `MF1881` (`EventModelingFamily.DUPLICATE_FRAME`): a frame name given twice. Mermaid's database throws (`Duplicate event modeling frame ID "01" on line 4`), so strict mode rejects; lenient mode leaves the later frame out.
 

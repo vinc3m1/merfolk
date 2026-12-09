@@ -6,6 +6,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T01:50-08:00 (review fixes, brought up to date with main: labels are compared as DOMPurify writes them and the attribute-quote rewrite is ported, so every harvested source agrees; the beta types' decision record is number 0013, with the header test and treemap's and Ishikawa's warnings; the intro says where strict parsing still differs; new entries for entity codes, the frontmatter title in seven families (with a sequence pair), more YAML, the icon frame and label background, more sources Mermaid fails to draw, limits, curves, style properties and mismatched edge ends; fcose and cose-bilkent are seeded; where `MF2681` appears)
 - **Revised**: 2026-12-09T02:11-08:00 (the `er:` and `journey:` settings are used: the entry says which differences remain)
 - **Revised**: 2026-12-09T02:15-08:00 (info diagrams are drawn: 22 families, info leaves "Being added", a new entry "Info diagrams" with a picture pair (its canvas, its accessibility texts, its half canvas on a phone), and info among the types whose frontmatter title neither draws)
+- **Revised**: 2026-12-09T02:29-08:00 (Ishikawa diagrams are supported, 23 families, with Mermaid's warning that their syntax may change; their one change to Mermaid's drawing, a short cause's box moved off the head, under "Each family")
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -39,7 +40,7 @@ The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a
 
 ### Supported
 
-The 22 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
+The 23 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
 
 | Type | Header | Why it counts as beta |
 |---|---|---|
@@ -48,6 +49,8 @@ The 22 families in the [README's table](../README.md#diagrams). Two of them are 
 
 `xychart-beta`, `sankey-beta`, `block-beta` and `packet-beta` are older spellings of headers Mermaid has since made stable (`xychart`, `sankey`, `block`, `packet`); merfolk reads both.
 
+Ishikawa (fishbone) diagrams, `ishikawa` and `ishikawa-beta`, count as stable by the header test, but they are a close call. Mermaid's own page writes every example with `ishikawa-beta` and warns: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." So a later Mermaid release may change their syntax, as it may a beta type's, and merfolk would follow on that upgrade. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move Ishikawa to the types not built.
+
 ### Being added
 
 Stable in Mermaid 12.2.0 by the header test, and being built now. Until each lands, merfolk fails it with `MF1001`, which names the type.
@@ -55,10 +58,9 @@ Stable in Mermaid 12.2.0 by the header test, and being built now. Until each lan
 | Type | Header |
 |---|---|
 | Treemap | `treemap` (also `treemap-beta`) |
-| Ishikawa (fishbone) | `ishikawa` (also `ishikawa-beta`) |
 | Event modeling | `eventmodeling` |
 
-Treemap and Ishikawa are close calls. Mermaid 12.2.0 takes their plain headers, but its own pages for both write every example with `treemap-beta` and `ishikawa-beta`, and carry the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never graduated either, as it did XY chart, block and Sankey. So their syntax may change in a later Mermaid release, as a beta type's may; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move them to the list below.
+Treemap is a close call, as Ishikawa is (above). Mermaid 12.2.0 takes its plain header, but its own page writes every example with `treemap-beta` and carries the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never graduated it, as it did XY chart, block and Sankey. So its syntax may change in a later Mermaid release, as a beta type's may; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move it to the list below.
 
 ### Not built while Mermaid calls them beta
 
@@ -666,6 +668,31 @@ Why: [the Gantt design](design/2026-11-22-gantt-charts.md), choice 3. merfolk al
 ### Timelines
 
 *Deliberate.* Mermaid groups a timeline's periods by section name, so two sections with the same name each draw every period of that name, and it draws no period declared before the first section. merfolk keeps each period under the section it was declared in, and draws periods before the first section in neutral colours, as Pele does. Why: [the mindmaps and timelines design](design/2026-11-22-mindmaps-and-timelines.md), choice 9.
+
+### Ishikawa: a short cause's box is moved off the head
+
+*Deliberate.* In the first pair of causes, next to the head, a cause with no causes of its own gets a short bone: a fifth of its side's length. When the other side of the diagram is much larger, that is about 15 points, and Mermaid draws the cause's box over the effect's head. merfolk moves the box out along its bone until it clears the head, and draws the bone to it. Every other overlap Mermaid's arithmetic makes is kept as written. Why: [the Ishikawa design](design/2026-12-09-ishikawa.md), choice 6.
+
+```text
+ishikawa
+  Late delivery
+  Weather
+  Supplier
+    Slow invoices
+    Wrong parts
+    Missing stock
+    Late trucks
+    Short staff
+    Strikes
+```
+
+<table>
+<tr><th>Mermaid 12.2.0</th><th>merfolk</th></tr>
+<tr>
+<td valign="top"><img src="images/differences/ishikawa-first-pair-mermaid.png" width="320" alt="Mermaid: the Weather box sits on top of the Late delivery head, its bone a short stub"></td>
+<td valign="top"><img src="images/differences/ishikawa-first-pair-merfolk.png" width="312" alt="merfolk: the Weather box is above and to the left of the head, clear of it, on a longer bone"></td>
+</tr>
+</table>
 
 ### Kanban, requirement and C4
 

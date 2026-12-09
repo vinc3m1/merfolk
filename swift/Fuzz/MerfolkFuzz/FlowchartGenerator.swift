@@ -211,6 +211,12 @@ enum FlowchartGenerator {
         "eventModeling",
         "eventmodeling title Cart",
         "eventmodeling tf 01 ui A",
+        "treemap",
+        "treemap-beta",
+        "treemap",
+        "treemapX",
+        "treemap-beta title T",
+        "  treemap",
     ]
     // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
     // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
@@ -814,6 +820,57 @@ enum FlowchartGenerator {
         "",
     ]
 
+    // A treemap's statements: sections and leaves at every indentation, both separators, Langium's number
+    // rule, classes and `classDef` (one that takes the next line too), titles, accessibility, white space
+    // at a line's end, unclosed strings and Mermaid's rejects.
+    private static let treemapStatements = [
+        "\"Section 1\"",
+        "    \"Leaf 1.1\": 12",
+        "    \"Leaf 1.2\", 3.5",
+        "  \"Section 2\":::warm",
+        "      \"Deep\": 1_000",
+        "\t\"Tab\": 2",
+        "\"A\": 1 \"B\": 2",
+        "\"Comma\": 1,234.5",
+        "\"Lone dot\": .",
+        "\"Twice\": 1.2.3",
+        "\"Exponent\": 1e3",
+        "\"Huge\": 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+        "\"Zero\": 0",
+        "\"Leaf\": 5:::cold",
+        "\"No value\":",
+        "\"Unclosed",
+        "'single': 4",
+        "\"two\nlines\": 1",
+        "  ",
+        "\"Trailing\"  ",
+        "\"Empty section\"",
+        "\"\"",
+        "classDef warm fill:#f96,stroke:#333,stroke-width:4px;",
+        "classDef cold color:#fff,font-size:20px,font-weight:bold,font-style:normal",
+        "classDef spans",
+        "classDef x fill:red;stroke:blue",
+        "classDef c",
+        "class a warm",
+        ":::warm",
+        "\"x\":::",
+        "\"y\":::9",
+        "title Budget",
+        "title",
+        "accTitle: Treemap",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr: one line",
+        "accDescr { open",
+        "%% comment",
+        "\"a <b x=\"1\">\": 2",
+        "treemap",
+        "treemap-beta",
+        "@",
+        "-1",
+        "{",
+        "",
+    ]
+
     // A packet diagram's statements: fields of every form, numbers Mermaid's INT rejects, labels, titles, accessibility, hidden blocks and Mermaid's rejects.
     private static let packetStatements = [
         "0-15: \"Source Port\"",
@@ -1088,6 +1145,7 @@ enum FlowchartGenerator {
         let arch = header.hasPrefix("architecture")
         let packet = header.hasPrefix("packet")
         let em = header.hasPrefix("eventmodeling")
+        let treemap = header.hasPrefix("treemap")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -1120,6 +1178,18 @@ enum FlowchartGenerator {
                         sb += "service s" + String(k) + "(server)[S" + String(k) + "]\n"
                         if k > 0 { sb += "s" + String(k - 1) + ":R --> L:s" + String(k) + "\n" }
                     }
+                } else if treemap {
+                    // Leaves under one section, towards the item limit, or sections each inside the
+                    // last, towards the depth limit.
+                    let nested = c.bool()
+                    for k in 0..<times {
+                        if nested {
+                            for _ in 0..<k { sb += " " }
+                            sb += "\"s" + String(k) + "\"\n"
+                        } else {
+                            sb += "  \"n" + String(k) + "\": " + String(k) + "\n"
+                        }
+                    }
                 } else {
                     for k in 0..<times { sb += line + String(k) + "\n" }
                 }
@@ -1142,6 +1212,8 @@ enum FlowchartGenerator {
                     sb += c.pick(packetStatements)
                 } else if em && c.int(4) != 0 {
                     sb += c.pick(eventModelingStatements)
+                } else if treemap && c.int(4) != 0 {
+                    sb += c.pick(treemapStatements)
                 } else {
                     sb += c.pick(familyStatements)
                 }

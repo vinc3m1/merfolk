@@ -192,6 +192,12 @@ internal object FlowchartGenerator {
         "eventModeling",
         "eventmodeling title Cart",
         "eventmodeling tf 01 ui A",
+        "treemap",
+        "treemap-beta",
+        "treemap",
+        "treemapX",
+        "treemap-beta title T",
+        "  treemap",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -744,6 +750,57 @@ internal object FlowchartGenerator {
         "",
     )
 
+    // A treemap's statements: sections and leaves at every indentation, both separators, Langium's number
+    // rule, classes and `classDef` (one that takes the next line too), titles, accessibility, white space
+    // at a line's end, unclosed strings and Mermaid's rejects.
+    private val treemapStatements = listOf(
+        "\"Section 1\"",
+        "    \"Leaf 1.1\": 12",
+        "    \"Leaf 1.2\", 3.5",
+        "  \"Section 2\":::warm",
+        "      \"Deep\": 1_000",
+        "\t\"Tab\": 2",
+        "\"A\": 1 \"B\": 2",
+        "\"Comma\": 1,234.5",
+        "\"Lone dot\": .",
+        "\"Twice\": 1.2.3",
+        "\"Exponent\": 1e3",
+        "\"Huge\": 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+        "\"Zero\": 0",
+        "\"Leaf\": 5:::cold",
+        "\"No value\":",
+        "\"Unclosed",
+        "'single': 4",
+        "\"two\nlines\": 1",
+        "  ",
+        "\"Trailing\"  ",
+        "\"Empty section\"",
+        "\"\"",
+        "classDef warm fill:#f96,stroke:#333,stroke-width:4px;",
+        "classDef cold color:#fff,font-size:20px,font-weight:bold,font-style:normal",
+        "classDef spans",
+        "classDef x fill:red;stroke:blue",
+        "classDef c",
+        "class a warm",
+        ":::warm",
+        "\"x\":::",
+        "\"y\":::9",
+        "title Budget",
+        "title",
+        "accTitle: Treemap",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr: one line",
+        "accDescr { open",
+        "%% comment",
+        "\"a <b x=\"1\">\": 2",
+        "treemap",
+        "treemap-beta",
+        "@",
+        "-1",
+        "{",
+        "",
+    )
+
     // A packet diagram's statements: fields of every form, numbers Mermaid's INT rejects, labels, titles, accessibility, hidden blocks and Mermaid's rejects.
     private val packetStatements = listOf(
         "0-15: \"Source Port\"",
@@ -1063,6 +1120,7 @@ internal object FlowchartGenerator {
         val arch = header.startsWith("architecture")
         val packet = header.startsWith("packet")
         val em = header.startsWith("eventmodeling")
+        val treemap = header.startsWith("treemap")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -1093,6 +1151,18 @@ internal object FlowchartGenerator {
                             sb.append("service s").append(k).append("(server)[S").append(k).append("]\n")
                             if (k > 0) sb.append("s").append(k - 1).append(":R --> L:s").append(k).append('\n')
                         }
+                    } else if (treemap) {
+                        // Leaves under one section, towards the item limit, or sections each inside the
+                        // last, towards the depth limit.
+                        val nested = c.bool()
+                        for (k in 0 until times) {
+                            if (nested) {
+                                for (d in 0 until k) sb.append(' ')
+                                sb.append("\"s").append(k).append("\"\n")
+                            } else {
+                                sb.append("  \"n").append(k).append("\": ").append(k).append('\n')
+                            }
+                        }
                     } else {
                         for (k in 0 until times) sb.append(line).append(k).append('\n')
                     }
@@ -1115,6 +1185,8 @@ internal object FlowchartGenerator {
                         c.pick(packetStatements)
                     } else if (em && c.int(4) != 0) {
                         c.pick(eventModelingStatements)
+                    } else if (treemap && c.int(4) != 0) {
+                        c.pick(treemapStatements)
                     } else {
                         c.pick(familyStatements)
                     },

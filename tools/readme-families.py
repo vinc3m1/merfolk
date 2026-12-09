@@ -89,6 +89,8 @@ FAMILIES = {
     "ishikawa": ("Ishikawa (fishbone)", ["ishikawa", "ishikawa-beta"],
                  "Mermaid's page warns that the syntax may change in a later Mermaid release."),
     "eventmodeling": ("Event modeling", ["eventmodeling"], ""),
+    "treemap": ("Treemap", ["treemap", "treemap-beta"],
+                "Mermaid's page warns that the syntax may change in a later Mermaid release."),
 }
 
 
@@ -127,6 +129,10 @@ MERMAID_MATURITY = {
                             # "Its syntax may evolve" and its examples use `ishikawa-beta`: a close call the owner
                             # may overturn (docs/decisions/0013-mermaid-beta-diagram-types.md)
     "eventmodeling": STABLE,  # only `eventmodeling`: the keyword has no `-beta` form
+    # `treemap`; `treemap-beta` is accepted too, and Mermaid's beta-policy test lists treemap as
+    # graduated. A close call all the same: Mermaid's treemap page still warns that the syntax may
+    # evolve, as the beta types' pages do (docs/decisions/0013-mermaid-beta-diagram-types.md).
+    "treemap": STABLE,
 }
 
 # Each table's heading and the line under it, in the README's order.

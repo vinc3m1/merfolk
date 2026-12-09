@@ -2,7 +2,7 @@
 
 Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no WebView, no JavaScript engine, no network. Made for diagrams that arrive inside scrolling, streaming content, such as an LLM chat reply, a note or a document: they draw as their text streams in, fit a phone's width, and scroll with the list around them.
 
-merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 24 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars, and reads thousands of sources from Mermaid's repository exactly as Mermaid does. How it draws them is a separate question, answered feature by feature in [what merfolk supports](docs/features/README.md).
+merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 25 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars, and reads thousands of sources from Mermaid's repository exactly as Mermaid does. How it draws them is a separate question, answered feature by feature in [what merfolk supports](docs/features/README.md).
 
 > **Status: 0.1.0, not yet released.** The first release is being prepared; until it is tagged, build from source (below). The API may still change before 1.0 (see "Stability").
 
@@ -22,7 +22,7 @@ merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shar
 
 ## Diagrams
 
-merfolk draws every diagram type Mermaid 12.2.0 calls stable except treemap, still to come, and two types Mermaid still calls beta, radar and architecture.
+merfolk draws every diagram type Mermaid 12.2.0 calls stable, and two types Mermaid still calls beta, radar and architecture.
 
 **[What merfolk supports](docs/features/README.md)** lists every feature of every type, one row each, with what merfolk does with it and why: **Supported**, **Drawn differently**, **Data only**, **Ignored** or **Not supported**. Use it to check whether a diagram you write, or one a model writes, will look on a phone the way it looks in Mermaid. The features every type shares (frontmatter, directives, the settings, labels, links, the look, the limits) are on [one page of their own](docs/features/common.md).
 
@@ -83,7 +83,6 @@ There is one look, neo-lite, after Mermaid's neo look, in light and dark. A sour
 Types merfolk does not draw ([the list, and why](docs/features/README.md#types-merfolk-does-not-draw)):
 
 - **The types Mermaid 12.2.0 still calls beta**: Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case and agent flow. merfolk builds them only once Mermaid calls them stable, because a beta grammar may change between Mermaid releases ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
-- **Coming**: treemap, which is stable in Mermaid: it takes it under a keyword without `-beta`. Mermaid's page for treemap still warns that its syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 - **ZenUML**, which Mermaid draws only with a separate plugin. Use `sequenceDiagram`.
 
 Each of these fails with `MF1001`, which names the type, and nothing is drawn.

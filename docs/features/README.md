@@ -10,6 +10,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: their rows move from the types merfolk does not draw to the diagram types, pages coming)
 - **Revised**: 2026-12-09T02:44-08:00 (the Gantt page, and its counts in the table)
 - **Revised**: 2026-12-09T02:44-08:00 (the state diagram page, and its counts in the table)
+- **Revised**: 2026-12-09T02:47-08:00 (the class diagram page and its counts)
 - **Revised**: 2026-12-09T02:49-08:00 (the mindmap page, and its counts in the table)
 - **Revised**: 2026-12-09T02:52-08:00 (the timeline page)
 - **Revised**: 2026-12-09T02:52-08:00 (timelines among the types merfolk lays out itself)
@@ -74,7 +75,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |
-| Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
+| [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | 92 | 22 | 7 | 17 | 7 |
 | [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 14 | 0 | 21 | 7 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
 | [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |

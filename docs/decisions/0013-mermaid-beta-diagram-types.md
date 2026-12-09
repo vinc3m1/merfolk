@@ -4,9 +4,9 @@
 - **Date**: 2026-12-09T01:15-08:00
 - **Revised**: 2026-12-09T01:41-08:00 (treemap's and Ishikawa's Mermaid pages carry the same "new diagram type" warning as the beta types, and why they still count as stable; which points the owner stated and which are inferred; point 4 waits for the owner)
 - **Revised**: 2026-12-09T02:31-08:00 (Ishikawa is built: point 3 names it as added, with the caveat; `info`, treemap and event modeling are still being added)
+- **Revised**: 2026-12-09T02:36-08:00 (Mermaid's own beta-policy test, which lists treemap and Ishikawa as graduated, added as evidence; treemaps are built)
 - **Revised**: 2026-12-09T02:44-08:00 (`info` is built too, merged before Ishikawa: point 3 names both; treemap and event modeling are still being added)
 - **Revised**: 2026-12-09T03:17-08:00 (event modeling is built: point 3 names it; treemap is the one stable type still being added)
-- **Revised**: 2026-12-09T02:36-08:00 (Mermaid's own beta-policy test, which lists treemap and Ishikawa as graduated, added as evidence; treemaps are built)
 - **Revised**: 2026-12-09T03:42-08:00 (treemaps are built, merged after event modeling: point 3 names all four stable types as built)
 - **Source**: the owner's question of 2026-12-09, on seeing how many of the diagram types merfolk lacks are still beta in Mermaid: "how much of these are beta? perhaps we group those separately and don't ship them then? ... can we group the table on the readme by like core and beta?" Points 1, 2 and the split README follow from it. Points 3 and 4 are inferred, not said: see "What the owner said and what is inferred" under the decision.
 - **Depends on**: [ADR 0006](0006-mermaid-compatibility-target-and-conformance.md) (Mermaid 12.2.0 is the compatibility target)

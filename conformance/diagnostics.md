@@ -55,14 +55,14 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T01:17-08:00 (frontmatter quoted scalars over several lines are read: `MF2004` no longer covers them, only text after one on its closing line; `MF1008` for what js-yaml rejects in them; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:25-08:00 (info diagrams: their section below, the range `MFx820` to `MFx839`; the family reports shared codes only; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:36-08:00 (Ishikawa diagrams: their section below, the range `MFx860` to `MFx879`, new `MF1861` for a line that starts with the word `ishikawa`; Kotlin first, then Swift)
+- **Revised**: 2026-12-09T01:40-08:00 (treemaps: the block `MFx840` to `MFx859`, `MF1841` for white space at a line's end that Mermaid's treemap grammar rejects, `MF2841` for a `classDef` that takes the next line as its styles; Kotlin first, then Swift)
+- **Revised**: 2026-12-09T02:07-08:00 (event modeling diagrams: their section below, the range `MFx880` to `MFx899` (taken on their branch; the merge moves it to the next free block if another family took it first), new `MF1881` for a frame name given twice; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T02:28-08:00 (Ishikawa diagrams: `MF1003` names white space at the end of the header's line, not a blank line, when that is what Mermaid rejects; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T02:40-08:00 (the ER `MF2008` row: merfolk draws with five `er:` keys, which the row said it did not)
 - **Revised**: 2026-12-09T02:43-08:00 (`MF2006`: with Mermaid 12.2.0's default ELK layout, subgraphs that list each other get no positions; dagre is the layout that throws)
 - **Revised**: 2026-12-09T02:55-08:00 (user journeys: `MF2008` now says which `journey:` keys and values it covers, since merfolk draws with the others; the message for a colon with no score, as the parser writes it)
-- **Revised**: 2026-12-09T02:07-08:00 (event modeling diagrams: their section below, the range `MFx880` to `MFx899` (taken on their branch; the merge moves it to the next free block if another family took it first), new `MF1881` for a frame name given twice; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T03:20-08:00 (C4: the per-type colours are used, so `MF2008` names the `c4:` keys merfolk does not use and a colour it cannot read)
 - **Revised**: 2026-12-09T03:32-08:00 (event modeling diagrams: the range `MFx880` to `MFx899` is final, as merged; no other family took it)
-- **Revised**: 2026-12-09T01:40-08:00 (treemaps: the block `MFx840` to `MFx859`, `MF1841` for white space at a line's end that Mermaid's treemap grammar rejects, `MF2841` for a `classDef` that takes the next line as its styles; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T03:49-08:00 (treemaps: the range `MFx840` to `MFx859` is final, as merged; no other family took it)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 

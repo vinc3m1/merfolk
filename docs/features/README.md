@@ -5,6 +5,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Date**: 2026-12-09T02:07-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: which settings the corpus compares, and for which types; the types merfolk lays out itself, by name; ZenUML; the `flowchart-elk` header)
 - **Revised**: 2026-12-09T02:36-08:00 (the pie chart page and its counts)
+- **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: a row in the table of types, out of the types merfolk does not draw)
 - **Revised**: 2026-12-09T02:40-08:00 (the entity relationship page and its counts)
 - **Revised**: 2026-12-09T02:42-08:00 (the flowchart page and its counts)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: their rows move from the types merfolk does not draw to the diagram types, pages coming)
@@ -50,7 +51,6 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:34-08:00 (the C4 counts after its review fixes)
 - **Revised**: 2026-12-09T03:46-08:00 (the info, Ishikawa and event modeling pages and their counts; the kanban counts after its review fixes)
 - **Revised**: 2026-12-09T03:50-08:00 (the counts are written by tools/readme-families.py, which CI runs)
-- **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: a row in the table of types, out of the types merfolk does not draw)
 - **Revised**: 2026-12-09T03:59-08:00 (the treemap page and its counts)
 - **Revised**: 2026-12-09T04:01-08:00 (the counts after icons follow one rule on every page)
 - **Revised**: 2026-12-09T04:01-08:00 (what the corpus compares, exactly: which types' settings, and the four types where it compares more than the parsed diagram (Gantt schedules, event modeling lanes and arrows, the info text, Sankey layout))

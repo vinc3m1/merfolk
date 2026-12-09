@@ -94,6 +94,9 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T02:41-08:00 (event modeling diagrams: the `mermaid-eventmodeling` corpus (34), all agreeing in both languages; `eventmodeling-parse`, `eventmodeling-scene`, `eventmodeling-stream`, `eventmodeling-phone-fit`; the section "Event modeling diagrams"; both languages)
 - **Revised**: 2026-12-09T03:02-08:00 ("Event modeling diagrams": the run of 11,000 generated sources was a one-off outside the repository; no fixture changed)
 - **Revised**: 2026-12-09T03:50-08:00 (adding a family: its feature page in docs/features/, which the README family table check requires)
+- **Revised**: 2026-12-09T03:51-08:00 (the intro says what "agrees with Mermaid" means here: the same verdict and parsed diagram, never the drawing)
+
+**What "agrees with Mermaid" means in this file.** A `mermaid-<type>` fixture is a source harvested from Mermaid's own repository, with Mermaid 12.2.0's verdict and database recorded by the oracle. merfolk agrees with Mermaid on it when its strict parser accepts the source exactly when Mermaid accepts it and, when both accept it, its parsed diagram holds what Mermaid's database holds (the `mermaidDb` stage). That is reading only: no fixture compares merfolk's drawing with Mermaid's (the Sankey corpus's layout numbers are the one partial exception), and the scene and golden-image fixtures check merfolk against its own approved output. How each feature is drawn, and where it differs from Mermaid, is in [what merfolk supports](../docs/features/README.md).
 
 ## Running
 

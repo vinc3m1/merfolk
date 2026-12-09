@@ -9,6 +9,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 - **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 - **Revised**: 2026-12-09T04:36-08:00 (review against Mermaid 12.2.0's grammar, configuration and renderer: `theme`, `look` and `layout` in the `eventmodeling:` section each in a row of its own, `look` and `layout` Supported, since Mermaid's renderer reads neither; a lane is at least 130 tall; a data type Mermaid does not know; a frame with both a block and inline data, inline data before the block, two blocks of one name; sources of a kind the method does not expect; a `title` at a line's start is rejected indented too)
+- **Revised**: 2026-12-09T04:50-08:00 (the global `fontSize` in a row of its own, Supported, since Mermaid's event modeling renderer measures its text at a fixed 16 whatever the source sets)
 
 | | |
 |---|---|
@@ -128,6 +129,7 @@ Every key of the `eventmodeling:` section of Mermaid 12.2.0's configuration, set
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 | `look` | `look: handDrawn` | Supported | Info `MF2008`. Mermaid's event modeling renderer does not read the look, so it changes nothing there either. |
 | `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's event modeling renderer has one layout too, so it changes nothing there either. |
+| The global `fontSize` | `fontSize: 20` | Supported | Info `MF2008` ("the host sets the font"). Mermaid's event modeling renderer measures its text at a fixed 16, and its stylesheet takes the theme's font size, not this setting, so the global `fontSize` changes nothing there either. merfolk sizes the text from the app's font ([common features](common.md#settings)). |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ eventmodeling: { padding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 
 ## Look

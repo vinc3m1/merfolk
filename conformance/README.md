@@ -86,6 +86,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T01:45-08:00 (the intro links docs/differences-from-mermaid.md; no fixture changed)
 - **Revised**: 2026-12-09T02:02-08:00 (`er-parse/config-number-forms`: the ER paddings and minimum width read text and booleans as JavaScript's `Number()` does, as erBox's arithmetic reads them; `config-values` now pads with its `"30"`; both languages)
 - **Revised**: 2026-12-09T02:04-08:00 (`journey-scene/config-text-placement-tspan-unit`: `tspan` lines with a `taskFontSize` that has a unit, kept apart where Mermaid draws them one over the other; both languages)
+- **Revised**: 2026-12-09T02:10-08:00 (Ishikawa diagrams: the `mermaid-ishikawa` corpus (16), all agreeing in both languages; `ishikawa-parse`, `ishikawa-scene`, `ishikawa-phone-fit` and `ishikawa-stream` fixtures; the section "Ishikawa diagrams"; Kotlin first, then Swift. See [the Ishikawa design](../docs/design/2026-12-09-ishikawa.md))
 
 ## Running
 
@@ -298,7 +299,7 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196) and `mermaid-info` (7), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196), `mermaid-info` (7) and `mermaid-ishikawa` (16), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), and with labels compared as DOMPurify writes them (2026-12-09), both runners agree with Mermaid 12.2.0 on:
 
@@ -326,6 +327,7 @@ After the four families were merged (2026-11-22T07:10-08:00), and with labels co
 | `mermaid-requirement` (added 2026-11-22T13:50-08:00) | 81 | 81 | 81 | 0 |
 | `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
 | `mermaid-info` (added 2026-12-09T01:36-08:00) | 7 | 7 | 7 | 0 |
+| `mermaid-ishikawa` (added 2026-12-09T02:10-08:00) | 16 | 16 | 16 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -988,6 +990,18 @@ The family (`Info*` files in each language, the same line by line) is described 
 | `title`, `accTitle`, `accDescr` | `parsed.title`, `parsed.accTitle`, `parsed.accDescr` | equal; an empty one is none |
 | the scene's constants (`InfoScene`) | `drawn`: the text, `x`, `y`, `font-size`, `text-anchor`, the SVG's `max-width` | `v` and the version, 100, 40, 32, `middle`, `400px` |
 | nothing | any other key | must be absent |
+
+## Ishikawa diagrams
+
+The family (`Ishikawa*` files in each language, the same line by line) is described in [its design](../docs/design/2026-12-09-ishikawa.md). Its fixtures:
+
+- `mermaid-ishikawa/` (16, all accepted), harvested from Mermaid's e2e tests, documentation, demo page and spec; all agree in both languages. A differential run of 3,000 generated sources through Mermaid 12.2.0 and Kotlin's strict mode agreed on every verdict (1,509 accepted, 1,491 rejected) and on every database but 52 whose labels hold `&` next to a tag, which DOMPurify writes as `&amp;` (`html-label`);
+- `ishikawa-parse/` (25): the header in any case, text on the header's line, `ishikawa-betaX` and `ishikawa:`, the header alone (accepted with a line break after it, rejected without), a blank line right after the header, blank lines and comments between lines, a `%%` after text, the first cause's indentation as the base and levels below 1, tabs and no-break spaces, the keyword starting a line (`MF1861`) and inside words, CRLF, `<br>` and entity codes, `accTitle` as text, white space at the very end, the `ishikawa:` settings and the frontmatter title, and a limit each for nodes and bones (`mermaidException`);
+- `ishikawa-scene/` (7): Mermaid's documentation example, an effect alone, one cause, four levels below a cause, line breaks and wrapping by characters, source theme colours and `diagramPadding`, six causes in three pairs;
+- `ishikawa-phone-fit/outline`: the `adapt` stage at 360 (the outline, `flipDirection`), as authored, at 1,200, turned back at 1,200 and held while streaming, with the size estimates;
+- `ishikawa-stream/every-prefix`.
+
+`model.json` for an Ishikawa diagram is `{"type": "ishikawa", "nodes"}`, plus `title`, `diagramPadding` (when not 20) and `themeVariables` when set; each node `index`, `elementId` (`effect`, `cause:<index>`), `label` (the line's text trimmed, as written), `level` (IshikawaDB's), `parent` (null for the effect) and `range`. The `mermaidDb` stage compares each node's text and parent, in preorder, and the title (IshikawaDB sets it to the effect's text); a difference in a string with `<`, `>` or `&` is `html-label`.
 
 ## Not here yet
 

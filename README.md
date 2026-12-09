@@ -2,7 +2,7 @@
 
 Native [Mermaid](https://mermaid.js.org) diagrams for iOS and Android apps: no WebView, no JavaScript engine, no network. Made for diagrams that arrive inside scrolling, streaming content, such as an LLM chat reply, a note or a document: they draw as their text streams in, fit a phone's width, and scroll with the list around them.
 
-merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 22 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars and checked against Mermaid on thousands of sources from Mermaid's repository.
+merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shared test corpus keeps the two byte-for-byte identical. It reads 23 kinds of Mermaid diagram, ported from Mermaid 12.2.0's own grammars and checked against Mermaid on thousands of sources from Mermaid's repository.
 
 > **Status: 0.1.0, not yet released.** The first release is being prepared; until it is tagged, build from source (below). The API may still change before 1.0 (see "Stability").
 
@@ -22,7 +22,7 @@ merfolk is written twice, in Kotlin for Android and in Swift for iOS, and a shar
 
 ## Diagrams
 
-merfolk draws every diagram type Mermaid 12.2.0 calls stable except three still to come (below). It also draws two types Mermaid still calls beta, radar and architecture. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel. Everything merfolk draws or reads differently, with Mermaid's picture and merfolk's side by side: [differences from Mermaid](docs/differences-from-mermaid.md).
+merfolk draws every diagram type Mermaid 12.2.0 calls stable except two still to come (below). It also draws two types Mermaid still calls beta, radar and architecture. "Agrees" counts the sources harvested from Mermaid's own repository (tests, docs, demos) on which merfolk's strict parser accepts or rejects as Mermaid does and, when both accept, reads the same diagram; the link opens the corpus. Drawing follows Mermaid's renderers (sizes, colours, markers, the neo look) and is checked by golden images, not compared with Mermaid pixel by pixel. Everything merfolk draws or reads differently, with Mermaid's picture and merfolk's side by side: [differences from Mermaid](docs/differences-from-mermaid.md).
 
 <!-- families:begin -->
 ### Stable in Mermaid
@@ -51,6 +51,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | Requirement | `requirementDiagram` | [81 of 81](conformance/fixtures/mermaid-requirement/) | Every requirement kind, elements, the seven relationships, styles. |
 | C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | Every element, boundary and relationship, Mermaid's C4 grid and shapes. |
 | Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid. |
+| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn. Mermaid's page warns that the syntax may change in a later Mermaid release. |
 
 ### Beta in Mermaid
 
@@ -74,7 +75,7 @@ There is one look, neo-lite, after Mermaid's neo look. A source's `theme`, `look
 Not supported:
 
 - **The types Mermaid 12.2.0 still calls beta**: Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case and agent flow. merfolk builds them only once Mermaid calls them stable, because a beta grammar may change between Mermaid releases ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
-- **Coming**: treemap, Ishikawa and event modeling, which are stable in Mermaid: it takes each under a keyword without `-beta`. Mermaid's pages for treemap and Ishikawa still warn that their syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
+- **Coming**: treemap and event modeling, which are stable in Mermaid: it takes each under a keyword without `-beta`. Mermaid's page for treemap still warns that its syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 
 Until then, both kinds fail with `MF1001`, which names the type. The list, and why: [differences from Mermaid](docs/differences-from-mermaid.md#diagram-types).
 

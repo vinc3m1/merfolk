@@ -82,7 +82,7 @@ FAMILIES = {
     "info": ("Info", ["info"],
              "The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid."),
     "ishikawa": ("Ishikawa (fishbone)", ["ishikawa", "ishikawa-beta"],
-                 "The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn."),
+                 "The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn. Mermaid's page warns that the syntax may change in a later Mermaid release."),
 }
 
 
@@ -117,6 +117,9 @@ MERMAID_MATURITY = {
     "requirement": STABLE,
     "c4": STABLE,           # the docs' "experimental" note is old; the keywords have no `-beta` form
     "info": STABLE,
+    "ishikawa": STABLE,     # `ishikawa` and `ishikawa-beta` both, from its first commit; but Mermaid's page warns
+                            # "Its syntax may evolve" and its examples use `ishikawa-beta`: a close call the owner
+                            # may overturn (docs/decisions/0013-mermaid-beta-diagram-types.md)
 }
 
 # Each table's heading and the line under it, in the README's order.

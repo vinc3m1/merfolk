@@ -94,6 +94,7 @@ internal object InvariantSources {
         InvariantFamily("requirement", 20261220, 50, ::requirement),
         InvariantFamily("c4", 20261221, 50, ::c4),
         InvariantFamily("info", 20261223, 50, ::info),
+        InvariantFamily("ishikawa", 20261223, 50, ::ishikawa),
     )
 
     /**
@@ -776,6 +777,24 @@ internal object InvariantSources {
         val rels = g.int(4)
         for (k in 0 until rels) {
             sb.append("  ").append(g.pick(names)).append(" - ").append(g.pick(relations)).append(" -> ").append(g.pick(names)).append('\n')
+        }
+        return sb.toString()
+    }
+
+    fun ishikawa(g: Gen): String {
+        val sb = StringBuilder(g.pick(listOf("ishikawa", "ishikawa-beta"))).append('\n')
+        sb.append("  ").append(g.label()).append('\n')
+        val causes = g.int(7)
+        for (c in 0 until causes) {
+            sb.append("  ").append(g.label()).append('\n')
+            // Descendants: each one deeper than the one before it, or back up to any level above.
+            var depth = 1
+            val n = g.int(6)
+            for (k in 0 until n) {
+                depth = if (g.chance(2)) depth + 1 else 2 + g.int(depth)
+                for (i in 0 until depth) sb.append("  ")
+                sb.append(g.label()).append('\n')
+            }
         }
         return sb.toString()
     }

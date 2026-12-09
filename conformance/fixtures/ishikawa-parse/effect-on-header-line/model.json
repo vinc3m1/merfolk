@@ -1,0 +1,102 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Late delivery",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 22,
+          "endColumn": 23,
+          "endLine": 1,
+          "start": 9,
+          "startColumn": 10,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Traffic",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 32,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Weather",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 42,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 35,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": false,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

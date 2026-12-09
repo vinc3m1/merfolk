@@ -1,0 +1,18 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Late delivery"
+    },
+    {
+      "parent": 0,
+      "text": "Traffic"
+    },
+    {
+      "parent": 0,
+      "text": "Weather"
+    }
+  ],
+  "title": "Late delivery"
+}

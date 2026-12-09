@@ -1,0 +1,15 @@
+{
+  "description": "Bones (one per cause) past maxEdges: MF3003, a documented difference (Mermaid has no limit).",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxEdges": 1
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits bones to maxEdges",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

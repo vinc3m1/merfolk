@@ -1,0 +1,9 @@
+{
+  "description": "Edge case with only the effect/root node (Problem) and zero cause branches, verifying the diagram still renders with an empty spine.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/5-should-render-with-no-children-root-only.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

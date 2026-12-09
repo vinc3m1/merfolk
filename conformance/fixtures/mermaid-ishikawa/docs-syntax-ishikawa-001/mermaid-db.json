@@ -1,0 +1,82 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Blurry Photo"
+    },
+    {
+      "parent": 0,
+      "text": "Process"
+    },
+    {
+      "parent": 1,
+      "text": "Out of focus"
+    },
+    {
+      "parent": 1,
+      "text": "Shutter speed too slow"
+    },
+    {
+      "parent": 1,
+      "text": "Protective film not removed"
+    },
+    {
+      "parent": 1,
+      "text": "Beautification filter applied"
+    },
+    {
+      "parent": 0,
+      "text": "User"
+    },
+    {
+      "parent": 6,
+      "text": "Shaky hands"
+    },
+    {
+      "parent": 0,
+      "text": "Equipment"
+    },
+    {
+      "parent": 8,
+      "text": "LENS"
+    },
+    {
+      "parent": 9,
+      "text": "Inappropriate lens"
+    },
+    {
+      "parent": 9,
+      "text": "Damaged lens"
+    },
+    {
+      "parent": 9,
+      "text": "Dirty lens"
+    },
+    {
+      "parent": 8,
+      "text": "SENSOR"
+    },
+    {
+      "parent": 13,
+      "text": "Damaged sensor"
+    },
+    {
+      "parent": 13,
+      "text": "Dirty sensor"
+    },
+    {
+      "parent": 0,
+      "text": "Environment"
+    },
+    {
+      "parent": 16,
+      "text": "Subject moved too quickly"
+    },
+    {
+      "parent": 16,
+      "text": "Too dark"
+    }
+  ],
+  "title": "Blurry Photo"
+}

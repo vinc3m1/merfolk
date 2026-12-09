@@ -1,0 +1,58 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Low Test Coverage"
+    },
+    {
+      "parent": 0,
+      "text": "People"
+    },
+    {
+      "parent": 1,
+      "text": "Lack of training"
+    },
+    {
+      "parent": 1,
+      "text": "Insufficient reviewers"
+    },
+    {
+      "parent": 0,
+      "text": "Process"
+    },
+    {
+      "parent": 4,
+      "text": "No CI pipeline"
+    },
+    {
+      "parent": 4,
+      "text": "Skipping code review"
+    },
+    {
+      "parent": 0,
+      "text": "Tools"
+    },
+    {
+      "parent": 7,
+      "text": "Outdated test framework"
+    },
+    {
+      "parent": 7,
+      "text": "Flaky test runner"
+    },
+    {
+      "parent": 0,
+      "text": "Environment"
+    },
+    {
+      "parent": 10,
+      "text": "Tight deadlines"
+    },
+    {
+      "parent": 10,
+      "text": "Unclear requirements"
+    }
+  ],
+  "title": "Low Test Coverage"
+}

@@ -1,0 +1,129 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Server<br>outage",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 27,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Disk #35;2",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 40,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 30,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "A #amp; B",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 52,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "accTitle: not a title",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 76,
+          "endColumn": 24,
+          "endLine": 5,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 53,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    }
+  ]
+}

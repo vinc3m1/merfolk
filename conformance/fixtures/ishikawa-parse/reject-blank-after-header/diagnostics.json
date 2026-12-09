@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow a blank line right after 'ishikawa'",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow a blank line right after 'ishikawa'",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

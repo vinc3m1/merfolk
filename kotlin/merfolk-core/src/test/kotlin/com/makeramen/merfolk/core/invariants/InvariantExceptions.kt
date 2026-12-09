@@ -8,6 +8,7 @@ import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GitGraphModel
 import com.makeramen.merfolk.core.HitShape
+import com.makeramen.merfolk.core.IshikawaModel
 import com.makeramen.merfolk.core.KanbanModel
 import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PacketModel
@@ -110,11 +111,14 @@ internal object InvariantExceptions {
      * share the centre), a quadrant chart's points (where the data puts them, over each other and the axes), an
      * XY chart's bars (each series over the others), a radar's curves, and a packet's fields (a field's shape
      * holds every piece of it, on several rows). And a block diagram only once it is reflowed: as authored its
-     * grid is Mermaid's arithmetic, which can put a block over its neighbour.
+     * grid is Mermaid's arithmetic, which can put a block over its neighbour; an Ishikawa diagram only once it
+     * is an outline: as authored its fishbone is Mermaid's geometry, which can put a cause's box over the texts
+     * of the pair before it.
      */
     fun shapesApartWhenFitted(model: DiagramModel, scene: Scene): Boolean = when (model) {
         is PieModel, is QuadrantModel, is XyChartModel, is RadarModel, is PacketModel -> false
         is BlockModel -> "reflowColumns" in scene.report.adaptations
+        is IshikawaModel -> "flipDirection" in scene.report.adaptations
         else -> true
     }
 
@@ -134,14 +138,14 @@ internal object InvariantExceptions {
     /**
      * Whether a family's own invariants (FamilyInvariantsTest.kt) describe a phone-fitted [scene]. They describe
      * the layout as authored, which most adaptations keep (wrapping, spacing, a flowchart's or a state diagram's
-     * turn, a block grid's reflow); not one that lays the diagram out another way: a timeline's, a mindmap's and
+     * turn, a block grid's reflow); not one that lays the diagram out another way: a timeline's, a mindmap's, an Ishikawa diagram's and
      * a git graph's turn (periods down the page, an outline, commits down), a journey's stacked task cards, a
      * kanban board's stacked columns, a packet's rows split to fewer bits, and an architecture grid turned.
      */
     fun familyInvariantsHoldWhenFitted(model: DiagramModel, scene: Scene): Boolean {
         val a = scene.report.adaptations
         return when (model) {
-            is TimelineModel, is MindmapModel, is GitGraphModel -> "flipDirection" !in a
+            is TimelineModel, is MindmapModel, is GitGraphModel, is IshikawaModel -> "flipDirection" !in a
             is JourneyModel -> "stackTasks" !in a
             is KanbanModel -> "stackColumns" !in a
             is PacketModel -> "splitRows" !in a

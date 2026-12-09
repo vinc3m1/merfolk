@@ -1,0 +1,210 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 22,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 7,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "A",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 28,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "A1",
+        "level": 9,
+        "parent": 1,
+        "range": {
+          "end": 43,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 41,
+          "startColumn": 13,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "A2",
+        "level": 5,
+        "parent": 1,
+        "range": {
+          "end": 54,
+          "endColumn": 11,
+          "endLine": 5,
+          "start": 52,
+          "startColumn": 9,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "A21",
+        "level": 7,
+        "parent": 3,
+        "range": {
+          "end": 68,
+          "endColumn": 14,
+          "endLine": 6,
+          "start": 65,
+          "startColumn": 11,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cause:5",
+        "index": 5,
+        "label": "B",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 72,
+          "endColumn": 4,
+          "endLine": 7,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "cause:6",
+        "index": 6,
+        "label": "B1",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 79,
+          "endColumn": 7,
+          "endLine": 8,
+          "start": 77,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 44,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 55,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 69,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 73,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1861",
+      "message": "A line cannot start with the word 'Ishikawa': Mermaid reads it as the diagram's keyword",
+      "range": {
+        "end": 29,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 21,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1861",
+      "message": "A line cannot start with the word 'Ishikawa': Mermaid reads it as the diagram's keyword",
+      "range": {
+        "end": 29,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 21,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem only",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 23,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

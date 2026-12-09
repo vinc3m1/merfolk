@@ -1,0 +1,102 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 19,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 12,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Cause",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 28,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 23,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Sub",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 37,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 21,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 30,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

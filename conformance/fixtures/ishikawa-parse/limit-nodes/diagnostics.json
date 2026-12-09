@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 nodes",
+      "range": {
+        "end": 30,
+        "endColumn": 4,
+        "endLine": 5,
+        "start": 29,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 nodes",
+      "range": {
+        "end": 30,
+        "endColumn": 4,
+        "endLine": 5,
+        "start": 29,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 18,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Cause A",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 29,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 22,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Sub A1",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 55,
+          "endColumn": 11,
+          "endLine": 6,
+          "start": 49,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Cause B",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 78,
+          "endColumn": 10,
+          "endLine": 10,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "Sub B1",
+        "level": 3,
+        "parent": 3,
+        "range": {
+          "end": 94,
+          "endColumn": 11,
+          "endLine": 12,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 69,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

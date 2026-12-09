@@ -1,0 +1,49 @@
+{
+  "model": {
+    "diagramPadding": 1000.000,
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 69,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 62,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 60,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

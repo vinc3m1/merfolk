@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'ishikawa.diagramPadding' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 45,
+        "endColumn": 46,
+        "endLine": 1,
+        "start": 41,
+        "startColumn": 42,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'ishikawa.diagramPadding' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 45,
+        "endColumn": 46,
+        "endLine": 1,
+        "start": 41,
+        "startColumn": 42,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ]
+}

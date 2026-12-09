@@ -1,0 +1,58 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Blurry Photo"
+    },
+    {
+      "parent": 0,
+      "text": "Process"
+    },
+    {
+      "parent": 1,
+      "text": "Out of focus"
+    },
+    {
+      "parent": 1,
+      "text": "Shutter speed too slow"
+    },
+    {
+      "parent": 0,
+      "text": "User"
+    },
+    {
+      "parent": 4,
+      "text": "Shaky hands"
+    },
+    {
+      "parent": 0,
+      "text": "Equipment"
+    },
+    {
+      "parent": 6,
+      "text": "LENS"
+    },
+    {
+      "parent": 7,
+      "text": "Dirty lens"
+    },
+    {
+      "parent": 6,
+      "text": "SENSOR"
+    },
+    {
+      "parent": 9,
+      "text": "Damaged sensor"
+    },
+    {
+      "parent": 0,
+      "text": "Environment"
+    },
+    {
+      "parent": 11,
+      "text": "Too dark"
+    }
+  ],
+  "title": "Blurry Photo"
+}

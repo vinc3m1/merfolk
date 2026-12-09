@@ -1,0 +1,12 @@
+{
+  "description": "ishikawa followed by a letter or '_' is no keyword, nor is it after other text: those lines are causes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

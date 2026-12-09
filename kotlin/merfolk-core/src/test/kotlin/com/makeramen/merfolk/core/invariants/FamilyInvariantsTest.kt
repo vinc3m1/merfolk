@@ -19,6 +19,7 @@ import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.HitTest
 import com.makeramen.merfolk.core.InfoModel
 import com.makeramen.merfolk.core.JourneyModel
+import com.makeramen.merfolk.core.IshikawaModel
 import com.makeramen.merfolk.core.KanbanModel
 import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PacketModel
@@ -87,6 +88,7 @@ class FamilyInvariantsTest {
         "requirement" to ::requirement,
         "c4" to ::c4,
         "info" to ::info,
+        "ishikawa" to ::ishikawa,
     )
 
     // ---- shared checks ----
@@ -749,5 +751,19 @@ class FamilyInvariantsTest {
             }
         }
         readingOrder(case, f, scene, model.columns.flatMap { c -> listOf(c.item.elementId) + c.cards.map { it.elementId } }, "columns, each with its cards")
+    }
+
+    private fun ishikawa(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as IshikawaModel
+        val els = byId(scene)
+        // Every node is drawn, inside the canvas, and read in source order: the effect, then its causes.
+        for (n in model.nodes) {
+            val el = els[n.elementId]
+            f.check(case, el != null) { "${n.elementId} is not in the scene" }
+            if (el == null) continue
+            val b = el.bounds
+            f.check(case, b.x >= -EPS && b.y >= -EPS && b.x + b.width <= scene.width + EPS && b.y + b.height <= scene.height + EPS) { "${el.id} $b is outside the canvas" }
+        }
+        readingOrder(case, f, scene, model.nodes.map { it.elementId }, "the effect, then the causes in source order")
     }
 }

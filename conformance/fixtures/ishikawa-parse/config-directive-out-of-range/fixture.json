@@ -1,0 +1,12 @@
+{
+  "description": "A diagramPadding past 1,000 from a directive is clamped to 1,000 with an MF2008 warning.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

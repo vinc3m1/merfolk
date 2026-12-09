@@ -1,0 +1,22 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Problem"
+    },
+    {
+      "parent": 0,
+      "text": "Cause A"
+    },
+    {
+      "parent": 1,
+      "text": "Subcause A1"
+    },
+    {
+      "parent": 0,
+      "text": "Cause B"
+    }
+  ],
+  "title": "Problem"
+}

@@ -1,0 +1,399 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Server Outage",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 24,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Hardware",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 35,
+          "endColumn": 11,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Disk",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 44,
+          "endColumn": 9,
+          "endLine": 4,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Bad sectors",
+        "level": 5,
+        "parent": 2,
+        "range": {
+          "end": 62,
+          "endColumn": 18,
+          "endLine": 5,
+          "start": 51,
+          "startColumn": 7,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "Old drives",
+        "level": 7,
+        "parent": 3,
+        "range": {
+          "end": 81,
+          "endColumn": 19,
+          "endLine": 6,
+          "start": 71,
+          "startColumn": 9,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cause:5",
+        "index": 5,
+        "label": "No budget",
+        "level": 9,
+        "parent": 4,
+        "range": {
+          "end": 101,
+          "endColumn": 20,
+          "endLine": 7,
+          "start": 92,
+          "startColumn": 11,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "cause:6",
+        "index": 6,
+        "label": "Full capacity",
+        "level": 5,
+        "parent": 2,
+        "range": {
+          "end": 121,
+          "endColumn": 20,
+          "endLine": 8,
+          "start": 108,
+          "startColumn": 7,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "cause:7",
+        "index": 7,
+        "label": "Memory",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 132,
+          "endColumn": 11,
+          "endLine": 9,
+          "start": 126,
+          "startColumn": 5,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "cause:8",
+        "index": 8,
+        "label": "Leak detected",
+        "level": 5,
+        "parent": 7,
+        "range": {
+          "end": 152,
+          "endColumn": 20,
+          "endLine": 10,
+          "start": 139,
+          "startColumn": 7,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "cause:9",
+        "index": 9,
+        "label": "Software",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 163,
+          "endColumn": 11,
+          "endLine": 11,
+          "start": 155,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "cause:10",
+        "index": 10,
+        "label": "Bug",
+        "level": 3,
+        "parent": 9,
+        "range": {
+          "end": 171,
+          "endColumn": 8,
+          "endLine": 12,
+          "start": 168,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "cause:11",
+        "index": 11,
+        "label": "Race condition",
+        "level": 5,
+        "parent": 10,
+        "range": {
+          "end": 192,
+          "endColumn": 21,
+          "endLine": 13,
+          "start": 178,
+          "startColumn": 7,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "cause:12",
+        "index": 12,
+        "label": "Missing lock",
+        "level": 7,
+        "parent": 11,
+        "range": {
+          "end": 213,
+          "endColumn": 21,
+          "endLine": 14,
+          "start": 201,
+          "startColumn": 9,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "cause:13",
+        "index": 13,
+        "label": "Config",
+        "level": 3,
+        "parent": 9,
+        "range": {
+          "end": 224,
+          "endColumn": 11,
+          "endLine": 15,
+          "start": 218,
+          "startColumn": 5,
+          "startLine": 15
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 63,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 82,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 122,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 102,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 122,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 153,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 153,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 172,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 164,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 193,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 172,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 214,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 193,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 225,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 214,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

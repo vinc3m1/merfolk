@@ -1,0 +1,14 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Blurry photo"
+    },
+    {
+      "parent": 0,
+      "text": "Camera"
+    }
+  ],
+  "title": "Blurry photo"
+}

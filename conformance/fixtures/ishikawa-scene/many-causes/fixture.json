@@ -1,0 +1,13 @@
+{
+  "description": "Six causes, three pairs: each pair starts where the leftmost text of the pair before it starts; the spine runs from the last pair's leftmost text to the head.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

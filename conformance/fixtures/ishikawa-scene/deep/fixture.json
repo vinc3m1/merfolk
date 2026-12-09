@@ -1,0 +1,12 @@
+{
+  "description": "Four levels below a cause: even depths are horizontal bones from their parent's diagonal, odd depths diagonals from evenly spaced points of their parent's bone, sitting on it above the spine and hanging from it below.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

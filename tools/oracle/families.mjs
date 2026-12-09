@@ -960,6 +960,27 @@ export function drawnInfo(svg) {
   };
 }
 
+// ---- Ishikawa ----
+
+/**
+ * The Ishikawa DB (ishikawaDb.ts): the tree from getRoot(), node by node in preorder (which is source
+ * order), each with its text (after sanitizeText) and its parent's place in that order (null for the
+ * root, the effect). The DB keeps no levels, ids or settings. `title` is getDiagramTitle(): the DB sets
+ * it to the root's text.
+ */
+function projectIshikawa(db, diagramType) {
+  const nodes = [];
+  const root = db.getRoot();
+  const stack = root ? [[root, null]] : [];
+  while (stack.length) {
+    const [n, parent] = stack.pop();
+    const index = nodes.length;
+    nodes.push({ parent, text: str(n.text) });
+    for (let i = n.children.length - 1; i >= 0; i--) stack.push([n.children[i], index]);
+  }
+  return { ...common(db), diagramType, nodes };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -1163,6 +1184,14 @@ export const FAMILIES = {
     recordCalls: ['infoParse'],
     // What the renderer drew is recorded too (`drawn`): one text, at fixed coordinates.
     drawn: drawnInfo,
+  },
+  ishikawa: {
+    diagramTypes: ['ishikawa'],
+    detectorIds: ['ishikawa'],
+    project: projectIshikawa,
+    // Every node keeps its text and parent (null for the root).
+    compact: (p) => strip(p, keep(['nodes', 'parent', 'text'])),
+    specs: ['packages/mermaid/src/diagrams/ishikawa'],
   },
 };
 

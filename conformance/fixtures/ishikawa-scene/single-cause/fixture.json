@@ -1,0 +1,12 @@
+{
+  "description": "A cause without children: a bone a fifth of its side's length, its box beyond the bone's end; the spine runs from the box's text to the head.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

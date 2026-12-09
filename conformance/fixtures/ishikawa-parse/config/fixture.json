@@ -1,0 +1,12 @@
+{
+  "description": "The frontmatter title, ishikawa.diagramPadding and themeVariables are read; useMaxWidth is MF2008 (merfolk does not use it).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

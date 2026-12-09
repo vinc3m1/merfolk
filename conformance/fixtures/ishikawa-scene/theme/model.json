@@ -1,0 +1,168 @@
+{
+  "model": {
+    "diagramPadding": 4.000,
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Problem",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 159,
+          "endColumn": 10,
+          "endLine": 11,
+          "start": 152,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Cause A",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 169,
+          "endColumn": 10,
+          "endLine": 12,
+          "start": 162,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Sub A1",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 180,
+          "endColumn": 11,
+          "endLine": 13,
+          "start": 174,
+          "startColumn": 5,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Cause B",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 190,
+          "endColumn": 10,
+          "endLine": 14,
+          "start": 183,
+          "startColumn": 3,
+          "startLine": 14
+        }
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "lineColor",
+        "range": {
+          "end": 88,
+          "endColumn": 25,
+          "endLine": 6,
+          "start": 79,
+          "startColumn": 16,
+          "startLine": 6
+        },
+        "value": "#cc3300"
+      },
+      {
+        "name": "mainBkg",
+        "range": {
+          "end": 111,
+          "endColumn": 23,
+          "endLine": 7,
+          "start": 102,
+          "startColumn": 14,
+          "startLine": 7
+        },
+        "value": "#fff4e0"
+      },
+      {
+        "name": "textColor",
+        "range": {
+          "end": 136,
+          "endColumn": 25,
+          "endLine": 8,
+          "start": 127,
+          "startColumn": 16,
+          "startLine": 8
+        },
+        "value": "#552200"
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 150,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 141,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 150,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 170,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 160,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 170,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 191,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 181,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Blurry Photo"
+    },
+    {
+      "parent": 0,
+      "text": "Process"
+    },
+    {
+      "parent": 1,
+      "text": "Out of focus"
+    },
+    {
+      "parent": 0,
+      "text": "User"
+    },
+    {
+      "parent": 3,
+      "text": "Shaky hands"
+    }
+  ],
+  "title": "Blurry Photo"
+}

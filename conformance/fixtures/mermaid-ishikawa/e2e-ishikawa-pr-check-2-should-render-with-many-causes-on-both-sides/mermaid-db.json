@@ -1,0 +1,50 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Manufacturing Defect"
+    },
+    {
+      "parent": 0,
+      "text": "Machine"
+    },
+    {
+      "parent": 1,
+      "text": "Worn tooling"
+    },
+    {
+      "parent": 1,
+      "text": "Calibration"
+    },
+    {
+      "parent": 0,
+      "text": "Method"
+    },
+    {
+      "parent": 4,
+      "text": "Missing step"
+    },
+    {
+      "parent": 0,
+      "text": "Material"
+    },
+    {
+      "parent": 6,
+      "text": "Contamination"
+    },
+    {
+      "parent": 6,
+      "text": "Wrong grade"
+    },
+    {
+      "parent": 0,
+      "text": "Manpower"
+    },
+    {
+      "parent": 9,
+      "text": "Insufficient training"
+    }
+  ],
+  "title": "Manufacturing Defect"
+}

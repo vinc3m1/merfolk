@@ -1,0 +1,12 @@
+{
+  "description": "White space after the last line break, with no line break after it, is a statement of its own before the end.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

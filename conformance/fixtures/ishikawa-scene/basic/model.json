@@ -1,0 +1,534 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Blurry Photo",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 30,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Process",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 42,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 35,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Out of focus",
+        "level": 5,
+        "parent": 1,
+        "range": {
+          "end": 63,
+          "endColumn": 21,
+          "endLine": 4,
+          "start": 51,
+          "startColumn": 9,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Shutter speed too slow",
+        "level": 5,
+        "parent": 1,
+        "range": {
+          "end": 94,
+          "endColumn": 31,
+          "endLine": 5,
+          "start": 72,
+          "startColumn": 9,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "Protective film not removed",
+        "level": 5,
+        "parent": 1,
+        "range": {
+          "end": 130,
+          "endColumn": 36,
+          "endLine": 6,
+          "start": 103,
+          "startColumn": 9,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cause:5",
+        "index": 5,
+        "label": "Beautification filter applied",
+        "level": 5,
+        "parent": 1,
+        "range": {
+          "end": 168,
+          "endColumn": 38,
+          "endLine": 7,
+          "start": 139,
+          "startColumn": 9,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "cause:6",
+        "index": 6,
+        "label": "User",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 177,
+          "endColumn": 9,
+          "endLine": 8,
+          "start": 173,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "cause:7",
+        "index": 7,
+        "label": "Shaky hands",
+        "level": 5,
+        "parent": 6,
+        "range": {
+          "end": 197,
+          "endColumn": 20,
+          "endLine": 9,
+          "start": 186,
+          "startColumn": 9,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "cause:8",
+        "index": 8,
+        "label": "Equipment",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 211,
+          "endColumn": 14,
+          "endLine": 10,
+          "start": 202,
+          "startColumn": 5,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "cause:9",
+        "index": 9,
+        "label": "LENS",
+        "level": 5,
+        "parent": 8,
+        "range": {
+          "end": 224,
+          "endColumn": 13,
+          "endLine": 11,
+          "start": 220,
+          "startColumn": 9,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "cause:10",
+        "index": 10,
+        "label": "Inappropriate lens",
+        "level": 9,
+        "parent": 9,
+        "range": {
+          "end": 255,
+          "endColumn": 31,
+          "endLine": 12,
+          "start": 237,
+          "startColumn": 13,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "cause:11",
+        "index": 11,
+        "label": "Damaged lens",
+        "level": 9,
+        "parent": 9,
+        "range": {
+          "end": 280,
+          "endColumn": 25,
+          "endLine": 13,
+          "start": 268,
+          "startColumn": 13,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "cause:12",
+        "index": 12,
+        "label": "Dirty lens",
+        "level": 9,
+        "parent": 9,
+        "range": {
+          "end": 303,
+          "endColumn": 23,
+          "endLine": 14,
+          "start": 293,
+          "startColumn": 13,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "cause:13",
+        "index": 13,
+        "label": "SENSOR",
+        "level": 5,
+        "parent": 8,
+        "range": {
+          "end": 318,
+          "endColumn": 15,
+          "endLine": 15,
+          "start": 312,
+          "startColumn": 9,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "cause:14",
+        "index": 14,
+        "label": "Damaged sensor",
+        "level": 9,
+        "parent": 13,
+        "range": {
+          "end": 345,
+          "endColumn": 27,
+          "endLine": 16,
+          "start": 331,
+          "startColumn": 13,
+          "startLine": 16
+        }
+      },
+      {
+        "elementId": "cause:15",
+        "index": 15,
+        "label": "Dirty sensor",
+        "level": 9,
+        "parent": 13,
+        "range": {
+          "end": 370,
+          "endColumn": 25,
+          "endLine": 17,
+          "start": 358,
+          "startColumn": 13,
+          "startLine": 17
+        }
+      },
+      {
+        "elementId": "cause:16",
+        "index": 16,
+        "label": "Environment",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 386,
+          "endColumn": 16,
+          "endLine": 18,
+          "start": 375,
+          "startColumn": 5,
+          "startLine": 18
+        }
+      },
+      {
+        "elementId": "cause:17",
+        "index": 17,
+        "label": "Subject moved too quickly",
+        "level": 5,
+        "parent": 16,
+        "range": {
+          "end": 420,
+          "endColumn": 34,
+          "endLine": 19,
+          "start": 395,
+          "startColumn": 9,
+          "startLine": 19
+        }
+      },
+      {
+        "elementId": "cause:18",
+        "index": 18,
+        "label": "Too dark",
+        "level": 5,
+        "parent": 16,
+        "range": {
+          "end": 437,
+          "endColumn": 17,
+          "endLine": 20,
+          "start": 429,
+          "startColumn": 9,
+          "startLine": 20
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 95,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 131,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 178,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 169,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 198,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 178,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 198,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 225,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 212,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 256,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 225,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 281,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 256,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 304,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 281,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 319,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 304,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 346,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 319,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 371,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 346,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 387,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 371,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 421,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 387,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 438,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 421,
+        "startColumn": 1,
+        "startLine": 20
+      }
+    }
+  ]
+}

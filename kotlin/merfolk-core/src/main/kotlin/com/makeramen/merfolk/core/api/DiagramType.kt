@@ -46,6 +46,7 @@ public class DiagramType(
         @JvmField public val REQUIREMENT: DiagramType = DiagramType("requirement")
         @JvmField public val C4: DiagramType = DiagramType("c4")
         @JvmField public val INFO: DiagramType = DiagramType("info")
+        @JvmField public val ISHIKAWA: DiagramType = DiagramType("ishikawa")
     }
 }
 
@@ -139,6 +140,10 @@ public class ElementRole(
         @JvmField public val GROUP: ElementRole = ElementRole("group")
         @JvmField public val COLUMN: ElementRole = ElementRole("column")
         @JvmField public val CARD: ElementRole = ElementRole("card")
+
+        // Ishikawa diagrams.
+        @JvmField public val EFFECT: ElementRole = ElementRole("effect")
+        @JvmField public val CAUSE: ElementRole = ElementRole("cause")
 
         /**
          * The role of the element [id] of [kind] in a diagram of [type]: the id's first part, or the

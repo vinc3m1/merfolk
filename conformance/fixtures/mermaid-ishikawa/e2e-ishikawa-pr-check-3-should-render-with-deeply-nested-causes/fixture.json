@@ -1,0 +1,9 @@
+{
+  "description": "Three-level-deep cause nesting under \"Server Outage\" (Hardware -> Disk -> Bad sectors/Full capacity, Hardware -> Memory -> Leak detected, Software -> Bug -> Race condition), verifying grandchild-level sub-causes render correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/3-should-render-with-deeply-nested-causes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,453 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "Manufacturing Defect",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 31,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Machine",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 41,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "Worn tooling",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 58,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Calibration",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 74,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 63,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "Method",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 83,
+          "endColumn": 9,
+          "endLine": 6,
+          "start": 77,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cause:5",
+        "index": 5,
+        "label": "Missing step",
+        "level": 3,
+        "parent": 4,
+        "range": {
+          "end": 100,
+          "endColumn": 17,
+          "endLine": 7,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "cause:6",
+        "index": 6,
+        "label": "Material",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 111,
+          "endColumn": 11,
+          "endLine": 8,
+          "start": 103,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "cause:7",
+        "index": 7,
+        "label": "Contamination",
+        "level": 3,
+        "parent": 6,
+        "range": {
+          "end": 129,
+          "endColumn": 18,
+          "endLine": 9,
+          "start": 116,
+          "startColumn": 5,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "cause:8",
+        "index": 8,
+        "label": "Wrong grade",
+        "level": 3,
+        "parent": 6,
+        "range": {
+          "end": 145,
+          "endColumn": 16,
+          "endLine": 10,
+          "start": 134,
+          "startColumn": 5,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "cause:9",
+        "index": 9,
+        "label": "Manpower",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 156,
+          "endColumn": 11,
+          "endLine": 11,
+          "start": 148,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "cause:10",
+        "index": 10,
+        "label": "Insufficient training",
+        "level": 3,
+        "parent": 9,
+        "range": {
+          "end": 182,
+          "endColumn": 26,
+          "endLine": 12,
+          "start": 161,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "cause:11",
+        "index": 11,
+        "label": "Measurement",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 196,
+          "endColumn": 14,
+          "endLine": 13,
+          "start": 185,
+          "startColumn": 3,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "cause:12",
+        "index": 12,
+        "label": "Environment",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 210,
+          "endColumn": 14,
+          "endLine": 14,
+          "start": 199,
+          "startColumn": 3,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "cause:13",
+        "index": 13,
+        "label": "Humidity",
+        "level": 3,
+        "parent": 12,
+        "range": {
+          "end": 223,
+          "endColumn": 13,
+          "endLine": 15,
+          "start": 215,
+          "startColumn": 5,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "cause:14",
+        "index": 14,
+        "label": "Dust",
+        "level": 3,
+        "parent": 12,
+        "range": {
+          "end": 232,
+          "endColumn": 9,
+          "endLine": 16,
+          "start": 228,
+          "startColumn": 5,
+          "startLine": 16
+        }
+      },
+      {
+        "elementId": "cause:15",
+        "index": 15,
+        "label": "Temperature",
+        "level": 3,
+        "parent": 12,
+        "range": {
+          "end": 248,
+          "endColumn": 16,
+          "endLine": 17,
+          "start": 237,
+          "startColumn": 5,
+          "startLine": 17
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 42,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 75,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 84,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 101,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 112,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 130,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 146,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 157,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 197,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 183,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 197,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 224,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 211,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 233,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 224,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 249,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 233,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    }
+  ]
+}

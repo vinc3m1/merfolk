@@ -1,0 +1,12 @@
+{
+  "description": "<br> is kept in the text (the renderer breaks the line there), entity codes are kept as written, and accTitle is text: the grammar has no accessibility statements.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

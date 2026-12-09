@@ -1,0 +1,22 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Problem"
+    },
+    {
+      "parent": 0,
+      "text": "ishikawas"
+    },
+    {
+      "parent": 0,
+      "text": "ishikawa_chart"
+    },
+    {
+      "parent": 0,
+      "text": "The ishikawa"
+    }
+  ],
+  "title": "Problem"
+}

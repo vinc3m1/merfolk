@@ -1,0 +1,12 @@
+{
+  "description": "Texts break at <br/> and at Mermaid's character counts (the head's, 15 for sub-causes), never inside a word; a cause's text is not wrapped; runs of white space collapse as SVG text shows them; markup is drawn as written.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

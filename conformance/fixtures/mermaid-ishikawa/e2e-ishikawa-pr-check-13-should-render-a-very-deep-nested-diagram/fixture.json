@@ -1,0 +1,9 @@
+{
+  "description": "Stress test with twelve top-level cause branches under the \"Very deep\" effect (several, like 1-1/1-2, are flat siblings of \"Cause 1\" rather than its children because they share its indentation).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/13-should-render-a-very-deep-nested-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

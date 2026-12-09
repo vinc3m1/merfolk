@@ -81,6 +81,8 @@ FAMILIES = {
            "Every element, boundary and relationship, Mermaid's C4 grid and shapes."),
     "info": ("Info", ["info"],
              "The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid."),
+    "ishikawa": ("Ishikawa (fishbone)", ["ishikawa", "ishikawa-beta"],
+                 "The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn."),
 }
 
 

@@ -40,7 +40,7 @@ class DiagramDetectorTest {
         // `\b` after the word, and case-insensitive patterns.
         assertEquals("none", detect("swimlane-beta2"))
         assertEquals("swimlane - swimlane-beta", detect("swimlane-beta"))
-        assertEquals("ishikawa - Ishikawa-beta", detect("Ishikawa-beta"))
+        assertEquals("ishikawa ishikawa Ishikawa-beta", detect("Ishikawa-beta"))
         assertEquals("railroad - RAILROAD-beta", detect("RAILROAD-beta"))
         assertEquals("cynefin - cynefin-beta:", detect("cynefin-beta:"))
         assertEquals("none", detect("cynefin-betax"))

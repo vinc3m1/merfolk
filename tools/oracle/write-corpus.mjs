@@ -47,6 +47,7 @@ const NOUN = {
   requirement: 'Requirement diagram',
   c4: 'C4 diagram',
   info: 'Info diagram',
+  ishikawa: 'Ishikawa diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

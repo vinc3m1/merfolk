@@ -1,0 +1,12 @@
+{
+  "description": "The keyword ends at a word boundary, so ishikawa-2 starts with it too (MF1861).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

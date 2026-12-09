@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'ishikawa.diagramPadding' is ignored: it is not a number",
+      "range": {
+        "end": 48,
+        "endColumn": 25,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 21,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'ishikawa.diagramPadding' is ignored: it is not a number",
+      "range": {
+        "end": 48,
+        "endColumn": 25,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 21,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ]
+}

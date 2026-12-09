@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a line is drawn once its line break arrives; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

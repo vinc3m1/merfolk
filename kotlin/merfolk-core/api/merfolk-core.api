@@ -543,6 +543,7 @@ public final class com/makeramen/merfolk/core/DiagramType {
 	public static final field GANTT Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field GIT_GRAPH Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field INFO Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field ISHIKAWA Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field JOURNEY Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field KANBAN Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field MINDMAP Lcom/makeramen/merfolk/core/DiagramType;
@@ -668,6 +669,7 @@ public final class com/makeramen/merfolk/core/ElementRole {
 	public static final field BOX Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field BRANCH Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field CARD Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field CAUSE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field CLASS Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field COLUMN Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field COMMIT Lcom/makeramen/merfolk/core/ElementRole;
@@ -675,6 +677,7 @@ public final class com/makeramen/merfolk/core/ElementRole {
 	public static final field CURVE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field Companion Lcom/makeramen/merfolk/core/ElementRole$Companion;
 	public static final field EDGE Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field EFFECT Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field ELEMENT Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field ENTITY Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field EVENT Lcom/makeramen/merfolk/core/ElementRole;
@@ -1168,6 +1171,31 @@ public final class com/makeramen/merfolk/core/InfoModel : com/makeramen/merfolk/
 	public final fun getVersion ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/IshikawaModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagramPadding ()D
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEffect ()Lcom/makeramen/merfolk/core/IshikawaNode;
+	public final fun getNodes ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/IshikawaNode {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getIndex ()I
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLevel ()I
+	public final fun getParent ()Ljava/lang/Integer;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 

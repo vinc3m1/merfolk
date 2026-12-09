@@ -31,6 +31,7 @@ FAMILIES = [
     ("flowchart", ["Flow", "LayoutFlowchart", "NodeShapes", "ShapeData", "EdgeData", "LayoutGraph"]),
     ("gantt", ["Gantt"]),
     ("gitgraph", ["GitGraph"]),
+    ("ishikawa", ["Ishikawa"]),
     ("journey", ["Journey"]),
     ("kanban", ["Kanban"]),
     ("mindmap", ["Mindmap"]),

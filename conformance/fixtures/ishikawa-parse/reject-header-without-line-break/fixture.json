@@ -1,0 +1,12 @@
+{
+  "description": "The header with nothing after it, not even a line break: the grammar needs a statement after it, so Mermaid rejects it; lenient mode gives the empty diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

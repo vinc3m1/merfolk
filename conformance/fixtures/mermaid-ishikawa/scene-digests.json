@@ -1,0 +1,66 @@
+{
+  "demo-ishikawa-001": {
+    "unbounded": "731fff1504b79675",
+    "w320": "4194bf78a061021f"
+  },
+  "demo-ishikawa-002": {
+    "unbounded": "05bfacb3c09a5dc3",
+    "w320": "05bfacb3c09a5dc3"
+  },
+  "demo-ishikawa-003": {
+    "unbounded": "d8d5d29786bc45aa",
+    "w320": "934ae9c86bec4e48"
+  },
+  "demo-ishikawa-004": {
+    "unbounded": "90bc600760cb698d",
+    "w320": "7b23f4a8c0b4373a"
+  },
+  "demo-ishikawa-005": {
+    "unbounded": "32bd2eae845a07be",
+    "w320": "0699ec714ca5a8a9"
+  },
+  "docs-syntax-ishikawa-001": {
+    "unbounded": "40b0d9fa44ec5541",
+    "w320": "eb2046880a1db8df"
+  },
+  "e2e-ishikawa-nightly-check-should-render-usemaxwidth-false": {
+    "unbounded": "8ad4a3388291d4d0",
+    "w320": "8ad4a3388291d4d0"
+  },
+  "e2e-ishikawa-pr-check-1-should-render-a-simple-ishikawa-diagram": {
+    "unbounded": "cfb9aeabaf8a9a55",
+    "w320": "cfb9aeabaf8a9a55"
+  },
+  "e2e-ishikawa-pr-check-12-should-render-correctly-when-effect-is-indented-more-than-causes": {
+    "unbounded": "f1ee638ae789e107",
+    "w320": "f1ee638ae789e107"
+  },
+  "e2e-ishikawa-pr-check-13-should-render-a-very-deep-nested-diagram": {
+    "unbounded": "36304d55d115678a",
+    "w320": "8dd31a0cd8fc20d5"
+  },
+  "e2e-ishikawa-pr-check-2-should-render-with-many-causes-on-both-sides": {
+    "unbounded": "4d40322d733bcaff",
+    "w320": "eef15b8db360c7c2"
+  },
+  "e2e-ishikawa-pr-check-3-should-render-with-deeply-nested-causes": {
+    "unbounded": "6f42b2e6e6e0c8e7",
+    "w320": "6f42b2e6e6e0c8e7"
+  },
+  "e2e-ishikawa-pr-check-4-should-render-with-a-single-cause": {
+    "unbounded": "fb3b22f46e3e2f44",
+    "w320": "fb3b22f46e3e2f44"
+  },
+  "e2e-ishikawa-pr-check-5-should-render-with-no-children-root-only": {
+    "unbounded": "2a0e3026618c3a6d",
+    "w320": "2a0e3026618c3a6d"
+  },
+  "spec-ishikawa-002": {
+    "unbounded": "b7453424275f7568",
+    "w320": "b7453424275f7568"
+  },
+  "spec-ishikawa-003": {
+    "unbounded": "6eef19e99b33b0d7",
+    "w320": "6eef19e99b33b0d7"
+  }
+}

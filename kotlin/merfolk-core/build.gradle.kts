@@ -155,6 +155,7 @@ val pitFamilies: Map<String, Pair<List<String>, String>> = mapOf(
     "gantt" to (listOf("Gantt") to "gantt-,mermaid-gantt/"),
     "info" to (listOf("Info") to "info-,mermaid-info/"),
     "gitgraph" to (listOf("GitGraph") to "gitgraph-,mermaid-gitgraph/"),
+    "ishikawa" to (listOf("Ishikawa") to "ishikawa-,mermaid-ishikawa/"),
     "journey" to (listOf("Journey") to "journey-,mermaid-journey/"),
     "kanban" to (listOf("Kanban") to "kanban-,mermaid-kanban/"),
     "mindmap" to (listOf("Mindmap") to "mindmap-,mermaid-mindmap/"),

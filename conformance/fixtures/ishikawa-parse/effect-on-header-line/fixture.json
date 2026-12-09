@@ -1,0 +1,12 @@
+{
+  "description": "Text after the header on its line is the effect: the header needs no line break before the first statement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

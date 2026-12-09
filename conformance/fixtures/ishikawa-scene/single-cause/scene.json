@@ -1,0 +1,350 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Effect: Problem, 1 cause",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 75.000,
+        "width": 84.816,
+        "x": 95.259,
+        "y": 54.763
+      },
+      "hitShape": {
+        "box": {
+          "height": 75.000,
+          "width": 84.816,
+          "x": 95.259,
+          "y": 54.763
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "effect",
+      "kind": "node",
+      "labelBounds": {
+        "height": 17.500,
+        "width": 64.680,
+        "x": 101.259,
+        "y": 83.513
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 18,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Cause of Problem: Cause A",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 21.500,
+        "width": 94.600,
+        "x": 21.000,
+        "y": 21.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 21.500,
+          "width": 94.600,
+          "x": 21.000,
+          "y": 21.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "cause:1",
+      "kind": "node",
+      "labelBounds": {
+        "height": 17.500,
+        "width": 54.600,
+        "x": 41.000,
+        "y": 23.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 28,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 21,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ],
+  "height": 150.763,
+  "ops": [
+    {
+      "element": "effect",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 41.000,
+              "y": 92.263
+            },
+            {
+              "cmd": "L",
+              "x": 95.259,
+              "y": 92.263
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 95.259,
+              "y": 54.763
+            },
+            {
+              "cmd": "L",
+              "x": 95.259,
+              "y": 129.763
+            },
+            {
+              "cmd": "C",
+              "x": 95.259,
+              "x1": 208.347,
+              "x2": 208.347,
+              "y": 54.763,
+              "y1": 104.763,
+              "y2": 79.763
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "mainBkg"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 64.680,
+            "x": 101.259,
+            "y": 83.513
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 94.713,
+              "end": 7,
+              "start": 0,
+              "width": 64.680,
+              "x": 101.259
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Problem",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "cause:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 75.259,
+              "y": 92.263
+            },
+            {
+              "cmd": "L",
+              "x": 68.300,
+              "y": 42.750
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 75.259,
+              "y": 92.263
+            },
+            {
+              "cmd": "L",
+              "x": 79.530,
+              "y": 79.545
+            },
+            {
+              "cmd": "L",
+              "x": 67.647,
+              "y": 81.215
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 21.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 94.600,
+          "x": 21.000,
+          "y": 21.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 54.600,
+            "x": 41.000,
+            "y": 23.000
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 34.200,
+              "end": 7,
+              "start": 0,
+              "width": 54.600,
+              "x": 41.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Cause A",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 201.075
+}

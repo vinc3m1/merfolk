@@ -1,0 +1,46 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Server Outage"
+    },
+    {
+      "parent": 0,
+      "text": "Hardware"
+    },
+    {
+      "parent": 1,
+      "text": "Disk"
+    },
+    {
+      "parent": 2,
+      "text": "Bad sectors"
+    },
+    {
+      "parent": 2,
+      "text": "Full capacity"
+    },
+    {
+      "parent": 1,
+      "text": "Memory"
+    },
+    {
+      "parent": 5,
+      "text": "Leak detected"
+    },
+    {
+      "parent": 0,
+      "text": "Software"
+    },
+    {
+      "parent": 7,
+      "text": "Bug"
+    },
+    {
+      "parent": 8,
+      "text": "Race condition"
+    }
+  ],
+  "title": "Server Outage"
+}

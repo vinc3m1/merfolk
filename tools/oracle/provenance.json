@@ -499,6 +499,14 @@
       "ports": {
         "mermaid": ["packages/mermaid/src/diagrams/info/", "packages/parser/src/language/info/"]
       }
+    },
+    {
+      "kotlin": "families/ishikawa",
+      "swift": "Families/Ishikawa",
+      "family": "ishikawa",
+      "ports": {
+        "mermaid": ["packages/mermaid/src/diagrams/ishikawa/"]
+      }
     }
   ]
 }

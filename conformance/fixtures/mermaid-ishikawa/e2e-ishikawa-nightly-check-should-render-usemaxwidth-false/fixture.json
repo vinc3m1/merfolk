@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/nightly-check/should-render-usemaxwidth-true.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/ishikawa/ishikawa.spec.ts parse call 1"
+  ],
+  "description": "The same fishbone diagram as should-render-usemaxwidth-true.mmd (effect Blurry Photo with Process/User cause branches, each nested one level deeper with one sub-cause), rendered with ishikawa.useMaxWidth explicitly set to false — renders at its natural fixed pixel width instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/nightly-check/should-render-usemaxwidth-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

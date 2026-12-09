@@ -1,0 +1,22 @@
+{
+  "diagramType": "ishikawa",
+  "nodes": [
+    {
+      "parent": null,
+      "text": "Server<br>outage"
+    },
+    {
+      "parent": 0,
+      "text": "Disk #35;2"
+    },
+    {
+      "parent": 0,
+      "text": "A #amp; B"
+    },
+    {
+      "parent": 0,
+      "text": "accTitle: not a title"
+    }
+  ],
+  "title": "Server<br>outage"
+}

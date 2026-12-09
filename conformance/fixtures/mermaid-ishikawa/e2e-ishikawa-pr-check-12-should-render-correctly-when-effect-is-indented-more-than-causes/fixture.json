@@ -1,0 +1,9 @@
+{
+  "description": "Edge case where the effect (Problem) and every cause/sub-cause line share the same two-space indentation, so none of the \"Subcause\" items are indented deeper than their intended parent.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/12-should-render-correctly-when-effect-is-indented-more-than-causes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

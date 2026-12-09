@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the fishbone is drawn as an outline running down (flipDirection): the head at the top, each cause in its box off the spine, its descendants set in under it; as authored and at 1200, Mermaid's fishbone; after a turn at 1200 it turns back, and holds while streaming.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

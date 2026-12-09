@@ -54,6 +54,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T01:04-08:00 (the `flowchart-elk` header is read as `flowchart` with an `MF2008` information, as `layout: elk` gets, no longer `MF2004`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:17-08:00 (frontmatter quoted scalars over several lines are read: `MF2004` no longer covers them, only text after one on its closing line; `MF1008` for what js-yaml rejects in them; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:25-08:00 (info diagrams: their section below, the range `MFx820` to `MFx839`; the family reports shared codes only; Kotlin first, then Swift)
+- **Revised**: 2026-12-09T01:36-08:00 (Ishikawa diagrams: their section below, the range `MFx860` to `MFx879`, new `MF1861` for a line that starts with the word `ishikawa`; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -156,6 +157,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | requirement diagram | `MF1780` to `MF1799` | `MF2780` to `MF2799` | `MF3780` to `MF3799` | `MF4780` to `MF4799` |
 | C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
 | info diagram | `MF1820` to `MF1839` | `MF2820` to `MF2839` | `MF3820` to `MF3839` | `MF4820` to `MF4839` |
+| Ishikawa diagram | `MF1860` to `MF1879` | `MF2860` to `MF2879` | `MF3860` to `MF3879` | `MF4860` to `MF4879` |
 
 Each family's block is also its registry entry's `codeBlock` (`<Name>Family.kt` and `.swift`); `FamilyRegistryTest` and `FamilyRegistryTests` fail when this table and the registry differ, or when a family's codes leave its block, and name the next free block. A new family takes that block, and adds its row here, before it adds a code (conformance/README.md, "Adding a diagram family").
 
@@ -391,3 +393,11 @@ The info parser (`InfoParser.kt` and `InfoParser.swift`, on Mermaid 12.2.0's Lan
 | `MF1004` | `Unrecognized text 'unsupported'`: text no rule of the grammar's lexer reads. It has no quoted text, number or name, so any word but `info`, `showInfo`, `title`, `accTitle:` and `accDescr` is one (`info unsupported`, `infox`, `showinfo`). |
 | `MF1005` | `An accessibility description is not closed with '}'`. |
 | `MF2008` | A key under `info:` (Mermaid has no info settings). |
+
+### Ishikawa diagrams
+
+Added 2026-12-09T01:36-08:00 with the Ishikawa (fishbone) diagram family (`IshikawaLexer.kt`, `IshikawaParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `ishikawa.jison` and `ishikawaDb.ts`). The parser reports the shared codes for the grammar: `MF1003` for a token the grammar does not allow (`Expected the effect, found the end of the input` for `ishikawa` with nothing after it, not even a line break; `Mermaid does not allow a blank line right after 'ishikawa'` before an indented line; a header that is not `ishikawa` or `ishikawa-beta`), `MF2008` for `ishikawa:` settings merfolk does not use (all but `diagramPadding`, and a `diagramPadding` that is not a number; a warning for one outside 0 to 1,000, which merfolk clamps), `MF3002` for nodes (the effect and its causes) past `maxNodes` and `MF3003` for bones (one per cause) past `maxEdges`. Mermaid's lexer has a rule for every character, so there is no `MF1004`, and its database never throws. Lenient mode skips the line with the problem and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1861` | <a id="mf1861"></a>`IshikawaFamily.KEYWORD_LINE` | A line whose text starts with the word `ishikawa` or `ishikawa-beta` (any case, then anything but a letter, digit or `_`): Mermaid's lexer reads it as the diagram's keyword wherever a token starts, and the grammar takes the keyword only as the header, so Mermaid rejects the source. Lenient mode leaves the line out. Message: `A line cannot start with the word '<word>': Mermaid reads it as the diagram's keyword`. | the word |

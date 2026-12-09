@@ -1,0 +1,156 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "effect",
+        "index": 0,
+        "label": "A very long effect that wraps",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 40,
+          "endColumn": 32,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cause:1",
+        "index": 1,
+        "label": "Cause with<br/>a line break",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 70,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cause:2",
+        "index": 2,
+        "label": "A sub-cause whose words wrap at fifteen characters",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 125,
+          "endColumn": 55,
+          "endLine": 4,
+          "start": 75,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cause:3",
+        "index": 3,
+        "label": "Supercalifragilistic word",
+        "level": 3,
+        "parent": 1,
+        "range": {
+          "end": 155,
+          "endColumn": 30,
+          "endLine": 5,
+          "start": 130,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cause:4",
+        "index": 4,
+        "label": "<b>Markup</b> &amp; spaces   inside",
+        "level": 1,
+        "parent": 0,
+        "range": {
+          "end": 193,
+          "endColumn": 38,
+          "endLine": 6,
+          "start": 158,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      }
+    ],
+    "type": "ishikawa"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 71,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 126,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 194,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 156,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

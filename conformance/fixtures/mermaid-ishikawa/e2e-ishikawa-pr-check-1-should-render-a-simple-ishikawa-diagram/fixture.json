@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/6-should-render-with-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/7-should-render-with-forest-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/8-should-render-with-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/9-should-render-with-custom-diagrampadding.mmd (frontmatter removed)"
+  ],
+  "description": "Baseline fishbone diagram with an effect (Blurry Photo) and two cause branches (Process, User), each with one sub-cause, exercising the core ishikawa-beta effect/cause/sub-cause syntax under default styling.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/ishikawa/pr-check/1-should-render-a-simple-ishikawa-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

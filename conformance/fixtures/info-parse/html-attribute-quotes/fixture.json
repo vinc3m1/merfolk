@@ -2,12 +2,6 @@
   "description": "A title with an HTML tag whose attribute has double quotes: Mermaid's cleanupText makes them single quotes before it parses.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

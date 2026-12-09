@@ -43,6 +43,7 @@ struct FamilyInvariantsTests {
         "kanban": kanban,
         "requirement": requirement,
         "c4": c4,
+        "info": info,
     ]
 
     private static let eps = InvariantChecks.eps
@@ -694,6 +695,22 @@ struct FamilyInvariantsTests {
         // A piece is as wide as its bits, on one scale.
         linear(c, f, drawn.map(\.1), drawn.map(\.0.width), 1e-6, "piece widths")
         readingOrder(c, f, scene, model.fields.map(\.elementId), "fields")
+    }
+
+    private static func info(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .info(let model) = c.model else { return }
+        // One element, the version, drawn whole inside the canvas as `v` and the version.
+        f.check(c, scene.elements.count == 1 && scene.elements.first?.id == model.elementId, "the version is not the one element")
+        var texts: [DrawOp.Text] = []
+        for op in groupOps(scene, model.elementId) { if case .text(let t) = op { texts.append(t) } }
+        f.check(c, texts.count == 1 && texts.first?.text == "v" + model.version, "the version text is not drawn once")
+        for t in texts {
+            f.check(
+                c, t.box.x >= 0.0 && t.box.y >= 0.0 && t.box.x + t.box.width <= scene.width && t.box.y + t.box.height <= scene.height,
+                "the version text \(t.box) leaves the \(scene.width) by \(scene.height) canvas"
+            )
+        }
+        readingOrder(c, f, scene, [model.elementId], "the version")
     }
 
     private static func kanban(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {

@@ -101,6 +101,7 @@ enum InvariantSources {
         InvariantFamily(name: "kanban", seed: 20_261_219, count: 50, generate: kanban),
         InvariantFamily(name: "requirement", seed: 20_261_220, count: 50, generate: requirement),
         InvariantFamily(name: "c4", seed: 20_261_221, count: 50, generate: c4),
+        InvariantFamily(name: "info", seed: 20_261_223, count: 50, generate: info),
     ]
 
     /// Generators the phone-fit invariants (PhoneFitInvariantsTests.swift) run beside `families`: shapes and
@@ -708,6 +709,18 @@ enum InvariantSources {
             sb += ": \"" + g.label() + "\"\n"
             bits += size
         }
+        return sb
+    }
+
+    static func info(_ g: Gen) -> String {
+        var sb = ""
+        if g.chance(3) { sb += "\n" }
+        sb += "info"
+        if g.chance(2) { sb += g.chance(2) ? " showInfo" : "\nshowInfo" }
+        sb += "\n"
+        if g.chance(2) { sb += "  title " + g.label() + "\n" }
+        if g.chance(3) { sb += "  accTitle: " + g.label() + "\n" }
+        if g.chance(3) { sb += "  accDescr: " + g.label() + "\n" }
         return sb
     }
 

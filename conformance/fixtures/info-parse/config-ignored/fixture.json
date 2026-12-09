@@ -2,12 +2,6 @@
   "description": "An `info:` object in the frontmatter's config: Mermaid has no info settings, so each key is an `MF2008` information.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

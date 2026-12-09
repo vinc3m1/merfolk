@@ -36,6 +36,7 @@ enum Families {
         KanbanFamily.self,
         RequirementFamily.self,
         C4Family.self,
+        InfoFamily.self,
     ]
 
     /// The family Mermaid's detector `id` means, or nil for a diagram type merfolk has no family for.

@@ -102,5 +102,6 @@ enum SummaryCases {
         Case("kanban", "kanban\n  todo[To do]\n    t1[Write]\n  done[Done]\n    t2[Read]\n", "column card", "Kanban board, 2 columns, 2 cards"),
         Case("requirement", "requirementDiagram\n  requirement r1 {\n    id: 1\n    text: works\n  }\n  element e1 {\n    type: code\n  }\n  e1 - satisfies -> r1\n", "element requirement relationship", "Requirement diagram, 1 requirement, 1 element, 1 relationship"),
         Case("c4", "C4Context\n  Person(u, \"User\")\n  System_Boundary(b, \"Shop\") {\n    System(s, \"Store\")\n  }\n  Rel(u, s, \"Uses\")\n", "element boundary rel", "C4 diagram, 2 elements, 1 relationship, 1 boundary"),
+        Case("info", "info\n  showInfo\n", "node", "Info diagram"),
     ]
 }

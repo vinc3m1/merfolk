@@ -28,7 +28,7 @@ struct DiagramDetectorTests {
         // A detector tests a prefix: the family's parser then rejects the rest of the word.
         #expect(detect("sequenceDiagramX\nA->>B: x") == "sequence sequence sequenceDiagramX")
         #expect(detect("stateDiagramFoo\ns1 --> s2") == "stateDiagram state stateDiagramFoo")
-        #expect(detect("information") == "info - information")
+        #expect(detect("information") == "info info information")
         #expect(detect("piex") == "pie pie piex")
         #expect(detect("requirementDiagram") == "requirement requirement requirementDiagram")
         // `\b` after the word, and case-insensitive patterns.
@@ -84,15 +84,15 @@ struct DiagramDetectorTests {
     }
 
     @Test func unsupportedFamiliesAreNamed() throws {
-        let result = Merfolk().parse("info\n", mode: .lenient)
+        let result = Merfolk().parse("venn-beta\n", mode: .lenient)
         #expect(result.model == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
         #expect(d.code == .unknownDiagramType)
         #expect(d.severity == .error)
-        #expect(d.message == "Info diagrams are not supported yet (Mermaid diagram type 'info')")
+        #expect(d.message == "Venn diagrams are not supported yet (Mermaid diagram type 'venn')")
         #expect(d.range.start == 0)
-        #expect(d.range.end == 4)
+        #expect(d.range.end == 9)
         // No detector: an unknown diagram type, or an empty source; neither is called a flowchart.
         #expect(
             Merfolk().parse("flow TD\nA").diagnostics.first?.message

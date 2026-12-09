@@ -12,12 +12,6 @@
   "description": "Bare \"info\" diagram with no arguments, rendering mermaid's version/info text.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/info/pr-check/should-handle-an-info-definition.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -5,12 +5,6 @@
   "description": "Info diagram parser unit test input, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/parser/tests/info.test.ts parse call 2",
   "stages": [
     "mermaidDb"

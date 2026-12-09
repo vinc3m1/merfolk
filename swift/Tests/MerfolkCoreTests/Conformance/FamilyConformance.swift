@@ -49,6 +49,7 @@ enum FamilyConformanceHooks {
         KanbanConformance.hooks,
         RequirementConformance.hooks,
         C4Conformance.hooks,
+        InfoConformance.hooks,
     ]
 
     /// The hooks for `model`'s family; a stub's for a family with none in `all` (FamilyRegistryTests fails then).

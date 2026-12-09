@@ -152,6 +152,7 @@ public struct DiagramType : Swift::Hashable, Swift::Sendable, Swift::CustomStrin
   public static let kanban: MerfolkCore::DiagramType
   public static let requirement: MerfolkCore::DiagramType
   public static let c4: MerfolkCore::DiagramType
+  public static let info: MerfolkCore::DiagramType
   public var hashValue: Swift::Int {
     get
   }
@@ -289,6 +290,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case kanban(MerfolkCore::KanbanModel)
   @_spi(Preview) case requirement(MerfolkCore::RequirementModel)
   @_spi(Preview) case c4(MerfolkCore::C4Model)
+  @_spi(Preview) case info(MerfolkCore::InfoModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -1999,6 +2001,36 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   }
   @_spi(Preview) public static func == (a: MerfolkCore::GitGraphModel, b: MerfolkCore::GitGraphModel) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct InfoModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let version: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public let showInfo: Swift::Bool
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var elementId: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var accessibilityTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::InfoModel, b: MerfolkCore::InfoModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get
   }

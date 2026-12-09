@@ -46,6 +46,7 @@ public struct DiagramType: Hashable, Sendable, CustomStringConvertible {
     public static let kanban = DiagramType("kanban")
     public static let requirement = DiagramType("requirement")
     public static let c4 = DiagramType("c4")
+    public static let info = DiagramType("info")
 }
 
 extension DiagramModel {

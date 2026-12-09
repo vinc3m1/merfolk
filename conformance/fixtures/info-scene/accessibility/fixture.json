@@ -2,12 +2,6 @@
   "description": "`accTitle` and `accDescr` are the scene's accessibility title and description; the title is not drawn.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

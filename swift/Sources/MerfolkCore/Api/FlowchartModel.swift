@@ -2,7 +2,7 @@
 
 /// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie, Gantt,
 /// mindmap, timeline, git graph, user journey, quadrant chart, XY chart, radar chart, Sankey diagram,
-/// block diagram, packet diagram, architecture diagram, kanban board, requirement diagram or C4 diagram.
+/// block diagram, packet diagram, architecture diagram, kanban board, requirement diagram, C4 diagram or info diagram.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
@@ -26,10 +26,11 @@ public enum DiagramModel: Hashable, Sendable {
     case kanban(KanbanModel)
     case requirement(RequirementModel)
     case c4(C4Model)
+    case info(InfoModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
     /// family that has none (sequence diagrams, user journeys, quadrant charts, Sankey, block, packet and
-    /// architecture diagrams, kanban boards, C4 diagrams). Views key their scene cache on it, and the streaming
+    /// architecture diagrams, kanban boards, C4 diagrams, info diagrams). Views key their scene cache on it, and the streaming
     /// session holds the first one until the final update.
     public var direction: FlowDirection? {
         switch self {
@@ -54,6 +55,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .kanban(let m): m.direction
         case .requirement(let m): m.direction
         case .c4(let m): m.direction
+        case .info(let m): m.direction
         }
     }
 
@@ -81,6 +83,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .kanban(let m): m.isEmpty
         case .requirement(let m): m.isEmpty
         case .c4(let m): m.isEmpty
+        case .info(let m): m.isEmpty
         }
     }
 }

@@ -2,12 +2,6 @@
   "description": "`title`, `accTitle` and `accDescr` on a line and as a block (Langium's clean-ups), comments after statements and on their own lines: read, not drawn.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

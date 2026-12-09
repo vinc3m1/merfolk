@@ -198,6 +198,8 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
         TextProfile(["kanban"], 32.0, 38.0),
         TextProfile(["requirementdiagram"], 0.0, 21.0),
         TextProfile(["c4context", "c4container", "c4component", "c4dynamic", "c4deployment"], 100.0, 53.0),
+        // Mermaid's 400 by 100 picture in the row, whatever follows the header.
+        TextProfile(["info"], 90.0, 0.0),
     ]
 
     /// The profile whose header word is `units[from..<to]`, without regard to ASCII case; ``textGeneral`` for none.

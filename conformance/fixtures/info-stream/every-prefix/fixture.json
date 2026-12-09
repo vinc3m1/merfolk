@@ -1,12 +1,6 @@
 {
   "description": "Streaming every prefix: the version draws from the first `info`; a statement is complete once its line ends.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream",

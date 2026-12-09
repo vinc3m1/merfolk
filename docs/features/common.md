@@ -17,6 +17,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T03:21-08:00 (a theme colour that is not a colour: Mermaid rejects it only in the types it draws in `redux-color`, or when the source names a theme; the layout of git graphs)
 - **Revised**: 2026-12-09T03:22-08:00 (a diagram with only its header: the types where Mermaid rejects it or draws something, and a diagram whose statements make nothing)
 - **Revised**: 2026-12-09T03:24-08:00 (HTML in labels: Mermaid draws an architecture service's text in place of an icon as HTML)
+- **Revised**: 2026-12-09T03:27-08:00 (math: Mermaid draws it in more types than the two its docs name, kanban boards among them)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -122,7 +123,7 @@ Beyond Mermaid, every node, edge, participant and slice is its own screen-reader
 | Markdown labels | ``A["`**bold** and _italic_`"]`` | Supported | Bold and italic, as Mermaid's Markdown reader reads them; code spans, links and other Markdown shown as their text, as Mermaid shows them. merfolk reads them in flowchart, state, ER, mindmap, kanban and requirement diagrams; each type's page says what Mermaid does. |
 | HTML in labels | `A["<b>Bold</b>"]` | Drawn differently | merfolk draws every label as the text written, tags and all, in every type. Mermaid 12.2.0 draws labels as HTML (its default `htmlLabels: true`) in flowchart, state, class, ER, requirement, mindmap, block and kanban diagrams, and shows the formatting; those are the types where this row's status holds. In sequence diagrams Mermaid draws the tags as text too, so there merfolk is the same (Supported on [the sequence page](sequence.md#not-in-mermaids-docs)); Mermaid draws architecture diagrams' titles and edge labels with its HTML labels turned off; but it draws an architecture service's text in place of an icon as HTML, so there this row's status holds too. The other types' pages say what Mermaid does. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |
 | Entity codes | `A["Fish #amp; chips #9829;"]` | Drawn differently | Read as Mermaid reads them, drawn as written: `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). |
-| Math | `$$x^2$$` | Drawn differently | Drawn as the source text. Mermaid draws it with KaTeX in flowcharts, sequence diagrams, state diagrams and class diagrams. Why: not yet; no decision records it. |
+| Math | `$$x^2$$` | Drawn differently | Drawn as the source text. Mermaid draws it with KaTeX: its docs name flowcharts and sequence diagrams, but its renderer also draws math in other types whose labels go through the same HTML text code, state diagrams, class diagrams and kanban boards among them; each type's page says. Why: not yet; no decision records it. |
 | A label longer than 2,000 characters | | Drawn differently | Drawn as its first 1,999 characters and `…`, with warning `MF3011`. Mermaid draws it whole. Why: deliberate, to bound the work ([`MF3011`](../../conformance/diagnostics.md#mf3011)). |
 
 ## Icons and images

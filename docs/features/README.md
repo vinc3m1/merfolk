@@ -50,6 +50,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:34-08:00 (the C4 counts after its review fixes)
 - **Revised**: 2026-12-09T03:46-08:00 (the info, Ishikawa and event modeling pages and their counts; the kanban counts after its review fixes)
 - **Revised**: 2026-12-09T03:50-08:00 (the counts are written by tools/readme-families.py, which CI runs)
+- **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: a row in the table of types, out of the types merfolk does not draw)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -115,6 +116,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 17 | 4 | 0 | 2 | 0 |
 | [Ishikawa (fishbone)](ishikawa.md) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | 25 | 7 | 0 | 4 | 4 |
 | [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 42 | 13 | 4 | 4 | 3 |
+| Treemap (page coming) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | | | | | |
 | [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
 | [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
 
@@ -124,7 +126,6 @@ A source of any of these fails with error `MF1001`, which names the type, and no
 
 | Diagram | Starts with | Why |
 |---|---|---|
-| Treemap | `treemap`, `treemap-beta` | Not yet: being built. Mermaid takes the plain `treemap`, so merfolk counts it stable, though Mermaid's own page still warns that its syntax may change, as it does for Ishikawa. |
 | Venn | `venn-beta` | Deliberate: beta in Mermaid. |
 | Tree view | `treeView-beta` | Deliberate: beta in Mermaid. |
 | Cynefin | `cynefin-beta` | Deliberate: beta in Mermaid. |

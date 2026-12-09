@@ -11,6 +11,8 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T03:07-08:00 (settings merfolk does not use: Sankey, packet, block and architecture diagrams keep the default for a number out of range, rather than clamping it)
 - **Revised**: 2026-12-09T03:20-08:00 (event modeling diagrams are supported, 24 families, and leave "Being added"; a new entry under "Each family" with a picture pair: a box moved off an earlier box of its lane, lane labels wrapped; event modeling among the types whose frontmatter title neither draws)
 - **Revised**: 2026-12-09T03:50-08:00 (the intro says the corpus checks reading only, and links the feature pages, which list every feature with its status; DOMPurify can change Mermaid's picture, and in a Sankey diagram which nodes it draws)
+- **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: 23 families, treemap leaves "Being added", a new entry "Treemaps" with its deliberate differences, treemaps among the types that draw the frontmatter title; Mermaid's beta-policy test cited as evidence for treemap and Ishikawa)
+- **Revised**: 2026-12-09T03:42-08:00 (treemaps merged after event modeling: 25 families, "Being added" is gone, since every type Mermaid 12.2.0 calls stable is drawn; Ishikawa and treemap share the paragraph on close calls under "Supported")
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository: on every one, merfolk gives the same verdict and, where both accept, the same parsed diagram. The corpus checks reading only; it never compares what is drawn, which is what this page is about. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -46,7 +48,7 @@ The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a
 
 ### Supported
 
-The 24 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
+The 25 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
 
 | Type | Header | Why it counts as beta |
 |---|---|---|
@@ -55,17 +57,7 @@ The 24 families in the [README's table](../README.md#diagrams). Two of them are 
 
 `xychart-beta`, `sankey-beta`, `block-beta` and `packet-beta` are older spellings of headers Mermaid has since made stable (`xychart`, `sankey`, `block`, `packet`); merfolk reads both.
 
-Ishikawa (fishbone) diagrams, `ishikawa` and `ishikawa-beta`, count as stable by the header test, but they are a close call. Mermaid's own page writes every example with `ishikawa-beta` and warns: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." So a later Mermaid release may change their syntax, as it may a beta type's, and merfolk would follow on that upgrade. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move Ishikawa to the types not built.
-
-### Being added
-
-Stable in Mermaid 12.2.0 by the header test, and being built now. Until it lands, merfolk fails it with `MF1001`, which names the type.
-
-| Type | Header |
-|---|---|
-| Treemap | `treemap` (also `treemap-beta`) |
-
-Treemap is a close call, as Ishikawa is (above). Mermaid 12.2.0 takes its plain header, but its own page writes every example with `treemap-beta` and carries the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never graduated it, as it did XY chart, block and Sankey. So its syntax may change in a later Mermaid release, as a beta type's may; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move it to the list below.
+Ishikawa (fishbone) diagrams (`ishikawa`, `ishikawa-beta`) and treemaps (`treemap`, `treemap-beta`) count as stable by the header test, but they are close calls. Mermaid 12.2.0 takes their plain headers, and Mermaid's own test of its beta policy (`packages/mermaid/src/diagram-api/diagram-beta-policy.spec.ts`) lists both among the diagrams that graduated, with Sankey, packet, XY chart and block. (The same list names architecture, whose detector takes the plain header but whose grammar still takes only `architecture-beta`, so the list speaks for the detectors.) But Mermaid's own pages for both write every example with `ishikawa-beta` and `treemap-beta`, and carry the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never announced either graduation, as it did XY chart's, block's and Sankey's. So their syntax may change in a later Mermaid release, as a beta type's may, and merfolk would follow on that upgrade; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move either to the types not built.
 
 ### Not built while Mermaid calls them beta
 
@@ -536,7 +528,7 @@ Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-c
 
 *Open question.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
 
-Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4, info and event modeling diagrams, and neither does merfolk.
+Pie, XY, radar, quadrant, journey, git graph and packet diagrams and treemaps draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4, info and event modeling diagrams, and neither does merfolk.
 
 ```text
 ---
@@ -749,6 +741,18 @@ info
 </table>
 
 Why: [the info design](design/2026-12-09-info.md), choices 2, 3 and 5, and its section on phone width.
+
+### Treemaps
+
+*Deliberate.* merfolk lays treemaps out with d3's squarified treemap and writes their values with d3-format, both ported, so every tile and every value is Mermaid's: the conformance corpus compares each rectangle, colour slot and value text of all 50 harvested sources with what Mermaid drew. What differs:
+
+- **A label on a tile with no fill is in the canvas's text colour.** A top-level leaf, and a section whose name Mermaid's colour scale cycles back to its transparent slot, are drawn with no fill, on the canvas. Mermaid keeps their labels in their slot's label colour, which in the dark theme is dark ink on a dark canvas; merfolk draws them in the title's colour. A class's `color` still wins.
+- **A leaf's value shows a little less often.** merfolk checks that the value's line box fits inside the tile, where Mermaid checks its font size, which is a little smaller than the line.
+- **No header over the tiles below.** A section too short for its 25-point header (one d3 left no room in) draws no name and no value. Mermaid draws its header anyway, over the tiles below it.
+- **Limits.** Items past `maxNodes` (`MF3002`) and sections nested past `maxSubgraphDepth` (`MF3007`); Mermaid has neither.
+- **Text is measured once.** A leaf's label is shrunk from its first measurement in proportion, and a section's name is cut by halving, where Mermaid measures again at each size and each character. With text whose width scales with its size the result is the same; a platform's hinting can move it by a point.
+
+No pictures: the first shows only in the dark theme, which the pictures here do not use, and the others only on rare sources. Why: [the treemap design](design/2026-12-09-treemaps.md), choices 7, 11 and 12.
 
 ## Smaller differences
 

@@ -16,6 +16,7 @@ Records what `mermaid@12.2.0` does with a source, so merfolk can be checked agai
 - **Revised**: 2026-11-22T12:40-08:00 (kanban boards and requirement diagrams: `kanban` and `requirement` projections (the kanban DB's `getData()` and `getSections()`, the requirement DB's maps); corpora `mermaid-kanban` and `mermaid-requirement`)
 - **Revised**: 2026-11-22T14:00-08:00 (C4 diagrams: the `c4` projection (every key of every element, boundary and relationship, the C4 type, title, `accDescr` and row counts), recorded in a fresh process because `c4Db.clear()` leaves `accDescription` alone; corpus `mermaid-c4`)
 - **Revised**: 2026-11-28T04:30-08:00 (`provenance.json`, the pinned versions and what each core folder ports, which `oracle.mjs` takes the Mermaid version from; `upgrade.mjs`, the worklist for an upgrade)
+- **Revised**: 2026-12-09T01:15-08:00 (upgrading Mermaid: check by hand which beta diagram types graduated, after the owner's decision to build only types that are stable in Mermaid)
 - **Revised**: 2026-12-09T01:21-08:00 (what is harvested: page blocks whose `</pre` closing tag is split over two lines run on to the next `</pre>`; the ten sources that hold page HTML)
 - **Revised**: 2026-12-09T01:32-08:00 (`platform-knsv-4442-004` agrees, since merfolk ports Mermaid's attribute-quote rewriting)
 
@@ -59,6 +60,8 @@ After `write-corpus.mjs`, run both regenerators (`cd kotlin && ./gradlew :merfol
 5. lists the libraries the new Mermaid installs another version of (a new marked or khroma, say), with the folders that port them and their paths, and counts the lines outside the fixtures and dated records that name the old version.
 
 The report is also `<scratch>/upgrade-report.json`, and the harvested corpus stays in `<scratch>/corpus`. `--families pie,gantt` narrows it; `--check` exits 1 when anything changed. Adopting a version is then: the version in `provenance.json` and `package.json` (and `npm install` for the lockfile), the harvested folders copied over `conformance/fixtures/`, both regenerators, `verify.mjs`, `tables.mjs`, and the upstream changes ported folder by folder, Kotlin first.
+
+The worklist covers only the families merfolk has. Check by hand which of Mermaid's beta diagram types the new version graduates, that is, takes under a keyword without `-beta` (`grep -rn -- '-beta' packages/mermaid/src/diagrams/*/*etector.ts packages/parser/src/language/*/*.langium` in the new version's checkout, against the list in the [decision on Mermaid's beta types](../../docs/decisions/0013-mermaid-beta-diagram-types.md)). merfolk builds only types that are stable in Mermaid: a graduated type becomes one to build, and a merfolk family that graduates (radar, architecture) moves to the stable list in `tools/readme-families.py` and gets the new keyword.
 
 Tried on 2026-11-28 from 12.2.0 to 12.2.0, with Pele's flowchart docs corpus: the 21 harvested corpora came out byte for byte as committed (4,863 fixtures) and the 1,026 hand-written fixtures with a verdict re-recorded the same, so it printed no changes (about 3 minutes on a laptop). A trial run to 12.4.0 for pie and radar only (nothing adopted) showed what a real worklist looks like: two pie documentation examples gone, upstream changes under the parsing, layout and scene folders' paths, and DOMPurify 3.5.0 in place of 3.4.18.
 

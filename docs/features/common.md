@@ -5,6 +5,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Date**: 2026-12-09T02:08-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: a theme value Mermaid rejects, the theme variables that are not colours, which types draw HTML labels and which the older look, icons type by type, Markdown code fences, layout cut short)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: the example of a type merfolk does not draw is `treemap`, and two stable types are still to come)
+- **Revised**: 2026-12-09T02:44-08:00 (Mermaid draws math in state diagrams too; a directive's `config` key does nothing in state and class diagrams)
 - **Revised**: 2026-12-09T03:16-08:00 (`markdownAutoWrap` has no effect in mindmaps)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
@@ -47,7 +48,7 @@ The `---` block before the diagram, read as js-yaml 4 reads it with its JSON sch
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `%%{init: …}%%` and `%%{initialize: …}%%` | `%%{init: {"theme": "dark"}}%%` | Supported | Read with `JSON.parse` after every `'` becomes `"`, wherever the directive starts, as Mermaid reads it. Applied after the frontmatter; later ones win. |
-| A directive's `config` key | `%%{init: {"config": {"mirrorActors": false}}}%%` | Supported | With one `init` directive, it stands for the diagram type's own section, as in Mermaid; with two or more Mermaid drops it, and so does merfolk (info `MF2008`). |
+| A directive's `config` key | `%%{init: {"config": {"mirrorActors": false}}}%%` | Supported | With one `init` directive, it stands for the diagram type's own section, as in Mermaid; with two or more Mermaid drops it, and so does merfolk (info `MF2008`). In state and class diagrams Mermaid moves it to `stateDiagram` or `classDiagram`, which are not settings sections, so it changes nothing there; merfolk drops it with info `MF2008`. |
 | A directive that is not JSON | `%%{init: {theme: dark}}%%` | Supported | Mermaid then drops every `init` directive in the source, and so does merfolk (info `MF2008`). |
 | `%%{wrap}%%` | `%%{wrap}%%` | Supported | Read by sequence and C4 diagrams, which wrap their text. Other types: info `MF2008`. |
 | Any other directive | `%%{foo}%%` | Ignored | Info `MF2008`. |
@@ -110,7 +111,7 @@ Beyond Mermaid, every node, edge, participant and slice is its own screen-reader
 | Markdown labels | ``A["`**bold** and _italic_`"]`` | Supported | Bold and italic, as Mermaid's Markdown reader reads them; code spans, links and other Markdown shown as their text, as Mermaid shows them. merfolk reads them in flowchart, state, ER, mindmap, kanban and requirement diagrams; each type's page says what Mermaid does. |
 | HTML in labels | `A["<b>Bold</b>"]` | Drawn differently | merfolk draws every label as the text written, tags and all, in every type. Mermaid 12.2.0 draws labels as HTML (its default `htmlLabels: true`) in flowchart, state, class, ER, requirement, mindmap and block diagrams, and shows the formatting; those are the types where this row's status holds. In sequence diagrams Mermaid draws the tags as text too, so there merfolk is the same (Supported on [the sequence page](sequence.md#not-in-mermaids-docs)); Mermaid draws architecture service labels and kanban boards with its HTML labels turned off. The other types' pages say what Mermaid does. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |
 | Entity codes | `A["Fish #amp; chips #9829;"]` | Drawn differently | Read as Mermaid reads them, drawn as written: `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). |
-| Math | `$$x^2$$` | Drawn differently | Drawn as the source text. Mermaid draws it with KaTeX in flowcharts and sequence diagrams. Why: not yet; no decision records it. |
+| Math | `$$x^2$$` | Drawn differently | Drawn as the source text. Mermaid draws it with KaTeX in flowcharts, sequence diagrams and state diagrams. Why: not yet; no decision records it. |
 | A label longer than 2,000 characters | | Drawn differently | Drawn as its first 1,999 characters and `…`, with warning `MF3011`. Mermaid draws it whole. Why: deliberate, to bound the work ([`MF3011`](../../conformance/diagnostics.md#mf3011)). |
 
 ## Icons and images

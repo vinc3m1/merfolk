@@ -38,6 +38,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:24-08:00 (the architecture page's counts, after its review fixes)
 - **Revised**: 2026-12-09T03:24-08:00 (the packet page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:25-08:00 (the XY chart page's counts after its review fixes)
+- **Revised**: 2026-12-09T03:25-08:00 (the radar chart page's counts after its review fixes)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -102,7 +103,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |
 | Info (page coming) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | | | | | |
 | Ishikawa (fishbone) (page coming) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | | | | | |
-| [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 85 | 10 | 0 | 7 | 3 |
+| [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
 | [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
 
 The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `kanban.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `radar.md` and `architecture.md`.

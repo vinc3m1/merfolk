@@ -3,15 +3,16 @@
 Every feature of Mermaid's radar charts, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T02:58-08:00
+- **Revised**: 2026-12-09T03:25-08:00 (review fixes: theme colours that are not colours, HTML in the title, settings out of range, `min` above or equal to `max`, curves with the same name, an unclosed quote, why a header alone fails, and what the drawing check is)
 
 | | |
 |---|---|
 | What it is | Values for a few named measures, one curve per thing compared, drawn on axes that spread out from a centre like the spokes of a wheel. Also called a spider chart or star chart. |
 | Starts with | `radar-beta` |
 | Mermaid 12.2.0 calls it | beta: Mermaid takes only `radar-beta`, and a source starting `radar` is not a diagram to it. merfolk builds only the types Mermaid calls stable, but drew radar charts before that rule was made; keeping them is proposed and waits for the owner's decision ([the decision on Mermaid's beta diagram types](../decisions/0013-mermaid-beta-diagram-types.md), point 4). merfolk follows Mermaid's beta syntax as it is in 12.2.0. |
-| Reads the same as Mermaid | [103 of 103](../../conformance/fixtures/mermaid-radar/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (93 accepted, 10 rejected), and on the 93 it reads the same diagram: the same axes (names and labels), curves (names, labels and values, in the axes' order), options (`showLegend`, `ticks`, `max`, `min`, `graticule`), title and accessibility text as Mermaid's database holds. No settings are compared: Mermaid's radar database holds none, so a source's `radar:` settings and theme variables are not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (`basic`, `many-curves`, `polygon`) and the side-by-side screenshots in [the radar design](../design/2026-11-22-xy-and-radar-charts.md#checked-by) (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
+| Reads the same as Mermaid | [103 of 103](../../conformance/fixtures/mermaid-radar/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (93 accepted, 10 rejected), and on the 93 it reads the same diagram: the same axes (names and labels), curves (names, labels and values, in the axes' order), options (`showLegend`, `ticks`, `max`, `min`, `graticule`), title and accessibility text as Mermaid's database holds (Mermaid cleans the title and the accessibility texts with DOMPurify, which merfolk does not port, so these are compared as DOMPurify would write merfolk's; no harvested source has HTML in them). No settings are compared: Mermaid's radar database holds none, so a source's `radar:` settings and theme variables are not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (`basic`, `many-curves`, `polygon`), which are merfolk's approved pictures, not Mermaid's. Against Mermaid, drawing was compared once, by eye: the demo app's one radar sample beside Mermaid 12.2.0's render of it in Mermaid's `redux-color` and `redux-dark-color` themes, on 2026-11-22 ([the radar design](../design/2026-11-22-xy-and-radar-charts.md#checked-by); the screenshots are not kept). See [the index](README.md#what-reads-the-same-as-mermaid-means). |
 | Where it is drawn differently | Positions follow Mermaid's own radar renderer, ported number for number (rings, axes, labels, curves, legend, title), so they match Mermaid's given the same text sizes; text is in the app's font. The colours are merfolk's one look, not the older theme Mermaid draws radar charts in, and the title is 14 points, not 16. Dark, the axes are drawn light so they can be seen. Curves past the twelfth go round the twelve colours again. Labels, the legend and rings that would fall outside Mermaid's picture widen merfolk's. In a narrow view the chart is fitted to the width with its legend below ([below](#at-a-phones-width)). |
-| Not supported or not drawn | Settings for every diagram from the web page; more than 2,000 axes or curves. Drawn differently: entity codes such as `#amp;` are drawn as written; a `\n` in a quoted label breaks the line; font sizes written with `px` are used where Mermaid drops them. |
+| Not supported or not drawn | Settings for every diagram from the web page; a curve colour (`cScale0` to `cScale11`) or `primaryColor` that is not a colour, which strict mode rejects though Mermaid accepts it when no theme is named; more than 2,000 axes or curves. Drawn differently: HTML in the title is drawn as written, where Mermaid cleans it; a setting outside merfolk's range is moved into it; another colour that is not a colour is left out, where Mermaid draws SVG's defaults; entity codes such as `#amp;` are drawn as written; a `\n` in a quoted label breaks the line; font sizes written with `px` are used where Mermaid drops them. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/radar.html) · [merfolk's XY and radar chart design](../design/2026-11-22-xy-and-radar-charts.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#radar-charts) |
 
 The tables follow the headings of Mermaid 12.2.0's radar page, then list [every radar setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
@@ -34,7 +35,7 @@ The tables follow the headings of Mermaid 12.2.0's radar page, then list [every 
 | The header without `-beta` | `radar` | Supported | Mermaid rejects it (no diagram type), and so does merfolk: error `MF1001`, with the hint to write `radar-beta`. Nothing is drawn. |
 | The header in another case | `RADAR-BETA`, `Radar-beta` | Supported | Mermaid rejects it, and so does merfolk (`MF1001`, with the same hint). |
 | A chart with only a title, or only options | `radar-beta` then `title Skills`, or `ticks 3` | Supported | Mermaid draws the rings and the title, and so does merfolk. |
-| A chart with only its header | `radar-beta` | Drawn differently | Mermaid accepts it and draws empty rings. merfolk's views show their empty placeholder, and `Merfolk.validate` fails it with `MF5002` ([common features](common.md#reading-a-source)). |
+| A chart with only its header | `radar-beta` | Drawn differently | Mermaid accepts it and draws empty rings. merfolk's views show their empty placeholder, and `Merfolk.validate` (and `merfolk check`) fails it with `MF5002`, since the phone shows nothing. merfolk's strict parse itself accepts it, as Mermaid does. Why: deliberate, so an app can tell that the source has nothing to draw ([the validation design](../design/2026-11-29-validation.md#what-validate-runs); [common features](common.md#reading-a-source)). |
 
 ## Examples
 
@@ -65,6 +66,7 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 | A name starting with a digit | `axis 1a` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`): the digit is read as a number. |
 | A keyword as a name, or a name starting with `true`, `false`, `circle` or `polygon` | `axis max`, `axis title`, `axis true1`, `axis circles` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected an axis name"). Names that only start with another keyword are fine: `axis maximum, curves`. |
 | A label without a name, or without quotes | `axis "Label"`, `axis a[Label]` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
+| A label whose quote is not closed | `axis a["Lab` | Supported | Mermaid rejects it, and so does merfolk: error `MF1005`, "A quoted text is not closed". The views skip that statement and draw the rest. A curve's label is the same. |
 | Two axes with the same name | `axis a, a` | Supported | Two axes are drawn, as in Mermaid. |
 
 ## Curve
@@ -85,6 +87,7 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 | Negative numbers, and numbers written `.5`, `1.`, `01` or `1e3` | `curve x{-1, 2}` | Supported | Mermaid rejects it, and so does merfolk (`MF1004` for `-`, `.5` and `1.`; `MF1003` for `01` and `1e3`). Values cannot be below 0 in Mermaid's syntax. |
 | An empty curve, a comma before `}`, or no values at all | `curve x{}`, `curve x{1, 2,}`, `curve x` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | Values above `max` or below `min` | `curve x{120}` with `max 100` | Supported | Drawn at the full radius or at the centre, as Mermaid clips them. |
+| Two curves with the same name | `curve x{1, 2}` then `curve x{2, 1}` | Supported | Both are drawn, each with its own colour and legend row, as Mermaid keeps both. |
 
 ## Options
 
@@ -93,6 +96,8 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 | `showLegend` | `showLegend false` | Supported | The legend (a coloured box and the curve's label, one row per curve) is drawn by default, at the top right of the chart, as Mermaid places it. |
 | `max` | `max 100` | Supported | Without it, the largest value of any curve, as in Mermaid. |
 | `min` | `min 0` | Supported | 0 without it. |
+| `min` above `max` | `min 5` then `max 2` | Supported | Every value is drawn at the full radius, as in Mermaid: its clipping raises a value to `min`, then lowers it to `max`, and `max` is the far end. |
+| `max` equal to `min` | `min 2` then `max 2`; or no `max` and every value 0 | Supported | No curve is drawn, but each keeps its legend row, as in Mermaid, where every point of a curve comes out as `NaN` and the browser draws no path. The rings and axes are drawn. |
 | `graticule circle` | `graticule circle` | Supported | The default: circular rings, and each curve a closed rounded curve through its values (Mermaid's Catmull-Rom curve, bent by [`curveTension`](#settings)). |
 | `graticule polygon` | `graticule polygon` | Supported | Rings as polygons through the axes, and each curve a polygon. |
 | `ticks` | `ticks 5` | Supported | The number of rings, 5 by default. |
@@ -118,7 +123,10 @@ Axes are drawn clockwise from twelve o'clock in the order written, each label an
 |---|---|---|---|
 | The title's size | `themeVariables:` `fontSize: 20px` | Supported | The title is drawn at that size; the axis labels and the legend keep their own sizes, as in Mermaid. merfolk reads `20` and `20px` alike; Mermaid needs the `px`. |
 | The title's colour | `themeVariables:` `titleColor: '#ff0000'` | Supported | Read with no note. Mermaid's radar stylesheet sets it as a CSS `color`, which does not colour SVG text, so it changes nothing in Mermaid, and nothing in merfolk. The title, like every radar text, is drawn in `textColor` ([below](#not-in-mermaids-docs)). |
-| Curve colours | `themeVariables:` `cScale0: '#FF0000'` | Supported | Curve 1 takes `cScale0`, curve 2 `cScale1`, up to curve 12 and `cScale11`: its outline, its fill at `radar.curveOpacity`, and its legend box. A value that is not a colour is ignored with warning `MF4001`. An app can drop source colours ([`sourceStyles`](../theming.md#sourcestyles)). |
+| Curve colours | `themeVariables:` `cScale0: '#FF0000'` | Supported | Curve 1 takes `cScale0`, curve 2 `cScale1`, up to curve 12 and `cScale11`: its outline, its fill at `radar.curveOpacity`, and its legend box. An app can drop source colours ([`sourceStyles`](../theming.md#sourcestyles)). |
+| A curve colour, or `primaryColor`, that is not a colour, with no theme named | `themeVariables:` `cScale0: notacolor` | Not supported | Mermaid 12.2.0 draws radar charts in its `default` theme and computes no colour from the source's values, so it accepts the source. For `cScale0` it writes the value into its stylesheet, where the browser drops it, so that curve is filled black at the curve opacity with no outline; `primaryColor` changes nothing in a radar chart. merfolk gives error `MF4001`: the views draw the chart with the default colour, but strict mode (`Merfolk.validate`, `merfolk check`) rejects the source, and `merfolk check` says Mermaid rejects it. Why: not yet; merfolk checks every type's theme colours as Mermaid checks them in a flowchart, where Mermaid does reject the source ([common features](common.md#settings)). |
+| The same, in a source that names a theme | `theme: default` and `cScale0: notacolor` | Supported | Mermaid then computes its theme from the source's colours and rejects the source ("Unsupported color format"), and so does merfolk: error `MF4001`; the views draw the chart with the default colour. |
+| Another colour that is not a colour | `textColor: notacolor`, `radar:` `axisColor: notacolor` | Drawn differently | Warning `MF4001`, and merfolk keeps its default colour. Mermaid accepts the source and writes the value into its stylesheet, where the browser drops it, so that part is drawn with SVG's defaults: text black, rings filled black, axis lines not drawn. Why: deliberate, a default colour keeps the chart readable; no decision records it. |
 | Curves past the twelfth | 13 or more `curve` statements | Drawn differently | merfolk takes the twelve colours round again (curve 13 is `cScale0`). Mermaid styles only twelve, so it fills the rest black. Why: deliberate, Mermaid's result hides the curves under it ([the radar design](../design/2026-11-22-xy-and-radar-charts.md#where-merfolk-draws-differently-from-mermaid)). |
 | Colours past `cScale11` | `themeVariables:` `cScale12: '#0000FF'` | Ignored | Info `MF2008` ("Mermaid does not know it"). Mermaid's radar stylesheet does not read it either. |
 
@@ -128,7 +136,7 @@ Set under `themeVariables:` `radar:`. Mermaid's page lists defaults that are not
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `axisColor` | `radar:` `axisColor: '#FF0000'` | Supported | The axis lines. `#333333` by default (Mermaid's page says black). Mermaid's stylesheet also sets it as the labels' CSS `color`, which does not colour SVG text, so the labels stay `textColor` in both. A value that is not a colour is ignored with warning `MF4001`. |
+| `axisColor` | `radar:` `axisColor: '#FF0000'` | Supported | The axis lines. `#333333` by default (Mermaid's page says black). Mermaid's stylesheet also sets it as the labels' CSS `color`, which does not colour SVG text, so the labels stay `textColor` in both. A value that is not a colour: [above](#global-theme-variables). |
 | `axisStrokeWidth` | `radar:` `axisStrokeWidth: 3` | Supported | 2 by default (Mermaid's page says 1). |
 | `axisLabelFontSize` | `radar:` `axisLabelFontSize: 14` | Supported | 12 by default. |
 | `curveOpacity` | `radar:` `curveOpacity: 0` | Supported | The curves' fill and the legend boxes. 0.5 by default (Mermaid's page says 0.7). 0 draws outlines only. |
@@ -148,7 +156,7 @@ Set under `themeVariables:` `radar:`. Mermaid's page lists defaults that are not
 
 ## Settings
 
-Every key of the `radar:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `radar:` …) or a directive (`%%{init: {"radar": {…}}}%%`). A number outside the range merfolk takes is moved to the nearer end, with warning `MF2008`; a value of the wrong kind (text where a number goes) is ignored with info `MF2008`.
+Every key of the `radar:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `radar:` …) or a directive (`%%{init: {"radar": {…}}}%%`). merfolk takes each number in a range, given in its row: the lower ends are the minimums of Mermaid's settings schema, the upper ends merfolk's own. Mermaid 12.2.0 does not enforce its schema when it draws, so a number outside the range is [drawn differently](#a-number-outside-merfolks-range). A value of the wrong kind (text where a number goes) is ignored with info `MF2008`.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
@@ -157,7 +165,8 @@ Every key of the `radar:` section of Mermaid 12.2.0's configuration, set in the 
 | `marginTop`, `marginRight`, `marginBottom`, `marginLeft` | `marginTop: 30` | Supported | 50 each by default. 0 to 1,000. The title stands at the top of the top margin, and the legend three quarters of the way from the centre to the top-right corner, as in Mermaid. |
 | `axisScaleFactor` | `axisScaleFactor: 0.25` | Supported | How far the axes reach, as a share of the radius; 1 by default. 0 to 10. |
 | `axisLabelFactor` | `axisLabelFactor: 1.2` | Supported | Where the labels stand, as a share of the radius (plus 4 points); 1.05 by default. 0 to 10. |
-| `curveTension` | `curveTension: 0.1` | Supported | How round the curves are with circle rings; 0.17 by default. 0 to 1, as in Mermaid's own settings. |
+| `curveTension` | `curveTension: 0.1` | Supported | How round the curves are with circle rings; 0.17 by default. 0 to 1 (Mermaid's schema gives the same range). |
+| <a id="a-number-outside-merfolks-range"></a>A number outside merfolk's range | `curveTension: 2`, `width: 0`, `marginTop: 2000` | Drawn differently | merfolk uses the nearer end of the range, with warning `MF2008` (`width: 0` is drawn as 1, `curveTension: 2` as 1). Mermaid draws the number as given: a tension of 2 bends the curves twice as far, and `width: 0` draws the chart with no radius. Why: deliberate, so no setting can make a size the layout cannot take ([common features](common.md#settings)). |
 | `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
 | `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
 | `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
@@ -181,14 +190,15 @@ Syntax Mermaid 12.2.0's grammar takes that its radar page does not describe.
 | Backslash escapes in a quoted label | `axis a["Say \"hi\""]` | Supported | `\"`, `\'`, `\t` and the like are read as Mermaid's parser reads them. |
 | `\n` in a quoted label | `axis b["one\ntwo"]` | Drawn differently | Read as a line break, as Mermaid reads it. merfolk draws two lines; Mermaid's SVG text shows a space and keeps one line. Why: not decided; no decision records it. |
 | `accTitle` and `accDescr` | `accTitle: Skills` | Supported | The screen reader's label and description for the chart ([common features](common.md#accessibility)). Each axis and each curve is its own screen-reader element ("Alice: Math 85, Science 90, …"). |
-| A description over several lines | `accDescr {` … `}` | Supported | |
+| A description over several lines | `accDescr {` … `}` | Supported | The description runs to the first `}` after it, as in Mermaid, even one that closes a curve's values. An `accDescr {` with no `}` anywhere after it is rejected by Mermaid, and by merfolk (`MF1003`). |
 | `%%` comments, also at the end of a line | `axis a %% the first axis` | Supported | |
 | `#` comments | `# a comment` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`): only `%%` starts a comment here. |
 | Keywords in another case | `AXIS a`, `Title X` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`): radar keywords are lower case only. |
 | `title:` with a colon | `title: Skills` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). Write `title Skills`. |
 | A frontmatter title | `---` `title: Skills` `---` | Supported | Drawn at the top when there is no `title` statement, as in Mermaid; a `title` statement wins. |
 | Text colour | `themeVariables:` `textColor: '#ff0000'` | Supported | The title, the axis labels and the legend, as in Mermaid. |
-| HTML in labels | `axis a["<b>Math</b>"]`, `title A<br>B` | Supported | Drawn as written, tags and all, as Mermaid's radar renderer draws it: `<br>` does not break a line in either. |
+| HTML in axis and curve labels | `axis a["<b>Math</b>"]`, `curve c["A<br>B"]{1, 2}` | Supported | Drawn as written, tags and all, as Mermaid's radar renderer draws it: neither cleans these labels, and `<br>` does not break a line in either. |
+| HTML, `<`, `>` or `&` in the title or the accessibility texts | `title 5 > 3 & <b>bold</b>`, `title a<b`, `accTitle: <script>x</script>Skills` | Drawn differently | Mermaid cleans `title`, `accTitle` and `accDescr` with DOMPurify before it stores them, and draws the title it keeps as text: `a<b` becomes `a`, `<script>x</script>` is removed, `<img src=x onerror=…>` loses its `onerror`, and `5 > 3 & <b>bold</b>` is drawn as `5 &gt; 3 &amp; <b>bold</b>`. merfolk keeps these texts as written and draws the title so (`5 > 3 & <b>bold</b>`), and gives the screen reader the accessibility texts as written. Nothing runs either way: merfolk never reads HTML. Why: deliberate, merfolk does not port DOMPurify ([DOMPurify is not ported](../differences-from-mermaid.md#dompurify-is-not-ported)). |
 | Markdown | ``axis a["`**Math**`"]`` | Supported | Drawn as written, as in Mermaid: radar text is not Markdown. |
 | Math | `title $$x^2$$` | Supported | Drawn as written, as in Mermaid, which draws math only in flowcharts and sequence diagrams. |
 | Entity codes | `axis a["Fish #amp; chips"]` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#amp;` where Mermaid shows `&`. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself where you can. |

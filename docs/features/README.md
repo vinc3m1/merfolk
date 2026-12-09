@@ -3,6 +3,7 @@
 A list of Mermaid's features, diagram type by diagram type, with what merfolk does with each one and why. Use it to check whether a diagram you write, or one a model writes, will look on a phone the way it looks in Mermaid.
 
 - **Date**: 2026-12-09T02:07-08:00
+- **Revised**: 2026-12-09T02:24-08:00 (review fixes: which settings the corpus compares, and for which types; the types merfolk lays out itself, by name; ZenUML; the `flowchart-elk` header)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -14,7 +15,7 @@ Each row has one of five statuses:
 
 | Status | Meaning |
 |---|---|
-| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types laid out as graphs (flowchart, state, class, ER, requirement and others), merfolk's own layout places things, so positions can differ from Mermaid's; the type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
+| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout) and mindmaps (a tree, not a force layout). The type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
 | **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
 | **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
 | **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |
@@ -27,11 +28,11 @@ The codes (`MF2008`, `MF1003`, …) are listed, with their exact meaning, in [th
 For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid's own repository: its tests, its documentation and its demos (`conformance/fixtures/mermaid-<type>/`). On every source, the corpus checks two things, in Kotlin and in Swift:
 
 1. **The same verdict.** merfolk's strict parser accepts the source exactly when Mermaid 12.2.0 accepts it, and rejects it exactly when Mermaid rejects it.
-2. **The same diagram.** When both accept, merfolk's parsed diagram holds what Mermaid's database holds: the same nodes, edges, participants, messages, labels, styles, links and settings, in the same order.
+2. **The same diagram.** When both accept, merfolk's parsed diagram holds what Mermaid's database holds, in the same order: the type's nodes, edges, participants, messages, labels, styles and links, whichever of these it has. Settings are compared only where Mermaid's database keeps them: git graph, Sankey, packet, kanban and architecture diagrams, and a Gantt chart's own statements (`dateFormat`, `axisFormat`, `excludes` and the like). For every other type, sequence diagrams included, no setting is compared. `theme`, `look`, `fontFamily`, `fontSize` and `themeVariables` are never in Mermaid's database, so the corpus never checks them for any type.
 
 "400 of 400" for sequence diagrams means all 400 harvested sequence sources pass both checks. Today every source of every type passes.
 
-**What this does not check: drawing.** The corpus never compares positions, sizes, colours or what is drawn at all. A row can read the same and still be Drawn differently, Data only or Ignored; an icon, for example, is read as Mermaid reads it and not drawn. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
+**What this does not check: drawing.** The corpus never compares positions, sizes, colours or what is drawn at all, with one exception: for Sankey diagrams it also compares the positions, sizes and colours Mermaid's renderer computed, number for number. A row can read the same and still be Drawn differently, Data only or Ignored; an icon, for example, is read as Mermaid reads it and not drawn. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
 
 Drawing is checked in other ways:
 
@@ -45,9 +46,9 @@ The counts are the rows on each page with that status. A row is one feature a us
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
-| [Every type](common.md) | | | | 26 | 14 | 4 | 24 | 9 |
-| Flowchart (page coming) | `flowchart`, `graph` | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | | | | | |
-| [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 120 | 13 | 2 | 14 | 7 |
+| [Every type](common.md) | | | | 29 | 17 | 4 | 29 | 11 |
+| Flowchart (page coming) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | | | | | |
+| [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | State (page coming) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | | | | | |
 | Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
 | Entity relationship (page coming) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | | | | | |
@@ -72,7 +73,7 @@ The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`
 
 ## Types merfolk does not draw
 
-A source of any of these fails with error `MF1001`, which names the type, and nothing is drawn. Mermaid draws them.
+A source of any of these fails with error `MF1001`, which names the type, and nothing is drawn. Mermaid draws them (ZenUML only with a plugin, below).
 
 | Diagram | Starts with | Why |
 |---|---|---|
@@ -88,5 +89,6 @@ A source of any of these fails with error `MF1001`, which names the type, and no
 | Railroad | `railroad-beta`, `railroad-ebnf-beta`, `railroad-abnf-beta`, `railroad-peg-beta` | Deliberate: beta in Mermaid. |
 | Use case | `usecase-beta` | Deliberate: beta in Mermaid. |
 | Agent flow | `agentflow-beta` | Deliberate: beta in Mermaid. |
+| ZenUML | `zenuml` | Not built, and no decision records it. ZenUML is another syntax for sequence diagrams, and it is not part of Mermaid itself: Mermaid draws it only when the page also loads the separate `@mermaid-js/mermaid-zenuml` plugin. Without the plugin Mermaid 12.2.0 rejects the source too. Use `sequenceDiagram`, which merfolk draws ([sequence diagrams](sequence.md)). |
 
 A type is beta when Mermaid 12.2.0 takes it only under a first word ending in `-beta`. merfolk builds a type only once Mermaid calls it stable, because a beta type's syntax may change between Mermaid releases, and merfolk would have to follow each change in two languages. Radar and architecture are beta in Mermaid too: merfolk drew them before this rule was made, and keeping them is proposed and waits for the owner's decision. The reasoning, and the evidence for each type, is in [the decision on Mermaid's beta diagram types](../decisions/0013-mermaid-beta-diagram-types.md).

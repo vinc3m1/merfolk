@@ -58,6 +58,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T02:28-08:00 (Ishikawa diagrams: `MF1003` names white space at the end of the header's line, not a blank line, when that is what Mermaid rejects; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T02:40-08:00 (the ER `MF2008` row: merfolk draws with five `er:` keys, which the row said it did not)
 - **Revised**: 2026-12-09T02:43-08:00 (`MF2006`: with Mermaid 12.2.0's default ELK layout, subgraphs that list each other get no positions; dagre is the layout that throws)
+- **Revised**: 2026-12-09T02:55-08:00 (user journeys: `MF2008` now says which `journey:` keys and values it covers, since merfolk draws with the others; the message for a colon with no score, as the parser writes it)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -278,10 +279,10 @@ The journey parser (`JourneyParser.kt`, `JourneyParser.swift`, on Mermaid 12.2.0
 
 | Code | When, in a user journey |
 |---|---|
-| `MF1003` | A token the grammar does not allow there: `Expected ':' and a score after the task 'Make tea', found a line break` (a task with no colon), `Expected a score after ':' after the task …` (a colon with nothing after it on the line), `'journey' may only start the diagram` (the word `journey` where a statement starts, which Mermaid's lexer reads as its header token), `Expected 'journey', found 'journeyX'` (Mermaid's detector takes a longer word, its lexer does not), `Expected text after 'accTitle:', found the end of the input` (`accTitle:` with only white space after it takes the last line break, so Mermaid's grammar never sees the end of the input). |
+| `MF1003` | A token the grammar does not allow there: `Expected ':' and a score after the task 'Make tea', found a line break` (a task with no colon), `Expected a score after 'Make tea:', found a line break` (a colon with nothing after it on the line), `'journey' may only start the diagram` (the word `journey` where a statement starts, which Mermaid's lexer reads as its header token), `Expected 'journey', found 'journeyX'` (Mermaid's detector takes a longer word, its lexer does not), `Expected text after 'accTitle:', found the end of the input` (`accTitle:` with only white space after it takes the last line break, so Mermaid's grammar never sees the end of the input). |
 | `MF1004` | `Unrecognized text ';'`: the one character Mermaid's journey lexer has no rule of its own for. |
 | `MF1005` | `An accessibility description is not closed with '}'`. |
-| `MF2008` | A key under `journey:` in the frontmatter `config:` or a directive (merfolk draws with none of them yet). |
+| `MF2008` | A key under `journey:` in the frontmatter `config:` or a directive that merfolk does not draw with (the fonts, `useMaxWidth`, `theme`, `look`, `layout`, the sequence diagram's keys the schema shares, and keys Mermaid does not know), or a value it cannot use (text where a number goes, a font size or colour it cannot read; a number out of range is a warning). |
 | `MF3002` | Tasks past `maxNodes` (`More than <limit> tasks`). |
 
 ### Quadrant charts

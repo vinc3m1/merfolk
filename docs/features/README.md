@@ -61,6 +61,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T04:12-08:00 (rejected by both: the Supported rows about a source Mermaid and merfolk both reject, counted in a column of their own, so that Supported counts only what works)
 - **Revised**: 2026-12-09T04:15-08:00 (each type page's header: one summary row per status but Supported, checked by tools/readme-families.py)
 - **Revised**: 2026-12-09T04:23-08:00 (corpus figures after the harvest read page blocks as a browser does: flowchart, sequence, state, class, ER, git graph, packet, requirement and radar have more sources, and every one reads the same as Mermaid)
+- **Revised**: 2026-12-09T04:36-08:00 (the info page's counts after its review: look and fontSize Supported)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each type's page starts with a summary: what the type is, how it starts, whether Mermaid calls it stable, what the corpus checks, how it is laid out, then one row for each status but Supported (Drawn differently, Data only, Ignored, Not supported) naming the features that have it, or "None.". Each page then follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -153,7 +154,7 @@ The counts are the rows on each page with that status. *Rejected by both* counts
 | [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 51 | 12 | 13 | 2 | 3 | 2 |
 | [Requirement](requirement.md) | `requirementDiagram` | stable | [82 of 82](../../conformance/fixtures/mermaid-requirement/) | 63 | 20 | 13 | 0 | 7 | 5 |
 | [C4](c4.md) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable, though Mermaid's page still calls it experimental | [196 of 196](../../conformance/fixtures/mermaid-c4/) | 96 | 24 | 15 | 0 | 7 | 4 |
-| [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 13 | 5 | 4 | 0 | 1 | 0 |
+| [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 15 | 5 | 4 | 0 | 2 | 0 |
 | [Ishikawa (fishbone)](ishikawa.md) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | 22 | 4 | 7 | 0 | 3 | 4 |
 | [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 38 | 6 | 13 | 4 | 2 | 3 |
 | [Treemap](treemap.md) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | 45 | 8 | 10 | 0 | 4 | 3 |

@@ -5,6 +5,7 @@ Every feature of Mermaid's info diagrams, and what merfolk does with it. The sta
 - **Date**: 2026-12-09T03:40-08:00
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:36-08:00 (review against Mermaid 12.2.0's grammar and renderer: `theme`, `look`, `fontFamily` and `fontSize` each in a row of its own, `look` and `fontSize` Supported, since Mermaid's info renderer does nothing with them either)
 
 | | |
 |---|---|
@@ -15,7 +16,7 @@ Every feature of Mermaid's info diagrams, and what merfolk does with it. The sta
 | Layout | The text is in the app's font and merfolk's colours, not Mermaid's older default theme's; the canvas is 100 tall where a browser shows Mermaid's 150; on a phone with a large minimum text size merfolk keeps only the half of the canvas that holds the text. |
 | Drawn differently | The canvas's height, the colours and the font; and, with a large minimum text size, only the half of the canvas that holds the text. |
 | Data only | None. |
-| Ignored | `theme`, `look`, `fontFamily` and `fontSize`. |
+| Ignored | `theme` and `fontFamily`. |
 | Not supported | None. |
 | More | Mermaid has no documentation page for info diagrams · [merfolk's info design](../design/2026-12-09-info.md) · [Differences from Mermaid](../differences-from-mermaid.md#info-diagrams) · [diagnostic codes](../../conformance/diagnostics.md#info-diagrams) |
 
@@ -51,7 +52,10 @@ Mermaid 12.2.0's configuration has no `info:` section, and its info renderer rea
 |---|---|---|---|
 | Any key under `info:` | `config:` `info:` `foo: 1` | Supported | Info `MF2008` ("The config key 'info' is ignored: Mermaid does not know it"). Mermaid's own configuration check drops the section too. |
 | The text colour | `themeVariables:` `textColor: '#ff0000'` | Supported | Colours the version text, as in Mermaid, in light and dark mode. An app can drop a source's colours ([`sourceStyles`](../theming.md#sourcestyles)). |
-| `theme`, `look`, `fontFamily`, `fontSize` | `%%{init: {"theme": "dark"}}%%` | Ignored | Info `MF2008`, as for every type ([common features](common.md#settings)). The text stays 32 points: Mermaid's renderer writes that size into the text, so `fontSize` does not change it in Mermaid either. |
+| `theme` | `%%{init: {"theme": "dark"}}%%` | Ignored | Info `MF2008`, as for every type ([common features](common.md#settings)). In Mermaid it recolours the text, which takes its theme's `textColor`. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `%%{init: {"look": "handDrawn"}}%%` | Supported | Info `MF2008`, as for every type. Mermaid's info renderer draws the same text in every look, so it changes nothing there either. |
+| `fontFamily` | `%%{init: {"fontFamily": "serif"}}%%` | Ignored | Info `MF2008` ("the host sets the font"). In Mermaid it sets the text's font. Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
+| `fontSize` | `%%{init: {"fontSize": 20}}%%` | Supported | Info `MF2008` ("the host sets the font"). Mermaid's renderer writes 32 into the text itself, so `fontSize` does not change it in Mermaid either; merfolk draws it at 32 too. |
 
 ## Look
 

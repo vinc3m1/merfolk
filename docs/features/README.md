@@ -51,6 +51,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:46-08:00 (the info, Ishikawa and event modeling pages and their counts; the kanban counts after its review fixes)
 - **Revised**: 2026-12-09T03:50-08:00 (the counts are written by tools/readme-families.py, which CI runs)
 - **Revised**: 2026-12-09T02:36-08:00 (treemaps are drawn: a row in the table of types, out of the types merfolk does not draw)
+- **Revised**: 2026-12-09T03:59-08:00 (the treemap page and its counts)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -116,7 +117,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Info](info.md) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | 17 | 4 | 0 | 2 | 0 |
 | [Ishikawa (fishbone)](ishikawa.md) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | 25 | 7 | 0 | 4 | 4 |
 | [Event modeling](eventmodeling.md) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | 42 | 13 | 4 | 4 | 3 |
-| Treemap (page coming) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | | | | | |
+| [Treemap](treemap.md) | `treemap`, `treemap-beta` | stable, though Mermaid's page warns that its syntax may change | [50 of 50](../../conformance/fixtures/mermaid-treemap/) | 50 | 10 | 0 | 7 | 3 |
 | [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
 | [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
 

@@ -60,6 +60,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | [17 supported, 4 drawn differently, 2 ignored](docs/features/info.md) | |
 | Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | [25 supported, 7 drawn differently, 4 ignored, 4 not supported](docs/features/ishikawa.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
 | Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | [42 supported, 13 drawn differently, 4 data only, 4 ignored, 3 not supported](docs/features/eventmodeling.md) | |
+| Treemap | `treemap`, `treemap-beta` | [50 of 50](conformance/fixtures/mermaid-treemap/) | [50 supported, 10 drawn differently, 7 ignored, 3 not supported](docs/features/treemap.md) | Mermaid's page warns that the syntax may change in a later Mermaid release. |
 
 ### Beta in Mermaid
 

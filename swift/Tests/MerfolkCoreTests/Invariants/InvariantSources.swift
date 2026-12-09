@@ -102,6 +102,7 @@ enum InvariantSources {
         InvariantFamily(name: "requirement", seed: 20_261_220, count: 50, generate: requirement),
         InvariantFamily(name: "c4", seed: 20_261_221, count: 50, generate: c4),
         InvariantFamily(name: "info", seed: 20_261_223, count: 50, generate: info),
+        InvariantFamily(name: "ishikawa", seed: 20_261_223, count: 50, generate: ishikawa),
     ]
 
     /// Generators the phone-fit invariants (PhoneFitInvariantsTests.swift) run beside `families`: shapes and
@@ -798,6 +799,24 @@ enum InvariantSources {
         let rels = g.int(4)
         for _ in 0..<rels {
             sb += "  " + g.pick(names) + " - " + g.pick(relations) + " -> " + g.pick(names) + "\n"
+        }
+        return sb
+    }
+
+    static func ishikawa(_ g: Gen) -> String {
+        var sb = g.pick(["ishikawa", "ishikawa-beta"]) + "\n"
+        sb += "  " + g.label() + "\n"
+        let causes = g.int(7)
+        for _ in 0..<causes {
+            sb += "  " + g.label() + "\n"
+            // Descendants: each one deeper than the one before it, or back up to any level above.
+            var depth = 1
+            let n = g.int(6)
+            for _ in 0..<n {
+                depth = g.chance(2) ? depth + 1 : 2 + g.int(depth)
+                for _ in 0..<depth { sb += "  " }
+                sb += g.label() + "\n"
+            }
         }
         return sb
     }

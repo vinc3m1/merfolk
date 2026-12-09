@@ -48,7 +48,7 @@ internal object IshikawaScene {
     private const val BONE_BASE = 60.0
     private const val BONE_PER_CHILD = 5.0
 
-    /** `Math.cos(82 * Math.PI / 180)` and `Math.sin(…)` as JavaScript computes them. */
+    /** The cosine and sine of 82°, as JavaScript computes them for the renderer (82π/180 radians). */
     private const val COS_A = 0.1391731009600657
     private const val SIN_A = 0.9902680687415703
     private const val CAUSE_LABEL_OFFSET = 11.0
@@ -820,8 +820,9 @@ internal object IshikawaScene {
             } else {
                 bounds = tb
             }
-            val align = if (laid.hasBox[k] || laid.outline) TextAlign.CENTER else TextAlign.RIGHT
-            group.add(SceneText.placed(requests[k], mk, laid.textLeft[k], laid.textTop[k], mk.width, if (laid.outline) TextAlign.LEFT else align, textColor))
+            // Mermaid's anchors: a cause's text in the middle of its box, a sub-cause's ending at its bone.
+            val align = if (laid.outline) TextAlign.LEFT else if (laid.hasBox[k]) TextAlign.CENTER else TextAlign.RIGHT
+            group.add(SceneText.placed(requests[k], mk, laid.textLeft[k], laid.textTop[k], mk.width, align, textColor))
             ops.add(DrawOp.Group(node.elementId, group))
             val parent = model.nodes[node.parent ?: 0]
             val spoken = "Cause of " + LabelText.oneLine(LabelText.displayText(parent.label)) + ": " + LabelText.oneLine(LabelText.displayText(node.label))

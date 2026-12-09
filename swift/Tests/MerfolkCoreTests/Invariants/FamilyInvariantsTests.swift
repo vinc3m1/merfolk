@@ -44,6 +44,7 @@ struct FamilyInvariantsTests {
         "requirement": requirement,
         "c4": c4,
         "info": info,
+        "ishikawa": ishikawa,
     ]
 
     private static let eps = InvariantChecks.eps
@@ -730,5 +731,19 @@ struct FamilyInvariantsTests {
             }
         }
         readingOrder(c, f, scene, model.columns.flatMap { col in [col.item.elementId] + col.cards.map(\.elementId) }, "columns, each with its cards")
+    }
+
+    private static func ishikawa(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .ishikawa(let model) = c.model else { return }
+        let els = byId(scene)
+        // Every node is drawn, inside the canvas, and read in source order: the effect, then its causes.
+        for n in model.nodes {
+            let el = els[n.elementId]
+            f.check(c, el != nil, "\(n.elementId) is not in the scene")
+            guard let el else { continue }
+            let b = el.bounds
+            f.check(c, b.x >= -eps && b.y >= -eps && b.x + b.width <= scene.width + eps && b.y + b.height <= scene.height + eps, "\(el.id) \(b) is outside the canvas")
+        }
+        readingOrder(c, f, scene, model.nodes.map(\.elementId), "the effect, then the causes in source order")
     }
 }

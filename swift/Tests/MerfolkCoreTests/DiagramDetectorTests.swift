@@ -34,7 +34,7 @@ struct DiagramDetectorTests {
         // `\b` after the word, and case-insensitive patterns.
         #expect(detect("swimlane-beta2") == "none")
         #expect(detect("swimlane-beta") == "swimlane - swimlane-beta")
-        #expect(detect("Ishikawa-beta") == "ishikawa - Ishikawa-beta")
+        #expect(detect("Ishikawa-beta") == "ishikawa ishikawa Ishikawa-beta")
         #expect(detect("RAILROAD-beta") == "railroad - RAILROAD-beta")
         #expect(detect("cynefin-beta:") == "cynefin - cynefin-beta:")
         #expect(detect("cynefin-betax") == "none")

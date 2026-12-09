@@ -55,6 +55,7 @@ struct InvariantSourcesTests {
         "requirement": "15850 c8bf413f",
         "c4": "14216 debaf720",
         "info": "1991 f5135054",
+        "ishikawa": "12814 ae139614",
         "block grids": "13428 ed4f199c",
     ]
 }

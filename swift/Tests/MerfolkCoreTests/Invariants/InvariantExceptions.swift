@@ -79,11 +79,14 @@ enum InvariantExceptions {
     /// share the centre), a quadrant chart's points (where the data puts them, over each other and the axes), an
     /// XY chart's bars (each series over the others), a radar's curves, and a packet's fields (a field's shape
     /// holds every piece of it, on several rows). And a block diagram only once it is reflowed: as authored its
-    /// grid is Mermaid's arithmetic, which can put a block over its neighbour.
+    /// grid is Mermaid's arithmetic, which can put a block over its neighbour; an Ishikawa diagram only once it
+    /// is an outline: as authored its fishbone is Mermaid's geometry, which can put a cause's box over the texts
+    /// of the pair before it.
     static func shapesApartWhenFitted(_ model: DiagramModel, _ scene: Scene) -> Bool {
         switch model {
         case .pie, .quadrant, .xyChart, .radar, .packet: return false
         case .block: return scene.report.adaptations.contains("reflowColumns")
+        case .ishikawa: return scene.report.adaptations.contains("flipDirection")
         default: return true
         }
     }
@@ -107,13 +110,13 @@ enum InvariantExceptions {
 
     /// Whether a family's own invariants (FamilyInvariantsTests.swift) describe a phone-fitted `scene`. They describe
     /// the layout as authored, which most adaptations keep (wrapping, spacing, a flowchart's or a state diagram's
-    /// turn, a block grid's reflow); not one that lays the diagram out another way: a timeline's, a mindmap's and
+    /// turn, a block grid's reflow); not one that lays the diagram out another way: a timeline's, a mindmap's, an Ishikawa diagram's and
     /// a git graph's turn (periods down the page, an outline, commits down), a journey's stacked task cards, a
     /// kanban board's stacked columns, a packet's rows split to fewer bits, and an architecture grid turned.
     static func familyInvariantsHoldWhenFitted(_ model: DiagramModel, _ scene: Scene) -> Bool {
         let a = scene.report.adaptations
         switch model {
-        case .timeline, .mindmap, .gitGraph: return !a.contains("flipDirection")
+        case .timeline, .mindmap, .gitGraph, .ishikawa: return !a.contains("flipDirection")
         case .journey: return !a.contains("stackTasks")
         case .kanban: return !a.contains("stackColumns")
         case .packet: return !a.contains("splitRows")

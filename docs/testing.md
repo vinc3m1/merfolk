@@ -116,6 +116,7 @@ What checks merfolk, where each check runs, how to run it and how to update its 
 - **Revised**: 2026-12-09T01:16-08:00 (the README family table is two tables, stable and beta in Mermaid, and fails for a family not marked as either)
 - **Revised**: 2026-12-09T01:40-08:00 (info diagrams, a 22nd family: its invariant generator and checks, and three renderer cases, `info/basic`, `info/theme` and `info/fitted`; 80 scene cases, 149 images per platform)
 - **Revised**: 2026-12-09T02:01-08:00 (Ishikawa diagrams: three more renderer cases, 83 in all for 23 families, 155 images per platform)
+- **Revised**: 2026-12-09T03:16-08:00 (event modeling diagrams, a 24th family: its invariant generator and checks, and three renderer cases, `eventmodeling/patterns`, `data` and `turned`; 86 scene cases, 161 images per platform; the invariant and phone-fit rows name all 24 families)
 
 ## Overview
 
@@ -135,8 +136,8 @@ Where it runs: **PR** is a pull request whose changed files need it (for ci.yml 
 | README family table | README.md's tables of diagram families, one for the types Mermaid calls stable and one for those it calls beta, list exactly the family registry's families (`Families.ALL`, Kotlin and Swift alike) with each Mermaid corpus's current agreement counts; every family must be marked stable or beta in Mermaid in the script | every run (stage-map job) | <0.1 / 0 | `python3 tools/readme-families.py --write` (the words of each row, and each family's maturity in Mermaid, are in the script) |
 | Provenance manifest | `tools/oracle/provenance.json` lists every folder of both cores (and every family of the oracle), and the oracle's `package.json` and lockfile pin the versions it names | every run (stage-map job) | <0.1 / 0 | edit the manifest (tools/oracle/README.md, "Provenance") |
 | ABI and API dumps | the public API of every module, Kotlin and Swift | PR (core, Android, iOS code), main | in the core, Android and iOS jobs | `./gradlew updateKotlinAbi`, `tools/swift-api-dump.sh --write` |
-| Invariant tests (22 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
-| Phone-fit invariants (22 families) | the scene a phone gets: each family's invariant sources and 50 block grids fitted to 240, 320, 358 and 390 points, finite and on the canvas, parents holding children, nodes apart, labels and text inside their shapes, a reflowed block grid's groups and rows holding their blocks, and the family's own checks where the adaptation keeps its layout ([below](#phone-fit)) | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, in the invariant jobs) | about 3 s of the Kotlin job and 11 CPU-seconds of the Swift job; nightly about 0.5 + 2 / 0 | none recorded; a failure is a bug, or a layout Mermaid draws that way (an exception with its reason) |
+| Invariant tests (24 families) | properties of every diagram on seeded random sources: no overlap, edges on outlines, ids, accessibility, hit testing, determinism, streaming, phone fit, themes | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, new seeds) | per change in the core jobs; nightly ~7 + ~10 / 0 | none recorded; a failure is a bug or a changed rule |
+| Phone-fit invariants (24 families) | the scene a phone gets: each family's invariant sources and 50 block grids fitted to 240, 320, 358 and 390 points, finite and on the canvas, parents holding children, nodes apart, labels and text inside their shapes, a reflowed block grid's groups and rows holding their blocks, and the family's own checks where the adaptation keeps its layout ([below](#phone-fit)) | PR and main (50 sources a family, in the core jobs); nightly (2,000 Kotlin, 500 Swift, in the invariant jobs) | about 3 s of the Kotlin job and 11 CPU-seconds of the Swift job; nightly about 0.5 + 2 / 0 | none recorded; a failure is a bug, or a layout Mermaid draws that way (an exception with its reason) |
 | Markdown splitter properties, both cores | `MermaidMarkdown.split` on generated messages (setext headings, lists with diagrams and text after them, nested lists and quotes, open fences, CR, CRLF and LF, tabs): the parts' rules and the streaming promises on every prefix, the generator's diagrams line for line, a part starting where a line leaves a list item that held one, and both languages' splits pinned alike ([below](#markdown-splitter-properties)) | PR and main (300 messages, in the core jobs); nightly (20,000 Kotlin, 2,000 Swift, new seeds, in the invariant jobs) | about 1 s of the Kotlin job and 10 s of the Swift job; nightly about 1 + 2 / 0 | the pin: the failure prints both numbers; a broken promise is a bug |
 | Kotlin-against-Swift differential | both cores agree on generated diagrams, every stage | PR and main (smoke: 1,000 inputs, the changed families); nightly (15 minutes, a new seed) | smoke ~3 plus ~0.5 in the Swift core job; nightly ~25 / 0 | none: they must agree; a divergence becomes a fixture and a fix |
 | Fuzzers (Jazzer, MerfolkFuzz) | no crash, hang or failed check on hostile input | PR (smoke, the fuzzers), main; nightly (20 minutes each, corpus kept) | smoke ~4 + ~5; nightly ~25 + ~30 / 0 | a finding becomes a `fuzz-regressions` fixture |
@@ -368,12 +369,12 @@ On 2026-11-27, on an M5 Pro, a Swift release build takes 3 to 130 ms a case: ove
 - **The renderer alone.** Each case in `conformance/render/` (its README) is a committed `scene.json`,
   read back into a `Scene` by a scene.json reader in the tests' support code and drawn by the
   platform's `SceneRenderer`: Android's on Robolectric's native canvas (the real Skia, on the JVM),
-  iOS's with CoreGraphics on the iOS Simulator. The parser, measurer and layout never run. 83 cases:
-  three per family (23 families) in light and dark, edge cases (right-to-left text and styled
+  iOS's with CoreGraphics on the iOS Simulator. The parser, measurer and layout never run. 86 cases:
+  three per family (24 families) in light and dark, edge cases (right-to-left text and styled
   spans, CJK, emoji, hyphenated words, every flowchart shape, every sequence arrow, edge strokes, icon
   placeholders, a 4x zoomed drawing, a pinned header and a pinned column), and three `host-style`
   cases (the contrast floor on white-on-white text and on a black sequence `rect`, and a source's
-  colours dropped). 155 images per platform.
+  colours dropped). 161 images per platform.
 - **End to end, a small set.** The 4 cases in `conformance/render/views/` are sources set on the real
   views: `MermaidView` (Android) and `MermaidUIView` (iOS), plus the Compose `Mermaid()` and the SwiftUI
   `MermaidView` for one case. 7 images per platform. They cross every stage, so a core change can move
@@ -485,7 +486,7 @@ Updating expectations:
 
 ## Invariant tests
 
-Rules that must hold for every diagram, checked on seeded random diagrams of all 22 families in both languages. Where the conformance corpus pins exact output for hand-picked sources, these tests pin properties for thousands of sources nobody wrote by hand, so a refactor that breaks a property anywhere fails even when no fixture covers that case.
+Rules that must hold for every diagram, checked on seeded random diagrams of all 24 families in both languages. Where the conformance corpus pins exact output for hand-picked sources, these tests pin properties for thousands of sources nobody wrote by hand, so a refactor that breaks a property anywhere fails even when no fixture covers that case.
 
 ### What it guards
 

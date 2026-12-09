@@ -103,6 +103,7 @@ enum InvariantSources {
         InvariantFamily(name: "c4", seed: 20_261_221, count: 50, generate: c4),
         InvariantFamily(name: "info", seed: 20_261_223, count: 50, generate: info),
         InvariantFamily(name: "ishikawa", seed: 20_261_223, count: 50, generate: ishikawa),
+        InvariantFamily(name: "eventmodeling", seed: 20_261_223, count: 50, generate: eventModeling),
     ]
 
     /// Generators the phone-fit invariants (PhoneFitInvariantsTests.swift) run beside `families`: shapes and
@@ -817,6 +818,36 @@ enum InvariantSources {
                 for _ in 0..<depth { sb += "  " }
                 sb += g.label() + "\n"
             }
+        }
+        return sb
+    }
+
+    static func eventModeling(_ g: Gen) -> String {
+        let types = ["ui", "pcr", "processor", "rmo", "readmodel", "cmd", "command", "evt", "event"]
+        let names = ["AddItem", "ItemAdded", "CartScreen", "Checkout", "OrderPlaced", "Inventory", "PaymentTaken", "AFrameWithAVeryLongNameThatWraps"]
+        let spaces = ["Cart", "Inventory", "Billing"]
+        var sb = "eventmodeling\n"
+        let frames = 1 + g.int(9)
+        var data: [String] = []
+        for i in 0..<frames {
+            sb += "  " + (i > 0 && g.chance(6) ? "rf 0" : "tf 0") + String(i + 1) + " " + g.pick(types) + " "
+            if g.chance(5) { sb += g.pick(spaces) + "." }
+            sb += g.pick(names)
+            if i > 0 && g.chance(3) { sb += " ->> 0" + String(1 + g.int(i)) }
+            switch g.int(5) {
+            case 0: sb += " { " + g.label() + " }"
+            case 1:
+                data.append("D\(i)")
+                sb += " [[D" + String(i) + "]]"
+            default: break
+            }
+            sb += "\n"
+        }
+        for d in data {
+            sb += "data " + d + " {\n"
+            let lines = 1 + g.int(3)
+            for _ in 0..<lines { sb += "  " + g.word() + ": " + g.label() + "\n" }
+            sb += "}\n"
         }
         return sb
     }

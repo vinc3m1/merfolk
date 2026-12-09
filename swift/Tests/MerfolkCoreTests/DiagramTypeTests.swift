@@ -104,5 +104,9 @@ enum SummaryCases {
         Case("c4", "C4Context\n  Person(u, \"User\")\n  System_Boundary(b, \"Shop\") {\n    System(s, \"Store\")\n  }\n  Rel(u, s, \"Uses\")\n", "element boundary rel", "C4 diagram, 2 elements, 1 relationship, 1 boundary"),
         Case("info", "info\n  showInfo\n", "node", "Info diagram"),
         Case("ishikawa", "ishikawa\n  Late\n  People\n    Overslept\n  Traffic\n", "effect cause", "Ishikawa diagram, 3 causes"),
+        Case(
+            "eventmodeling", "eventmodeling\n  tf 01 ui CartScreen\n  tf 02 cmd AddItem\n  tf 03 evt ItemAdded\n", "swimlane frame relation",
+            "Event modeling diagram, 3 frames, 3 swimlanes, 2 relations"
+        ),
     ]
 }

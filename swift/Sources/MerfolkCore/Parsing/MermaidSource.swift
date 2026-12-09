@@ -10,6 +10,10 @@
 /// colour is dropped (Mermaid's encodeEntities, `styleSemicolons`); and one `\n` is appended, as
 /// Mermaid does before lexing.
 ///
+/// With `keepComments` the comment lines stay (Mermaid's `code.withComments`, which a diagram whose
+/// database sets `preserveCommentsWhenParsing` parses: event modeling diagrams); `detectionText` then
+/// has them too, so such a source is for a family's parser, never for `DiagramDetector`.
+///
 /// All text is UTF-16 code units, so every offset is a UTF-16 offset.
 ///
 /// Port changes line by line to `MermaidSource.kt`.
@@ -48,7 +52,7 @@ final class MermaidSource {
     /// An index was out of range: a bug, reported as MF9001 by the entry point.
     private(set) var faulted = false
 
-    init(_ original: [UInt16]) {
+    init(_ original: [UInt16], keepComments: Bool = false) {
         self.original = original
         var fault = false
 
@@ -137,7 +141,7 @@ final class MermaidSource {
         }
         let m = kept.count
         var removed: [Int] = []
-        pos = 0
+        pos = keepComments ? m : 0
         while pos < m {
             let lineStart = pos
             var q = pos

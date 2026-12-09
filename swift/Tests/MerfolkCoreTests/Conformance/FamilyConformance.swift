@@ -51,6 +51,7 @@ enum FamilyConformanceHooks {
         C4Conformance.hooks,
         InfoConformance.hooks,
         IshikawaConformance.hooks,
+        EventModelingConformance.hooks,
     ]
 
     /// The hooks for `model`'s family; a stub's for a family with none in `all` (FamilyRegistryTests fails then).

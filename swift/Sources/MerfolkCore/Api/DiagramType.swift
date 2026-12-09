@@ -48,6 +48,7 @@ public struct DiagramType: Hashable, Sendable, CustomStringConvertible {
     public static let c4 = DiagramType("c4")
     public static let info = DiagramType("info")
     public static let ishikawa = DiagramType("ishikawa")
+    public static let eventModeling = DiagramType("eventmodeling")
 }
 
 extension DiagramModel {
@@ -150,6 +151,10 @@ public struct ElementRole: Hashable, Sendable, CustomStringConvertible {
     // Ishikawa diagrams.
     public static let effect = ElementRole("effect")
     public static let cause = ElementRole("cause")
+
+    // Event modeling diagrams.
+    public static let frame = ElementRole("frame")
+    public static let swimlane = ElementRole("swimlane")
 
     /// The role of the element `id` of `kind` in a diagram of `type`: the id's first part, or the
     /// family's name for a generic `node`, `edge` or `cluster` id. For the views.

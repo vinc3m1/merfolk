@@ -56,6 +56,7 @@ struct InvariantSourcesTests {
         "c4": "14216 debaf720",
         "info": "1991 f5135054",
         "ishikawa": "12814 ae139614",
+        "eventmodeling": "13745 75748dd8",
         "block grids": "13428 ed4f199c",
     ]
 }

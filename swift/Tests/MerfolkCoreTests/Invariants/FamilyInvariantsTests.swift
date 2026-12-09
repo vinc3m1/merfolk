@@ -45,6 +45,7 @@ struct FamilyInvariantsTests {
         "c4": c4,
         "info": info,
         "ishikawa": ishikawa,
+        "eventmodeling": eventModeling,
     ]
 
     private static let eps = InvariantChecks.eps
@@ -275,6 +276,50 @@ struct FamilyInvariantsTests {
         for el in model.elements { if let a = el.alias { ids[a] = el.elementId } }
         for b in model.boundaries { if let a = b.alias { ids[a] = b.elementId } }
         edgeEnds(c, f, scene, model.rels.map { ($0.elementId, ids[$0.string("from") ?? ""] ?? "", ids[$0.string("to") ?? ""] ?? "") }, 0.5, drawn: true)
+    }
+
+    private static func eventModeling(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {
+        guard case .eventModeling(let model) = c.model else { return }
+        let els = byId(scene)
+        // Time runs right: each frame's box starts right of the one before (Mermaid's 70 overlap still
+        // moves it at least 30); turned for a phone, it runs down: each starts below the one before.
+        let down = scene.report.adaptations.contains(Adaptations.flipDirection)
+        var last: Box?
+        for fr in model.frames {
+            guard let el = els[fr.elementId] else { continue }
+            if let l = last {
+                let after = down ? el.bounds.y > l.y : el.bounds.x > l.x
+                f.check(c, after, "\(el.id) \(el.bounds) does not start \(down ? "below" : "right of") the frame before it \(l)")
+            }
+            last = el.bounds
+        }
+        // A relation runs from its source's box to its target's box.
+        let s = EventModelingLayout.structure(model)
+        for r in 0..<s.relations {
+            let id = "relation:\(r)"
+            guard let from = els[model.frames[s.source[r]].elementId]?.bounds, let to = els[model.frames[s.target[r]].elementId]?.bounds else { continue }
+            var line: DrawOp.Path?
+            for op in groupOps(scene, id) {
+                if case .path(let p) = op {
+                    line = p
+                    break
+                }
+            }
+            guard let line, line.commands.count >= 2, case .moveTo(let ax, let ay) = line.commands[0], case .lineTo(let bx, let by) = line.commands[1] else {
+                f.add(c, "\(id) draws no line")
+                continue
+            }
+            f.check(c, InvariantChecks.contains(from, Box(ax, ay, 0.0, 0.0), 1e-6), "\(id) starts at (\(ax), \(ay)), off its source \(from)")
+            f.check(c, InvariantChecks.contains(to, Box(bx, by, 0.0, 0.0), 1e-6), "\(id) ends at (\(bx), \(by)), off its target \(to)")
+        }
+        // Read: the swimlanes, then each frame followed by the relations into it.
+        var order: [String] = []
+        for k in 0..<s.lanes { order.append(EventModelingScene.laneId(s, k)) }
+        for i in model.frames.indices {
+            order.append(model.frames[i].elementId)
+            for r in 0..<s.relations where s.target[r] == i { order.append("relation:\(r)") }
+        }
+        readingOrder(c, f, scene, order, "swimlanes, then frames each with the relations into it")
     }
 
     private static func mindmap(_ c: InvariantCase, _ scene: Scene, _ f: Failures) {

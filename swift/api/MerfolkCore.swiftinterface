@@ -154,6 +154,7 @@ public struct DiagramType : Swift::Hashable, Swift::Sendable, Swift::CustomStrin
   public static let c4: MerfolkCore::DiagramType
   public static let info: MerfolkCore::DiagramType
   public static let ishikawa: MerfolkCore::DiagramType
+  public static let eventModeling: MerfolkCore::DiagramType
   public var hashValue: Swift::Int {
     get
   }
@@ -217,6 +218,8 @@ public struct ElementRole : Swift::Hashable, Swift::Sendable, Swift::CustomStrin
   public static let card: MerfolkCore::ElementRole
   public static let effect: MerfolkCore::ElementRole
   public static let cause: MerfolkCore::ElementRole
+  public static let frame: MerfolkCore::ElementRole
+  public static let swimlane: MerfolkCore::ElementRole
   public var hashValue: Swift::Int {
     get
   }
@@ -295,6 +298,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case c4(MerfolkCore::C4Model)
   @_spi(Preview) case info(MerfolkCore::InfoModel)
   @_spi(Preview) case ishikawa(MerfolkCore::IshikawaModel)
+  @_spi(Preview) case eventModeling(MerfolkCore::EventModelingModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -1838,6 +1842,120 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   }
   @_spi(Preview) public static func == (a: MerfolkCore::ErModel, b: MerfolkCore::ErModel) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingFrame : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let reset: Swift::Bool
+  @_spi(Preview) public let entityType: Swift::String
+  @_spi(Preview) public let identifier: Swift::String
+  @_spi(Preview) public let sources: [Swift::String]
+  @_spi(Preview) public let dataReference: Swift::String?
+  @_spi(Preview) public let dataType: Swift::String?
+  @_spi(Preview) public let dataInline: Swift::String?
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingFrame, b: MerfolkCore::EventModelingFrame) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingData : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let dataType: Swift::String?
+  @_spi(Preview) public let block: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingData, b: MerfolkCore::EventModelingData) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingNote : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let frame: Swift::String
+  @_spi(Preview) public let dataType: Swift::String?
+  @_spi(Preview) public let block: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingNote, b: MerfolkCore::EventModelingNote) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingEntity : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingEntity, b: MerfolkCore::EventModelingEntity) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingGwtEntry : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let entityType: Swift::String
+  @_spi(Preview) public let entity: Swift::String
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingGwtEntry, b: MerfolkCore::EventModelingGwtEntry) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingGwt : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let frame: Swift::String
+  @_spi(Preview) public let givenEntries: [MerfolkCore::EventModelingGwtEntry]
+  @_spi(Preview) public let whenEntries: [MerfolkCore::EventModelingGwtEntry]
+  @_spi(Preview) public let thenEntries: [MerfolkCore::EventModelingGwtEntry]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingGwt, b: MerfolkCore::EventModelingGwt) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct EventModelingModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let frames: [MerfolkCore::EventModelingFrame]
+  @_spi(Preview) public let data: [MerfolkCore::EventModelingData]
+  @_spi(Preview) public let notes: [MerfolkCore::EventModelingNote]
+  @_spi(Preview) public let entities: [MerfolkCore::EventModelingEntity]
+  @_spi(Preview) public let gwts: [MerfolkCore::EventModelingGwt]
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let padding: Swift::Double
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::EventModelingModel, b: MerfolkCore::EventModelingModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get
   }

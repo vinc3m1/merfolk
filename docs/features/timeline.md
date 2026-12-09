@@ -3,6 +3,7 @@
 Every feature of Mermaid's timelines, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T02:51-08:00
+- **Revised**: 2026-12-09T03:19-08:00 (review fixes: periods that start with a keyword, no white space after a `:`, the `disableMultiColor` spelling, `%%` after a period, theme colours that are not colours, which `timeline:` settings Mermaid reads, and when the views draw nothing)
 
 | | |
 |---|---|
@@ -11,12 +12,12 @@ Every feature of Mermaid's timelines, and what merfolk does with it. The statuse
 | Mermaid 12.2.0 calls it | stable. Mermaid's page still calls the timeline experimental, but says its syntax is stable except for icons, which its grammar does not have yet. |
 | Reads the same as Mermaid | [44 of 44](../../conformance/fixtures/mermaid-timeline/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (all 44 are accepted), and reads the same diagram: the same direction, title, accessibility text, sections in order, and time periods with their section and events, as Mermaid's database holds them. No settings are compared: Mermaid's timeline database holds none, so a source's `disableMulticolor` or theme is not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images, not against Mermaid (see [the index](README.md#what-reads-the-same-as-mermaid-means)); the one-off side-by-side audit did not include timelines. |
 | Where it is drawn differently | **Positions come from merfolk's own layout, a port of Pele's timeline layout, not from Mermaid's renderer**, so they differ from Mermaid's on every row below, Supported rows included: the arrangement is Mermaid's (sections over their periods, each period's box above the axis and its events stacked below it), but columns are 176 wide and 20 apart where Mermaid's are 190 wide and 10 apart, each period meets the axis at a dot, and the dashed line below a period stops at its last event where Mermaid's runs on to an arrowhead. The look is neo-lite, where Mermaid 12.2.0 draws timelines in its older `default` theme and `classic` look ([below](#default-theme-and-look)). Also: the title is centred and smaller; `<br/>`, `<br />` and `<BR>` break lines where Mermaid draws them as text; periods before the first section are drawn, and two sections of one name are kept apart ([below](#grouping-of-time-periods-in-sectionsages)); a word too long for its column widens the column; entity codes are drawn as written; and in a view of fixed width a timeline that runs across may be turned to run down ([below](#at-a-phones-width)). |
-| Not supported or not drawn | `cScale0`…`cScale11` and `cScaleLabel0`…`cScaleLabel11` change nothing; every `timeline:` setting but `disableMulticolor` is ignored; `theme` and `look` are ignored; settings from `mermaid.initialize` have no merfolk call. |
+| Not supported or not drawn | `cScale0`…`cScale11` and `cScaleLabel0`…`cScaleLabel11` change nothing; every `timeline:` setting but `disableMulticolor` is ignored; `theme` and `look` are ignored; settings from `mermaid.initialize` have no merfolk call; a value that is not a colour for `mainBkg`, `background`, `primaryColor` and some other theme colours makes strict mode reject a timeline Mermaid accepts ([below](#customizing-color-scheme)). |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/timeline.html) · [merfolk's mindmaps and timelines design](../design/2026-11-22-mindmaps-and-timelines.md) · [Differences from Mermaid](../differences-from-mermaid.md#timelines) · [diagnostic codes](../../conformance/diagnostics.md#timelines) |
 
 The tables follow the headings of Mermaid 12.2.0's timeline page, then list [every timeline setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
 
-"Mermaid rejects it" below means Mermaid 12.2.0 fails the whole diagram. merfolk's strict parser (`Merfolk.validate`, `merfolk check`) rejects it too, with the code given; merfolk's views parse leniently and draw the rest of the diagram without the broken statement.
+"Mermaid rejects it" below means Mermaid 12.2.0 fails the whole diagram. merfolk's strict parser (`Merfolk.validate`, `merfolk check`) rejects it too, with the code given; merfolk's views parse leniently and draw the rest of the diagram without the broken statement. If nothing is left to draw (say, `timeline` and then only `accTitle:`), the views draw nothing and `merfolk check` says the diagram fails, as for a timeline with only its header ([common features](common.md#reading-a-source)).
 
 ## Default theme and look
 
@@ -45,6 +46,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | A time period with no events | `2002` | Supported | Its box is drawn and joined to the axis. Mermaid draws the dashed line below it anyway; merfolk stops it at the axis. |
 | A `:` inside an event | `2002 : at 12:00 lunch` | Supported | An event runs to the end of the line or to a `:` followed by white space, so `12:00` stays in the text, as in Mermaid. |
 | A `:` inside a time period | `12:00 : lunch` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`, "an event needs white space after ':'"): a period runs only to the first `:`. Write `12.00` or `noon`. |
+| No white space after the `:` | `2002:LinkedIn`, `2002 :LinkedIn`, `2004 :` as the last line | Supported | An event starts at a `:` followed by white space (a space, a tab or a line break) and at least one more character. Without that, Mermaid rejects the source, and so does merfolk (`MF1004`, "an event needs white space after ':'"). Write `2002 : LinkedIn`. |
 | An event before any time period | `: orphan` as the first statement | Supported | Mermaid rejects it (its database fails), and so does merfolk (`MF1561`). |
 
 ## Grouping of time periods in sections/ages
@@ -58,8 +60,8 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | A section with no periods | `section A` then `section B` | Supported | Its header is drawn one column wide with nothing under it, as Mermaid draws it. |
 | Time periods before the first section | `2000 : early` then `section A` … | Drawn differently | merfolk draws them first, in neutral colours (`mainBkg` and `nodeBorder`) and with no header. Mermaid draws none of them once the timeline has a section. Why: deliberate ([timelines](../differences-from-mermaid.md#timelines); [design](../design/2026-11-22-mindmaps-and-timelines.md), choice 9). |
 | Two sections with the same name | `section A` … `section B` … `section A` … | Drawn differently | merfolk draws each period once, under the section it was written in. Mermaid groups periods by section name, so each `A` section draws every period of both. Same reason as above. |
-| A section header that spans several lines | `section` at the end of a line, the name on the next | Supported | Read as Mermaid reads it: the name runs on over the line break up to the next `:`. So `section` alone, followed by `2002 : a`, is a section named `2002` and then an event with no period, which Mermaid rejects, and so does merfolk (`MF1561`). |
-| A `:` in a section name | `section A: B` | Supported | A section name runs up to the first `:`, so `: B` is an event with no period before it. Mermaid rejects it, and so does merfolk (`MF1561`). |
+| A section header that spans several lines | `section` at the end of a line, the name on the next | Supported | Read as Mermaid reads it: the name runs on over the line break up to the next `:`. So `section` alone, followed by `2002 : a`, is a section named `2002` and then an event `a` with no period of its own: it joins the last period written before it, or, if there is none, Mermaid rejects the source, and so does merfolk (`MF1561`). |
+| A `:` in a section name | `section A: B` | Supported | A section name runs up to the first `:`, so `: B` is an event with no period of its own. As in Mermaid, it joins the last period written before it (in the section before, not in `A`); if there is none, Mermaid rejects the source, and so does merfolk (`MF1561`). |
 
 ## Wrapping of text for long time-periods or events
 
@@ -86,6 +88,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 |---|---|---|---|
 | Each period its own colour (the default without sections) | `2002 : LinkedIn` … `2006 : Twitter` | Supported | Period `k` and its events take palette slot `k`, starting again after 12. |
 | `disableMulticolor` | `config:` `timeline:` `disableMulticolor: true` | Supported | Every period and event in the first slot's colour, in frontmatter or a directive (`%%{init: {"timeline": {"disableMulticolor": true}}}%%`). Any value JavaScript counts as true turns it on, as in Mermaid, so the text `"no"` turns it on too. |
+| `disableMultiColor`, with a capital C | `timeline:` `disableMultiColor: true` | Ignored | Info `MF2008` ("Mermaid does not know it"), and the colours do not change. Mermaid's page spells the option this way in its prose, but setting names are case-sensitive and Mermaid reads only `disableMulticolor`, so this spelling changes nothing in Mermaid either. Write `disableMulticolor`. |
 | `disableMulticolor` with sections | `disableMulticolor: true` and `section` lines | Supported | No effect, as in Mermaid: sections keep their colours. |
 | Setting it from the web page (`mermaid.initialize`) | `mermaid.initialize({ timeline: { disableMulticolor: true } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive; the app sets colours, font and size with `MermaidStyle`. Why: not built; no decision records it. |
 
@@ -96,7 +99,9 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | `cScale0` to `cScale11` | `themeVariables:` `cScale0: '#ff0000'` | Ignored | No note, and the colours do not change. Mermaid's `default` theme fills the boxes from these; merfolk's colours follow Mermaid's `redux-color` timeline, which fills them from the `borderColorArray` palette instead. An app can recolour the slots with `MermaidToken.borderColor(slot)` (Swift `.borderColor(slot:)`; [theming guide](../theming.md#which-token-paints-what)). Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 | `cScaleLabel0` to `cScaleLabel11` | `themeVariables:` `cScaleLabel0: '#ffffff'` | Ignored | No note. Text is in `nodeBorder`, as in Mermaid's `redux-color` timeline. |
 | `borderColorArray` in the source | `themeVariables:` `borderColorArray: ['#ff0000']` | Ignored | Info `MF2008` ("Mermaid does not know it"); the colours do not change. Only the app can set the slots (above). |
-| The other colours | `themeVariables:` `nodeBorder: '#0000ff'`, `titleColor: '#123456'` | Supported | merfolk reads `nodeBorder` (text, axis, lines, and the outline of periods before the first section), `mainBkg` (those periods' fill, and every box's fill in dark), `titleColor`, `background` and the shadow's colour. A value that is not a colour is ignored with warning `MF4001`. |
+| The other colours | `themeVariables:` `nodeBorder: '#0000ff'`, `titleColor: '#123456'` | Supported | merfolk reads `nodeBorder` (text, axis, lines, and the outline of periods before the first section), `mainBkg` (those periods' fill, and every box's fill in dark), `titleColor`, `background` and the shadow's colour. |
+| A value that is not a colour, for `nodeBorder`, `titleColor`, `textColor` or `primaryBorderColor` | `themeVariables:` `nodeBorder: notacolor` | Supported | Warning `MF4001`; merfolk keeps its default for that colour. Mermaid accepts the source too. |
+| A value that is not a colour, for `mainBkg`, `background`, `primaryColor`, `secondaryColor`, `tertiaryColor`, `lineColor`, `primaryTextColor` and the like | `themeVariables:` `mainBkg: notacolor` | Not supported | merfolk gives error `MF4001` and keeps its default for that colour: strict mode (`merfolk check --strict`) rejects the source, and `merfolk check` says Mermaid 12.2.0 rejects it. But Mermaid accepts it on a timeline. These are colours Mermaid computes other colours from, and merfolk's check assumes Mermaid does so for every diagram, as it does for some types (a sequence diagram rejects `primaryColor: notacolor`, a flowchart `mainBkg: notacolor`); for a timeline it does only when the source also sets a `theme`, and even then rejects only `primaryColor` and `secondaryColor` of these. The views draw the timeline with merfolk's default colour. Why: not yet; a mismatch in merfolk's check, not a decision. |
 
 ## Themes
 
@@ -111,7 +116,7 @@ Mermaid's page here is about loading Mermaid's JavaScript on a web page. Nothing
 
 ## Settings
 
-Every key of the `timeline:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `timeline:` …) or a directive (`%%{init: {"timeline": {…}}}%%`). Mermaid's own timeline renderer reads only `disableMulticolor`, `leftMargin`, `padding` and `useMaxWidth`; the rest of the section is shared with the sequence diagram's or the user journey's settings and changes nothing in a Mermaid timeline either.
+Every key of the `timeline:` section of Mermaid 12.2.0's configuration, set in the frontmatter (`config:` `timeline:` …) or a directive (`%%{init: {"timeline": {…}}}%%`). Of these, Mermaid 12.2.0's timeline reads `disableMulticolor`, `leftMargin`, `padding` and `useMaxWidth`, and `theme` and `look`, which set the theme and look for timelines alone, in place of the top-level `theme` and `look` (Mermaid lets every diagram type set these two, and `layout`, for itself). `layout` is read too, but a timeline has no layout to choose. The rest of the section is shared with the sequence diagram's or the user journey's settings and changes nothing in a Mermaid timeline either.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
@@ -126,9 +131,9 @@ Every key of the `timeline:` section of Mermaid 12.2.0's configuration, set in t
 | `taskFontSize`, `taskFontFamily` | `taskFontSize: 20` | Ignored | Info `MF2008`. Mermaid's timeline does not read them; in merfolk the app sets the font ([fonts](../differences-from-mermaid.md#fonts)). |
 | `taskMargin`, `textPlacement` | `textPlacement: tspan` | Ignored | Info `MF2008`. Mermaid's timeline does not read them. |
 | `actorColours`, `sectionFills`, `sectionColours` | `sectionFills: ['#fff']` | Ignored | Info `MF2008` ("Mermaid does not know it"): although Mermaid's schema lists them, they are not among the keys Mermaid lets a diagram set, and its timeline does not read them. |
-| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| `look` | `look: classic` | Ignored | Info `MF2008`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008`. |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. In Mermaid it sets the theme of timelines alone, as the top-level `theme` does for every diagram. merfolk draws one look; light or dark comes from the system or the app. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `look: classic` | Ignored | Info `MF2008`. In Mermaid it sets the look of timelines alone (`neo` moves the title and adds the gradient). Same reason. |
+| `layout` | `layout: elk` | Ignored | Info `MF2008`. Mermaid reads it, but its timeline has no layout to choose, so it changes nothing there either. |
 
 ## Not in Mermaid's docs
 
@@ -143,11 +148,12 @@ Syntax Mermaid 12.2.0's grammar takes that its timeline page does not describe.
 | A frontmatter title | `---` `title: History` `---` | Supported | Not drawn, as in Mermaid; used as the accessibility label when there is no `accTitle` or `title`. |
 | `title:` with a colon | `title: History` | Supported | Not a title: Mermaid reads a time period named `title` with the event `History`, and so does merfolk, so both draw a period called "title". Write `title History`. |
 | `%%` comments | `%% a comment` | Supported | |
-| `%%` after an event | `2002 : a %% note` | Supported | Part of the event's text, drawn as written, as in Mermaid. |
+| `%%` after a time period or an event | `2002 %% note : x`, `2002 %% note`, `2002 : a %% note` | Supported | Part of the period's or the event's text, drawn as written, as in Mermaid: these draw a period `2002 %% note` and an event `a %% note`. Put a comment on a line of its own. |
 | A `%` that starts a statement | `%complete : x` | Supported | A comment to the end of the line, as Mermaid's compiled grammar reads it, so nothing is drawn for that line. |
 | `#` comments | `# a comment` | Supported | |
 | `#` in a time period | `C# 1.0 : released` | Supported | A period runs only to a `#`, and the rest of the line is a comment: this reads a period `C` with no events, as in Mermaid. In an event, `#` is text: `2002 : issue #12 fixed`. |
 | Keywords in any case | `TITLE Big`, `SECTION One`, `ACCTITLE: T` | Supported | Every keyword after the header, as in Mermaid's grammar. |
+| A time period that starts with `title`, `section` or `timeline` | `Title IX passed : 1972`, `Section 8 housing : 1974`, `Timeline of events : 2000` | Supported | Not a time period, in Mermaid or in merfolk: keywords are read in any case and before periods. `title` and a space take the rest of the line as the diagram's title, so the first example is a title `IX passed : 1972` and no period. `section` and a space take the text up to the `:` as a section, so the second is a section `8 housing` and an event `1974` with no period of its own: it joins the last period written before it, or, if there is none, Mermaid rejects the source, and so does merfolk (`MF1561`); `Section 8` alone is a section named `8`. `timeline` is a second header, which Mermaid rejects, and so does merfolk (`MF1003`). A word that only starts with one, such as `Titles` or `Sections`, starts a period as usual. Reword the period so it starts with another word. |
 | A keyword or `:` at the end of a line | `title` alone on its line, `2002 :` | Supported | Read as Mermaid reads it: the next line becomes the title or the event. |
 | `;` between statements | `2002 : a; 2004 : b` | Supported | `;` is text in a timeline, not a separator: this is one period with the events `a; 2004` and `b`, in Mermaid and in merfolk. Put each period on its own line. |
 | A second header | `timeline` again, later on | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |

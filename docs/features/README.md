@@ -1,0 +1,92 @@
+# What merfolk supports
+
+A list of Mermaid's features, diagram type by diagram type, with what merfolk does with each one and why. Use it to check whether a diagram you write, or one a model writes, will look on a phone the way it looks in Mermaid.
+
+- **Date**: 2026-12-09T02:07-08:00
+
+There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
+
+Every claim was checked against the code on `main` when the page was written: the examples were run through `merfolk check` (strict and lenient) and through Mermaid 12.2.0 itself. Pictures of the main differences, Mermaid's and merfolk's side by side, are on [Differences from Mermaid](../differences-from-mermaid.md).
+
+## Statuses
+
+Each row has one of five statuses:
+
+| Status | Meaning |
+|---|---|
+| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types laid out as graphs (flowchart, state, class, ER, requirement and others), merfolk's own layout places things, so positions can differ from Mermaid's; the type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
+| **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
+| **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
+| **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |
+| **Not supported** | merfolk cannot do it. The row says what happens instead (a statement skipped with a warning in the views and rejected by the strict parser, or a diagram that fails) and why: deliberate, with a link to the decision, or not done yet. |
+
+The codes (`MF2008`, `MF1003`, …) are listed, with their exact meaning, in [the diagnostic codes](../../conformance/diagnostics.md). Run `merfolk check` on a source to see which ones it gets ([validation](../validation.md)).
+
+## What "reads the same as Mermaid" means
+
+For each diagram type, merfolk keeps a corpus of sources harvested from Mermaid's own repository: its tests, its documentation and its demos (`conformance/fixtures/mermaid-<type>/`). On every source, the corpus checks two things, in Kotlin and in Swift:
+
+1. **The same verdict.** merfolk's strict parser accepts the source exactly when Mermaid 12.2.0 accepts it, and rejects it exactly when Mermaid rejects it.
+2. **The same diagram.** When both accept, merfolk's parsed diagram holds what Mermaid's database holds: the same nodes, edges, participants, messages, labels, styles, links and settings, in the same order.
+
+"400 of 400" for sequence diagrams means all 400 harvested sequence sources pass both checks. Today every source of every type passes.
+
+**What this does not check: drawing.** The corpus never compares positions, sizes, colours or what is drawn at all. A row can read the same and still be Drawn differently, Data only or Ignored; an icon, for example, is read as Mermaid reads it and not drawn. And the corpus holds only what Mermaid's repository happens to contain, so a feature with no source there (frontmatter block scalars, for example) is not covered by it; the pages say where merfolk does not read something yet.
+
+Drawing is checked in other ways:
+
+- **Golden images** ([docs/testing.md](../testing.md#golden-images)): pictures of merfolk's own scenes on Android and iOS, compared on every change. They catch a change from what merfolk drew before, not a difference from Mermaid.
+- **A visual audit** on 2026-11-22 ([the audit](../research/2026-11-22-visual-audit.md)): 42 sources compared picture by picture with Mermaid 12.2.0, across flowchart, sequence, state, class and ER diagrams only.
+- **[Differences from Mermaid](../differences-from-mermaid.md)**: the differences that show, each with Mermaid's picture and merfolk's, drawn again by a script after any change.
+
+## Diagram types
+
+The counts are the rows on each page with that status. A row is one feature a user would look for: one arrow, one participant type, one setting.
+
+| Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
+|---|---|---|---|---|---|---|---|---|
+| [Every type](common.md) | | | | 26 | 14 | 4 | 24 | 9 |
+| Flowchart (page coming) | `flowchart`, `graph` | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | | | | | |
+| [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 120 | 13 | 2 | 14 | 7 |
+| State (page coming) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | | | | | |
+| Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
+| Entity relationship (page coming) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | | | | | |
+| Pie (page coming) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | | | | | |
+| Gantt (page coming) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | | | | | |
+| Mindmap (page coming) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | | | | | |
+| Timeline (page coming) | `timeline` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | | | | | |
+| Git graph (page coming) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | | | | | |
+| User journey (page coming) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | | | | | |
+| Quadrant chart (page coming) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | | | | | |
+| XY chart (page coming) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | | | | | |
+| Sankey (page coming) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | | | | | |
+| Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
+| Packet (page coming) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | | | | | |
+| Kanban (page coming) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | | | | | |
+| Requirement (page coming) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | | | | | |
+| C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |
+| Radar (page coming) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | | | | | |
+| Architecture (page coming) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | | | | | |
+
+The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `kanban.md`, `requirement.md`, `c4.md`, `radar.md` and `architecture.md`.
+
+## Types merfolk does not draw
+
+A source of any of these fails with error `MF1001`, which names the type, and nothing is drawn. Mermaid draws them.
+
+| Diagram | Starts with | Why |
+|---|---|---|
+| Info | `info` | Not yet: stable in Mermaid, and being built. |
+| Treemap | `treemap`, `treemap-beta` | Not yet: being built. Mermaid takes the plain `treemap`, so merfolk counts it stable, though Mermaid's own page still warns that its syntax may change. |
+| Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | Not yet: being built, with the same warning on Mermaid's page as treemap. |
+| Event modeling | `eventmodeling` | Not yet: stable in Mermaid, and being built. |
+| Venn | `venn-beta` | Deliberate: beta in Mermaid. |
+| Tree view | `treeView-beta` | Deliberate: beta in Mermaid. |
+| Cynefin | `cynefin-beta` | Deliberate: beta in Mermaid. |
+| Wardley map | `wardley-beta` | Deliberate: beta in Mermaid. |
+| Swimlane | `swimlane-beta` | Deliberate: beta in Mermaid. |
+| Railroad | `railroad-beta`, `railroad-ebnf-beta`, `railroad-abnf-beta`, `railroad-peg-beta` | Deliberate: beta in Mermaid. |
+| Use case | `usecase-beta` | Deliberate: beta in Mermaid. |
+| Agent flow | `agentflow-beta` | Deliberate: beta in Mermaid. |
+
+A type is beta when Mermaid 12.2.0 takes it only under a first word ending in `-beta`. merfolk builds a type only once Mermaid calls it stable, because a beta type's syntax may change between Mermaid releases, and merfolk would have to follow each change in two languages. Radar and architecture are beta in Mermaid too: merfolk drew them before this rule was made, and keeping them is proposed and waits for the owner's decision. The reasoning, and the evidence for each type, is in [the decision on Mermaid's beta diagram types](../decisions/0013-mermaid-beta-diagram-types.md).

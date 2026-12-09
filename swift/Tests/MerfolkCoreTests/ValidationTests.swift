@@ -150,6 +150,45 @@ struct ValidationTests {
         #expect(two.toPromptText().hasPrefix("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
+    /// The first line gives Mermaid's verdict only where merfolk knows it; `mermaidAccepts` is strict mode's.
+    @Test func verdictLineSaysWhereMerfolkCannotTell() throws {
+        func line(_ v: Validation) -> String { String(v.toPromptText().split(separator: "\n", omittingEmptySubsequences: false)[0]) }
+
+        // A type Mermaid draws and merfolk does not read: a beta, and Mermaid's error diagram.
+        let venn = Merfolk().validate("venn-beta\n  set Desirable\n  set Feasible\n")
+        #expect(!venn.mermaidAccepts)
+        #expect(
+            line(venn)
+                == "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)"
+        )
+        let error = Merfolk().validate("error\n")
+        #expect(!error.mermaidAccepts)
+        #expect(
+            line(error)
+                == "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (error)"
+        )
+        // A misspelt type, or a header alone that is not one, is Mermaid's rejection too.
+        #expect(line(Merfolk().validate("flowchat TD\n  A --> B\n")) == "fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)")
+        // Bad frontmatter before a type merfolk does not read: Mermaid rejects it before the type.
+        #expect(line(Merfolk().validate("---\ntitle: [\n---\nvenn-beta\n  set A\n")).hasSuffix("; Mermaid 12.2.0 rejects it (venn)"))
+
+        let unsupported = Merfolk().validate("flowchart TB\n  K@{ label: \"x\" }@{ shape: card }\n")
+        #expect(
+            line(unsupported)
+                == "fails: the phone draws nothing; merfolk does not read part of it yet, so it cannot say whether Mermaid 12.2.0 accepts it (flowchart-v2)"
+        )
+        let limit = Merfolk(limits: try Limits(maxNodes: 1)).validate("flowchart TD\n  A --> B\n")
+        #expect(
+            line(limit)
+                == "fails: the phone draws nothing; it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it (flowchart-v2)"
+        )
+        let long = Merfolk(limits: try Limits(maxSourceLength: 10)).validate("flowchart TD\n  A --> B\n")
+        #expect(
+            line(long)
+                == "fails: the phone draws nothing; it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it (diagram type not read)"
+        )
+    }
+
     /// A `;` ends a statement in Mermaid: in a message's or a note's text it cuts the text short.
     @Test func semicolonHints() {
         let message = Merfolk().validate("sequenceDiagram\n  Alice->>Bob: Fetch the data; then wait\n  Bob-->>Alice: Done\n")
@@ -217,7 +256,7 @@ struct ValidationTests {
         #expect(v.workUsed > 0)
         #expect(control.workUsed == v.workUsed)
         #expect(v.toJson().contains(",\"workUsed\":\(v.workUsed),\"diagnostics\":"))
-        #expect(Validation("", .fails, false, nil, []).workUsed == 0)
+        #expect(Validation("", .fails, false, .rejects, nil, []).workUsed == 0)
     }
 
     /// Past a quarter of the budget, the diagram draws with an `MF5003` warning: a larger one may not.

@@ -35,7 +35,7 @@ public enum Check {
     /// Some input draws with warnings.
     public static let drawsWithWarnings: Int32 = 1
 
-    /// Some input fails (or, with `--strict`, Mermaid rejects it).
+    /// Some input fails (or, with `--strict`, Mermaid rejects it or merfolk cannot tell).
     public static let fails: Int32 = 2
 
     /// A usage error (sysexits' `EX_USAGE`).
@@ -52,12 +52,14 @@ public enum Check {
         + "\n"
         + "  --json     one line of JSON per input: the file, the verdict and the diagnostics\n"
         + "             in the Language Server Protocol's shape\n"
-        + "  --strict   also fail a source Mermaid " + Merfolk.mermaidVersion + " rejects\n"
+        + "  --strict   also fail a source Mermaid " + Merfolk.mermaidVersion + " rejects, or one merfolk cannot\n"
+        + "             check against it\n"
         + "  --help     this text\n"
         + "\n"
         + "Exit status, the worst over the inputs: 0 every input draws; 1 some input draws\n"
-        + "with warnings; 2 some input fails (with --strict, also when Mermaid rejects it);\n"
-        + "64 a usage error; 66 an input that cannot be read or is not UTF-8 text.\n"
+        + "with warnings; 2 some input fails (with --strict, also when Mermaid rejects it or\n"
+        + "merfolk cannot tell); 64 a usage error; 66 an input that cannot be read or is not\n"
+        + "UTF-8 text.\n"
 
     /// Runs `merfolk` with `args` (the first is the command, `check`).
     public static func run(_ args: [String], _ input: CheckInput) -> CheckOutput {

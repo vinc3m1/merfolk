@@ -84,9 +84,14 @@ public class Validation internal constructor(
     /**
      * Whether the strict parse accepts it (no error). On the 4,863 sources harvested from Mermaid's own
      * repository, this is never true where `mermaid.parse` in Mermaid [Merfolk.MERMAID_VERSION]
-     * rejects the source; it is false for the few things merfolk does not draw and past its limits.
+     * rejects the source. It is not Mermaid's verdict where it is false: it is false too where merfolk
+     * cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, its `error`
+     * diagram), syntax merfolk does not support yet, and past merfolk's limits. [toPromptText]'s first
+     * line tells these apart.
      */
     public val mermaidAccepts: Boolean,
+    /** What merfolk can say of Mermaid's verdict, for [toPromptText]'s first line. */
+    internal val mermaidCheck: MermaidCheck,
     /**
      * What Mermaid's `detectType` says the source is, the `diagramType` of `mermaid.parse`'s result:
      * `flowchart-v2`, `sequence`, `stateDiagram`, `classDiagram`, `er`, `pie`, … Given for a source
@@ -124,6 +129,31 @@ public class Validation internal constructor(
 
     override fun toString(): String =
         "Validation($verdict, mermaidAccepts=$mermaidAccepts, mermaidDiagramType=$mermaidDiagramType, workUsed=$workUsed, ${diagnostics.size} diagnostics)"
+}
+
+/**
+ * What merfolk can say of Mermaid's verdict on a source, from strict mode's first error. Strict mode
+ * rejects what Mermaid rejects, but it also stops where merfolk cannot read on, and there Mermaid's
+ * verdict is not known.
+ */
+internal enum class MermaidCheck {
+    /** The strict parse accepts it, as Mermaid does on the corpus. */
+    ACCEPTS,
+
+    /** Strict mode's error is one Mermaid gives too. */
+    REJECTS,
+
+    /** A diagram type Mermaid draws and merfolk does not read (`MF1001` naming it): Mermaid's beta types and its `error` diagram. */
+    TYPE_NOT_READ,
+
+    /** Strict mode stopped at what merfolk does not support yet (`MF2001` to `MF2004`), which Mermaid usually accepts. */
+    PART_NOT_READ,
+
+    /** Strict mode stopped at one of merfolk's limits (an `MF3xxx`), which Mermaid does not have. */
+    PAST_LIMITS,
+
+    /** An internal error in merfolk (`MF9001`). */
+    INTERNAL_ERROR,
 }
 
 /** What a view does with a render request before laying it out: the views' rule, which [Merfolk.validate] shares. */
@@ -211,7 +241,8 @@ internal object Validator {
         }
         // By where each starts; equal starts keep the order above.
         val sorted = found.sortedWith(compareBy<Found>({ it.diagnostic.range.start }, { it.index }))
-        val type = mermaidDiagramType(source, merfolk.limits)
+        val detected = detect(source, merfolk.limits)
+        val type = detected?.mermaidId
         val statements = ValidationHints.Statements(lenient.statements)
         val out = ArrayList<ValidationDiagnostic>(sorted.size)
         var warned = false
@@ -226,7 +257,30 @@ internal object Validator {
             warned -> Verdict.DRAWS_WITH_WARNINGS
             else -> Verdict.DRAWS
         }
-        return Validation(source, verdict, !strict.hasErrors, type, out, control.workUsed)
+        return Validation(source, verdict, !strict.hasErrors, mermaidCheck(strict, detected), type, out, control.workUsed)
+    }
+
+    /**
+     * What [strict]'s first error says of Mermaid's verdict. An `MF1001` for a type [detected] merfolk
+     * has no family for, a limit, an internal error and an `MF2xxx` merfolk does not support say
+     * nothing of it; any other error is Mermaid's too.
+     */
+    private fun mermaidCheck(strict: ParseResult, detected: DetectedDiagram?): MermaidCheck {
+        var first: Diagnostic? = null
+        for (d in strict.diagnostics) {
+            if (d.severity == Severity.ERROR) {
+                first = d
+                break
+            }
+        }
+        val code = first?.code ?: return MermaidCheck.ACCEPTS
+        return when {
+            code == DiagnosticCode.UNKNOWN_DIAGRAM_TYPE && detected != null && detected.family == null -> MermaidCheck.TYPE_NOT_READ
+            code == DiagnosticCode.INTERNAL_ERROR -> MermaidCheck.INTERNAL_ERROR
+            code.code.startsWith("MF3") -> MermaidCheck.PAST_LIMITS
+            code.code.startsWith("MF2") && code != DiagnosticCode.REJECTED_BY_MERMAID -> MermaidCheck.PART_NOT_READ
+            else -> MermaidCheck.REJECTS
+        }
     }
 
     /** `MF5003`: the render used [used] units, more than a quarter of the views' budget. Over `0..0`, as `MF3004`. */
@@ -271,11 +325,11 @@ internal object Validator {
         return false
     }
 
-    /** Mermaid's `detectType` id for [source], or null (no detector matches, or the source is past the length limit and not read). */
-    fun mermaidDiagramType(source: String, limits: Limits): String? {
+    /** Mermaid's `detectType` for [source], or null (no detector matches, or the source is past the length limit and not read). */
+    private fun detect(source: String, limits: Limits): DetectedDiagram? {
         if (source.length > limits.maxSourceLength) return null
         val src = MermaidSource(source)
-        return DiagramDetector.detect(src.detectionText, src.text)?.mermaidId
+        return DiagramDetector.detect(src.detectionText, src.text)
     }
 
     /** `MF5002` over the header (the first statement), or `0..0` when there is none. */

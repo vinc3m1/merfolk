@@ -29,7 +29,7 @@ object Check {
     /** Some input draws with warnings. */
     const val DRAWS_WITH_WARNINGS = 1
 
-    /** Some input fails (or, with `--strict`, Mermaid rejects it). */
+    /** Some input fails (or, with `--strict`, Mermaid rejects it or merfolk cannot tell). */
     const val FAILS = 2
 
     /** A usage error (sysexits' `EX_USAGE`). */
@@ -46,12 +46,14 @@ object Check {
             "\n" +
             "  --json     one line of JSON per input: the file, the verdict and the diagnostics\n" +
             "             in the Language Server Protocol's shape\n" +
-            "  --strict   also fail a source Mermaid " + Merfolk.MERMAID_VERSION + " rejects\n" +
+            "  --strict   also fail a source Mermaid " + Merfolk.MERMAID_VERSION + " rejects, or one merfolk cannot\n" +
+            "             check against it\n" +
             "  --help     this text\n" +
             "\n" +
             "Exit status, the worst over the inputs: 0 every input draws; 1 some input draws\n" +
-            "with warnings; 2 some input fails (with --strict, also when Mermaid rejects it);\n" +
-            "64 a usage error; 66 an input that cannot be read or is not UTF-8 text.\n"
+            "with warnings; 2 some input fails (with --strict, also when Mermaid rejects it or\n" +
+            "merfolk cannot tell); 64 a usage error; 66 an input that cannot be read or is not\n" +
+            "UTF-8 text.\n"
 
     /** Runs `merfolk` with [args] (the first is the command, `check`). */
     fun run(args: List<String>, input: CheckInput): CheckOutput {

@@ -5,9 +5,11 @@ standard input when there is none or the file is '-', as UTF-8 text.
 
   --json     one line of JSON per input: the file, the verdict and the diagnostics
              in the Language Server Protocol's shape
-  --strict   also fail a source Mermaid 12.2.0 rejects
+  --strict   also fail a source Mermaid 12.2.0 rejects, or one merfolk cannot
+             check against it
   --help     this text
 
 Exit status, the worst over the inputs: 0 every input draws; 1 some input draws
-with warnings; 2 some input fails (with --strict, also when Mermaid rejects it);
-64 a usage error; 66 an input that cannot be read or is not UTF-8 text.
+with warnings; 2 some input fails (with --strict, also when Mermaid rejects it or
+merfolk cannot tell); 64 a usage error; 66 an input that cannot be read or is not
+UTF-8 text.

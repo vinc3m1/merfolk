@@ -1,4 +1,4 @@
-fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)
+fails: the phone draws nothing; it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it (flowchart-v2)
 
 error MF3002 (limit) at line 2, column 9: More than 1 nodes
   2 |   A --> B

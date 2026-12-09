@@ -93,7 +93,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
     private fun failedValidation(source: String, detail: String): Validation {
         val d = internalErrorDiagnostic(detail)
         val v = ValidationDiagnostic(d.code, d.severity, d.message, d.range, DiagnosticPhase.PARSE, null)
-        return Validation(source, Verdict.FAILS, false, null, listOf(v))
+        return Validation(source, Verdict.FAILS, false, MermaidCheck.INTERNAL_ERROR, null, listOf(v))
     }
 
     private fun internalError(detail: String): ParseResult = ParseResult(null, listOf(internalErrorDiagnostic(detail)), emptyList())

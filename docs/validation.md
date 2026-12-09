@@ -39,7 +39,7 @@ What each part means:
 | Part | Meaning |
 |---|---|
 | `verdict` | What the views would show. `DRAWS`, `DRAWS_WITH_WARNINGS` or `FAILS` (Swift `.draws`, `.drawsWithWarnings`, `.fails`). `FAILS` means the phone draws nothing. |
-| `mermaidAccepts` | Whether the strict parse accepts it. On Mermaid's own corpus, it is never true where Mermaid 12.2.0 rejects the source. |
+| `mermaidAccepts` | Whether the strict parse accepts it. On Mermaid's own corpus, it is never true where Mermaid 12.2.0 rejects the source. False is not always Mermaid's verdict: it is false too where merfolk cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, such as `venn-beta`), syntax merfolk does not support yet, and past merfolk's limits. The first line of `toPromptText()` says which. |
 | `mermaidDiagramType` | Mermaid's id for the type, as `mermaid.parse` gives it: `"flowchart-v2"`, `"sequence"`, … Null when no type is detected. |
 | `diagnostics` | Each has a code, a severity, a range, a phase and a fix hint. The severity is an error where Mermaid rejects the source. |
 | `workUsed` | The work units the render used (JSON `"workUsed"`). |
@@ -95,6 +95,14 @@ error MF1003 (parse) at line 2, column 9: Expected ']', found '('
   hint: Put the label in double quotes: A["foo (bar)"]
 ```
 
+The first line gives Mermaid's verdict only where merfolk knows it. Where it cannot tell, it says so, and why. For a diagram type merfolk does not read, which Mermaid draws:
+
+```
+fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)
+```
+
+It says the same kind of thing for syntax merfolk does not support yet, and for a diagram past merfolk's limits.
+
 ## The command line: `merfolk check`
 
 `merfolk check` is the same check for a shell, a CI step or an MCP tool.
@@ -108,7 +116,7 @@ It reads the files you name, or standard input when there are none.
 | Flag | Effect |
 |---|---|
 | `--json` | Prints one line of JSON per input. |
-| `--strict` | Also fails a source Mermaid rejects. |
+| `--strict` | Also fails a source Mermaid rejects, or one merfolk cannot check against Mermaid (`mermaidAccepts` false). |
 
 The exit status is the worst over all the inputs:
 

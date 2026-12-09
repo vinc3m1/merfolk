@@ -160,6 +160,46 @@ class ValidationTest {
         assertTrue(two.toPromptText().startsWith("draws with warnings: the phone draws it, with the errors below; Mermaid 12.2.0 rejects it"))
     }
 
+    /** The first line gives Mermaid's verdict only where merfolk knows it; `mermaidAccepts` is strict mode's. */
+    @Test
+    fun verdictLineSaysWhereMerfolkCannotTell() {
+        fun line(v: Validation): String = v.toPromptText().substringBefore('\n')
+
+        // A type Mermaid draws and merfolk does not read: a beta, and Mermaid's error diagram.
+        val venn = Merfolk().validate("venn-beta\n  set Desirable\n  set Feasible\n")
+        assertFalse(venn.mermaidAccepts)
+        assertEquals(
+            "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)",
+            line(venn),
+        )
+        val error = Merfolk().validate("error\n")
+        assertFalse(error.mermaidAccepts)
+        assertEquals(
+            "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (error)",
+            line(error),
+        )
+        // A misspelt type, or a header alone that is not one, is Mermaid's rejection too.
+        assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)", line(Merfolk().validate("flowchat TD\n  A --> B\n")))
+        // Bad frontmatter before a type merfolk does not read: Mermaid rejects it before the type.
+        assertTrue(line(Merfolk().validate("---\ntitle: [\n---\nvenn-beta\n  set A\n")).endsWith("; Mermaid 12.2.0 rejects it (venn)"))
+
+        val unsupported = Merfolk().validate("flowchart TB\n  K@{ label: \"x\" }@{ shape: card }\n")
+        assertEquals(
+            "fails: the phone draws nothing; merfolk does not read part of it yet, so it cannot say whether Mermaid 12.2.0 accepts it (flowchart-v2)",
+            line(unsupported),
+        )
+        val limit = Merfolk(Limits(maxNodes = 1)).validate("flowchart TD\n  A --> B\n")
+        assertEquals(
+            "fails: the phone draws nothing; it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it (flowchart-v2)",
+            line(limit),
+        )
+        val long = Merfolk(Limits(maxSourceLength = 10)).validate("flowchart TD\n  A --> B\n")
+        assertEquals(
+            "fails: the phone draws nothing; it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it (diagram type not read)",
+            line(long),
+        )
+    }
+
     /** A `;` ends a statement in Mermaid: in a message's or a note's text it cuts the text short. */
     @Test
     fun semicolonHints() {
@@ -231,7 +271,7 @@ class ValidationTest {
         assertTrue(v.workUsed > 0)
         assertEquals(control.workUsed, v.workUsed)
         assertTrue(v.toJson().contains(",\"workUsed\":${v.workUsed},\"diagnostics\":"), v.toJson())
-        assertEquals(0L, Validation("", Verdict.FAILS, false, null, emptyList()).workUsed)
+        assertEquals(0L, Validation("", Verdict.FAILS, false, MermaidCheck.REJECTS, null, emptyList()).workUsed)
     }
 
     /** Past a quarter of the budget, the diagram draws with an `MF5003` warning: a larger one may not. */

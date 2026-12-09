@@ -1,4 +1,4 @@
-fails: the phone draws nothing; Mermaid 12.2.0 rejects it (venn)
+fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)
 
 error MF1001 (parse) at line 1, column 1: Venn diagrams are not supported yet (Mermaid diagram type 'venn')
   1 | venn-beta

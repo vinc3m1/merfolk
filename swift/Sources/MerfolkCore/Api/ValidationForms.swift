@@ -82,6 +82,8 @@ enum ValidationForms {
 
     /// `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`. A drawing with
     /// warnings names what the list holds: the warnings, the errors, or the errors and warnings below.
+    /// Mermaid's verdict only where merfolk knows it: for a type merfolk does not read, syntax it does
+    /// not support, a limit or an internal error the line says it cannot tell.
     private static func verdictLine(_ v: Validation) -> String {
         let phone: String
         switch v.verdict {
@@ -89,8 +91,18 @@ enum ValidationForms {
         case .drawsWithWarnings: phone = "draws with warnings: the phone draws it, with the " + listed(v) + " below"
         case .fails: phone = "fails: the phone draws nothing"
         }
-        let mermaid = "Mermaid " + Merfolk.mermaidVersion + (v.mermaidAccepts ? " accepts it" : " rejects it")
-        let type = v.mermaidDiagramType ?? "no diagram type detected"
+        let version = "Mermaid " + Merfolk.mermaidVersion
+        let mermaid: String
+        switch v.mermaidCheck {
+        case .accepts: mermaid = "\(version) accepts it"
+        case .rejects: mermaid = "\(version) rejects it"
+        case .typeNotRead: mermaid = "merfolk does not read this type, which \(version) draws, so it cannot say whether Mermaid accepts it"
+        case .partNotRead: mermaid = "merfolk does not read part of it yet, so it cannot say whether \(version) accepts it"
+        case .pastLimits: mermaid = "it is past merfolk's limits, so merfolk cannot say whether \(version) accepts it"
+        case .internalError: mermaid = "merfolk failed with an internal error, so it cannot say whether \(version) accepts it"
+        }
+        let known = v.mermaidCheck == .accepts || v.mermaidCheck == .rejects
+        let type = v.mermaidDiagramType ?? (known ? "no diagram type detected" : "diagram type not read")
         return "\(phone); \(mermaid) (\(type))"
     }
 

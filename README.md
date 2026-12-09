@@ -260,7 +260,7 @@ Models get Mermaid wrong often: an unquoted parenthesis, a stray code fence, `En
 ```kotlin
 val v = Merfolk().validate(source)   // never throws
 v.verdict              // DRAWS, DRAWS_WITH_WARNINGS or FAILS: what the views would show
-v.mermaidAccepts       // whether Mermaid 12.2.0 would accept it too
+v.mermaidAccepts       // whether the strict parse accepts it, as Mermaid 12.2.0 would
 v.toPromptText()       // the diagnostics as plain text, for a model to read and fix
 ```
 

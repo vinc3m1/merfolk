@@ -80,6 +80,8 @@ internal object ValidationForms {
     /**
      * `fails: the phone draws nothing; Mermaid 12.2.0 rejects it (flowchart-v2)`. A drawing with
      * warnings names what the list holds: the warnings, the errors, or the errors and warnings below.
+     * Mermaid's verdict only where merfolk knows it: for a type merfolk does not read, syntax it does
+     * not support, a limit or an internal error the line says it cannot tell.
      */
     private fun verdictLine(v: Validation): String {
         val phone = when (v.verdict) {
@@ -87,8 +89,17 @@ internal object ValidationForms {
             Verdict.DRAWS_WITH_WARNINGS -> "draws with warnings: the phone draws it, with the " + listed(v) + " below"
             Verdict.FAILS -> "fails: the phone draws nothing"
         }
-        val mermaid = "Mermaid " + Merfolk.MERMAID_VERSION + if (v.mermaidAccepts) " accepts it" else " rejects it"
-        val type = v.mermaidDiagramType ?: "no diagram type detected"
+        val version = "Mermaid " + Merfolk.MERMAID_VERSION
+        val mermaid = when (v.mermaidCheck) {
+            MermaidCheck.ACCEPTS -> "$version accepts it"
+            MermaidCheck.REJECTS -> "$version rejects it"
+            MermaidCheck.TYPE_NOT_READ -> "merfolk does not read this type, which $version draws, so it cannot say whether Mermaid accepts it"
+            MermaidCheck.PART_NOT_READ -> "merfolk does not read part of it yet, so it cannot say whether $version accepts it"
+            MermaidCheck.PAST_LIMITS -> "it is past merfolk's limits, so merfolk cannot say whether $version accepts it"
+            MermaidCheck.INTERNAL_ERROR -> "merfolk failed with an internal error, so it cannot say whether $version accepts it"
+        }
+        val known = v.mermaidCheck == MermaidCheck.ACCEPTS || v.mermaidCheck == MermaidCheck.REJECTS
+        val type = v.mermaidDiagramType ?: if (known) "no diagram type detected" else "diagram type not read"
         return "$phone; $mermaid ($type)"
     }
 

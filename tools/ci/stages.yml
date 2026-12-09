@@ -243,6 +243,12 @@ rules:
     paths: ["tools/oracle/**"]
     jobs: [oracle]
 
+  # The generator of docs/differences-from-mermaid.md's pictures (tools/differences/README.md): run
+  # by hand, never in CI. Its merfolk side, merfolk-android's DifferenceImages, is Android test code.
+  - name: the differences page's generator
+    paths: ["tools/differences/**"]
+    jobs: []
+
   - name: fuzzers
     paths: ["tools/fuzz/**", "swift/Fuzz/**"]
     jobs: [fuzz]

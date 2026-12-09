@@ -1,0 +1,11 @@
+flowchart TD
+    A[Order placed] --> B{In stock?}
+    B -->|Yes| C[Pack]
+    B -->|No| D[Back-order]
+    D --> E[Notify customer]
+    C --> F[Ship]
+    E --> F
+    subgraph Warehouse
+        C
+        F
+    end

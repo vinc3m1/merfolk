@@ -1,0 +1,12 @@
+architecture-beta
+    group api(cloud)[API]
+    service gateway(internet)[Gateway] in api
+    service app(server)[App] in api
+    service db(database)[Database] in api
+    service cache(disk)[Cache] in api
+    service logs(disk)[Logs]
+    service backup(database)[Backup]
+    gateway:R --> L:app
+    app:B --> T:db
+    db:L --> R:cache
+    cache:T --> B:gateway

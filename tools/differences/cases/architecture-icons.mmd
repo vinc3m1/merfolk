@@ -1,0 +1,6 @@
+architecture-beta
+    service web(internet)[Web]
+    service fn(logos:aws-lambda)[Function]
+    service db(database)[Database]
+    web:R --> L:fn
+    fn:R --> L:db

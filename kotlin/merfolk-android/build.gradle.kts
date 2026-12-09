@@ -103,7 +103,30 @@ val rendererGoldens = tasks.register<Test>("rendererGoldens") {
     classpath = files(unit.map { it.classpath })
     filter.includeTestsMatching(rendererGoldenTest)
 }
+// The merfolk pictures of docs/differences-from-mermaid.md (tools/differences/README.md): each source in
+// tools/differences/cases/ rendered and drawn by the real core and renderer, written as
+// <case>-merfolk.png to -Pmerfolk.differencesOut (build/differences by default). Not part of `check`;
+// -Pmerfolk.differencesOnly=a,b draws only those cases.
+val differenceImagesClass = "com.makeramen.merfolk.android.differences.DifferenceImages"
+val differenceCases: File = rootDir.resolve("../tools/differences/cases").normalize()
+tasks.register<Test>("differenceImages") {
+    description = "Draws tools/differences/cases/ with the real core and renderer, for docs/differences-from-mermaid.md."
+    group = "documentation"
+    val unit = provider { tasks.getByName<Test>("testDebugUnitTest") }
+    testClassesDirs = files(unit.map { it.testClassesDirs })
+    classpath = files(unit.map { it.classpath })
+    filter.includeTestsMatching(differenceImagesClass)
+    val out = providers.gradleProperty("merfolk.differencesOut")
+        .map { file(it).absolutePath }.getOrElse(layout.buildDirectory.dir("differences").get().asFile.absolutePath)
+    systemProperty("merfolk.differencesCases", differenceCases.absolutePath)
+    systemProperty("merfolk.differencesOut", out)
+    systemProperty("merfolk.differencesOnly", providers.gradleProperty("merfolk.differencesOnly").getOrElse(""))
+    testLogging { showStandardStreams = true }
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+}
 tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
     filter.excludeTestsMatching(rendererGoldenTest)
+    filter.excludeTestsMatching(differenceImagesClass)
 }
 tasks.named("check") { dependsOn(rendererGoldens) }

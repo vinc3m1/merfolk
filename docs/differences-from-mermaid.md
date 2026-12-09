@@ -4,6 +4,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 
 - **Date**: 2026-12-09T01:27-08:00 (first version)
 - **Revised**: 2026-12-09T01:50-08:00 (review fixes, brought up to date with main: labels are compared as DOMPurify writes them and the attribute-quote rewrite is ported, so every harvested source agrees; the beta types' decision record is number 0013, with the header test and treemap's and Ishikawa's warnings; the intro says where strict parsing still differs; new entries for entity codes, the frontmatter title in seven families (with a sequence pair), more YAML, the icon frame and label background, more sources Mermaid fails to draw, limits, curves, style properties and mismatched edge ends; fcose and cose-bilkent are seeded; where `MF2681` appears)
+- **Revised**: 2026-12-09T02:11-08:00 (the `er:` and `journey:` settings are used: the entry says which differences remain)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -656,7 +657,11 @@ Why: [the Gantt design](design/2026-11-22-gantt-charts.md), choice 3. merfolk al
 
 ### Entity relationship and user journey settings
 
-*Planned.* The `er:` and `journey:` configuration sections are read and not used yet (`MF2008`); merfolk draws those families with Mermaid's default settings.
+*Deliberate.* merfolk uses the `er:` and `journey:` settings Mermaid 12.2.0's renderers read (each design lists them; the rest are `MF2008` notes with the reason), with these differences:
+
+- ER `nodeSpacing` and `rankSpacing` space merfolk's layout, as `flowchart.nodeSpacing` does for flowcharts. Mermaid 12.2.0 lays ER diagrams out with ELK by default, which ignores them ([the ER design](design/2026-11-22-er-diagrams.md), choice 13).
+- With the journey's `textPlacement` set to `tspan` or `old`, Mermaid paints a section's name in its box's own fill, so it cannot be read, and a task's name white; merfolk keeps every name in the text colour. With `tspan` and a `taskFontSize` that has a unit (`"20px"`), Mermaid draws every line of a name at the same height; merfolk keeps the lines apart.
+- A journey size or margin written as text (`width: "200"`) is ignored, with an `MF2008` note. Mermaid draws `width` and `height` written as text that is a number as that number, and joins the margins as text, which breaks its drawing ([the journey design](design/2026-11-22-journeys-and-quadrant-charts.md), "Where merfolk draws differently from Mermaid").
 
 ### Timelines
 

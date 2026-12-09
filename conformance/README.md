@@ -91,6 +91,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T02:28-08:00 (`ishikawa-parse/reject-header-trailing-white-space` and `reject-header-trailing-white-space-then-blank`: white space at the end of the header's line, with its own `MF1003` message; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T02:43-08:00 (subgraph choice 9: with Mermaid 12.2.0's default ELK layout, subgraphs that list each other get no positions; dagre is the layout that throws; no fixture changed)
 - **Revised**: 2026-12-09T02:45-08:00 (the Gantt fixture counts: `gantt-parse` 30, `gantt-scene` 24)
+- **Revised**: 2026-12-09T02:41-08:00 (event modeling diagrams: the `mermaid-eventmodeling` corpus (34), all agreeing in both languages; `eventmodeling-parse`, `eventmodeling-scene`, `eventmodeling-stream`, `eventmodeling-phone-fit`; the section "Event modeling diagrams"; both languages)
 
 ## Running
 
@@ -303,7 +304,7 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196), `mermaid-info` (7) and `mermaid-ishikawa` (16), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196), `mermaid-info` (7), `mermaid-ishikawa` (16) and `mermaid-eventmodeling` (34), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), and with labels compared as DOMPurify writes them (2026-12-09), both runners agree with Mermaid 12.2.0 on:
 
@@ -332,6 +333,7 @@ After the four families were merged (2026-11-22T07:10-08:00), and with labels co
 | `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
 | `mermaid-info` (added 2026-12-09T01:36-08:00) | 7 | 7 | 7 | 0 |
 | `mermaid-ishikawa` (added 2026-12-09T02:01-08:00) | 16 | 16 | 16 | 0 |
+| `mermaid-eventmodeling` (added 2026-12-09T02:41-08:00) | 34 | 34 | 34 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -1006,6 +1008,18 @@ The family (`Ishikawa*` files in each language, the same line by line) is descri
 - `ishikawa-stream/every-prefix`.
 
 `model.json` for an Ishikawa diagram is `{"type": "ishikawa", "nodes"}`, plus `title`, `diagramPadding` (when not 20) and `themeVariables` when set; each node `index`, `elementId` (`effect`, `cause:<index>`), `label` (the line's text trimmed, as written), `level` (IshikawaDB's), `parent` (null for the effect) and `range`. The `mermaidDb` stage compares each node's text and parent, in preorder, and the title (IshikawaDB sets it to the effect's text); two strings are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
+
+## Event modeling diagrams
+
+The family (`EventModeling*` files in each language, the same line by line) is described in [its design](../docs/design/2026-12-09-event-modeling-diagrams.md). Its fixtures:
+
+- `mermaid-eventmodeling/` (34, two rejected, each for a frame name given twice, one with a comment line before it that Mermaid's line number counts), harvested from Mermaid's e2e tests, docs, the database spec and the Langium parser's tests; all agree in both languages. A differential run of 11,000 generated sources (frames, sources, references, inline values, blocks with comment lines in them, notes, entities, GWT lists, titles and accessibility statements at a line's start and after a space, keywords as names, unclosed values and comments) through Mermaid 12.2.0 and both cores' strict mode agreed on every verdict, tree, swimlane, box and relation;
+- `eventmodeling-parse/` (22): every frame keyword and entity type, qualified names across white space and comments, sources, inline values (greedy to the last closing character on the line), data blocks (an empty one running on to the next `}` line), notes, entities and GWT lists, statements sharing a line, comment lines kept in data blocks, `title`, `accTitle` and `accDescr` after a space and at a line's start (rejected there), a frame name given twice (`MF1881`), keywords where a name goes, text no rule reads, unclosed values and comments, frame names past three digits, the header glued to a word or a comment, the `eventmodeling:` settings, Mermaid's demo page, lenient recovery, and a limit each for frames and sources (`mermaidException`);
+- `eventmodeling-scene/` (8): the docs' patterns, data in boxes (inline, quoted, a referenced block's lines), relations (several sources, one not yet drawn, upwards, within a lane, after a reset frame), a box moved off an earlier box of its own lane where Mermaid draws it over it, a data block past Mermaid's 750 limit with its lines clipped, source theme colours, a padding of 0 with a frontmatter title, and no frame;
+- `eventmodeling-stream/` (2): every prefix, and every prefix through an unclosed block comment and an empty data block a later `}` line could extend;
+- `eventmodeling-phone-fit/` (2): `turn-timeline`, the `adapt` stage at 360 points (`flipDirection`), as authored, at 2,048 (turned back after a turn, and held while streaming) and at 200, with the size estimates; `many-lanes`, five lanes whose narrowest columns do not fit 320 points.
+
+`model.json` for an event modeling diagram is `{"type": "eventmodeling", "frames"}`, plus `data`, `notes`, `entities`, `gwts`, `title`, `accTitle`, `accDescr`, `padding` (when not 30), `frontmatterTitle` and `themeVariables` when set; each frame `elementId`, `name`, `reset` (when true), `entityType`, `identifier`, `sources`, `dataReference`, `dataType`, `dataInline` (when set) and `range`; each data block and note its name or frame, `dataType`, `block` and `range`; each GWT specification `frame`, `given`, `when`, `then` (each entry `entityType` and `entity`) and `range`. The `mermaidDb` stage compares the tree field by field against the projection in tools/oracle/README.md, and the swimlanes, each box's lane and the relations with what merfolk's layout makes of the model, which no text measurement decides; `config.padding` too.
 
 ## Not here yet
 

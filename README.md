@@ -52,6 +52,7 @@ Diagram types Mermaid 12.2.0 calls stable. Where Mermaid still takes an old `-be
 | C4 | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | [196 of 196](conformance/fixtures/mermaid-c4/) | Every element, boundary and relationship, Mermaid's C4 grid and shapes. |
 | Info | `info` | [7 of 7](conformance/fixtures/mermaid-info/) | The Mermaid version merfolk follows, drawn as Mermaid draws its own; `showInfo` changes nothing, as in Mermaid. |
 | Ishikawa (fishbone) | `ishikawa`, `ishikawa-beta` | [16 of 16](conformance/fixtures/mermaid-ishikawa/) | The effect and causes nested by indentation, Mermaid's fishbone geometry; on a phone the causes run down as an outline. The hand-drawn look is not drawn. Mermaid's page warns that the syntax may change in a later Mermaid release. |
+| Event modeling | `eventmodeling` | [34 of 34](conformance/fixtures/mermaid-eventmodeling/) | Every frame and entity type, namespaced streams, data blocks and inline values, Mermaid's swimlanes and arrows; on a phone the timeline runs down. Notes, entities and given-when-then lists are kept as data, not drawn, as in Mermaid. |
 
 ### Beta in Mermaid
 
@@ -75,7 +76,7 @@ There is one look, neo-lite, after Mermaid's neo look. A source's `theme`, `look
 Not supported:
 
 - **The types Mermaid 12.2.0 still calls beta**: Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case and agent flow. merfolk builds them only once Mermaid calls them stable, because a beta grammar may change between Mermaid releases ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
-- **Coming**: treemap and event modeling, which are stable in Mermaid: it takes each under a keyword without `-beta`. Mermaid's page for treemap still warns that its syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
+- **Coming**: treemap, which is stable in Mermaid: it takes it under a keyword without `-beta`. Mermaid's page for treemap still warns that its syntax may change, as the beta types' pages do ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)).
 
 Until then, both kinds fail with `MF1001`, which names the type. The list, and why: [differences from Mermaid](docs/differences-from-mermaid.md#diagram-types).
 

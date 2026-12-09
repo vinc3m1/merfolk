@@ -4,7 +4,8 @@ How merfolk parses, lays out and draws Mermaid's event modeling diagrams (`event
 
 - **Date**: 2026-12-09T01:44-08:00
 - **Revised**: 2026-12-09T02:18-08:00 (title and accessibility statements after a space or tab, comment lines kept in data blocks, a box never drawn over its own lane's last box)
-- **Status**: being built, Kotlin first, then Swift.
+- **Revised**: 2026-12-09T02:45-08:00 (built in Swift too; the status says how far each language agrees)
+- **Status**: built in both languages; all 34 harvested sources and 11,000 generated ones agree with Mermaid in each.
 
 ## What Mermaid 12.2.0 does
 

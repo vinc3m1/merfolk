@@ -28,6 +28,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:20-08:00 (the quadrant chart's counts, after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (the user journey counts after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (Supported, for the types Mermaid draws in its older look, compares with its `redux-color` theme; what Pele is; the git graph and common counts after their review fixes)
+- **Revised**: 2026-12-09T03:22-08:00 (the class diagram counts after its review fixes)
 - **Revised**: 2026-12-09T03:24-08:00 (the Sankey page's counts after its review fixes; what the Sankey corpus compares of the drawing, and what it does not)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
@@ -75,7 +76,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |
-| [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | 92 | 22 | 7 | 17 | 7 |
+| [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | 76 | 49 | 7 | 16 | 7 |
 | [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 14 | 0 | 21 | 7 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
 | [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |

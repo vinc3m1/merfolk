@@ -7,6 +7,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 
 | | |
 |---|---|
@@ -166,7 +167,7 @@ Mermaid draws one picture and the page scales it. merfolk's views change the lay
 
 ## Limits
 
-Mermaid has no size limit on an event modeling diagram. merfolk has these defaults, which an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`). Past either, the diagram fails: the views draw nothing, and `merfolk check` says it fails; it also says "Mermaid 12.2.0 rejects it", although Mermaid draws it, because the source fails merfolk's strict parse. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
+Mermaid has no size limit on an event modeling diagram. merfolk has these defaults, which an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`). Past either, the diagram fails: the views draw nothing, and `merfolk check` says it fails and that "it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it", although Mermaid draws it. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
 
 | Feature | Example | Status | Details |
 |---|---|---|---|

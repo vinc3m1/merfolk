@@ -154,19 +154,28 @@ struct ValidationTests {
     @Test func verdictLineSaysWhereMerfolkCannotTell() throws {
         func line(_ v: Validation) -> String { String(v.toPromptText().split(separator: "\n", omittingEmptySubsequences: false)[0]) }
 
-        // A type Mermaid draws and merfolk does not read: a beta, and Mermaid's error diagram.
+        // A type Mermaid draws and merfolk does not read: a beta.
         let venn = Merfolk().validate("venn-beta\n  set Desirable\n  set Feasible\n")
         #expect(!venn.mermaidAccepts)
         #expect(
             line(venn)
                 == "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)"
         )
+        // Mermaid's error diagram: its parse reads nothing, so Mermaid accepts it, frontmatter and all.
         let error = Merfolk().validate("error\n")
         #expect(!error.mermaidAccepts)
-        #expect(
-            line(error)
-                == "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (error)"
-        )
+        #expect(line(error) == "fails: the phone draws nothing; Mermaid 12.2.0 accepts it (error)")
+        #expect(line(Merfolk().validate("---\ntitle: hi\n---\n  ERROR  \n")) == "fails: the phone draws nothing; Mermaid 12.2.0 accepts it (error)")
+        // A theme Mermaid computes from a colour that is not one: Mermaid rejects it before the type.
+        let themed = Merfolk().validate("%%{init: {\"theme\": \"forest\", \"themeVariables\": {\"primaryColor\": \"notacolor\"}}}%%\nerror\n")
+        #expect(line(themed) == "fails: the phone draws nothing; Mermaid 12.2.0 rejects it (error)")
+        // Mermaid's `---` type rejects every source: frontmatter not closed, or not at the start.
+        for dash in ["---\nflowchart TD\n  A --> B\n", "---\n", "---\ntitle: x\n---\n---\nflowchart TD\n"] {
+            let v = Merfolk().validate(dash)
+            #expect(!v.mermaidAccepts)
+            #expect(line(v) == "fails: the phone draws nothing; Mermaid 12.2.0 rejects it (---)", "\(dash)")
+            #expect(v.diagnostics[0].message.hasPrefix("Diagrams that start with '---' are not valid: "), "\(v.diagnostics[0].message)")
+        }
         // A misspelt type, or a header alone that is not one, is Mermaid's rejection too.
         #expect(line(Merfolk().validate("flowchat TD\n  A --> B\n")) == "fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)")
         // Bad frontmatter before a type merfolk does not read: Mermaid rejects it before the type.

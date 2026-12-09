@@ -1,4 +1,4 @@
-inputs/error-diagram.mmd: fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (error)
+inputs/error-diagram.mmd: fails: the phone draws nothing; Mermaid 12.2.0 accepts it (error)
 
 error MF1001 (parse) at line 1, column 1: Error diagrams are not supported yet (Mermaid diagram type 'error')
   1 | error

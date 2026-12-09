@@ -7,6 +7,7 @@ Every feature of Mermaid's state diagrams, and what merfolk does with it. The st
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 
 | | |
 |---|---|
@@ -237,7 +238,7 @@ Mermaid draws one picture and the page scales it. merfolk's views change the lay
 
 ## Limits
 
-Mermaid has no size limits on a state diagram (its `maxEdges` counts flowchart edges only). merfolk has these defaults, which an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`). Past one, the diagram fails: the views draw nothing, and `merfolk check` says it fails. It also says Mermaid rejects the source, which is not so: its answer for Mermaid comes from merfolk's strict parser, which stops at the limit. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
+Mermaid has no size limits on a state diagram (its `maxEdges` counts flowchart edges only). merfolk has these defaults, which an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`). Past one, the diagram fails: the views draw nothing, and `merfolk check` says it fails and that "it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it", though Mermaid accepts the source. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
 
 | Feature | Example | Status | Details |
 |---|---|---|---|

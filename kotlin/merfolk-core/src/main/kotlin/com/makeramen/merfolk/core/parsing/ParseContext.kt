@@ -315,8 +315,14 @@ internal open class ParseContext(
         var end = 0
         while (end < virtualNewline && text[end] != '\n') end++
         val name = detected.displayName
-        val message = name.substring(0, 1).uppercase() + name.substring(1) +
-            " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
+        // Mermaid's `---` type is there only to reject the source: frontmatter not closed, or not first.
+        val what = if (detected.mermaidId == "---") {
+            " are not valid: frontmatter starts the source and ends with a line '---'"
+        } else {
+            " are not supported yet"
+        }
+        val message = name.substring(0, 1).uppercase() + name.substring(1) + what +
+            " (Mermaid diagram type '" + detected.mermaidId + "')"
         fatal(DiagnosticCode.UNKNOWN_DIAGRAM_TYPE, message, 0, end, true)
         return result(null)
     }

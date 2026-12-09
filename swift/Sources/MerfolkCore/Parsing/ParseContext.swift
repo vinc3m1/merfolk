@@ -309,9 +309,13 @@ class ParseContext: ProblemSink {
         var end = 0
         while end < virtualNewline && char(end) != ch("\n") { end += 1 }
         let name = detected.displayName
+        // Mermaid's `---` type is there only to reject the source: frontmatter not closed, or not first.
+        let what = detected.mermaidId == "---"
+            ? " are not valid: frontmatter starts the source and ends with a line '---'"
+            : " are not supported yet"
         // parity: a family's display name, ASCII.
-        let message = name.prefix(1).uppercased() + name.dropFirst() +
-            " are not supported yet (Mermaid diagram type '" + detected.mermaidId + "')"
+        let message = name.prefix(1).uppercased() + name.dropFirst() + what +
+            " (Mermaid diagram type '" + detected.mermaidId + "')"
         fatal(.unknownDiagramType, message, 0, end, true)
         return result(nil)
     }

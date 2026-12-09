@@ -84,10 +84,10 @@ public class Validation internal constructor(
     /**
      * Whether the strict parse accepts it (no error). On the 4,863 sources harvested from Mermaid's own
      * repository, this is never true where `mermaid.parse` in Mermaid [Merfolk.MERMAID_VERSION]
-     * rejects the source. It is not Mermaid's verdict where it is false: it is false too where merfolk
-     * cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, its `error`
-     * diagram), syntax merfolk does not support yet, and past merfolk's limits. [toPromptText]'s first
-     * line tells these apart.
+     * rejects the source. It is not always Mermaid's verdict where it is false: it is false for
+     * Mermaid's `error` diagram, which Mermaid accepts, and where merfolk cannot tell, for a diagram
+     * type merfolk does not read (Mermaid's beta types), syntax merfolk does not support yet, and past
+     * merfolk's limits. [toPromptText]'s first line tells these apart.
      */
     public val mermaidAccepts: Boolean,
     /** What merfolk can say of Mermaid's verdict, for [toPromptText]'s first line. */
@@ -137,13 +137,13 @@ public class Validation internal constructor(
  * verdict is not known.
  */
 internal enum class MermaidCheck {
-    /** The strict parse accepts it, as Mermaid does on the corpus. */
+    /** The strict parse accepts it, as Mermaid does on the corpus, or it is Mermaid's `error` diagram, which Mermaid accepts. */
     ACCEPTS,
 
     /** Strict mode's error is one Mermaid gives too. */
     REJECTS,
 
-    /** A diagram type Mermaid draws and merfolk does not read (`MF1001` naming it): Mermaid's beta types and its `error` diagram. */
+    /** A diagram type Mermaid draws and merfolk does not read (`MF1001` naming it): Mermaid's beta types. */
     TYPE_NOT_READ,
 
     /** Strict mode stopped at what merfolk does not support yet (`MF2001` to `MF2004`), which Mermaid usually accepts. */
@@ -263,7 +263,10 @@ internal object Validator {
     /**
      * What [strict]'s first error says of Mermaid's verdict. An `MF1001` for a type [detected] merfolk
      * has no family for, a limit, an internal error and an `MF2xxx` merfolk does not support say
-     * nothing of it; any other error is Mermaid's too.
+     * nothing of it; any other error is Mermaid's too. Two of Mermaid's types without a family are
+     * known: `---`, which Mermaid registers only to reject (frontmatter not closed, or not at the
+     * start), and its `error` diagram, whose parse reads nothing, so Mermaid accepts it once the
+     * frontmatter and directives, which strict mode reads before its `MF1001`, are accepted.
      */
     private fun mermaidCheck(strict: ParseResult, detected: DetectedDiagram?): MermaidCheck {
         var first: Diagnostic? = null
@@ -275,7 +278,11 @@ internal object Validator {
         }
         val code = first?.code ?: return MermaidCheck.ACCEPTS
         return when {
-            code == DiagnosticCode.UNKNOWN_DIAGRAM_TYPE && detected != null && detected.family == null -> MermaidCheck.TYPE_NOT_READ
+            code == DiagnosticCode.UNKNOWN_DIAGRAM_TYPE && detected != null && detected.family == null -> when (detected.mermaidId) {
+                "---" -> MermaidCheck.REJECTS
+                "error" -> MermaidCheck.ACCEPTS
+                else -> MermaidCheck.TYPE_NOT_READ
+            }
             code == DiagnosticCode.INTERNAL_ERROR -> MermaidCheck.INTERNAL_ERROR
             code.code.startsWith("MF3") -> MermaidCheck.PAST_LIMITS
             code.code.startsWith("MF2") && code != DiagnosticCode.REJECTED_BY_MERMAID -> MermaidCheck.PART_NOT_READ

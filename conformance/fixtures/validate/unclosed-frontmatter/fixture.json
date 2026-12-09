@@ -1,0 +1,9 @@
+{
+  "description": "A source that starts with '---' and no closing line: frontmatter not closed, which Mermaid rejects with its own '---' diagram type, so merfolk can say so.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

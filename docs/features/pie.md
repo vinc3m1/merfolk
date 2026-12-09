@@ -8,6 +8,7 @@ Every feature of Mermaid's pie charts, and what merfolk does with it. The status
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 
 | | |
 |---|---|
@@ -171,4 +172,4 @@ Mermaid has no limit on the sections of a pie chart. merfolk has this default, w
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| More than 2,000 sections | 2,001 `"s1" : 1` lines | Not supported | Error `MF3002` ("More than 2000 slices"). A label given again does not count. `merfolk check` then also says Mermaid rejects the chart, because its Mermaid verdict comes from merfolk's strict parse; Mermaid 12.2.0 accepts it. |
+| More than 2,000 sections | 2,001 `"s1" : 1` lines | Not supported | Error `MF3002` ("More than 2000 slices"). A label given again does not count. `merfolk check` then also says "it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it"; Mermaid 12.2.0 accepts it. |

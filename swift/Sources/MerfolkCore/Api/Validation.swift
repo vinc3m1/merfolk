@@ -68,10 +68,10 @@ public struct Validation: Sendable, CustomStringConvertible {
     public let verdict: Verdict
     /// Whether the strict parse accepts it (no error). On the 4,863 sources harvested from Mermaid's own
     /// repository, this is never true where `mermaid.parse` in Mermaid ``Merfolk/mermaidVersion``
-    /// rejects the source. It is not Mermaid's verdict where it is false: it is false too where merfolk
-    /// cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, its `error`
-    /// diagram), syntax merfolk does not support yet, and past merfolk's limits. ``toPromptText()``'s first
-    /// line tells these apart.
+    /// rejects the source. It is not always Mermaid's verdict where it is false: it is false for
+    /// Mermaid's `error` diagram, which Mermaid accepts, and where merfolk cannot tell, for a diagram
+    /// type merfolk does not read (Mermaid's beta types), syntax merfolk does not support yet, and past
+    /// merfolk's limits. ``toPromptText()``'s first line tells these apart.
     public let mermaidAccepts: Bool
     /// What merfolk can say of Mermaid's verdict, for ``toPromptText()``'s first line.
     let mermaidCheck: MermaidCheck
@@ -124,13 +124,13 @@ public struct Validation: Sendable, CustomStringConvertible {
 /// rejects what Mermaid rejects, but it also stops where merfolk cannot read on, and there Mermaid's
 /// verdict is not known.
 enum MermaidCheck: Sendable {
-    /// The strict parse accepts it, as Mermaid does on the corpus.
+    /// The strict parse accepts it, as Mermaid does on the corpus, or it is Mermaid's `error` diagram, which Mermaid accepts.
     case accepts
 
     /// Strict mode's error is one Mermaid gives too.
     case rejects
 
-    /// A diagram type Mermaid draws and merfolk does not read (`MF1001` naming it): Mermaid's beta types and its `error` diagram.
+    /// A diagram type Mermaid draws and merfolk does not read (`MF1001` naming it): Mermaid's beta types.
     case typeNotRead
 
     /// Strict mode stopped at what merfolk does not support yet (`MF2001` to `MF2004`), which Mermaid usually accepts.
@@ -259,7 +259,10 @@ enum Validator {
 
     /// What `strict`'s first error says of Mermaid's verdict. An `MF1001` for a type `detected` merfolk
     /// has no family for, a limit, an internal error and an `MF2xxx` merfolk does not support say
-    /// nothing of it; any other error is Mermaid's too.
+    /// nothing of it; any other error is Mermaid's too. Two of Mermaid's types without a family are
+    /// known: `---`, which Mermaid registers only to reject (frontmatter not closed, or not at the
+    /// start), and its `error` diagram, whose parse reads nothing, so Mermaid accepts it once the
+    /// frontmatter and directives, which strict mode reads before its `MF1001`, are accepted.
     private static func mermaidCheck(_ strict: ParseResult, _ detected: DetectedDiagram?) -> MermaidCheck {
         var first: Diagnostic? = nil
         for d in strict.diagnostics where d.severity == .error {
@@ -267,7 +270,13 @@ enum Validator {
             break
         }
         guard let code = first?.code else { return .accepts }
-        if code == .unknownDiagramType, let detected, detected.family == nil { return .typeNotRead }
+        if code == .unknownDiagramType, let detected, detected.family == nil {
+            switch detected.mermaidId {
+            case "---": return .rejects
+            case "error": return .accepts
+            default: return .typeNotRead
+            }
+        }
         if code == .internalError { return .internalError }
         if code.code.utf16HasPrefix("MF3") { return .pastLimits }
         if code.code.utf16HasPrefix("MF2") && code != .rejectedByMermaid { return .partNotRead }

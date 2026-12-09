@@ -101,6 +101,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T03:50-08:00 (adding a family: its feature page in docs/features/, which the README family table check requires)
 - **Revised**: 2026-12-09T03:51-08:00 (the intro says what "agrees with Mermaid" means here: the same verdict and parsed diagram, never the drawing)
 - **Revised**: 2026-12-09T04:04-08:00 (the `mermaid-treemap` corpus (50, all agreeing in both languages) in the oracle's list of corpora and the agreement table; adding a family: the next free code block is `MFx900` to `MFx919`)
+- **Revised**: 2026-12-09T04:35-08:00 (`validate/unclosed-frontmatter`, a source that starts with `---` and never closes it, which Mermaid rejects; both languages)
 
 **What "agrees with Mermaid" means in this file.** A `mermaid-<type>` fixture is a source harvested from Mermaid's own repository, with Mermaid 12.2.0's verdict and database recorded by the oracle. merfolk agrees with Mermaid on it when its strict parser accepts the source exactly when Mermaid accepts it and, when both accept it, its parsed diagram holds what Mermaid's database holds (the `mermaidDb` stage). That is reading only: no fixture compares merfolk's drawing with Mermaid's (the Sankey corpus's layout numbers are the one partial exception), and the scene and golden-image fixtures check merfolk against its own approved output. How each feature is drawn, and where it differs from Mermaid, is in [what merfolk supports](../docs/features/README.md).
 
@@ -275,7 +276,7 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 
 #### `validate.json` and `validate.txt`
 
-The `validate` stage checks `Merfolk(limits).validate(source)` (docs/design/2026-11-29-validation.md) with the fixture's limits: `validate.json` is `toJson()` followed by a line break, and `validate.txt` is `toPromptText()`. Both are compared as exact text, not as JSON values, so the two languages must write the same bytes, key order, escapes and all; the regenerators write them as they are. A fixture with this stage needs `mermaid`, which the Mermaid verdict rule checks against strict mode, as for `diagnostics`. The hand-written cases are in `fixtures/validate/`, a shared folder that every scoped run has: the eight model mistakes of the API review (section 5.3), valid diagrams, the lints (`MF2009`, `MF5001`, `MF5002`), a limit, layout warnings, JSON escapes, CRLF, tabs and a long line.
+The `validate` stage checks `Merfolk(limits).validate(source)` (docs/design/2026-11-29-validation.md) with the fixture's limits: `validate.json` is `toJson()` followed by a line break, and `validate.txt` is `toPromptText()`. Both are compared as exact text, not as JSON values, so the two languages must write the same bytes, key order, escapes and all; the regenerators write them as they are. A fixture with this stage needs `mermaid`, which the Mermaid verdict rule checks against strict mode, as for `diagnostics`. The hand-written cases are in `fixtures/validate/`, a shared folder that every scoped run has: the eight model mistakes of the API review (section 5.3), valid diagrams, the lints (`MF2009`, `MF5001`, `MF5002`), frontmatter that is not closed, a limit, layout warnings, JSON escapes, CRLF, tabs and a long line.
 
 #### `message.txt` and `markdown.json`
 

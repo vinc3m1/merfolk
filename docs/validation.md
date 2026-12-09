@@ -39,7 +39,7 @@ What each part means:
 | Part | Meaning |
 |---|---|
 | `verdict` | What the views would show. `DRAWS`, `DRAWS_WITH_WARNINGS` or `FAILS` (Swift `.draws`, `.drawsWithWarnings`, `.fails`). `FAILS` means the phone draws nothing. |
-| `mermaidAccepts` | Whether the strict parse accepts it. On Mermaid's own corpus, it is never true where Mermaid 12.2.0 rejects the source. False is not always Mermaid's verdict: it is false too where merfolk cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, such as `venn-beta`), syntax merfolk does not support yet, and past merfolk's limits. The first line of `toPromptText()` says which. |
+| `mermaidAccepts` | Whether the strict parse accepts it. On Mermaid's own corpus, it is never true where Mermaid 12.2.0 rejects the source. False is not always Mermaid's verdict: it is false for Mermaid's own `error` diagram, which Mermaid accepts, and where merfolk cannot tell, for a diagram type merfolk does not read (Mermaid's beta types, such as `venn-beta`), syntax merfolk does not support yet, and past merfolk's limits. The first line of `toPromptText()` says which. |
 | `mermaidDiagramType` | Mermaid's id for the type, as `mermaid.parse` gives it: `"flowchart-v2"`, `"sequence"`, … Null when no type is detected. |
 | `diagnostics` | Each has a code, a severity, a range, a phase and a fix hint. The severity is an error where Mermaid rejects the source. |
 | `workUsed` | The work units the render used (JSON `"workUsed"`). |
@@ -102,6 +102,8 @@ fails: the phone draws nothing; merfolk does not read this type, which Mermaid 1
 ```
 
 It says the same kind of thing for syntax merfolk does not support yet, and for a diagram past merfolk's limits.
+
+A few sources are rejected by merfolk's strict parser though Mermaid accepts them, and there the first line still says Mermaid rejects it. One is a theme colour that is not a colour in a pie chart, git graph or another type Mermaid draws in its `default` theme. [Differences from Mermaid](differences-from-mermaid.md#where-strict-mode-does-not-give-mermaids-verdict) lists every case known today.
 
 ## The command line: `merfolk check`
 

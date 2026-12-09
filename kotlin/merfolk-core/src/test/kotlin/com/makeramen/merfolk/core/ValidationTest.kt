@@ -165,19 +165,28 @@ class ValidationTest {
     fun verdictLineSaysWhereMerfolkCannotTell() {
         fun line(v: Validation): String = v.toPromptText().substringBefore('\n')
 
-        // A type Mermaid draws and merfolk does not read: a beta, and Mermaid's error diagram.
+        // A type Mermaid draws and merfolk does not read: a beta.
         val venn = Merfolk().validate("venn-beta\n  set Desirable\n  set Feasible\n")
         assertFalse(venn.mermaidAccepts)
         assertEquals(
             "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (venn)",
             line(venn),
         )
+        // Mermaid's error diagram: its parse reads nothing, so Mermaid accepts it, frontmatter and all.
         val error = Merfolk().validate("error\n")
         assertFalse(error.mermaidAccepts)
-        assertEquals(
-            "fails: the phone draws nothing; merfolk does not read this type, which Mermaid 12.2.0 draws, so it cannot say whether Mermaid accepts it (error)",
-            line(error),
-        )
+        assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 accepts it (error)", line(error))
+        assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 accepts it (error)", line(Merfolk().validate("---\ntitle: hi\n---\n  ERROR  \n")))
+        // A theme Mermaid computes from a colour that is not one: Mermaid rejects it before the type.
+        val themed = Merfolk().validate("%%{init: {\"theme\": \"forest\", \"themeVariables\": {\"primaryColor\": \"notacolor\"}}}%%\nerror\n")
+        assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 rejects it (error)", line(themed))
+        // Mermaid's `---` type rejects every source: frontmatter not closed, or not at the start.
+        for (dash in listOf("---\nflowchart TD\n  A --> B\n", "---\n", "---\ntitle: x\n---\n---\nflowchart TD\n")) {
+            val v = Merfolk().validate(dash)
+            assertFalse(v.mermaidAccepts)
+            assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 rejects it (---)", line(v), dash)
+            assertTrue(v.diagnostics[0].message.startsWith("Diagrams that start with '---' are not valid: "), v.diagnostics[0].message)
+        }
         // A misspelt type, or a header alone that is not one, is Mermaid's rejection too.
         assertEquals("fails: the phone draws nothing; Mermaid 12.2.0 rejects it (no diagram type detected)", line(Merfolk().validate("flowchat TD\n  A --> B\n")))
         // Bad frontmatter before a type merfolk does not read: Mermaid rejects it before the type.

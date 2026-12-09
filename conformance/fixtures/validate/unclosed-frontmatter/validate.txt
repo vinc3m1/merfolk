@@ -1,0 +1,6 @@
+fails: the phone draws nothing; Mermaid 12.2.0 rejects it (---)
+
+error MF1001 (parse) at line 1, column 1: Diagrams that start with '---' are not valid: frontmatter starts the source and ends with a line '---' (Mermaid diagram type '---')
+  1 | ---
+    | ^^^
+  hint: Remove the text before 'flowchart TD'; the source starts with the diagram type

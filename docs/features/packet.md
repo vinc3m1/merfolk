@@ -8,6 +8,7 @@ Every feature of Mermaid's packet diagrams, and what merfolk does with it. The s
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 
 | | |
 |---|---|
@@ -177,4 +178,4 @@ Mermaid has no size limit on a packet diagram but its 10,000 rows ([above](#not-
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| More than 2,000 fields and pieces of fields | 2,001 `+1: "a"` lines, or one field `0-99999: "Payload"` (3,125 pieces) | Not supported | Error `MF3002` ("More than 2000 packet fields and pieces"). Each piece of a field split across rows counts. `merfolk check` then says "Mermaid 12.2.0 rejects it", although Mermaid draws it: the source fails merfolk's strict parse. |
+| More than 2,000 fields and pieces of fields | 2,001 `+1: "a"` lines, or one field `0-99999: "Payload"` (3,125 pieces) | Not supported | Error `MF3002` ("More than 2000 packet fields and pieces"). Each piece of a field split across rows counts. `merfolk check` then says "it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it", although Mermaid draws it. |

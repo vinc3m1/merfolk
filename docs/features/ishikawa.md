@@ -7,6 +7,7 @@ Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does w
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
 
 | | |
 |---|---|
@@ -100,5 +101,5 @@ Mermaid has no size limit on an Ishikawa diagram. merfolk has these defaults, wh
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| More than 500 causes | an effect with 501 causes | Not supported | Error `MF3003` ("More than 500 bones"): each cause has one bone, and the bones count against `maxEdges`. This limit is reached before the node limit below. `merfolk check` then says "Mermaid 12.2.0 rejects it", although Mermaid draws it: the source fails merfolk's strict parse. |
+| More than 500 causes | an effect with 501 causes | Not supported | Error `MF3003` ("More than 500 bones"): each cause has one bone, and the bones count against `maxEdges`. This limit is reached before the node limit below. `merfolk check` then says "it is past merfolk's limits, so merfolk cannot say whether Mermaid 12.2.0 accepts it", although Mermaid draws it. |
 | More than 2,000 nodes | the effect and its causes past `maxNodes` | Not supported | Error `MF3002`. At the default limits the 500-bone limit fails first; this one matters only when an app raises `maxEdges`. |

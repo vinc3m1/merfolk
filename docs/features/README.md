@@ -10,6 +10,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:44-08:00 (the Gantt page, and its counts in the table)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
+- **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -59,7 +60,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | Class (page coming) | `classDiagram`, `classDiagram-v2` | stable | [602 of 602](../../conformance/fixtures/mermaid-class/) | | | | | |
 | [Entity relationship](er.md) | `erDiagram` | stable | [671 of 671](../../conformance/fixtures/mermaid-er/) | 110 | 14 | 0 | 21 | 7 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
-| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 96 | 18 | 4 | 11 | 5 |
+| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |
 | Mindmap (page coming) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | | | | | |
 | Timeline (page coming) | `timeline` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | | | | | |
 | Git graph (page coming) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | | | | | |

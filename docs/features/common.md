@@ -18,6 +18,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T03:22-08:00 (a diagram with only its header: the types where Mermaid rejects it or draws something, and a diagram whose statements make nothing)
 - **Revised**: 2026-12-09T03:24-08:00 (HTML in labels: Mermaid draws an architecture service's text in place of an icon as HTML)
 - **Revised**: 2026-12-09T03:27-08:00 (math: Mermaid draws it in more types than the two its docs name, kanban boards among them)
+- **Revised**: 2026-12-09T03:31-08:00 (event modeling diagrams are drawn: treemap is the one stable type still to come)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -26,7 +27,7 @@ These rows were checked against `merfolk check` (strict and lenient) and Mermaid
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | The diagram type, from the first word | `sequenceDiagram` | Supported | Read as Mermaid's detectors read it, after comments, frontmatter and directives. |
-| A diagram type merfolk does not draw | `venn-beta`, `treemap` | Not supported | Error `MF1001`, which names the type; nothing is drawn. Why: Mermaid's beta types are deliberate, the two stable ones are not yet ([the index](README.md#types-merfolk-does-not-draw)). |
+| A diagram type merfolk does not draw | `venn-beta`, `treemap` | Not supported | Error `MF1001`, which names the type; nothing is drawn. Why: Mermaid's beta types are deliberate, the one stable type, treemap, is not built yet ([the index](README.md#types-merfolk-does-not-draw)). |
 | A Markdown code fence around the source | ` ```mermaid ` on the first line, ` ``` ` on the last | Supported | Mermaid rejects the source (no diagram type), and so does merfolk: error `MF1001`, with the hint to remove both fence lines, and nothing is drawn. An app that takes diagrams from a model's Markdown should strip the fence before handing the source over. |
 | A closing code fence left at the end | ` ``` ` as the last line | Supported | Read as Mermaid reads it. A flowchart takes it as a node named ` ``` ` and draws it, as Mermaid does, and `Merfolk.validate` (and `merfolk check`) warns with `MF5001`. In a type where it is not a statement, such as a sequence diagram, Mermaid rejects the source, and so does merfolk (`MF1003`). |
 | Comments | `%% a comment` | Supported | A line starting with `%%`, before the header too. Some types take more comment forms; their pages say. |

@@ -43,6 +43,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:25-08:00 (the XY chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:25-08:00 (the radar chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:28-08:00 (the block diagram page's counts, after its review)
+- **Revised**: 2026-12-09T03:31-08:00 (event modeling diagrams are drawn: their row moves from the types merfolk does not draw to the diagram types, page coming)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -107,10 +108,11 @@ The counts are the rows on each page with that status. A row is one feature a us
 | C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |
 | Info (page coming) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | | | | | |
 | Ishikawa (fishbone) (page coming) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | | | | | |
+| Event modeling (page coming) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | | | | | |
 | [Radar](radar.md) | `radar-beta` | beta | [103 of 103](../../conformance/fixtures/mermaid-radar/) | 90 | 13 | 0 | 7 | 4 |
 | [Architecture](architecture.md) | `architecture-beta` | beta | [78 of 78](../../conformance/fixtures/mermaid-architecture/) | 64 | 16 | 0 | 14 | 9 |
 
-The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `radar.md` and `architecture.md`.
+The pages will be named after the corpus: `flowchart.md`, `state.md`, `class.md`, `er.md`, `pie.md`, `gantt.md`, `mindmap.md`, `timeline.md`, `gitgraph.md`, `journey.md`, `quadrant.md`, `xychart.md`, `sankey.md`, `block.md`, `packet.md`, `requirement.md`, `c4.md`, `info.md`, `ishikawa.md`, `eventmodeling.md`, `radar.md` and `architecture.md`.
 
 ## Types merfolk does not draw
 
@@ -119,7 +121,6 @@ A source of any of these fails with error `MF1001`, which names the type, and no
 | Diagram | Starts with | Why |
 |---|---|---|
 | Treemap | `treemap`, `treemap-beta` | Not yet: being built. Mermaid takes the plain `treemap`, so merfolk counts it stable, though Mermaid's own page still warns that its syntax may change, as it does for Ishikawa. |
-| Event modeling | `eventmodeling` | Not yet: stable in Mermaid, and being built. |
 | Venn | `venn-beta` | Deliberate: beta in Mermaid. |
 | Tree view | `treeView-beta` | Deliberate: beta in Mermaid. |
 | Cynefin | `cynefin-beta` | Deliberate: beta in Mermaid. |

@@ -38,7 +38,7 @@ class RenderPerfTest {
         // Every family's samples, as the gallery shows them.
         val samples = Samples.all + Samples.sequence + Samples.states + Samples.wide + Samples.classes + Samples.er + Samples.pie +
             Samples.gantt + Samples.mindmapsAndTimelines + Samples.git + Samples.charts + Samples.sankey + Samples.blocks +
-            Samples.boards + Samples.c4 + Samples.info
+            Samples.boards + Samples.c4 + Samples.info + Samples.ishikawa
         for (sample in samples) {
             val parse = ArrayList<Long>()
             val scene = ArrayList<Long>()

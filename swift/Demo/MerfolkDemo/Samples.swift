@@ -923,10 +923,37 @@ enum Samples {
         Sample(id: "info", title: "Info: the Mermaid version merfolk follows", source: "info showInfo\n"),
     ]
 
+    /// An Ishikawa (fishbone) diagram: Mermaid's fishbone, an outline running down on a phone. Shown after
+    /// `info`; not in `all`.
+    static let ishikawa: [Sample] = [
+        Sample(
+            id: "ishikawa", title: "Ishikawa diagram: an effect and its causes, as a fishbone",
+            source: """
+                ishikawa
+                  Blurry Photo
+                  Process
+                    Out of focus
+                    Shutter speed too slow
+                    Protective film not removed
+                  User
+                    Shaky hands
+                  Equipment
+                    Lens
+                      Inappropriate lens
+                      Dirty lens
+                    Sensor
+                      Damaged sensor
+                  Environment
+                    Subject moved too quickly
+                    Too dark
+                """
+        ),
+    ]
+
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
-            + blocks + boards + c4 + info + [broken]
+            + blocks + boards + c4 + info + ishikawa + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

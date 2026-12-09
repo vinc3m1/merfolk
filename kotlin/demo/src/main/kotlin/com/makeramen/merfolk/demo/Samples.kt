@@ -792,6 +792,35 @@ object Samples {
         Sample("info", "Info: the Mermaid version merfolk follows", "info showInfo\n"),
     )
 
+    /**
+     * An Ishikawa (fishbone) diagram: Mermaid's fishbone, an outline running down on a phone. Shown after
+     * [info]; not in [all].
+     */
+    val ishikawa: List<Sample> = listOf(
+        Sample(
+            "ishikawa", "Ishikawa diagram: an effect and its causes, as a fishbone",
+            """
+            ishikawa
+              Blurry Photo
+              Process
+                Out of focus
+                Shutter speed too slow
+                Protective film not removed
+              User
+                Shaky hands
+              Equipment
+                Lens
+                  Inappropriate lens
+                  Dirty lens
+                Sensor
+                  Damaged sensor
+              Environment
+                Subject moved too quickly
+                Too dark
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

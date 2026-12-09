@@ -1,0 +1,5 @@
+{
+  "description": "The docs' patterns: UI, commands, events, a reset frame, a processor and namespaced streams in Mermaid's swimlanes.",
+  "from": "eventmodeling-scene/patterns",
+  "scale": 1
+}

@@ -2,19 +2,6 @@
   "lenient": [
     {
       "code": "MF2008",
-      "message": "The value of 'er.diagramPadding' is ignored: it is not a number",
-      "range": {
-        "end": 42,
-        "endColumn": 25,
-        "endLine": 4,
-        "start": 38,
-        "startColumn": 21,
-        "startLine": 4
-      },
-      "severity": "info"
-    },
-    {
-      "code": "MF2008",
       "message": "The value of 'er.entityPadding' is outside 0 to 1,000; merfolk uses 0",
       "range": {
         "end": 64,
@@ -67,19 +54,6 @@
     }
   ],
   "strict": [
-    {
-      "code": "MF2008",
-      "message": "The value of 'er.diagramPadding' is ignored: it is not a number",
-      "range": {
-        "end": 42,
-        "endColumn": 25,
-        "endLine": 4,
-        "start": 38,
-        "startColumn": 21,
-        "startLine": 4
-      },
-      "severity": "info"
-    },
     {
       "code": "MF2008",
       "message": "The value of 'er.entityPadding' is outside 0 to 1,000; merfolk uses 0",

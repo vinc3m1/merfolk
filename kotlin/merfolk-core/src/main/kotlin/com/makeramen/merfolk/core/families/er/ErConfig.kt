@@ -12,7 +12,9 @@ package com.makeramen.merfolk.core
  * The `er:` object of the frontmatter `config:` and of directives (where Mermaid moves a directive's
  * top-level `config`, the detected id `er` being a config key): the paddings and minimum width of an
  * entity box and the layout's spacing, numbers from 0 (the spacing up to 2,000, as for class
- * diagrams). What merfolk does not draw, and the keys Mermaid 12.2.0 does not read, are `MF2008`.
+ * diagrams). erBox does arithmetic on the paddings and the minimum width, so text and booleans are read
+ * as JavaScript's `Number()` reads them (`"30"` is 30, `true` is 1); the spacing takes numbers only.
+ * What merfolk does not draw, and the keys Mermaid 12.2.0 does not read, are `MF2008`.
  */
 internal class ErConfigSection : ConfigSection() {
     private companion object {
@@ -61,7 +63,7 @@ internal class ErConfigSection : ConfigSection() {
                         "nodeSpacing", "rankSpacing" -> MAX_SPACING
                         else -> ConfigLimits.MAX_GAP
                     }
-                    val d = reader.clamped("er.$key", v, 0.0, max)
+                    val d = reader.clamped("er.$key", if (key == "nodeSpacing" || key == "rankSpacing") v else asNumber(v), 0.0, max)
                     if (d == null) {
                         reader.ignoredValue("er.$key", "it is not a number", v.start, v.end)
                         continue
@@ -82,6 +84,22 @@ internal class ErConfigSection : ConfigSection() {
                 else -> reader.ignored("er.$key", ks, ke)
             }
         }
+    }
+
+    /**
+     * [v] as erBox's arithmetic reads it (`PADDING *= 1.25`, `labelPaddingX * 2`, the comparison with
+     * `minEntityWidth`): text and booleans become JavaScript's `Number()` of them, a number with the
+     * same range in the source; anything else, or text that is not a number, is [v] unchanged, which
+     * [ConfigReader.clamped] turns away.
+     */
+    private fun asNumber(v: ConfigValue): ConfigValue {
+        val d = when (v.kind) {
+            ConfigValue.STRING -> JsNumber.parse(v.text)
+            ConfigValue.BOOL -> if (v.text == "true") 1.0 else 0.0
+            else -> return v
+        }
+        if (d.isNaN()) return v
+        return ConfigValue(ConfigValue.NUMBER, JsNumber.string(d), v.start, v.end)
     }
 
     /** The settings read, Mermaid's defaults where the source sets none. */

@@ -1,0 +1,12 @@
+{
+  "description": "`er:` paddings and minimum width read as JavaScript's Number() reads them, as erBox's arithmetic does: text that is a number (here hexadecimal, with spaces around it) is that number and true is 1; text that is not a number (`30px`) is ignored (MF2008).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

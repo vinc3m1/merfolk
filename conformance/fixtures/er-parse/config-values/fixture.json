@@ -1,5 +1,5 @@
 {
-  "description": "`er:` values merfolk cannot draw with: a string or a boolean is ignored (MF2008), a number out of range is the nearer end with an MF2008 warning; the one init directive's top-level `config` is the `er:` object, as Mermaid moves it, and its null clears the frontmatter's `minEntityWidth`.",
+  "description": "`er:` values: text that is a number pads as that number (`\"30\"`, as erBox's arithmetic reads it), a boolean for the spacing is ignored (MF2008), a number out of range is the nearer end with an MF2008 warning; the one init directive's top-level `config` is the `er:` object, as Mermaid moves it, and its null clears the frontmatter's `minEntityWidth`.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

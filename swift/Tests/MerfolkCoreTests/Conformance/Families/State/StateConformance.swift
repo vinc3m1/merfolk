@@ -281,16 +281,13 @@ struct StateHooks: FamilyConformance {
     /// Kotlin's `List.toString()`, for messages.
     private func listText(_ items: [String]) -> String { "[" + items.joined(separator: ", ") + "]" }
 
-    /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk's model has it, is the same.
-    /// Labels went through DOMPurify in Mermaid, which merfolk does not port: a difference around `<`,
-    /// `>` or `&` is `html-label`.
+    /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk's model has it, is merfolk's,
+    /// or merfolk's as DOMPurify writes it (as for flowcharts: `MermaidOracle.Comparison.string`).
     private func compareLabel(_ field: String, _ mermaid: String, _ ours: String, _ c: inout MermaidOracle.Comparison) {
-        if MermaidOracle.lineBreaks(mermaid).utf16.elementsEqual(ours.utf16) { return }
-        let problem = "\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
-        if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
+        let drawn = MermaidOracle.lineBreaks(mermaid)
+        if drawn.utf16.elementsEqual(ours.utf16) { return }
+        c.string("\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))", drawn, ours, sawTag: !drawn.utf16.elementsEqual(mermaid.utf16))
     }
-
-    private func hasHtml(_ s: String) -> Bool { s.utf16.contains(ch("<")) || s.utf16.contains(ch(">")) || s.utf16.contains(ch("&")) }
 
     private func quote(_ s: String) -> String {
         let w = Json.write(.string(s))

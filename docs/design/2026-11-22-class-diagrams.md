@@ -7,18 +7,18 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 - **Revised**: 2026-11-22T05:36-08:00 (which text keeps Pele's line heights; self-relations: labels side by side and loops spread by a marker's height, unlike Pele)
 - **Revised**: 2026-11-22T08:45-08:00 (visual audit against Mermaid 12.2.0: dashed and dotted lines 2 on, 2 off as the neo look draws them; compartment dividers as wide as the outline; see docs/research/2026-11-22-visual-audit.md)
 - **Revised**: 2026-11-30T01:00-08:00 (phone fit: an earlier turn is kept or undone by the shared rule, FlipPolicy (the phone-fit design, "Hysteresis and streaming"), where it was ignored outside streaming)
+- **Revised**: 2026-12-09T01:21-08:00 (the `mermaidDb` comparison applies a model of DOMPurify to merfolk's strings (conformance/README.md, "Labels Mermaid sanitised"): the three `html-label` fixtures agree, so all 602 do; the rule that made every difference inside a class with `&lt;` HTML is gone)
 
 ## Result
 
-- **Agreement with Mermaid 12.2.0**: on the 602 harvested class sources (`conformance/fixtures/mermaid-class/`), 599 agree in both languages: Mermaid accepts 532 and rejects 70, and strict mode does the same on all 602. The other 3 are `html-label`: a relation label `< owns`, which Mermaid's DOMPurify writes as `&lt; owns`.
+- **Agreement with Mermaid 12.2.0**: on the 602 harvested class sources (`conformance/fixtures/mermaid-class/`), all agree in both languages: Mermaid accepts 532 and rejects 70, and strict mode does the same on all 602. Three have a relation label `< owns`, which Mermaid's DOMPurify writes as `&lt; owns`; they were `html-label` until the comparison modelled DOMPurify (2026-12-09).
 - **Random sources**: on 43,000 generated class sources (statement templates with mutations, and token soup), each recorded with Mermaid, both cores give Mermaid's verdict on every one and Mermaid's database on every accepted one, apart from 168 where only DOMPurify differs. The test is `ClassDiffTest.kt` / `ClassDiffTests.swift`, off unless `MERFOLK_CLASS_DIFF` names the recorded file.
 - **Pele's `wrapComponents`** (`src/layout/components.ts`) is bit-identical to Pele `3a2f075` in both ports on 1,500 inputs of two to six parts (851 of them wrapped), with Pele's class option `apart` on most (`tools/layout-bakeoff/components.mjs`).
 - 26 hand-written fixtures in `conformance/fixtures/class-diagram/` pin diagnostics, the model, Mermaid's database, the scene, the streaming session and the size guess.
 
 | Category | Kotlin | Swift |
 |---|---|---|
-| `agree` | 599 | 599 |
-| `html-label` | 3 | 3 |
+| `agree` | 602 | 602 |
 | any other | 0 | 0 |
 
 ## Parser
@@ -31,7 +31,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 
 **Mermaid's database.** `ClassParser` follows `classDb.ts`: generics split at the first `~`, `addMember`'s annotation, method and attribute rules, `ClassMember`'s method pattern (in one pass, as Pele does), lollipop interfaces, namespaces with their made-up ancestors, `defineClass` applying styles by substring of the CSS classes (so `classDef def` styles every class, whose CSS classes start with `default`), and the `classId-` rule for ids that start with a digit. Two places where Mermaid's database throws are errors of the family's own: an annotation statement before its class (`MF1301`) and a method without a method's shape (`MF1302`).
 
-**Not ported**: DOMPurify (`sanitizeText`), as for flowcharts (parser choice 3): differences only there are `html-label`. A member line `A : <<interface>>` is the visible case: DOMPurify turns it into the member `<>`, while merfolk keeps the annotation.
+**Not ported**: DOMPurify (`sanitizeText`), as for flowcharts (parser choice 3); the `mermaidDb` comparison applies a model of it to merfolk's strings, and a difference only in HTML the model does not reach is `html-label`. A member line `A : <<interface>>` is the visible case: DOMPurify turns it into the member `<>`, while merfolk keeps the annotation.
 
 **Lenient mode** (the views) skips a bad statement to the end of its line, closes a namespace the input ends inside (keeping its classes in it), keeps the members of an unclosed class body, and keeps an empty namespace, each with a warning.
 

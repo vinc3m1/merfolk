@@ -205,13 +205,142 @@ struct MermaidOracleTests {
     }
 
     @Test func labelsThatDifferAroundHtmlAreHtmlLabels() throws {
-        let html = try compare(base.replacingOccurrences(of: "x<br>y", with: "x&lt;br&gt;y"))
-        #expect(html.problems == ["vertices[0].label: Mermaid \"x&lt;br&gt;y\", merfolk \"x\\ny\""])
+        // merfolk's label holds HTML the DOMPurify model does not reach: `html-label`.
+        var html = MermaidOracle.Comparison()
+        html.string("label", "a", "<p>a")
+        html.strings("labels", ["a", "b"], ["a", "<table>b"])
+        #expect(html.problems == ["label", "labels"])
         #expect(html.htmlOnly)
+        // Within the model, a difference DOMPurify does not explain is a real one, HTML or not.
+        let escaped = try compare(base.replacingOccurrences(of: "x<br>y", with: "x&lt;br&gt;y"))
+        #expect(escaped.problems == ["vertices[0].label: Mermaid \"x&lt;br&gt;y\", merfolk \"x\\ny\""])
+        #expect(escaped.htmlOnly == false)
         let other = try compare(base.replacingOccurrences(of: "\"label\": \"B\"", with: "\"label\": \"C\""))
         #expect(other.problems == ["vertices[1].label: Mermaid \"C\", merfolk \"B\""])
         #expect(other.htmlOnly == false)
+        var sanitized = MermaidOracle.Comparison()
+        sanitized.string("label", "&lt;b", "<a")
+        #expect(sanitized.htmlOnly == false)
     }
+
+    @Test func labelsAgreeAsDomPurifyWritesThem() {
+        var c = MermaidOracle.Comparison()
+        c.string("relation title", "&lt; owns", "< owns")
+        c.string("node descr", "grand<br>child 6", "grand<br/>child 6")
+        c.string("subgraph title", "e2e/diagrams//", "e2e/diagrams/<diagram-type>/")
+        c.string("vertex label", "<a href=\"u\">AAA</a>", "<a href='u'>AAA</a>")
+        c.strings("sections", ["&lt;1", "b"], ["<1", "b"])
+        // A `<br>` merfolk drew as a line break was a `<` DOMPurify saw: no shortcut.
+        c.string("edge label", "a\nb &amp; c", "a\nb & c", sawTag: true)
+        #expect(c.problems == [])
+        // Without one, DOMPurify returns a string with no `<` as it is.
+        var shortcut = MermaidOracle.Comparison()
+        shortcut.string("label", "a &amp; b", "a & b")
+        #expect(shortcut.problems == ["label"])
+        #expect(shortcut.htmlOnly == false)
+    }
+
+    @Test func domPurifyModel() {
+        for (input, output) in domPurifyCases {
+            #expect(DomPurify.sanitize(input).map { Array($0.utf16) } == Array(output.utf16), "\(input)")
+        }
+        for input in outsideTheModel { #expect(DomPurify.sanitize(input) == nil, "\(input)") }
+        #expect(DomPurify.sanitize("a\nb", true) == "a\nb")
+        #expect(DomPurify.sanitize("x & y", true) == "x &amp; y")
+        #expect(DomPurify.allowedUri("https://x"))
+        #expect(DomPurify.allowedUri("#x"))
+        #expect(DomPurify.allowedUri("page.html"))
+        #expect(DomPurify.allowedUri("java\nscript:x") == false)
+        #expect(DomPurify.allowedUri("") == false)
+        #expect(DomPurify.breakout("a</TITLE"))
+        #expect(DomPurify.breakout("a<b>") == false)
+    }
+
+    // Each input and what Mermaid 12.2.0's sanitizeText (DOMPurify 3.5.1 under jsdom 25.0.1, as
+    // tools/oracle runs it) returned for it.
+    private let domPurifyCases: [(String, String)] = [
+        ("a && b", "a && b"),
+        ("a &amp; b", "a &amp; b"),
+        ("< owns", "&lt; owns"),
+        ("<", "&lt;"),
+        ("<11", "&lt;11"),
+        ("if n < 0", "if n &lt; 0"),
+        ("5 > 3 && 2 < 4", "5 &gt; 3 &amp;&amp; 2 &lt; 4"),
+        ("a &amp; b <", "a &amp; b &lt;"),
+        ("&lt; &gt; &quot; &apos; &nbsp; <", "&lt; &gt; \" ' &nbsp; &lt;"),
+        ("a\u{00A0}b <", "a&nbsp;b &lt;"),
+        ("e2e/diagrams/<diagram-type>/", "e2e/diagrams//"),
+        ("<x-y class=\"c\">in</x-y> out", "in out"),
+        ("<foo:bar>x</foo:bar>", "x"),
+        ("grand<br/>child 6", "grand<br>child 6"),
+        ("a<br>b<BR />c</br>d", "a<br>b<br>c<br>d"),
+        (
+            "<img src='https://mermaid.js.org/mermaid-logo.svg'> more text <img src='x'>",
+            "<img src=\"https://mermaid.js.org/mermaid-logo.svg\"> more text <img src=\"x\">"
+        ),
+        ("<a href='javascript#9;t#colon;alert(document.location)'>AAA</a>", "<a href=\"javascript#9;t#colon;alert(document.location)\">AAA</a>"),
+        ("<a href='javascript:alert(1)'>AAA</a>", "<a>AAA</a>"),
+        ("<a href=\" java\tscript:x\">t</a>", "<a>t</a>"),
+        ("<a href=\"mailto:x@y\">m</a>", "<a href=\"mailto:x@y\">m</a>"),
+        ("<a href=\"HTTPS://x\">h</a>", "<a href=\"HTTPS://x\">h</a>"),
+        ("<a href=\"foo+bar:x\">f</a>", "<a>f</a>"),
+        ("<a href=\"data:text/html,x\">d</a>", "<a>d</a>"),
+        ("<img src=\"data:image/png;base64,xx\">", "<img src=\"data:image/png;base64,xx\">"),
+        ("<a href=\"#top\">t</a>", "<a href=\"#top\">t</a>"),
+        ("<a href=\"/p?q=1&amp;r=2\">r</a>", "<a href=\"/p?q=1&amp;r=2\">r</a>"),
+        ("<a href=\"\">e</a>", "<a href=\"\">e</a>"),
+        (
+            "<b onclick=\"x\" class=\"c\" data-x=1 aria-label=a title=\"a & b\" style=\"color:red\">t</b>",
+            "<b class=\"c\" data-x=\"1\" aria-label=\"a\" title=\"a &amp; b\" style=\"color:red\">t</b>"
+        ),
+        ("<B CLASS=x>T</B>", "<b class=\"x\">T</b>"),
+        ("<i title=\"a\"onclick=x>t</i>", "<i title=\"a\">t</i>"),
+        ("<b title=a title=b>t</b>", "<b title=\"a\">t</b>"),
+        ("<span title=' padded '>t</span>", "<span title=\"padded\">t</span>"),
+        ("<span title='a\"b'>t</span>", "<span title=\"a&quot;b\">t</span>"),
+        ("<span title='a<b>c'>t</span>", "<span title=\"a<b>c\">t</span>"),
+        ("<span title='x-->'>t</span>", "<span>t</span>"),
+        ("<span title='a/>b'>t</span>", "<span title=\"a/>b\">t</span>"),
+        ("<span class='a\u{00A0}b'>t</span>", "<span class=\"a&nbsp;b\">t</span>"),
+        ("<img src=x onerror=alert(1)//>", "<img src=\"x\">"),
+        ("<b hidden>x</b>", "<b hidden=\"\">x</b>"),
+        ("x<b>y", "x<b>y</b>"),
+        ("x</b>y", "xy"),
+        ("x<b>y</i>z</b>", "x<b>yz</b>"),
+        ("<b><i>x</i></b>", "<b><i>x</i></b>"),
+        ("<!-- c -->x", "x"),
+        ("<!-->x", "x"),
+        ("<!--->x", "x"),
+        ("a<!-- b --!>c", "ac"),
+        ("<?x?>y", "y"),
+        ("</ x>y", "y"),
+        ("</>y", "y"),
+        ("a<b", "a"),
+        ("a<b c=\"d", "a"),
+        ("</pre", ""),
+        ("<pre", ""),
+        (" <b>lead</b>", " <b>lead</b>"),
+        ("a\r\nb\rc <b>", "a\nb\nc <b></b>"),
+        ("<div>a\nb</div>", "<div>a\nb</div>"),
+        (
+            "<u>x</u><s>x</s><sub>x</sub><sup>x</sup><em>x</em><strong>x</strong><code>x</code><font color=red>x</font>"
+                + "<small>x</small><mark>x</mark><q>x</q><kbd>x</kbd><wbr><hr>",
+            "<u>x</u><s>x</s><sub>x</sub><sup>x</sup><em>x</em><strong>x</strong><code>x</code><font color=\"red\">x</font>"
+                + "<small>x</small><mark>x</mark><q>x</q><kbd>x</kbd><wbr><hr>"
+        ),
+        ("<b>x</b> & y", "<b>x</b> &amp; y"),
+        ("<a><b>x</b></a><a>y</a>", "<a><b>x</b></a><a>y</a>"),
+        ("<span data-\u{00E9}=1 data-=2 aria-x.y=3>t</span>", "<span data-\u{00E9}=\"1\">t</span>"),
+    ]
+
+    // Labels with HTML the model leaves out: tree-construction rules (`p`, tables, misnested tags,
+    // `<a>` in `<a>`), elements it does not list, named references beyond the six it reads,
+    // `<!DOCTYPE`, `id`, `name` and `target`, and a NUL.
+    private let outsideTheModel = [
+        "<p>a<p>b", "<table><td>x</td></table>", "<b><i>x</b></i>", "<a>x<a>y", "<x>y", "<script>x</script>", "<title>t</title>",
+        "<svg></svg>", "&copy; <b>", "&amp <b>", "&#60; <b>", "<!DOCTYPE html>x", "<b id=x>t</b>", "<b name=x>t</b>",
+        "<a target=_blank>t</a>", "<b xlink:href=x>t</b>", "a\u{0000}<b>", "<annotation-xml>x</annotation-xml>",
+    ]
 
     private func category(_ source: String) -> String {
         MermaidOracle.rejectCategory(source, Merfolk().parse(source, mode: .strict).diagnostics)

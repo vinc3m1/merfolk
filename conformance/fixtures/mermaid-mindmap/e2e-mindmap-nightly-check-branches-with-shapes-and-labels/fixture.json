@@ -2,14 +2,6 @@
   "description": "Three branches using three different child shapes (circle, rounded rectangle, square), where the square branch's children include a plain grandchild, an icon directive, and a circle-shaped grandchild with an explicit `<br/>` line break in its label.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "html-label",
-    "swift": "html-label"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/branches-with-shapes-and-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

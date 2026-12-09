@@ -79,12 +79,9 @@ internal object PieConformance : FamilyConformance {
 
     private fun optional(obj: JsonObject, key: String): String? = (obj.members[key] as? JsonString)?.value?.let { unencode(it) }
 
-    private fun hasHtml(s: String?): Boolean = s != null && (s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0)
-
     private fun compare(field: String, mermaid: String?, ours: String?, c: MermaidOracle.Comparison) {
         if (mermaid == ours) return
-        val problem = "$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}"
-        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+        c.string("$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}", mermaid, ours)
     }
 
     private fun show(s: String?): String = if (s == null) "null" else Json.write(JsonString(s)).removeSuffix("\n")

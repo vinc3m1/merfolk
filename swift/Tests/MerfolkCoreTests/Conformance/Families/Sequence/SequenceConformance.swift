@@ -269,17 +269,11 @@ struct SequenceConformance: FamilyConformance {
             if Double(a) != Double(e) { c.bug("\(path): Mermaid \(a), merfolk \(e)") }
         case (.string(let a), .string(let e)):
             if a.utf16.elementsEqual(e.utf16) { return }
-            if html(a) || html(e) {
-                c.html("\(path): Mermaid '\(a)', merfolk '\(e)'")
-            } else {
-                c.bug("\(path): Mermaid '\(a)', merfolk '\(e)'")
-            }
+            c.string("\(path): Mermaid '\(a)', merfolk '\(e)'", a, e)
         default:
             if actual != expected { c.bug("\(path): Mermaid \(short(actual)), merfolk \(short(expected))") }
         }
     }
-
-    private func html(_ s: String) -> Bool { s.contains("<") || s.contains(">") || s.contains("&") }
 
     private func short(_ v: JsonValue) -> String {
         let s: String

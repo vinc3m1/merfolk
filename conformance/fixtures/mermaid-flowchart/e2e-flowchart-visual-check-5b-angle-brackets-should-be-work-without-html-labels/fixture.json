@@ -2,14 +2,6 @@
   "description": "Verifies that literal angle-bracket characters (< and >) combined with && inside node text render as plain characters rather than being misinterpreted as HTML tags, for both a plain quoted-string label and a markdown (backtick) label, when htmlLabels is disabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "html-label",
-    "swift": "html-label"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/5b-angle-brackets-should-be-work-without-html-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

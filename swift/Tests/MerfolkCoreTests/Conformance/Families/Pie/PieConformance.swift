@@ -101,15 +101,9 @@ enum PieConformance {
             return nil
         }
 
-        private func hasHtml(_ s: String?) -> Bool {
-            guard let s else { return false }
-            return s.utf16.contains(ch("<")) || s.utf16.contains(ch(">")) || s.utf16.contains(ch("&"))
-        }
-
         private func compare(_ field: String, _ mermaid: String?, _ ours: String?, _ c: inout MermaidOracle.Comparison) {
             if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return }
-            let problem = "\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))"
-            if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
+            c.string("\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))", mermaid, ours)
         }
 
         private func show(_ s: String?) -> String {

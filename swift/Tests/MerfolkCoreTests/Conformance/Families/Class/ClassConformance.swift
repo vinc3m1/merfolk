@@ -6,8 +6,9 @@
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's ClassDB (`projectClass`, then
 // the class family's `compact`: null, false, empty lists and empty objects left out, the listed keys
-// kept), and compares the two trees. A difference in a string where either side holds `<`, `>` or `&`
-// is `html-label` (Mermaid's DOMPurify, not ported); any other is a real difference.
+// kept), and compares the two trees. Two strings are equal when Mermaid's is merfolk's as DOMPurify
+// writes it, and `html-label` when merfolk's holds HTML the DOMPurify model does not reach
+// (MermaidOracle.Comparison.string); any other difference is a real one.
 
 enum ClassConformance {
     static let hooks = Hooks()
@@ -230,17 +231,6 @@ enum ClassConformance {
             }
         }
 
-        private func hasHtml(_ s: String) -> Bool { s.contains("<") || s.contains(">") || s.contains("&") }
-
-        private func htmlIn(_ v: JsonValue) -> Bool {
-            switch v {
-            case .string(let s): return hasHtml(s)
-            case .array(let a): return a.contains { htmlIn($0) }
-            case .object(let o): return o.values.contains { htmlIn($0) }
-            default: return false
-            }
-        }
-
         private func written(_ v: JsonValue) -> String {
             var s = Json.write(v)
             while s.hasSuffix("\n") { s.removeLast() }
@@ -248,25 +238,15 @@ enum ClassConformance {
         }
 
         /// Adds each difference between Mermaid's `a` and merfolk's `b` at `path` to `c`.
-        private func diff(_ path: String, _ a: JsonValue, _ b: JsonValue, _ c: inout MermaidOracle.Comparison, plain: Bool = false) {
-            // A class whose Mermaid side has `&lt;` or `&gt;` went through DOMPurify somewhere (a member
-            // line `A : <<x>>` loses its annotation to it): every difference in it counts as HTML.
-            let inHtml = !plain && path.hasPrefix("classes[") && path.hasSuffix("]") && !path.contains(".") && htmlIn(a)
-            if inHtml {
-                var probe = MermaidOracle.Comparison()
-                diff(path, a, b, &probe, plain: true)
-                for p in probe.problems { c.html(p) }
-                return
-            }
+        private func diff(_ path: String, _ a: JsonValue, _ b: JsonValue, _ c: inout MermaidOracle.Comparison) {
             if case .object(let x) = a, case .object(let y) = b {
                 for k in Set(x.keys).union(y.keys).sorted() {
                     let p = path.isEmpty ? k : "\(path).\(k)"
                     switch (x[k], y[k]) {
                     case (nil, let yv?):
-                        let only = "\(p): only merfolk has \(written(yv))"
-                        if htmlIn(yv) { c.html(only) } else { c.bug(only) }
+                        c.bug("\(p): only merfolk has \(written(yv))")
                     case (let xv?, nil):
-                        if htmlIn(xv) { c.html("\(p): only Mermaid has it") } else { c.bug("\(p): only Mermaid has \(written(xv))") }
+                        c.bug("\(p): only Mermaid has \(written(xv))")
                     case (let xv?, let yv?): diff(p, xv, yv, &c)
                     default: break
                     }
@@ -283,10 +263,7 @@ enum ClassConformance {
             }
             if a == b { return }
             let problem = "\(path): Mermaid \(written(a)), merfolk \(written(b))"
-            var html = false
-            if case .string(let s) = a, hasHtml(s) { html = true }
-            if case .string(let s) = b, hasHtml(s) { html = true }
-            if html { c.html(problem) } else { c.bug(problem) }
+            if case .string(let x) = a, case .string(let y) = b { c.string(problem, x, y) } else { c.bug(problem) }
         }
     }
 }

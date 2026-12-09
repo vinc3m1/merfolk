@@ -107,7 +107,7 @@ internal object C4Conformance : FamilyConformance {
         }
     }
 
-    /** A structural comparison: each difference by its path; one in a string with `<`, `>` or `&` is `html`. */
+    /** A structural comparison: each difference by its path; two strings as `Conformance.compare` compares them. */
     private fun compareJson(at: String, mermaid: JsonValue?, ours: JsonValue?, c: MermaidOracle.Comparison) {
         if (mermaid is JsonObject && ours is JsonObject) {
             val keys = (mermaid.members.keys + ours.members.keys).sorted()

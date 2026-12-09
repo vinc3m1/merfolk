@@ -169,7 +169,10 @@ internal object MermaidOracle {
         }
     }
 
-    /** Problems found so far; [htmlOnly] stays true while every one is a label that differs only around HTML. */
+    /**
+     * Problems found so far; [htmlOnly] stays true while every one is a string holding HTML that the
+     * DOMPurify model does not reach (`html-label`).
+     */
     class Comparison {
         val problems = ArrayList<String>()
         var htmlOnly = true
@@ -182,6 +185,46 @@ internal object MermaidOracle {
         fun html(problem: String) {
             problems.add(problem)
         }
+
+        /**
+         * Mermaid's string [mermaid] and merfolk's [ours], which differ ([problem] says how). They are
+         * equal when Mermaid's is merfolk's as DOMPurify writes it ([DomPurify.sanitize], [sawTag] as
+         * there); `html-label` when merfolk's holds HTML the model does not reach; else a real difference.
+         */
+        fun string(problem: String, mermaid: String?, ours: String?, sawTag: Boolean = false) {
+            when (verdict(mermaid, ours, sawTag)) {
+                SAME -> {}
+                HTML -> html(problem)
+                else -> bug(problem)
+            }
+        }
+
+        /** Two lists of strings, which differ ([problem] says how): [string]'s rule, item by item. */
+        fun strings(problem: String, mermaid: List<String?>, ours: List<String?>) {
+            if (mermaid.size != ours.size) {
+                bug(problem)
+                return
+            }
+            var worst = SAME
+            for (k in mermaid.indices) worst = maxOf(worst, verdict(mermaid[k], ours[k], false))
+            when (worst) {
+                SAME -> {}
+                HTML -> html(problem)
+                else -> bug(problem)
+            }
+        }
+    }
+
+    private const val SAME = 0
+    private const val HTML = 1
+    private const val DIFFERENT = 2
+
+    /** [SAME], [HTML] or [DIFFERENT], as [Comparison.string] decides. */
+    private fun verdict(mermaid: String?, ours: String?, sawTag: Boolean): Int {
+        if (mermaid == ours) return SAME
+        if (mermaid == null || ours == null) return DIFFERENT
+        val sanitized = DomPurify.sanitize(ours, sawTag) ?: return HTML
+        return if (sanitized == mermaid) SAME else DIFFERENT
     }
 
     private val TOP_KEYS = listOf("accDescr", "accTitle", "classDefs", "diagramType", "direction", "edgeDefaults", "edges", "subgraphs", "vertices")
@@ -465,14 +508,13 @@ internal object MermaidOracle {
 
     /**
      * A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does (unless [breaks] is
-     * false), is the same string. Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`),
-     * which merfolk does not port, so a difference where either side holds `<`, `>` or `&` counts as
-     * `html-label`.
+     * false), is merfolk's, or merfolk's as DOMPurify writes it ([Comparison.string]). When Mermaid's
+     * held a `<br>`, DOMPurify saw a `<` that merfolk's label, with a line break there, no longer holds.
      */
     private fun compareLabel(field: String, mermaid: String, ours: String, c: Comparison, breaks: Boolean = true) {
-        if ((if (breaks) lineBreaks(mermaid) else mermaid) == ours) return
-        val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
-        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+        val drawn = if (breaks) lineBreaks(mermaid) else mermaid
+        if (drawn == ours) return
+        c.string("$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}", drawn, ours, drawn != mermaid)
     }
 
     /** Mermaid's name for a mark at the end of an edge: `arrow_open` for none. */
@@ -523,8 +565,6 @@ internal object MermaidOracle {
         }
         if (value != ours) c.bug("$field: Mermaid ${value ?: "none"}, merfolk ${ours ?: "none"}")
     }
-
-    private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0
 
     /** `<br>`, `<br/>` and `<br />` (any case, any JavaScript white space before the `/`) become `\n`. */
     fun lineBreaks(s: String): String {

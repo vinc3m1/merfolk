@@ -2,14 +2,6 @@
   "description": "Mindmap demo page example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "html-label",
-    "swift": "html-label"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/mindmap.html block 1",
   "stages": [
     "mermaidDb"

@@ -74,21 +74,16 @@ enum Conformance {
         }
     }
 
-    private static func hasHtml(_ s: String?) -> Bool {
-        guard let s else { return false }
-        return s.utf16.contains(ch("<")) || s.utf16.contains(ch(">")) || s.utf16.contains(ch("&"))
-    }
-
+    /// A string: equal, or Mermaid's is merfolk's as DOMPurify writes it (`MermaidOracle.Comparison.string`).
     static func compare(_ field: String, _ mermaid: String?, _ ours: String?, _ c: inout MermaidOracle.Comparison) {
         if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return }
-        let problem = "\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))"
-        if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
+        c.string("\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))", mermaid, ours)
     }
 
+    /// A list of strings, item by item as `compare`.
     static func compareList(_ field: String, _ mermaid: [String], _ ours: [String], _ c: inout MermaidOracle.Comparison) {
         if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return }
-        let problem = "\(field): Mermaid \(mermaid.map { show($0) }), merfolk \(ours.map { show($0) })"
-        if mermaid.contains(where: { hasHtml($0) }) || ours.contains(where: { hasHtml($0) }) { c.html(problem) } else { c.bug(problem) }
+        c.strings("\(field): Mermaid \(mermaid.map { show($0) }), merfolk \(ours.map { show($0) })", mermaid, ours)
     }
 
     private static func show(_ s: String?) -> String {

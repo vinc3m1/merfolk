@@ -101,7 +101,7 @@ enum C4Conformance {
             }
         }
 
-        /// A structural comparison: each difference by its path; one in a string with `<`, `>` or `&` is `html`.
+        /// A structural comparison: each difference by its path; two strings as `Conformance.compare` compares them.
         private func compareJson(_ at: String, _ mermaid: JsonValue?, _ ours: JsonValue?, _ c: inout MermaidOracle.Comparison) {
             if case .object(let a) = mermaid, case .object(let b) = ours {
                 let keys = Set(a.keys).union(b.keys).sorted { Array($0.utf16).lexicographicallyPrecedes(Array($1.utf16)) }

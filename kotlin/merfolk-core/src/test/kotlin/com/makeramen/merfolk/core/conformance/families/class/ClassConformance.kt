@@ -13,8 +13,9 @@ import com.makeramen.merfolk.core.ClassFamily
 // `model.json` writes the model in Mermaid's field order. The `mermaidDb` comparison builds, from the
 // model, the projection tools/oracle/families.mjs records from Mermaid's ClassDB (`projectClass`, then
 // the class family's `compact`: null, false, empty lists and empty objects left out, the listed keys
-// kept), and compares the two trees. A difference in a string where either side holds `<`, `>` or `&`
-// is `html-label` (Mermaid's DOMPurify, not ported); any other is a real difference.
+// kept), and compares the two trees. Two strings are equal when Mermaid's is merfolk's as DOMPurify
+// writes it, and `html-label` when merfolk's holds HTML the DOMPurify model does not reach
+// (MermaidOracle.Comparison.string); any other difference is a real one.
 
 internal object ClassConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = ClassFamily
@@ -275,29 +276,17 @@ internal object ClassConformance : FamilyConformance {
         else -> v
     }
 
-    private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0
-
     /** Adds each difference between Mermaid's [a] and merfolk's [b] at [path] to [c]. */
-    private fun diff(path: String, a: JsonValue, b: JsonValue, c: MermaidOracle.Comparison, plain: Boolean = false) {
-        // A class whose Mermaid side has `&lt;` or `&gt;` went through DOMPurify somewhere (a member
-        // line `A : <<x>>` loses its annotation to it): every difference in it counts as HTML.
-        val inHtml = !plain && (path.startsWith("classes[") && path.endsWith("]") && path.indexOf('.') < 0 && htmlIn(a))
-        if (inHtml) {
-            val probe = MermaidOracle.Comparison()
-            diff(path, a, b, probe, true)
-            for (p in probe.problems) c.html(p)
-            return
-        }
+    private fun diff(path: String, a: JsonValue, b: JsonValue, c: MermaidOracle.Comparison) {
         if (a is JsonObject && b is JsonObject) {
             for (k in (a.members.keys + b.members.keys).toSortedSet()) {
                 val x = a.members[k]
                 val y = b.members[k]
                 val p = if (path.isEmpty()) k else "$path.$k"
                 if (x == null) {
-                    val only = "$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}"
-                    if (y != null && htmlIn(y)) c.html(only) else c.bug(only)
+                    c.bug("$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}")
                 } else if (y == null) {
-                    if (htmlIn(x)) c.html("$p: only Mermaid has it") else c.bug("$p: only Mermaid has ${Json.write(x).trim()}")
+                    c.bug("$p: only Mermaid has ${Json.write(x).trim()}")
                 } else {
                     diff(p, x, y, c)
                 }
@@ -314,13 +303,6 @@ internal object ClassConformance : FamilyConformance {
         }
         if (a == b) return
         val problem = "$path: Mermaid ${Json.write(a).trim()}, merfolk ${Json.write(b).trim()}"
-        if ((a is JsonString && hasHtml(a.value)) || (b is JsonString && hasHtml(b.value))) c.html(problem) else c.bug(problem)
-    }
-
-    private fun htmlIn(v: JsonValue): Boolean = when (v) {
-        is JsonString -> hasHtml(v.value)
-        is JsonArray -> v.items.any { htmlIn(it) }
-        is JsonObject -> v.members.values.any { htmlIn(it) }
-        else -> false
+        if (a is JsonString && b is JsonString) c.string(problem, a.value, b.value) else c.bug(problem)
     }
 }

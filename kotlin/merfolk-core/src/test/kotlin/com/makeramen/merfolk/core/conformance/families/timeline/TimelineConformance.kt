@@ -69,7 +69,7 @@ internal object TimelineConformance : FamilyConformance {
         val ours = m.sections.map { it.name }
         if (sections != ours) {
             val problem = "sections: Mermaid ${sections.map { show(it) }}, merfolk ${ours.map { show(it) }}"
-            if (sections.any { hasHtml(it) }) c.html(problem) else c.bug(problem)
+            c.strings(problem, sections, ours)
         }
         val tasks = array(db, "tasks")
         if (tasks.size != m.periods.size) c.bug("tasks: Mermaid has ${tasks.size}, merfolk ${m.periods.size}")
@@ -100,12 +100,9 @@ internal object TimelineConformance : FamilyConformance {
 
     private fun array(obj: JsonObject, key: String): List<JsonValue> = (obj.members[key] as? JsonArray)?.items ?: emptyList()
 
-    private fun hasHtml(s: String?): Boolean = s != null && (s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0)
-
     private fun compare(field: String, mermaid: String?, ours: String?, c: MermaidOracle.Comparison) {
         if (mermaid == ours) return
-        val problem = "$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}"
-        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+        c.string("$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}", mermaid, ours)
     }
 
     private fun show(s: String?): String = if (s == null) "null" else Json.write(JsonString(s)).removeSuffix("\n")

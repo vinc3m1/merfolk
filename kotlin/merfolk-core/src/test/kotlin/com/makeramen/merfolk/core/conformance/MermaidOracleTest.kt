@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // The mermaidDb stage's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/Conformance/MermaidOracleTests.swift.
@@ -182,13 +183,136 @@ class MermaidOracleTest {
 
     @Test
     fun labelsThatDifferAroundHtmlAreHtmlLabels() {
-        val html = compare(base.replace("x<br>y", "x&lt;br&gt;y"))
-        assertEquals(listOf("vertices[0].label: Mermaid \"x&lt;br&gt;y\", merfolk \"x\\ny\""), html.problems)
+        // merfolk's label holds HTML the DOMPurify model does not reach: `html-label`.
+        val html = MermaidOracle.Comparison()
+        html.string("label", "a", "<p>a")
+        html.strings("labels", listOf("a", "b"), listOf("a", "<table>b"))
+        assertEquals(listOf("label", "labels"), html.problems)
         assertTrue(html.htmlOnly)
+        // Within the model, a difference DOMPurify does not explain is a real one, HTML or not.
+        val escaped = compare(base.replace("x<br>y", "x&lt;br&gt;y"))
+        assertEquals(listOf("vertices[0].label: Mermaid \"x&lt;br&gt;y\", merfolk \"x\\ny\""), escaped.problems)
+        assertEquals(false, escaped.htmlOnly)
         val other = compare(base.replace("\"label\": \"B\"", "\"label\": \"C\""))
         assertEquals(listOf("vertices[1].label: Mermaid \"C\", merfolk \"B\""), other.problems)
         assertEquals(false, other.htmlOnly)
+        val sanitized = MermaidOracle.Comparison()
+        sanitized.string("label", "&lt;b", "<a")
+        assertEquals(false, sanitized.htmlOnly)
     }
+
+    @Test
+    fun labelsAgreeAsDomPurifyWritesThem() {
+        val c = MermaidOracle.Comparison()
+        c.string("relation title", "&lt; owns", "< owns")
+        c.string("node descr", "grand<br>child 6", "grand<br/>child 6")
+        c.string("subgraph title", "e2e/diagrams//", "e2e/diagrams/<diagram-type>/")
+        c.string("vertex label", "<a href=\"u\">AAA</a>", "<a href='u'>AAA</a>")
+        c.strings("sections", listOf("&lt;1", "b"), listOf("<1", "b"))
+        // A `<br>` merfolk drew as a line break was a `<` DOMPurify saw: no shortcut.
+        c.string("edge label", "a\nb &amp; c", "a\nb & c", sawTag = true)
+        assertEquals(emptyList(), c.problems)
+        // Without one, DOMPurify returns a string with no `<` as it is.
+        val shortcut = MermaidOracle.Comparison()
+        shortcut.string("label", "a &amp; b", "a & b")
+        assertEquals(listOf("label"), shortcut.problems)
+        assertEquals(false, shortcut.htmlOnly)
+    }
+
+    @Test
+    fun domPurifyModel() {
+        for ((input, output) in DOM_PURIFY) assertEquals(output, DomPurify.sanitize(input), input)
+        for (input in OUTSIDE_THE_MODEL) assertNull(DomPurify.sanitize(input), input)
+        assertEquals("a\nb", DomPurify.sanitize("a\nb", true))
+        assertEquals("x &amp; y", DomPurify.sanitize("x & y", true))
+        assertTrue(DomPurify.allowedUri("https://x"))
+        assertTrue(DomPurify.allowedUri("#x"))
+        assertTrue(DomPurify.allowedUri("page.html"))
+        assertEquals(false, DomPurify.allowedUri("java\nscript:x"))
+        assertEquals(false, DomPurify.allowedUri(""))
+        assertTrue(DomPurify.breakout("a</TITLE"))
+        assertEquals(false, DomPurify.breakout("a<b>"))
+    }
+
+    // Each input and what Mermaid 12.2.0's sanitizeText (DOMPurify 3.5.1 under jsdom 25.0.1, as
+    // tools/oracle runs it) returned for it.
+    private val DOM_PURIFY = listOf(
+        "a && b" to "a && b",
+        "a &amp; b" to "a &amp; b",
+        "< owns" to "&lt; owns",
+        "<" to "&lt;",
+        "<11" to "&lt;11",
+        "if n < 0" to "if n &lt; 0",
+        "5 > 3 && 2 < 4" to "5 &gt; 3 &amp;&amp; 2 &lt; 4",
+        "a &amp; b <" to "a &amp; b &lt;",
+        "&lt; &gt; &quot; &apos; &nbsp; <" to "&lt; &gt; \" ' &nbsp; &lt;",
+        "a b <" to "a&nbsp;b &lt;",
+        "e2e/diagrams/<diagram-type>/" to "e2e/diagrams//",
+        "<x-y class=\"c\">in</x-y> out" to "in out",
+        "<foo:bar>x</foo:bar>" to "x",
+        "grand<br/>child 6" to "grand<br>child 6",
+        "a<br>b<BR />c</br>d" to "a<br>b<br>c<br>d",
+        "<img src='https://mermaid.js.org/mermaid-logo.svg'> more text <img src='x'>" to
+            "<img src=\"https://mermaid.js.org/mermaid-logo.svg\"> more text <img src=\"x\">",
+        "<a href='javascript#9;t#colon;alert(document.location)'>AAA</a>" to "<a href=\"javascript#9;t#colon;alert(document.location)\">AAA</a>",
+        "<a href='javascript:alert(1)'>AAA</a>" to "<a>AAA</a>",
+        "<a href=\" java\tscript:x\">t</a>" to "<a>t</a>",
+        "<a href=\"mailto:x@y\">m</a>" to "<a href=\"mailto:x@y\">m</a>",
+        "<a href=\"HTTPS://x\">h</a>" to "<a href=\"HTTPS://x\">h</a>",
+        "<a href=\"foo+bar:x\">f</a>" to "<a>f</a>",
+        "<a href=\"data:text/html,x\">d</a>" to "<a>d</a>",
+        "<img src=\"data:image/png;base64,xx\">" to "<img src=\"data:image/png;base64,xx\">",
+        "<a href=\"#top\">t</a>" to "<a href=\"#top\">t</a>",
+        "<a href=\"/p?q=1&amp;r=2\">r</a>" to "<a href=\"/p?q=1&amp;r=2\">r</a>",
+        "<a href=\"\">e</a>" to "<a href=\"\">e</a>",
+        "<b onclick=\"x\" class=\"c\" data-x=1 aria-label=a title=\"a & b\" style=\"color:red\">t</b>" to
+            "<b class=\"c\" data-x=\"1\" aria-label=\"a\" title=\"a &amp; b\" style=\"color:red\">t</b>",
+        "<B CLASS=x>T</B>" to "<b class=\"x\">T</b>",
+        "<i title=\"a\"onclick=x>t</i>" to "<i title=\"a\">t</i>",
+        "<b title=a title=b>t</b>" to "<b title=\"a\">t</b>",
+        "<span title=' padded '>t</span>" to "<span title=\"padded\">t</span>",
+        "<span title='a\"b'>t</span>" to "<span title=\"a&quot;b\">t</span>",
+        "<span title='a<b>c'>t</span>" to "<span title=\"a<b>c\">t</span>",
+        "<span title='x-->'>t</span>" to "<span>t</span>",
+        "<span title='a/>b'>t</span>" to "<span title=\"a/>b\">t</span>",
+        "<span class='a b'>t</span>" to "<span class=\"a&nbsp;b\">t</span>",
+        "<img src=x onerror=alert(1)//>" to "<img src=\"x\">",
+        "<b hidden>x</b>" to "<b hidden=\"\">x</b>",
+        "x<b>y" to "x<b>y</b>",
+        "x</b>y" to "xy",
+        "x<b>y</i>z</b>" to "x<b>yz</b>",
+        "<b><i>x</i></b>" to "<b><i>x</i></b>",
+        "<!-- c -->x" to "x",
+        "<!-->x" to "x",
+        "<!--->x" to "x",
+        "a<!-- b --!>c" to "ac",
+        "<?x?>y" to "y",
+        "</ x>y" to "y",
+        "</>y" to "y",
+        "a<b" to "a",
+        "a<b c=\"d" to "a",
+        "</pre" to "",
+        "<pre" to "",
+        " <b>lead</b>" to " <b>lead</b>",
+        "a\r\nb\rc <b>" to "a\nb\nc <b></b>",
+        "<div>a\nb</div>" to "<div>a\nb</div>",
+        "<u>x</u><s>x</s><sub>x</sub><sup>x</sup><em>x</em><strong>x</strong><code>x</code><font color=red>x</font>" +
+            "<small>x</small><mark>x</mark><q>x</q><kbd>x</kbd><wbr><hr>" to
+            "<u>x</u><s>x</s><sub>x</sub><sup>x</sup><em>x</em><strong>x</strong><code>x</code><font color=\"red\">x</font>" +
+            "<small>x</small><mark>x</mark><q>x</q><kbd>x</kbd><wbr><hr>",
+        "<b>x</b> & y" to "<b>x</b> &amp; y",
+        "<a><b>x</b></a><a>y</a>" to "<a><b>x</b></a><a>y</a>",
+        "<span data-é=1 data-=2 aria-x.y=3>t</span>" to "<span data-é=\"1\">t</span>",
+    )
+
+    // Labels with HTML the model leaves out: tree-construction rules (`p`, tables, misnested tags,
+    // `<a>` in `<a>`), elements it does not list, named references beyond the six it reads,
+    // `<!DOCTYPE`, `id`, `name` and `target`, and a NUL.
+    private val OUTSIDE_THE_MODEL = listOf(
+        "<p>a<p>b", "<table><td>x</td></table>", "<b><i>x</b></i>", "<a>x<a>y", "<x>y", "<script>x</script>", "<title>t</title>",
+        "<svg></svg>", "&copy; <b>", "&amp <b>", "&#60; <b>", "<!DOCTYPE html>x", "<b id=x>t</b>", "<b name=x>t</b>",
+        "<a target=_blank>t</a>", "<b xlink:href=x>t</b>", "a\u0000<b>", "<annotation-xml>x</annotation-xml>",
+    )
 
     private fun category(source: String): String = MermaidOracle.rejectCategory(source, Merfolk().parse(source, ParseMode.STRICT).diagnostics)
 

@@ -163,7 +163,8 @@ enum MermaidOracle {
         }
     }
 
-    /// Problems found so far; `htmlOnly` stays true while every one is a label that differs only around HTML.
+    /// Problems found so far; `htmlOnly` stays true while every one is a string holding HTML that the
+    /// DOMPurify model does not reach (`html-label`).
     struct Comparison {
         var problems: [String] = []
         var htmlOnly = true
@@ -176,6 +177,44 @@ enum MermaidOracle {
         mutating func html(_ problem: String) {
             problems.append(problem)
         }
+
+        /// Mermaid's string `mermaid` and merfolk's `ours`, which differ (`problem` says how). They are
+        /// equal when Mermaid's is merfolk's as DOMPurify writes it (`DomPurify.sanitize`, `sawTag` as
+        /// there); `html-label` when merfolk's holds HTML the model does not reach; else a real difference.
+        mutating func string(_ problem: String, _ mermaid: String?, _ ours: String?, sawTag: Bool = false) {
+            switch MermaidOracle.verdict(mermaid, ours, sawTag) {
+            case MermaidOracle.sameVerdict: break
+            case MermaidOracle.htmlVerdict: html(problem)
+            default: bug(problem)
+            }
+        }
+
+        /// Two lists of strings, which differ (`problem` says how): `string`'s rule, item by item.
+        mutating func strings(_ problem: String, _ mermaid: [String?], _ ours: [String?]) {
+            if mermaid.count != ours.count {
+                bug(problem)
+                return
+            }
+            var worst = MermaidOracle.sameVerdict
+            for k in mermaid.indices { worst = max(worst, MermaidOracle.verdict(mermaid[k], ours[k], false)) }
+            switch worst {
+            case MermaidOracle.sameVerdict: break
+            case MermaidOracle.htmlVerdict: html(problem)
+            default: bug(problem)
+            }
+        }
+    }
+
+    fileprivate static let sameVerdict = 0
+    fileprivate static let htmlVerdict = 1
+    fileprivate static let differentVerdict = 2
+
+    /// `sameVerdict`, `htmlVerdict` or `differentVerdict`, as `Comparison.string` decides.
+    fileprivate static func verdict(_ mermaid: String?, _ ours: String?, _ sawTag: Bool) -> Int {
+        if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return sameVerdict }
+        guard let mermaid, let ours else { return differentVerdict }
+        guard let sanitized = DomPurify.sanitize(ours, sawTag) else { return htmlVerdict }
+        return same(sanitized, mermaid) ? sameVerdict : differentVerdict
     }
 
     private static let topKeys = ["accDescr", "accTitle", "classDefs", "diagramType", "direction", "edgeDefaults", "edges", "subgraphs", "vertices"]
@@ -540,17 +579,12 @@ enum MermaidOracle {
     }
 
     /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does (unless `breaks` is
-    /// false), is the same string. Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`),
-    /// which merfolk does not port, so a difference where either side holds `<`, `>` or `&` counts as
-    /// `html-label`.
+    /// false), is merfolk's, or merfolk's as DOMPurify writes it (`Comparison.string`). When Mermaid's
+    /// held a `<br>`, DOMPurify saw a `<` that merfolk's label, with a line break there, no longer holds.
     private static func compareLabel(_ field: String, _ mermaid: String, _ ours: String, _ c: inout Comparison, breaks: Bool = true) {
-        if same(breaks ? lineBreaks(mermaid) : mermaid, ours) { return }
-        let problem = "\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
-        if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
-    }
-
-    private static func hasHtml(_ s: String) -> Bool {
-        s.utf16.contains { $0 == 0x3C || $0 == 0x3E || $0 == 0x26 }
+        let drawn = breaks ? lineBreaks(mermaid) : mermaid
+        if same(drawn, ours) { return }
+        c.string("\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))", drawn, ours, sawTag: !same(drawn, mermaid))
     }
 
     /// `<br>`, `<br/>` and `<br />` (any case, any JavaScript white space before the `/`) become `\n`.

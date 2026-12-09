@@ -66,7 +66,7 @@ enum TimelineConformance {
             let ours = m.sections.map { $0.name }
             if sections.map({ Array($0.utf16) }) != ours.map({ Array($0.utf16) }) {
                 let problem = "sections: Mermaid \(sections.map { show($0) }), merfolk \(ours.map { show($0) })"
-                if sections.contains(where: { hasHtml($0) }) { c.html(problem) } else { c.bug(problem) }
+                c.strings(problem, sections, ours)
             }
             let tasks = array(db, "tasks")
             if tasks.count != m.periods.count { c.bug("tasks: Mermaid has \(tasks.count), merfolk \(m.periods.count)") }
@@ -117,15 +117,9 @@ enum TimelineConformance {
             }
         }
 
-        private func hasHtml(_ s: String?) -> Bool {
-            guard let s else { return false }
-            return s.utf16.contains(ch("<")) || s.utf16.contains(ch(">")) || s.utf16.contains(ch("&"))
-        }
-
         private func compare(_ field: String, _ mermaid: String?, _ ours: String?, _ c: inout MermaidOracle.Comparison) {
             if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return }
-            let problem = "\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))"
-            if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
+            c.string("\(field): Mermaid \(show(mermaid)), merfolk \(show(ours))", mermaid, ours)
         }
 
         private func show(_ s: String?) -> String {

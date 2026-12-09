@@ -42,18 +42,16 @@ internal object Conformance {
 
     fun strings(obj: JsonObject, key: String): List<String> = array(obj, key).map { (it as? JsonString)?.value?.let { s -> unencode(s) } ?: "" }
 
-    private fun hasHtml(s: String?): Boolean = s != null && (s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0)
-
+    /** A string: equal, or Mermaid's is merfolk's as DOMPurify writes it ([MermaidOracle.Comparison.string]). */
     fun compare(field: String, mermaid: String?, ours: String?, c: MermaidOracle.Comparison) {
         if (mermaid == ours) return
-        val problem = "$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}"
-        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+        c.string("$field: Mermaid ${show(mermaid)}, merfolk ${show(ours)}", mermaid, ours)
     }
 
+    /** A list of strings, item by item as [compare]. */
     fun compareList(field: String, mermaid: List<String>, ours: List<String>, c: MermaidOracle.Comparison) {
         if (mermaid == ours) return
-        val problem = "$field: Mermaid ${mermaid.map { show(it) }}, merfolk ${ours.map { show(it) }}"
-        if (mermaid.any { hasHtml(it) } || ours.any { hasHtml(it) }) c.html(problem) else c.bug(problem)
+        c.strings("$field: Mermaid ${mermaid.map { show(it) }}, merfolk ${ours.map { show(it) }}", mermaid, ours)
     }
 
     private fun show(s: String?): String = if (s == null) "null" else Json.write(JsonString(s)).removeSuffix("\n")

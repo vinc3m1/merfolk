@@ -266,14 +266,12 @@ internal object SequenceConformance : FamilyConformance {
             return
         }
         if (actual == expected) return
-        if (actual is JsonString && expected is JsonString && (html(actual.value) || html(expected.value))) {
-            c.html("$path: Mermaid '${actual.value}', merfolk '${expected.value}'")
+        if (actual is JsonString && expected is JsonString) {
+            c.string("$path: Mermaid '${actual.value}', merfolk '${expected.value}'", actual.value, expected.value)
             return
         }
         c.bug("$path: Mermaid ${short(actual)}, merfolk ${short(expected)}")
     }
-
-    private fun html(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0
 
     private fun short(v: JsonValue?): String {
         val s = when (v) {

@@ -15,8 +15,9 @@ import com.makeramen.merfolk.core.DiagramFamily
 // (`projectGit`, then the family's `compact`: null, false, empty lists and empty objects left out, the
 // listed keys kept), with the same renaming of made-up ids: an id `<seq>-` and seven hex digits on the
 // commit with that seq (not a merge with its own id) becomes `generated-<seq>` wherever it appears.
-// Mermaid's ids are random and merfolk's derived, so only their form is compared. A difference in a
-// string where either side holds `<`, `>` or `&` is `html-label` (Mermaid's DOMPurify, not ported).
+// Mermaid's ids are random and merfolk's derived, so only their form is compared. Two strings are
+// equal when Mermaid's is merfolk's as DOMPurify writes it, and `html-label` when merfolk's holds HTML
+// the DOMPurify model does not reach (MermaidOracle.Comparison.string).
 
 internal object GitGraphConformance : FamilyConformance {
     override val family: DiagramFamily<*> get() = GitGraphFamily
@@ -256,8 +257,6 @@ internal object GitGraphConformance : FamilyConformance {
         else -> v
     }
 
-    private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0
-
     /** Adds each difference between Mermaid's [a] and merfolk's [b] at [path] to [c]. */
     private fun diff(path: String, a: JsonValue, b: JsonValue, c: MermaidOracle.Comparison) {
         if (a is JsonObject && b is JsonObject) {
@@ -266,10 +265,9 @@ internal object GitGraphConformance : FamilyConformance {
                 val y = b.members[k]
                 val p = if (path.isEmpty()) k else "$path.$k"
                 if (x == null) {
-                    val only = "$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}"
-                    if (y != null && htmlIn(y)) c.html(only) else c.bug(only)
+                    c.bug("$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}")
                 } else if (y == null) {
-                    if (htmlIn(x)) c.html("$p: only Mermaid has it") else c.bug("$p: only Mermaid has ${Json.write(x).trim()}")
+                    c.bug("$p: only Mermaid has ${Json.write(x).trim()}")
                 } else {
                     diff(p, x, y, c)
                 }
@@ -286,13 +284,6 @@ internal object GitGraphConformance : FamilyConformance {
         }
         if (a == b) return
         val problem = "$path: Mermaid ${Json.write(a).trim()}, merfolk ${Json.write(b).trim()}"
-        if ((a is JsonString && hasHtml(a.value)) || (b is JsonString && hasHtml(b.value))) c.html(problem) else c.bug(problem)
-    }
-
-    private fun htmlIn(v: JsonValue): Boolean = when (v) {
-        is JsonString -> hasHtml(v.value)
-        is JsonArray -> v.items.any { htmlIn(it) }
-        is JsonObject -> v.members.values.any { htmlIn(it) }
-        else -> false
+        if (a is JsonString && b is JsonString) c.string(problem, a.value, b.value) else c.bug(problem)
     }
 }

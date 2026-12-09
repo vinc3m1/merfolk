@@ -26,8 +26,9 @@ internal interface FamilyConformance {
 
     /**
      * Compares Mermaid's recorded database [db] (`mermaid-db.json`, written by the family's projection
-     * in tools/oracle/families/) with the strict [model], adding each difference to [c]: [c]'s `bug`
-     * for a real difference, `html` for one only in labels where Mermaid's DOMPurify differs.
+     * in tools/oracle/families/) with the strict [model], adding each difference to [c]: [c]'s `string`
+     * for two strings (equal when Mermaid's is merfolk's as DOMPurify writes it), `bug` for any other
+     * difference.
      */
     fun compareDb(db: JsonObject, model: DiagramModel, c: MermaidOracle.Comparison)
 

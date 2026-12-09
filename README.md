@@ -27,14 +27,14 @@ Every family Mermaid 12.2.0 draws except the newest experimental ones. "Agrees" 
 <!-- families:begin -->
 | Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |
 |---|---|---|---|
-| Flowchart | `flowchart`, `graph` | [1,493 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes. |
+| Flowchart | `flowchart`, `graph` | [1,499 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes. |
 | Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data. |
-| State | `stateDiagram`, `stateDiagram-v2` | [299 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. One harvested source, page HTML after a diagram, differs where Mermaid rewrites the HTML. |
-| Class | `classDiagram`, `classDiagram-v2` | [599 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
+| State | `stateDiagram`, `stateDiagram-v2` | [304 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. One harvested source, page HTML after a diagram, differs where Mermaid rewrites the HTML. |
+| Class | `classDiagram`, `classDiagram-v2` | [602 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |
 | Entity relationship | `erDiagram` | [671 of 671](conformance/fixtures/mermaid-er/) | Attributes, keys, every cardinality, subgraphs, styles. `er:` settings are not used yet. |
 | Pie | `pie` | [62 of 62](conformance/fixtures/mermaid-pie/) | `showData`, donut, legend position, highlighted slice. |
 | Gantt | `gantt` | [129 of 129](conformance/fixtures/mermaid-gantt/) | Every setting Mermaid reads, `after`/`until`, excludes. The today line only when the app passes the time. |
-| Mindmap | `mindmap` | [79 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |
+| Mindmap | `mindmap` | [84 of 84](conformance/fixtures/mermaid-mindmap/) | Every node shape, Markdown labels. `::icon()` is kept as data, not drawn. |
 | Timeline | `timeline` | [44 of 44](conformance/fixtures/mermaid-timeline/) | Sections, periods with many events, left to right or down. |
 | Git graph | `gitGraph` | [250 of 250](conformance/fixtures/mermaid-gitgraph/) | Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`. |
 | User journey | `journey` | [28 of 28](conformance/fixtures/mermaid-journey/) | Sections, scores, people; on a phone the tasks stack as cards. `journey:` settings are not used yet. |

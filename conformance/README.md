@@ -77,6 +77,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T01:04-08:00 (the `flowchart-elk` header is read as `flowchart` with `MF2008`, parser choice 10: its four corpus fixtures agree, `unsupported-elk` is 0; new fixture `flowchart-parse/header-flowchart-elk`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:17-08:00 (frontmatter quoted scalars over several lines are read as js-yaml 4.3 reads them, styles choice 6: `docs-syntax-gantt-011` loses its `mermaidException` and the Gantt corpus agrees 129 of 129; new fixtures `flowchart-style/frontmatter-quoted-multi-line` and `frontmatter-quoted-document-end`; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:21-08:00 (the pending state fixtures: why `platform-knsv-4442-004` differs from Mermaid, harvested page HTML whose ids Mermaid's attribute-quote rewriting changes, and stays pending)
+- **Revised**: 2026-12-09T01:25-08:00 (labels Mermaid's DOMPurify rewrote: the `mermaidDb` comparison applies a model of DOMPurify to merfolk's string ("Labels Mermaid sanitised" under the oracle), so a label Mermaid stores as DOMPurify writes it agrees; `html-label` is left for HTML the model does not reach; 19 fixtures agree that did not (flowchart 6, state 5, class 3, mindmap 5); both languages)
 
 ## Running
 
@@ -291,18 +292,18 @@ Current exceptions:
 
 Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81) and `mermaid-c4` (196), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
-After the four families were merged (2026-11-22T07:10-08:00), both runners agree with Mermaid 12.2.0 on:
+After the four families were merged (2026-11-22T07:10-08:00), and with labels compared as DOMPurify writes them (2026-12-09), both runners agree with Mermaid 12.2.0 on:
 
 | Corpus | Fixtures | Kotlin `agree` | Swift `agree` | Others, each marked with its `pendingReason` |
 |---|---|---|---|---|
-| `mermaid-flowchart` (2026-12-09T01:04-08:00) | 1,500 | 1,493 | 1,493 | 7 |
+| `mermaid-flowchart` (2026-12-09T01:25-08:00) | 1,500 | 1,499 | 1,499 | 1 |
 | `mermaid-sequence` | 400 | 400 | 400 | 0 |
-| `mermaid-state` | 305 | 299 | 299 | 6 |
-| `mermaid-class` | 602 | 599 | 599 | 3 |
+| `mermaid-state` | 305 | 304 | 304 | 1 |
+| `mermaid-class` | 602 | 602 | 602 | 0 |
 | `mermaid-er` | 671 | 671 | 671 | 0 |
 | `mermaid-pie` (2026-11-22T12:00) | 62 | 62 | 62 | 0 |
 | `mermaid-gantt` (2026-12-09T01:17-08:00) | 129 | 129 | 129 | 0 |
-| `mermaid-mindmap` (2026-11-22T09:40-08:00) | 84 | 79 | 79 | 5 |
+| `mermaid-mindmap` (2026-11-22T09:40-08:00) | 84 | 84 | 84 | 0 |
 | `mermaid-timeline` (2026-11-22T09:40-08:00) | 44 | 44 | 44 | 0 |
 | `mermaid-gitgraph` | 250 | 250 | 250 | 0 |
 | `mermaid-journey` (added 2026-11-22T09:40-08:00) | 28 | 28 | 28 | 0 |
@@ -338,6 +339,20 @@ The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked
 
 `diagramType` is not compared. Mermaid's `title` is not compared either: merfolk keeps the frontmatter title for accessibility only. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
 
+### Labels Mermaid sanitised
+
+Mermaid stores most labels as its `sanitizeText` returns them: DOMPurify 3.5.1 (under jsdom in the oracle, with the strict security level) parses the label as HTML, removes what its default allowlists do not hold, and writes the rest back out. merfolk draws labels as text and does not port DOMPurify (parser choice 3). So every family's comparison, in both languages, treats two strings as equal when Mermaid's is merfolk's or is `N(merfolk's)`, where `N` is a model of DOMPurify (`DomPurify.kt` and `DomPurify.swift`, test code only; `MermaidOracle.Comparison.string`). `N` is defined on the strings it reaches and gives exactly what DOMPurify writes back for them (the unit tests check it on cases recorded from Mermaid 12.2.0 itself):
+
+- **No `<`**: the string as it is. DOMPurify returns a string without a `<` untouched, so `a && b` stays `a && b`.
+- **Text** is written back with `&` as `&amp;`, U+00A0 as `&nbsp;`, `<` as `&lt;` and `>` as `&gt;` (`< owns` becomes `&lt; owns`, `5 > 3 && 2 < 4` becomes `5 &gt; 3 &amp;&amp; 2 &lt; 4`). The references `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` and `&nbsp;` are read first. `\r\n` and `\r` become `\n`; the white space at the start stays as it was.
+- **Tags** are read as the HTML tokenizer reads them: `<` and an ASCII letter starts one, which runs to `>`; a tag the string ends inside is dropped (`<pre` becomes `""`); names are lowercased; a repeated attribute is dropped. Comments (`<!--…-->`), `<?…>`, `</>` and `</` followed by anything but a letter are dropped. Any other `<` is text.
+- **Elements**: `a`, `abbr`, `b`, `bdi`, `bdo`, `big`, `br`, `cite`, `code`, `data`, `del`, `dfn`, `div`, `em`, `font`, `hr`, `i`, `img`, `ins`, `kbd`, `mark`, `q`, `s`, `samp`, `small`, `span`, `strike`, `strong`, `sub`, `sup`, `time`, `tt`, `u`, `var` and `wbr` (on DOMPurify's default allowlist, with no tree-construction rule that applies without a `p` or a table) are written back as `<name attr="value">…</name>`; `br`, `hr`, `img` and `wbr` have no end tag and lose a self-closing `/`, so `<br/>` becomes `<br>`. An element whose name holds `-` or `:` is on no allowlist: DOMPurify removes it and keeps its content (`e2e/diagrams/<diagram-type>/` becomes `e2e/diagrams//`). Elements still open at the end are closed; an end tag for an element that is not open is dropped, but `</br>` is a `<br>`.
+- **Attributes** of a kept element are written back in order as `name="value"` with `&` as `&amp;`, U+00A0 as `&nbsp;` and `"` as `&quot;`, so `<a href='u'>` becomes `<a href="u">`. Each value but `value`'s is trimmed. An attribute is dropped when its value holds `-->`, `--!>`, `]>` or `</style`, `</script`, `</title` and the like; when its name starts with `on`, or with `data-` or `aria-` without being a valid one; when it is `for`; or when it is not `alt`, `class`, `label`, `pattern`, `placeholder`, `role`, `summary`, `title`, `value`, `style` or `xmlns`, nor `data-…` or `aria-…`, and its value is neither empty nor an allowed URI (DOMPurify's `IS_ALLOWED_URI`, or a `data:` URI on an `img`'s `src`): `javascript:` goes, `https:`, `#top` and `page.html` stay. The names `N` knows are DOMPurify's default HTML attributes.
+
+`N` does not reach, and a label holding any of these stays a difference: tree-construction repairs (misnested end tags, `<a>` inside `<a>`, `p`, tables, lists and every other element not listed), named character references beyond the six, numeric ones, `<!` other than a comment, the attributes `id` and `name` (DOMPurify's clobbering check) and `target` (Mermaid's hook on links), any attribute name not listed, SVG and MathML, and a NUL. Where Mermaid's label held a `<br>`, merfolk's model has a line break instead, so `N` is applied as if the string held a `<` (DOMPurify saw one).
+
+A difference `N` explains is agreement. A difference in a string where merfolk's holds HTML that `N` does not reach is `html-label`; any other difference, HTML or not, is a real one (`bug-model-differs`).
+
 ### Categories
 
 Every `mermaidDb` fixture gets one category per language. While the two parsers support the same syntax it is the same in both:
@@ -347,7 +362,7 @@ Every `mermaidDb` fixture gets one category per language. While the two parsers 
 | `agree` | the verdicts agree and, when both accept, the models match |
 | `exception` | the verdicts differ and `mermaidException` says why |
 | `unsupported-<what>` | strict mode rejects with `MF2xxx` (syntax merfolk does not support yet) where Mermaid accepts. `<what>` comes from the first error and the source at its range: `subgraph` (also `end`, `direction`), `classDef`, `class` (also `:::`), `style`, `linkStyle`, `click`, `accessibility`, `statement`, `shape` (`MF2002`), `edge` (`MF2003`), `node-list` (`&`), `shape-data` (`@{`: YAML merfolk does not read, parser choice 22), `markdown`, `frontmatter`, `directive`, `elk`, `syntax`. Since 2026-11-21 `classDef`, `class`, `style`, `linkStyle`, `click`, `accessibility`, `statement`, `markdown`, `directive`, `shape`, `edge` and `node-list` no longer occur in flowcharts, and since 2026-12-09 `elk` (the `flowchart-elk` header is read as `flowchart`, parser choice 10); `frontmatter` is left for YAML merfolk's reader does not handle |
-| `html-label` | the models differ only in labels where either side holds `<`, `>` or `&`: Mermaid's labels went through DOMPurify (`<` becomes `&lt;`, attribute quotes change), which merfolk does not port (parser choice 3) |
+| `html-label` | the models differ only in strings where merfolk's holds HTML the DOMPurify model does not reach ("Labels Mermaid sanitised"); a difference the model explains is agreement. Since 2026-12-09 no harvested fixture has it |
 | `unsupported-family` | Mermaid detects a diagram type merfolk does not parse yet (`MF1001` naming it): a type merfolk has no family for, where Mermaid accepts; or one of merfolk's families that is still a stub, whatever Mermaid's verdict (both rejecting does not count as agreement until the family parses) |
 | `limit` | strict mode stops at a limit (`MF3001` to `MF3003`) |
 | `bug-rejects-valid` | strict mode rejects with a syntax error (`MF1xxx`) a source Mermaid accepts |
@@ -391,9 +406,9 @@ A fixture that fails is marked `pendingIn` with a `pendingReason` for that langu
 | `html-label` | 3 | 3 | 3 | 6 | 6 |
 | `bug-rejects-valid` | 1 | 1 | 1 | 1 | 1 |
 
-Only the `flowchart-elk` header (`unsupported-elk`, 4), labels where Mermaid's DOMPurify differs (`html-label`, 6) and one `bug-rejects-valid` are left. Nothing gives the other categories any more; they stay for older markers. Since 2026-12-09 the `flowchart-elk` header is read as `flowchart` (parser choice 10), and its four fixtures (`demo-flowchart-elk-001`, `platform-flow-elk-001`, `e2e-platform-dev-diagrams-knsv-knsv2-06-…` and `e2e-platform-dev-diagrams-layout-tests-elk-edge-cases-render-stadium-shape`) agree with Mermaid's database in both languages: `agree` 1,493, `unsupported-elk` 0.
+Only the `flowchart-elk` header (`unsupported-elk`, 4), labels where Mermaid's DOMPurify differs (`html-label`, 6) and one `bug-rejects-valid` are left. Nothing gives the other categories any more; they stay for older markers. Since 2026-12-09 the `flowchart-elk` header is read as `flowchart` (parser choice 10), and its four fixtures (`demo-flowchart-elk-001`, `platform-flow-elk-001`, `e2e-platform-dev-diagrams-knsv-knsv2-06-…` and `e2e-platform-dev-diagrams-layout-tests-elk-edge-cases-render-stadium-shape`) agree with Mermaid's database in both languages: `agree` 1,493, `unsupported-elk` 0. On 2026-12-09 too the six `html-label` fixtures became `agree`: the comparison now applies a model of DOMPurify ("Labels Mermaid sanitised"), so `agree` is 1,499.
 
-`html-label`: `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes), `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title), and three that were behind a Markdown string before: `e2e-flowchart-nightly-check-v2-03-…` and `e2e-flowchart-visual-check-5824-…` (`<11` in a plain string, Mermaid `&lt;11`) and `e2e-flowchart-visual-check-5b-…` (`>`, `&&` and `<` in a plain label). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
+`html-label` (all six agree since 2026-12-09): `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes), `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title), and three that were behind a Markdown string before: `e2e-flowchart-nightly-check-v2-03-…` and `e2e-flowchart-visual-check-5824-…` (`<11` in a plain string, Mermaid `&lt;11`) and `e2e-flowchart-visual-check-5b-…` (`>`, `&&` and `<` in a plain label). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
 
 By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (920), the flowchart e2e folders 228 (224), other e2e 93 (91), docs 140 (139), demo pages 63 (62), platform pages 55 (53).
 
@@ -417,7 +432,7 @@ There is no CI job for the oracle: the recorded verdicts and databases are in th
 | `accTitle`, `accDescr` | `accTitle`, `accDescr` | equal; Mermaid's `title` must be absent (the ER grammar has none) |
 | nothing | any other key | must be absent |
 
-A difference in a string with `<`, `>` or `&` on either side is `html-label`, as for flowcharts.
+Strings are compared as for flowcharts: equal, or Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
 
 ### The pie corpus
 
@@ -430,7 +445,7 @@ A difference in a string with `<`, `>` or `&` on either side is `html-label`, as
 | `title`, `accTitle`, `accDescr` | `title`, `accTitle`, `accDescr` | equal (the `title` statement's; the frontmatter title is not in Mermaid's database) |
 | nothing | any other key | must be absent |
 
-A difference in a string with `<`, `>` or `&` on either side would be `html-label`; none occurs in this corpus. Mermaid passes the title, `accTitle` and `accDescr` (not the labels) through DOMPurify, which merfolk does not port, so a title such as `a<b` would differ (Mermaid `a`); `pie-parse/html-title` pins merfolk's side.
+Strings are compared as for flowcharts ("Labels Mermaid sanitised"); no string in this corpus needs it. Mermaid passes the title, `accTitle` and `accDescr` (not the labels) through DOMPurify, which merfolk does not port, so a title such as `a<b` is `a` in Mermaid's database, as the model of DOMPurify gives too; `pie-parse/html-title` pins merfolk's side.
 
 ### The Gantt corpus
 
@@ -573,7 +588,7 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 
 1. **Mermaid's quirks are kept.** jison takes the first matching rule, not the longest, so: `x-->y` at a line start is a link (`x` is an arrow marker) and continues the previous line; `)]` inside a rectangle label is a cylinder end; a link takes the white space around it, newlines included, so `A` newline `--> B` is one edge; a solid edge label `-- text` only ends at a solid link, so `-- a ==> b` newline `c --> d` is one edge from `A` to `d`; `end`, `style`, `graph`, `_self` and similar words cannot be ids, but `default` and `v` can; a space before a shape, an empty label, an unquoted bracket in a label and a comment after a statement are all errors. Fixtures pin each of these.
 2. **Preprocessing** follows `mermaid.parse`: line endings become `\n`; frontmatter at the start and `%%{ }%%` directives starting a line are cut out and read for configuration (styles choice 6); a line whose first non-blank text is `%%` plus at least one more character is a comment and is removed with its newline (so `%%` alone is a node id, as in Mermaid); leading white space is trimmed; one `\n` is appended. Mermaid's attribute-quote rewriting inside `<tags>`, its `}` white-space trim and its entity encoding are not ported, except that an entity code `#name;` outside a label is an error as it is in Mermaid. Entity codes inside labels stay as written.
-3. **Labels** are trimmed with JavaScript's `trim`, and `<br>`, `<br/>`, `<br />` (any case) become `\n`, which section 4.1 of the native architecture doc assumes. No other HTML is interpreted; merfolk draws text, never HTML. Mermaid's DOMPurify sanitising is not ported. An edge label that is empty after trimming is `null`.
+3. **Labels** are trimmed with JavaScript's `trim`, and `<br>`, `<br/>`, `<br />` (any case) become `\n`, which section 4.1 of the native architecture doc assumes. No other HTML is interpreted; merfolk draws text, never HTML. Mermaid's DOMPurify sanitising is not ported; the `mermaidDb` comparison models it instead ("Labels Mermaid sanitised"). An edge label that is empty after trimming is `null`.
 4. **Node redefinition** follows `FlowDB.addVertex`: a later label and shape replace earlier ones; a bare mention changes nothing; order is first mention. A node's `range` is its last definition with a label, or its first mention.
 5. **Edge ids** count earlier edges with the same `from` and the same `to` (ordered), so `B --> A` does not count towards `A --> B`. Mermaid's own ids number 0, 2, 3, … (its counter skips 1); merfolk's are 0, 1, 2.
 6. **Link length** is kept in the model (Mermaid's `length`, capped at 10) for the layout's minimum rank span. `x-->` and `<---` are plain links, as in Mermaid, because only a matching marker at both ends changes the type.
@@ -752,7 +767,7 @@ The state `model.json` model is `{"type": "state", "direction", "nodes", "edges"
 1. **Lexer.** The compiled jison lexer, rule by rule: each start condition's rules in its order, first match wins, `/i` folding ASCII only, `\b` and `\w` ASCII, `\s` and `.` as JavaScript has them. Entity codes (`#name;`, `#123;`), which Mermaid encodes away before lexing, are marked so their `#` is no comment and their `;` ends no description. A lexer action that throws (`state a b {`) is `MF1201`; no rule matching is `MF1004`.
 2. **StateDB, quirks kept.** docTranslator, extract and dataFetcher ported with explicit stacks. docTranslator runs twice, as Mermaid's `getRootDocV2` does before dataFetcher reads the tree: an id that is `[*]` only once the first pass trimmed it (`state "w" as [*] {`, whose id keeps the space before `{`, or `state "w" as [*]` with white space after it) becomes its scope's start state on the second (`root_start`), the same state as any other `[*]` there; the regions are split on the first pass only, as a second split changes nothing in Mermaid (fixtures `state-parse/start-named-composite`, `start-named-with-trailing-space`). Classes, styles, classDefs and links count only at the top level; `A:::c` alone gives no class; the last `style` per state wins; a state a note names first has no shape (drawn as a state); a `--` ending a composite's last region makes no regions (the divider is a node that is not drawn); a note's position is compared as written (`LEFT OF` is not left); Mermaid's `substr(2)` drops the first two characters after `note … of X`; an id `root` makes no node; `}` at the top level is an id. A composite with more than one description is Mermaid's own error (`MF1202`).
 3. **Made-up ids.** Mermaid names a composite's last region with a random id; merfolk's is `id-region-<n>`, numbered in docTranslator's order. `mermaidDb` renames both sides as the projection does (`divider-<k>`, `generated-<k>` by first appearance).
-4. **Labels.** `<br>` becomes `\n` in the model; every label is Markdown when drawn, as Mermaid's `labelType: 'markdown'` makes it. DOMPurify is not ported: a label differing only around `<`, `>` or `&` is `html-label`. Entity codes stay as written (drawn as written too, as in flowcharts). Mermaid's oracle records no frontmatter `title` for state diagrams (getDiagramFromText does not pass it), so `title` is not compared.
+4. **Labels.** `<br>` becomes `\n` in the model; every label is Markdown when drawn, as Mermaid's `labelType: 'markdown'` makes it. DOMPurify is not ported: the comparison applies its model to merfolk's label, as for flowcharts ("Labels Mermaid sanitised"), so `if n < 0`, which Mermaid stores as `if n &lt; 0`, agrees. Entity codes stay as written (drawn as written too, as in flowcharts). Mermaid's oracle records no frontmatter `title` for state diagrams (getDiagramFromText does not pass it), so `title` is not compared.
 5. **Lenient mode.** A bad line is skipped (inside composite states too, keeping the lexer's struct depth in step with the parser's), composite states the input ends inside are closed (`MF1005` once, outermost), a multi-line note with no `end note` runs to the end and is left out (`MF1005`), a composite's extra descriptions are dropped. A limit stops the parse with the statements before kept, open composite states closed.
 6. **Limits.** `maxNodes` counts an upper bound of the nodes the statements make (named states, each `[*]`, a note and its group, regions), `maxEdges` transitions and note lines, `maxSubgraphDepth` composite nesting as written, a top-level composite at depth 1 (regions are a level of their own: a composite with regions counts one more, and so does every composite inside one of its regions, so nested composites with regions add up; fixture `fuzz-regressions/state-regions-nested-past-the-depth-limit`), `maxSubgraphs` composite states and regions. Mermaid has none of these. The limit bounds the source's nesting, not the layout's, which choice 9 caps.
 7. **Element ids.** States `node:<id>`, composite states `cluster:<id>`, a region `node:<composite>/region-<k>`, a start or end state `<scope>_start` and `<scope>_end` where a composite's first region names its states as the composite does, so a `--` arriving in a stream renames nothing; edges `edge:<from>-><to>#<k>`. Regions, note groups and a trailing divider have no scene element.
@@ -780,14 +795,13 @@ Statement kinds: `header`; `declaration` for `class X` (with its body, one state
 
 **Elements** (`stream.json` ids and the scene's element table): classes, notes (`note:note<n>`), interfaces (`interface:interface<n>`); then each note's link to its class (`link:note<n>`, when the class exists) and the relations; then the namespaces drawn (`cluster:` + id; with `hierarchicalNamespaces: false` only the declared ones).
 
-**`mermaidDb`**: the comparison builds from the model the projection `tools/oracle/families.mjs` records (`projectClass`, then the class `compact`) and compares the two trees field by field; a difference in a string where either side has `<`, `>` or `&` is `html-label`, and so is every difference inside a class whose recorded fields hold `&lt;` or `&gt;` (DOMPurify rewrote something in it). The frontmatter title is not compared (Mermaid's class grammar has no `title`).
+**`mermaidDb`**: the comparison builds from the model the projection `tools/oracle/families.mjs` records (`projectClass`, then the class `compact`) and compares the two trees field by field; two strings are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised"). The frontmatter title is not compared (Mermaid's class grammar has no `title`).
 
 | Category | Kotlin | Swift |
 |---|---|---|
-| `agree` | 599 | 599 |
-| `html-label` | 3 | 3 |
+| `agree` | 602 | 602 |
 
-The three `html-label` fixtures (`spec-classdiagram-332`, `333`, `341`) have a relation label `< owns`, which DOMPurify writes as `&lt; owns`. Both languages give every fixture the same category; Mermaid accepts 532 and rejects 70, and strict mode does the same on all 602.
+The three fixtures (`spec-classdiagram-332`, `333`, `341`) that were `html-label` until 2026-12-09 have a relation label `< owns`, which DOMPurify writes as `&lt; owns`; the model of DOMPurify explains it. Both languages give every fixture the same category; Mermaid accepts 532 and rejects 70, and strict mode does the same on all 602.
 
 ## Entity relationship diagrams
 
@@ -839,15 +853,14 @@ The two families (`MindmapParser`, `MindmapModel`, `MindmapScene`, `MindmapFamil
 
 `model.json` for a mindmap is `{"type": "mindmap", "nodes"}`, plus `title`, `maxNodeWidth` (when not 200), `colorByDepth` and `themeVariables` when set. Each node: `index` (Mermaid's counter id), `id`, `elementId`, `label`, `text` and `spans` (what is drawn, when it differs), `shape` (`default`, `rounded-rect`, `rect`, `circle`, `cloud`, `bang`, `hexagon`), `level`, `parent` and `section` (or `null`), `icon` and `class` when set, `range`. For a timeline it is `{"type": "timeline", "direction" (LR or TB), "sections", "periods"}`, plus `title`, `accTitle`, `accDescr`, `frontmatterTitle`, `disableMulticolor` and `themeVariables` when set; each section `name`, `elementId`, `range`; each period `text`, `elementId`, `section` (an index or `null`), `events` (each `text`, `elementId`, `range`), `range`.
 
-**`mermaidDb`**: `MindmapConformance.compareDb` compares node by node: `id` with `index`, `nodeId`, `descr` with `label`, `type` with the shape's Mermaid name, `level`, `parent`, `section`, `icon`, `class`. `TimelineConformance.compareDb` compares the direction (`TD` for `TB`), `title`, `accTitle`, `accDescr`, the section names in order and task by task the text, the section name and the events. Strings are compared after Mermaid's entity placeholders are turned back; a difference in a string with `<`, `>` or `&` on either side is `html-label`.
+**`mermaidDb`**: `MindmapConformance.compareDb` compares node by node: `id` with `index`, `nodeId`, `descr` with `label`, `type` with the shape's Mermaid name, `level`, `parent`, `section`, `icon`, `class`. `TimelineConformance.compareDb` compares the direction (`TD` for `TB`), `title`, `accTitle`, `accDescr`, the section names in order and task by task the text, the section name and the events. Strings are compared after Mermaid's entity placeholders are turned back, and are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
 
 | Corpus | Category | Kotlin | Swift |
 |---|---|---|---|
-| `mermaid-mindmap` | `agree` | 79 | 79 |
-| | `html-label` | 5 | 5 |
+| `mermaid-mindmap` | `agree` | 84 | 84 |
 | `mermaid-timeline` | `agree` | 44 | 44 |
 
-The five `html-label` mindmaps (`demo-mindmap-001`, `docs-config-tidy-tree-002`, `docs-syntax-mindmap-001`, `e2e-mindmap-nightly-check-branches-with-shapes-and-labels`, `e2e-platform-dev-diagrams-knsv-knsv2-16-mindmap-tidy-tree`) have a label with `<br/>`, which Mermaid's DOMPurify writes `<br>`.
+The five mindmaps that were `html-label` until 2026-12-09 (`demo-mindmap-001`, `docs-config-tidy-tree-002`, `docs-syntax-mindmap-001`, `e2e-mindmap-nightly-check-branches-with-shapes-and-labels`, `e2e-platform-dev-diagrams-knsv-knsv2-16-mindmap-tidy-tree`) have a label with `<br/>`, which Mermaid's DOMPurify writes `<br>`; the model of DOMPurify explains it.
 
 ## Git graphs
 
@@ -860,7 +873,7 @@ The git graph family (`GitGraphLexer`, `GitGraphParser`, `GitGraphModel`, `GitGr
 
 `model.json` for a git graph is `{"type": "gitGraph", "direction", "commits", "branches", "currentBranch"}`, plus `head`, `config` (the settings that are not the default), `accTitle`, `accDescr`, `title` (the `title` statement's), `frontmatterTitle` and `themeVariables` when set. Each commit: `id`, `elementId` (`node:` + id), `generatedId` (true when merfolk made the id up), `seq`, `type` (`NORMAL`, `REVERSE`, `HIGHLIGHT`, `MERGE`, `CHERRY_PICK`), `customType` and `customId` (a merge's `type:` and own `id:`), `message`, `tags`, `parents`, `branch`, `mergedBranch` and `pickedCommit` (for a merge and a cherry-pick), `range`, each only when set. Each branch: `name`, `elementId` (`cluster:` + name), `order`, `head` and `range` when set. The `stream.json` ids are the scene's elements: the commits in `seq` order, the lines from their parents (`edge:` + parent + `->` + child + `#n`), then the branches when `showBranches` is on.
 
-**`mermaidDb`**: `GitGraphConformance.compareDb` (Kotlin and Swift) builds from the model the projection `tools/oracle/families.mjs` records (`projectGit`, then the family's `compact`) and compares the trees: the commits (`id`, `seq`, `type`, `customType`, `customId`, `message`, `tags`, `parents`, `branch`), the branches in drawing order with their heads, `currentBranch`, `head`, `direction`, `accTitle`, `accDescr`, `title`, and the settings (`mainBranchName`, `mainBranchOrder` as JavaScript's `Number()` of it, which is how Mermaid's branch sort reads it, recorded as a number or, when infinite, its `String()`, and the four flags as JavaScript reads them for truth). Mermaid's made-up commit ids are random, so on both sides an id `<seq>-` and seven hex digits on the commit with that seq (not a merge with its own id) is renamed `generated-<seq>` wherever it appears, a cherry-pick's tag `cherry-pick:<id>` included. A difference in a string with `<`, `>` or `&` on either side is `html-label`.
+**`mermaidDb`**: `GitGraphConformance.compareDb` (Kotlin and Swift) builds from the model the projection `tools/oracle/families.mjs` records (`projectGit`, then the family's `compact`) and compares the trees: the commits (`id`, `seq`, `type`, `customType`, `customId`, `message`, `tags`, `parents`, `branch`), the branches in drawing order with their heads, `currentBranch`, `head`, `direction`, `accTitle`, `accDescr`, `title`, and the settings (`mainBranchName`, `mainBranchOrder` as JavaScript's `Number()` of it, which is how Mermaid's branch sort reads it, recorded as a number or, when infinite, its `String()`, and the four flags as JavaScript reads them for truth). Mermaid's made-up commit ids are random, so on both sides an id `<seq>-` and seven hex digits on the commit with that seq (not a merge with its own id) is renamed `generated-<seq>` wherever it appears, a cherry-pick's tag `cherry-pick:<id>` included. Two strings are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
 
 ## User journeys and quadrant charts
 
@@ -946,7 +959,7 @@ The family (`C4*` files in each language, the same line by line) is described in
 - `c4-phone-fit/` (5): `wrap-rows`, the `adapt` stage at 320 points (`wrapRows`), as authored and at 1600, with the size estimates; `boundary-text-wider`, a boundary whose texts are wider than what is in it, its box widened to hold them on a phone; `labels-clear-context` and `labels-clear-container`, the demo's samples at 320, 360 and 600, where no relationship label covers an element's or boundary's text; `huge-offset`, an `$offsetX` of 10^11 that moves its label at most the diagram's width, so the canvas, the estimate and the choice to wrap rows stay those of a diagram this size;
 - `c4-stream/every-prefix`; `fuzz-regressions/c4-empty-boundary-with-a-wide-name`.
 
-`model.json` for a C4 diagram is `{"type": "c4", "c4Type", "shapeInRow", "boundaryInRow", "elements", "boundaries", "rels"}`, plus `title`, `accDescr`, `settings` (when not Mermaid's defaults; its `colors` hold the per-type colours set, by config key, as `#rrggbbaa`), `frontmatterTitle` and `themeVariables` when set; each element, boundary and relationship `elementId`, `fields` (each key as the projection writes it: a string, `{"text": …}`, `{key: value}`, `{"text": {key: value}}`, a number, `true` for `wrap`) and `range`; the row counts as JavaScript writes them. The `mermaidDb` stage compares `c4Type`, `title`, `accDescr`, `c4ShapeInRow`, `c4BoundaryInRow`, and each shape, boundary (the `global` one first) and relationship structurally, key by key, after turning Mermaid's entity placeholders back in keys and values; a difference in a string with `<`, `>` or `&` is `html-label`.
+`model.json` for a C4 diagram is `{"type": "c4", "c4Type", "shapeInRow", "boundaryInRow", "elements", "boundaries", "rels"}`, plus `title`, `accDescr`, `settings` (when not Mermaid's defaults; its `colors` hold the per-type colours set, by config key, as `#rrggbbaa`), `frontmatterTitle` and `themeVariables` when set; each element, boundary and relationship `elementId`, `fields` (each key as the projection writes it: a string, `{"text": …}`, `{key: value}`, `{"text": {key: value}}`, a number, `true` for `wrap`) and `range`; the row counts as JavaScript writes them. The `mermaidDb` stage compares `c4Type`, `title`, `accDescr`, `c4ShapeInRow`, `c4BoundaryInRow`, and each shape, boundary (the `global` one first) and relationship structurally, key by key, after turning Mermaid's entity placeholders back in keys and values; two strings are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
 
 ## Not here yet
 

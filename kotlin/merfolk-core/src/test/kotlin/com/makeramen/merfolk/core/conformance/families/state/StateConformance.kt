@@ -277,17 +277,14 @@ internal object StateConformance : FamilyConformance {
     }
 
     /**
-     * A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk's model has it, is the same.
-     * Labels went through DOMPurify in Mermaid, which merfolk does not port: a difference around `<`,
-     * `>` or `&` is `html-label`.
+     * A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk's model has it, is merfolk's,
+     * or merfolk's as DOMPurify writes it (as for flowcharts: [MermaidOracle.Comparison.string]).
      */
     private fun compareLabel(field: String, mermaid: String, ours: String, c: MermaidOracle.Comparison) {
-        if (MermaidOracle.lineBreaks(mermaid) == ours) return
-        val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
-        if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+        val drawn = MermaidOracle.lineBreaks(mermaid)
+        if (drawn == ours) return
+        c.string("$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}", drawn, ours, drawn != mermaid)
     }
-
-    private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0
 
     private fun quote(s: String): String = Json.write(JsonString(s)).removeSuffix("\n")
 

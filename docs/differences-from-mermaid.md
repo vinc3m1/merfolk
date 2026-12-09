@@ -8,6 +8,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T02:15-08:00 (info diagrams are drawn: 22 families, info leaves "Being added", a new entry "Info diagrams" with a picture pair (its canvas, its accessibility texts, its half canvas on a phone), and info among the types whose frontmatter title neither draws)
 - **Revised**: 2026-12-09T02:29-08:00 (Ishikawa diagrams are supported, 23 families, with Mermaid's warning that their syntax may change; their one change to Mermaid's drawing, a short cause's box moved off the head, under "Each family")
 - **Revised**: 2026-12-09T02:40-08:00 ("Settings merfolk does not use" no longer calls the `er:` and `journey:` settings planned: they are used, as the entry on them says)
+- **Revised**: 2026-12-09T03:07-08:00 (settings merfolk does not use: Sankey, packet, block and architecture diagrams keep the default for a number out of range, rather than clamping it)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -571,7 +572,7 @@ sequenceDiagram
 
 ### Settings merfolk does not use
 
-*Planned where marked in the README, deliberate otherwise.* merfolk uses the configuration keys that change what it draws (each family's design lists them) and reports every other key with `MF2008`, an information note: the diagram is drawn, the setting is not applied. Among them: `theme`, `look` and `fontFamily` (above), `layout`, `securityLevel`, `htmlLabels`, and the `er:` and `journey:` keys merfolk does not draw with ([below](#entity-relationship-and-user-journey-settings)). A number outside the range merfolk accepts is clamped, with an `MF2008` warning.
+*Planned where marked in the README, deliberate otherwise.* merfolk uses the configuration keys that change what it draws (each family's design lists them) and reports every other key with `MF2008`, an information note: the diagram is drawn, the setting is not applied. Among them: `theme`, `look` and `fontFamily` (above), `layout`, `securityLevel`, `htmlLabels`, and the `er:` and `journey:` keys merfolk does not draw with ([below](#entity-relationship-and-user-journey-settings)). A number outside the range merfolk accepts is clamped, with an `MF2008` warning; in Sankey, packet, block and architecture diagrams the default is kept instead, with an `MF2008` information.
 
 ## Errors
 

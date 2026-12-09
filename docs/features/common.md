@@ -9,6 +9,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T02:47-08:00 (math: Mermaid draws KaTeX in class diagrams too)
 - **Revised**: 2026-12-09T02:52-08:00 (the older look's row: mindmaps, timelines and architecture diagrams are laid out by merfolk, so their sizes and positions are not Mermaid's)
 - **Revised**: 2026-12-09T02:59-08:00 (git graphs do not keep Mermaid's sizes and positions)
+- **Revised**: 2026-12-09T03:07-08:00 (a number outside merfolk's range: Sankey, packet, block and architecture diagrams keep the default rather than the nearer end)
 - **Revised**: 2026-12-09T03:10-08:00 (fixes: an architecture icon's square shows the icon's name, not the service's; architecture diagrams draw `<br>` as written)
 - **Revised**: 2026-12-09T03:16-08:00 (`markdownAutoWrap` has no effect in mindmaps)
 - **Revised**: 2026-12-09T03:17-08:00 (which `click` forms each type takes; the limits a diagram can still meet past the defaults: the layout's ceiling and the views' 30-second stop, and the codes for a cancelled render and an internal error)
@@ -99,7 +100,7 @@ Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's 
 | `logLevel` | `logLevel: 1` | Ignored | Info `MF2008`. |
 | `legacyMathML`, `forceLegacyMathML` | `legacyMathML: true` | Ignored | Info `MF2008`. merfolk draws no math ([labels](#labels-and-text)). |
 | Each diagram type's section | `sequence:`, `flowchart:`, `gantt:` … | Supported | Read by its own type; each type's page lists every key. In a diagram of another type it is ignored with no note, as in Mermaid. The sections of types merfolk does not draw (`venn`, `treeView`, `swimlane`, …) are likewise ignored. |
-| A number outside the range merfolk takes | `sequence:` `width: 100000` | Drawn differently | merfolk uses the nearer end of its range, with warning `MF2008`; Mermaid uses any number. The ranges are in [the `MF2008` entry](../../conformance/diagnostics.md#mf2008). Why: deliberate, so no setting can make a size the layout cannot take. |
+| A number outside the range merfolk takes | `sequence:` `width: 100000` | Drawn differently | merfolk uses the nearer end of its range, with warning `MF2008`; Sankey, packet, block and architecture diagrams keep the default instead, with info `MF2008`. Mermaid uses any number. The ranges are in [the `MF2008` entry](../../conformance/diagnostics.md#mf2008). Why: deliberate, so no setting can make a size the layout cannot take. |
 | Settings for every diagram from the web page (`mermaid.initialize`) | `mermaid.initialize({ theme: 'dark' })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own source; the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not built; no decision records it. |
 
 ## Accessibility

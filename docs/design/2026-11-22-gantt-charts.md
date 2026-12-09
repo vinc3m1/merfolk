@@ -8,7 +8,8 @@ How merfolk parses, schedules, lays out and draws Mermaid's Gantt charts (`gantt
 - **Revised**: 2026-11-27T19:50-08:00 (the excluded-day walk: bounds of 20,000 days a task and 400,000 in all, its days looked up in sets; section lookups by index maps; after the first CI run's fuzz smoke found the 8,000,005-day task at 2.4 s)
 - **Revised**: 2026-12-01T21:40-08:00 (d3-array's tickSpec in the automatic ticks: with no tick in the range and a count from 0.5 to 2, the step of twice the count)
 - **Revised**: 2026-12-01T21:50-08:00 (no ticks from the first date there is: d3's interval ceiling floors an invalid date there)
-- **Status**: built in both cores and all four views; strict mode and the scheduled dates agree with Mermaid 12.2.0 on 128 of the 129 harvested Gantt sources (the other is a documented exception) and on every hand-written fixture with Mermaid's recorded database. Kotlin and Swift give the same bytes on every Gantt fixture.
+- **Revised**: 2026-12-09T02:45-08:00 (the corpus agrees on all 129 sources since the frontmatter fix of 2026-12-09; the fixture counts brought up to date)
+- **Status**: built in both cores and all four views; strict mode and the scheduled dates agree with Mermaid 12.2.0 on all 129 harvested Gantt sources and on every hand-written fixture with Mermaid's recorded database. Kotlin and Swift give the same bytes on every Gantt fixture.
 
 ## What is read
 
@@ -39,7 +40,7 @@ A task is `task:` + its id (or `task:@` + its index when it has none); a section
 
 ## Checked by
 
-- `conformance/fixtures/mermaid-gantt/`: 129 sources from Mermaid's docs, demos, end-to-end tests and its gantt database spec (whose calls the harvest writes back as sources), with Mermaid's database and scheduled dates; 128 agree in both languages, and one (frontmatter with multi-line quoted scalars, which merfolk's frontmatter reader does not read yet) is a `mermaidException`.
-- `gantt-parse` (28), `gantt-dates` (18: dayjs's format tokens, `Date.parse` forms, durations, `after` and `until`, the eleven passes, excluded days, the week token), `gantt-scene` (16, four with a clock), `gantt-phone-fit` (the pinned layout at 360 points, as authored, at 800, and as a transcript; with a clock; a milestone on the last day; words wider than the column) and `gantt-stream` (2, every prefix).
+- `conformance/fixtures/mermaid-gantt/`: 129 sources from Mermaid's docs, demos, end-to-end tests and its gantt database spec (whose calls the harvest writes back as sources), with Mermaid's database and scheduled dates; all 129 agree in both languages (one, frontmatter with a quoted scalar over several lines, was a `mermaidException` until 2026-12-09, when merfolk's frontmatter reader learned to read it).
+- `gantt-parse` (30), `gantt-dates` (25: dayjs's format tokens, `Date.parse` forms, durations, `after` and `until`, the eleven passes, excluded days, the week token), `gantt-scene` (24, five with a clock), `gantt-phone-fit` (the pinned layout at 360 points, as authored, at 800, and as a transcript; with a clock; a milestone on the last day; words wider than the column) and `gantt-stream` (2, every prefix).
 - Screenshots of both demos on a phone (release plan and sprint samples) next to Mermaid's own render in headless Chrome: the same bands, ticks, bars, milestones, markers and labels.
 - The fuzzers' structured generator makes Gantt statements of every kind, and the scene check runs a phone layout with a clock. Their first runs found three bugs, fixed in both languages where they applied (tools/fuzz/README.md, "Findings so far"): tasks outside their section's box, a Kotlin-only misuse of `floor` inside the axis's intervals (a stack overflow on a two-second chart, wrong multi-year and multi-week ticks), and an excluded-day walk over 8 million days.

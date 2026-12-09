@@ -11,6 +11,10 @@ package com.makeramen.merfolk.core
 // under one section box at y 50, a dashed line down each task to 450 with a face on it at
 // 300 + (5 − score) × 30, the people as dots along the box's top edge, the title at the left margin
 // (baseline 25), the timeline arrow at y 200; everything 25 lower, as Mermaid's viewBox starts at −25.
+// The `journey:` settings (JourneySettings, JourneyConfig.kt) change those numbers as the renderer
+// reads them: the margins, the legend's wrapping width and text indent, the task boxes' size and
+// spacing, the title's size and colour, and where the names go (`textPlacement`). The faces, the task
+// lines' ends and the section boxes' top are the renderer's own numbers, which no setting changes.
 // Colours are the redux themes' as Mermaid's styles apply them: `fillType<n>` for the boxes (n the run
 // of sections, mod 7), `textColor` for texts, lines and the arrow; the actor colours, the face's
 // cream and greys, and the box outlines are Mermaid's literal ones in both schemes.
@@ -25,21 +29,13 @@ package com.makeramen.merfolk.core
 // both languages, where Mermaid's path has SVG arcs.
 
 internal object JourneyScene {
-    // Mermaid 12.2.0's `journey` defaults.
-    private const val LEFT_MARGIN = 150.0
-    private const val TASK_WIDTH = 150.0
-    private const val TASK_HEIGHT = 50.0
-    private const val TASK_MARGIN = 50.0
-    private const val MARGIN_X = 50.0
-    private const val MARGIN_Y = 10.0
-    private const val MAX_LABEL_WIDTH = 360.0
     private const val SECTION_FILLS = 7
 
     /** Mermaid's viewBox starts 25 above its y 0: the scene's y is Mermaid's plus this. */
     private const val TOP = 25.0
 
-    /** `titleFontSize` 4ex, about two body sizes. */
-    private const val TITLE_SIZE = 28.0
+    /** merfolk's canvas ends this far past the lowest and rightmost things drawn. */
+    private const val CANVAS_PAD = 10.0
     private const val FACE_RADIUS = 15.0
     private const val KAPPA = 0.5522847498307936
 
@@ -205,17 +201,20 @@ internal object JourneyScene {
     /** The text drawn for [s]: Mermaid's legend replaces `<br>` with a space. */
     private fun legendText(s: String): String = LabelText.oneLine(MermaidLexing.breakLines(s))
 
-    /** drawActorLegend's lines for [person]: whole when it fits 360, else wrapped at spaces, long words cut with `-`. */
-    private fun legendLines(person: String, measure: Measure, size: Double): List<String> {
-        if (measure.one(TextRequest(person, size)).width <= MAX_LABEL_WIDTH) return listOf(person)
+    /**
+     * drawActorLegend's lines for [person]: whole when it fits [maxWidth] (`maxLabelWidth`, 360), else
+     * wrapped at spaces, long words cut with `-`.
+     */
+    private fun legendLines(person: String, measure: Measure, size: Double, maxWidth: Double): List<String> {
+        if (measure.one(TextRequest(person, size)).width <= maxWidth) return listOf(person)
         val lines = ArrayList<String>()
         var current = ""
         for (word in person.split(' ')) {
             val test = if (current.isEmpty()) word else "$current $word"
-            if (measure.one(TextRequest(test, size)).width > MAX_LABEL_WIDTH) {
+            if (measure.one(TextRequest(test, size)).width > maxWidth) {
                 if (current.isNotEmpty()) lines.add(current)
                 current = word
-                if (measure.one(TextRequest(word, size)).width > MAX_LABEL_WIDTH) current = breakWord(word, measure, size, lines)
+                if (measure.one(TextRequest(word, size)).width > maxWidth) current = breakWord(word, measure, size, maxWidth, lines)
             } else {
                 current = test
             }
@@ -225,16 +224,16 @@ internal object JourneyScene {
     }
 
     /**
-     * drawActorLegend's cut of a [word] wider than 360, a character (scalar) at a time: a line ends
-     * before the character that makes it, with `-` after it, wider than 360, and the next starts with
-     * that character. Adds the full lines to [lines] and returns the last, unfinished one.
+     * drawActorLegend's cut of a [word] wider than [maxWidth], a character (scalar) at a time: a line
+     * ends before the character that makes it, with `-` after it, wider than [maxWidth], and the next
+     * starts with that character. Adds the full lines to [lines] and returns the last, unfinished one.
      *
      * Mermaid measures each longer prefix in turn, which is quadratic in a line of zero-width marks;
      * here each line's end is found by doubling the prefix until it is too wide, then halving the
      * step, so a line of n characters takes about 2 log2 n measurements. The same lines, since a
      * longer prefix is never narrower.
      */
-    private fun breakWord(word: String, measure: Measure, size: Double, lines: MutableList<String>): String {
+    private fun breakWord(word: String, measure: Measure, size: Double, maxWidth: Double, lines: MutableList<String>): String {
         // The UTF-16 offset where each character starts, and the end.
         val bounds = IntArray(word.length + 1)
         var n = 0
@@ -244,8 +243,8 @@ internal object JourneyScene {
             k += if (Character.isHighSurrogate(word[k]) && k + 1 < word.length && Character.isLowSurrogate(word[k + 1])) 2 else 1
         }
         bounds[n] = word.length
-        // Whether characters [start, end] with `-` after them are wider than 360.
-        fun over(start: Int, end: Int): Boolean = measure.one(TextRequest(word.substring(bounds[start], bounds[end + 1]) + "-", size)).width > MAX_LABEL_WIDTH
+        // Whether characters [start, end] with `-` after them are wider than maxWidth.
+        fun over(start: Int, end: Int): Boolean = measure.one(TextRequest(word.substring(bounds[start], bounds[end + 1]) + "-", size)).width > maxWidth
         var start = 0
         // Mermaid tries the first character on its own; after a cut, the line already holds one.
         var from = 0
@@ -277,6 +276,7 @@ internal object JourneyScene {
     }
 
     private fun authored(model: JourneyModel, measure: Measure, fontSize: Double, control: Control): Built? {
+        val s = model.settings
         val ops = ArrayList<DrawOp>()
         val text = ColorRef.Token(TEXT_COLOR)
         val actors = model.actors
@@ -287,15 +287,17 @@ internal object JourneyScene {
         var right = 0.0
         var bottom = 0.0
 
-        // The actor legend: a circle and the name (wrapped), each 20 lower; the left margin grows for a wide name.
+        // The actor legend: a circle and the name (wrapped), each 20 lower, the name's text at 40 and
+        // twice `boxTextMargin`; the left margin grows for a wide name.
         var maxWidth = 0.0
         var yPos = 60.0
         val legendGroups = ArrayList<DrawOp>()
         val order = legendOrder(actors)
+        val nameX = 40.0 + s.boxTextMargin * 2.0
         for (a in order) {
             if (!control.charge(1)) return null
             val person = actors[a]
-            val lines = legendLines(person, measure, fontSize)
+            val lines = legendLines(person, measure, fontSize, s.maxLabelWidth)
             val groupOps = ArrayList<DrawOp>()
             val cy = yPos + TOP
             groupOps.add(DrawOp.Ellipse(20.0, cy, 7.0, 7.0, ColorRef.Literal(ACTOR_COLOURS[a % ACTOR_COLOURS.size]), Stroke(BLACK, 1.0, emptyList())))
@@ -308,9 +310,9 @@ internal object JourneyScene {
                 val m = measure.one(req)
                 val baseline = yPos + 7.0 + k * 20.0 + TOP
                 val firstBaseline = if (m.lines.isEmpty()) m.height else m.lines[0].baseline
-                val op = SceneText.placed(req, m, 50.0, baseline - firstBaseline, m.width, TextAlign.LEFT, text)
+                val op = SceneText.placed(req, m, nameX, baseline - firstBaseline, m.width, TextAlign.LEFT, text)
                 groupOps.add(op)
-                if (m.width > maxWidth && m.width > LEFT_MARGIN - m.width) maxWidth = m.width
+                if (m.width > maxWidth && m.width > s.leftMargin - m.width) maxWidth = m.width
                 if (op.box.x + op.box.width > r) r = op.box.x + op.box.width
                 if (op.box.y < top) top = op.box.y
                 if (op.box.y + op.box.height > b) b = op.box.y + op.box.height
@@ -322,22 +324,28 @@ internal object JourneyScene {
             yPos += if (lines.size * 20.0 > 20.0) lines.size * 20.0 else 20.0
         }
         ops.addAll(legendGroups)
-        val leftMargin = LEFT_MARGIN + maxWidth
+        val leftMargin = s.leftMargin + maxWidth
 
         // The tasks, with each run's section box before its first task.
         val tasks = model.tasks
         val runs = runs(model)
-        val taskY = TASK_HEIGHT * 2.0 + MARGIN_Y
+        val taskY = s.height * 2.0 + s.diagramMarginY
         val lineBottom = 300.0 + 5.0 * 30.0
-        val taskRequests = ArrayList<TextRequest>(tasks.size)
-        for (t in tasks) taskRequests.add(TextRequest(MermaidLexing.jsTrim(t.name), fontSize, TASK_WIDTH))
-        val sectionRequests = ArrayList<TextRequest>(runs.size)
+        // Each task's and section's name, as `textPlacement` places it: its requests, from labelAt[k] to
+        // labelAt[k + 1] (the tasks in order, then each run with a section box).
+        val labelRequests = ArrayList<TextRequest>()
+        val labelAt = ArrayList<Int>(tasks.size + runs.size + 1)
+        for (t in tasks) {
+            labelAt.add(labelRequests.size)
+            labelRequests.addAll(nameRequests(MermaidLexing.jsTrim(t.name), s.width, fontSize, s))
+        }
         for (run in runs) {
             if (run.number < 0) continue
-            val w = TASK_WIDTH * run.count + MARGIN_X * (run.count - 1)
-            sectionRequests.add(TextRequest(run.section, fontSize, w))
+            labelAt.add(labelRequests.size)
+            labelRequests.addAll(nameRequests(run.section, s.width * run.count + s.diagramMarginX * (run.count - 1), fontSize, s))
         }
-        val measured = measure.all(taskRequests + sectionRequests)
+        labelAt.add(labelRequests.size)
+        val measured = measure.all(labelRequests)
         var readingOrder = 0
         var sectionAt = tasks.size
         for (run in runs) {
@@ -345,23 +353,26 @@ internal object JourneyScene {
             val num = if (run.number < 0) 0 else run.number % SECTION_FILLS
             val fill = ColorRef.Token(fillType(num))
             if (run.number >= 0) {
-                val x = run.first * (TASK_MARGIN + TASK_WIDTH) + leftMargin
-                val w = TASK_WIDTH * run.count + MARGIN_X * (run.count - 1)
-                val box = Box(x, 50.0 + TOP, w, TASK_HEIGHT)
+                val x = run.first * (s.taskMargin + s.width) + leftMargin
+                // svgDraw's drawSection: the tasks' widths and `diagramMarginX` (not `taskMargin`) between them.
+                val w = s.width * run.count + s.diagramMarginX * (run.count - 1)
+                val box = Box(x, 50.0 + TOP, w, s.height)
                 val id = "section:${run.number}"
-                val label = measured[sectionAt]
-                val labelOp = middle(sectionRequests[sectionAt - tasks.size], label, box, text)
+                val groupOps = ArrayList<DrawOp>()
+                groupOps.add(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())))
+                groupOps.addAll(labelOps(labelRequests, measured, labelAt[sectionAt], labelAt[sectionAt + 1], box, s, text))
                 sectionAt++
-                ops.add(DrawOp.Group(id, listOf(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())), labelOp)))
+                ops.add(DrawOp.Group(id, groupOps))
                 clusterElements.add(
                     SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", readingOrder++, null, tasks[run.first].range),
                 )
                 if (box.x + box.width > right) right = box.x + box.width
+                if (box.y + box.height > bottom) bottom = box.y + box.height
             }
             for (i in run.first until run.first + run.count) {
                 val t = tasks[i]
-                val x = i * (TASK_MARGIN + TASK_WIDTH) + leftMargin
-                val center = x + TASK_WIDTH / 2.0
+                val x = i * (s.taskMargin + s.width) + leftMargin
+                val center = x + s.width / 2.0
                 val groupOps = ArrayList<DrawOp>()
                 groupOps.add(
                     DrawOp.Path(
@@ -371,7 +382,7 @@ internal object JourneyScene {
                 )
                 val face = face(center, faceY(t.score) + TOP, t.score, FACE_RADIUS, text)
                 groupOps.addAll(face)
-                val box = Box(x, taskY + TOP, TASK_WIDTH, TASK_HEIGHT)
+                val box = Box(x, taskY + TOP, s.width, s.height)
                 groupOps.add(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())))
                 var dotX = x + 14.0
                 for (p in t.people) {
@@ -379,18 +390,19 @@ internal object JourneyScene {
                     groupOps.add(DrawOp.Ellipse(dotX, box.y, 7.0, 7.0, ColorRef.Literal(ACTOR_COLOURS[a % ACTOR_COLOURS.size]), Stroke(BLACK, 1.0, emptyList())))
                     dotX += 10.0
                 }
-                groupOps.add(middle(taskRequests[i], measured[i], box, text))
+                groupOps.addAll(labelOps(labelRequests, measured, labelAt[i], labelAt[i + 1], box, s, text))
                 ops.add(DrawOp.Group(t.elementId, groupOps))
                 var b = lineBottom + TOP
                 if (!t.score.isNaN()) {
                     val fy = faceY(t.score) + TOP + FACE_RADIUS + 1.0
                     if (fy > b) b = fy
                 }
+                if (box.y + box.height > b) b = box.y + box.height
                 val top = box.y - 8.0
-                val bounds = Box(x, top, TASK_WIDTH, b - top)
+                val bounds = Box(x, top, s.width, b - top)
                 nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, null, t.range))
                 if (b > bottom) bottom = b
-                if (x + TASK_WIDTH > right) right = x + TASK_WIDTH
+                if (x + s.width > right) right = x + s.width
             }
         }
         // The legend is read after the tasks, in its own order.
@@ -404,25 +416,28 @@ internal object JourneyScene {
             )
         }
 
-        // The title at the left margin, baseline 25.
+        // The title at the left margin, baseline 25, `titleFontSize` (4ex: 28) and `titleColor`.
         val title = shownTitle(model)
         if (title != null) {
-            val req = TextRequest(title, TITLE_SIZE, Double.POSITIVE_INFINITY, 700)
+            val req = TextRequest(title, s.titleFontSize, Double.POSITIVE_INFINITY, 700)
             val m = measure.one(req)
             val firstBaseline = if (m.lines.isEmpty()) m.height else m.lines[0].baseline
-            val op = SceneText.placed(req, m, leftMargin, 25.0 + TOP - firstBaseline, m.width, TextAlign.LEFT, text)
+            val op = SceneText.placed(req, m, leftMargin, 25.0 + TOP - firstBaseline, m.width, TextAlign.LEFT, titleColor(s))
             ops.add(op)
             if (op.box.x + op.box.width > right) right = op.box.x + op.box.width
+            if (op.box.y + op.box.height > bottom) bottom = op.box.y + op.box.height
         }
 
-        // The timeline: a 4-wide line at y 200 with Mermaid's arrowhead marker (M0,0 V4 L6,2 Z, its
-        // reference point 5, 2) drawn at the stroke's width.
+        // The timeline: a 4-wide line at four task heights (200) with Mermaid's arrowhead marker
+        // (M0,0 V4 L6,2 Z, its reference point 5, 2) drawn at the stroke's width. Its end is Mermaid's
+        // width less the left margin: the last task's bounds (its x, `diagramMarginX` and `taskMargin`)
+        // and `diagramMarginX` twice.
         val n = tasks.size
-        val stopX = if (n > 0) (n - 1) * (TASK_MARGIN + TASK_WIDTH) + leftMargin + MARGIN_X + TASK_MARGIN else leftMargin
-        val mermaidWidth = leftMargin + stopX + 2.0 * MARGIN_X
+        val stopX = if (n > 0) (n - 1) * (s.taskMargin + s.width) + leftMargin + s.diagramMarginX + s.taskMargin else leftMargin
+        val mermaidWidth = leftMargin + stopX + 2.0 * s.diagramMarginX
         val x1 = leftMargin
         val x2 = mermaidWidth - leftMargin - 4.0
-        val y = TASK_HEIGHT * 4.0 + TOP
+        val y = s.height * 4.0 + TOP
         ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(x1, y), PathCommand.LineTo(x2, y)), null, Stroke(text, 4.0, emptyList())))
         ops.add(
             DrawOp.Path(
@@ -435,12 +450,78 @@ internal object JourneyScene {
         )
         if (x2 + 4.0 > right) right = x2 + 4.0
         if (lineBottom + TOP > bottom) bottom = lineBottom + TOP
+        if (y + 8.0 > bottom) bottom = y + 8.0
 
         val elements = ArrayList<SceneElement>(nodeElements.size + actorElements.size + clusterElements.size)
         elements.addAll(nodeElements)
         elements.addAll(actorElements)
         elements.addAll(clusterElements)
-        return Built(right + MARGIN_Y, bottom + MARGIN_Y, ops, elements)
+        return Built(right + CANVAS_PAD, bottom + CANVAS_PAD, ops, elements)
+    }
+
+    /** The title's colour: `titleColor` when the settings have one Mermaid's SVG reads, else the text colour. */
+    private fun titleColor(s: JourneySettings): ColorRef {
+        val c = s.titleColor ?: return ColorRef.Token(TEXT_COLOR)
+        return ColorRef.Literal(c)
+    }
+
+    /**
+     * The requests for a task's or section's name [text] in a box [width] wide, as [s]'s
+     * `textPlacement` places it: `fo` (svgDraw's byFo, an HTML label) one wrapped at the width; `tspan`
+     * (byTspan) one for each line between `<br>`s, at `taskFontSize`, unwrapped; `old` (byText) one
+     * line as written, at the text size.
+     */
+    private fun nameRequests(text: String, width: Double, fontSize: Double, s: JourneySettings): List<TextRequest> {
+        if (s.textPlacement == JourneySettings.OLD) return listOf(TextRequest(MermaidLexing.jsTrim(text), fontSize))
+        if (s.textPlacement != JourneySettings.TSPAN) return listOf(TextRequest(text, fontSize, width))
+        val broken = MermaidLexing.breakLines(text)
+        val out = ArrayList<TextRequest>()
+        var start = 0
+        while (true) {
+            val nl = broken.indexOf('\n', start)
+            val end = if (nl < 0) broken.length else nl
+            out.add(TextRequest(MermaidLexing.jsTrim(broken.substring(start, end)), s.taskFontSize))
+            if (nl < 0) break
+            start = nl + 1
+        }
+        return out
+    }
+
+    /**
+     * The text ops of a name measured as [requests] from [from] to [to] ([nameRequests]) in [box]: `fo`
+     * centred in the box ([middle]); `tspan` each line centred across, the lines `taskFontSize` apart
+     * about the box's middle (each line's middle there, as `dominant-baseline: central` puts it; an
+     * empty line keeps its place but draws nothing); `old` centred across with its baseline 5 below
+     * the box's middle.
+     */
+    private fun labelOps(
+        requests: List<TextRequest>,
+        measured: List<TextMeasurement>,
+        from: Int,
+        to: Int,
+        box: Box,
+        s: JourneySettings,
+        color: ColorRef,
+    ): List<DrawOp.Text> {
+        val out = ArrayList<DrawOp.Text>(to - from)
+        val cx = box.x + box.width / 2.0
+        val cy = box.y + box.height / 2.0
+        if (s.textPlacement == JourneySettings.TSPAN) {
+            val lines = to - from
+            for (k in from until to) {
+                if (requests[k].text.isEmpty()) continue
+                val m = measured[k]
+                val mid = cy + (k - from) * s.taskFontSize - s.taskFontSize * (lines - 1) / 2.0
+                out.add(SceneText.placed(requests[k], m, cx - m.width / 2.0, mid - m.height / 2.0, m.width, TextAlign.CENTER, color))
+            }
+        } else if (s.textPlacement == JourneySettings.OLD) {
+            val m = measured[from]
+            val firstBaseline = if (m.lines.isEmpty()) m.height else m.lines[0].baseline
+            out.add(SceneText.placed(requests[from], m, cx - m.width / 2.0, cy + 5.0 - firstBaseline, m.width, TextAlign.CENTER, color))
+        } else {
+            out.add(middle(requests[from], measured[from], box, color))
+        }
+        return out
     }
 
     /** Each person's range: the first task that names them. One pass, so thousands of actors cost no more than their names. */
@@ -585,7 +666,7 @@ internal object JourneyScene {
         if (title != null) {
             val req = TextRequest(title, STACK_TITLE_SIZE, room, 700)
             val m = measure.one(req)
-            ops.add(SceneText.placed(req, m, PAD, y, m.width, TextAlign.LEFT, text))
+            ops.add(SceneText.placed(req, m, PAD, y, m.width, TextAlign.LEFT, titleColor(model.settings)))
             y += m.height + 12.0
         }
         val tasks = model.tasks
@@ -656,31 +737,40 @@ internal object JourneyScene {
     }
 
     /**
-     * [EstimatedSize.of] for [model]: Mermaid's grid across (the left margin, 200 a task) and its fixed
-     * height; the stacked cards for a bounded width the grid does not fit.
+     * [EstimatedSize.of] for [model]: Mermaid's grid across (the left margin, a task's width and gap
+     * each; 200 by default) to the end of the task or the timeline, whichever is further, and its
+     * fixed height (or the boxes' and the timeline's, when the settings put them lower); the stacked
+     * cards for a bounded width the grid does not fit.
      */
     fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
+        val s = model.settings
         val n = model.tasks.size
-        // The left margin grows for a legend name wider than 75, and the title may reach past the
-        // tasks: guessed at NAME_ADVANCE and TITLE_ADVANCE ems a UTF-16 unit, a name at most 360.
+        // The left margin grows for a legend name wider than half of it, and the title may reach past
+        // the tasks: guessed at NAME_ADVANCE and TITLE_ADVANCE ems a UTF-16 unit, a name at most
+        // `maxLabelWidth`.
         var maxName = 0.0
         for (a in model.actors) {
             if (!inLegend(a)) continue
             var w = a.length * 14.0 * NAME_ADVANCE
-            if (w > MAX_LABEL_WIDTH) w = MAX_LABEL_WIDTH
-            if (w > maxName && w > LEFT_MARGIN - w) maxName = w
+            if (w > s.maxLabelWidth) w = s.maxLabelWidth
+            if (w > maxName && w > s.leftMargin - w) maxName = w
         }
-        val leftMargin = LEFT_MARGIN + maxName
-        var width = leftMargin + (if (n > 0) n * (TASK_MARGIN + TASK_WIDTH) else TASK_WIDTH - MARGIN_X) + MARGIN_Y
+        val leftMargin = s.leftMargin + maxName
+        val lastEnd = if (s.width > 3.0 * s.diagramMarginX) s.width else 3.0 * s.diagramMarginX
+        var width = leftMargin + (if (n > 0) (n - 1) * (s.taskMargin + s.width) + s.taskMargin + lastEnd else 2.0 * s.diagramMarginX) + CANVAS_PAD
         val title = shownTitle(model)
         if (title != null) {
-            val reach = leftMargin + title.length * TITLE_SIZE * TITLE_ADVANCE + MARGIN_Y
+            val reach = leftMargin + title.length * s.titleFontSize * TITLE_ADVANCE + CANVAS_PAD
             if (reach > width) width = reach
         }
         var legend = 0.0
         for (a in model.actors) if (inLegend(a)) legend += 20.0
-        val height = TOP + (if (legend + 60.0 > 465.0) legend + 60.0 else 465.0) + MARGIN_Y
+        var lowest = 465.0
+        if (legend + 60.0 > lowest) lowest = legend + 60.0
+        if (s.height * 3.0 + s.diagramMarginY > lowest) lowest = s.height * 3.0 + s.diagramMarginY
+        if (s.height * 4.0 + 8.0 > lowest) lowest = s.height * 4.0 + 8.0
+        val height = TOP + lowest + CANVAS_PAD
         val budget = viewport.budget(14.0)
         if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && width > budget) {
             var h = 2.0 * PAD + (if (title != null) 36.0 else 0.0)

@@ -1,0 +1,13 @@
+{
+  "description": "`journey.width` 100: each task box is 100 wide (its name wraps there), tasks every 150, section boxes over their runs.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "A"
+    ],
+    "settings": {
+      "boxTextMargin": "8",
+      "diagramMarginX": "20",
+      "diagramMarginY": "30",
+      "height": "40",
+      "leftMargin": "100",
+      "maxLabelWidth": "200",
+      "taskFontSize": "16",
+      "taskMargin": "30",
+      "textPlacement": "tspan",
+      "titleColor": "#008080ff",
+      "titleFontSize": "28",
+      "width": "120"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 550,
+          "endColumn": 16,
+          "endLine": 30,
+          "start": 539,
+          "startColumn": 5,
+          "startLine": 30
+        },
+        "score": "5",
+        "section": "A"
+      }
+    ],
+    "title": "Day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 511,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 503,
+        "startColumn": 1,
+        "startLine": 27
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 523,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 513,
+        "startColumn": 3,
+        "startLine": 28
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 535,
+        "endColumn": 1,
+        "endLine": 30,
+        "start": 525,
+        "startColumn": 3,
+        "startLine": 29
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 551,
+        "endColumn": 1,
+        "endLine": 31,
+        "start": 539,
+        "startColumn": 5,
+        "startLine": 30
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "model": {
+    "actors": [
+      "Cat",
+      "Me"
+    ],
+    "sections": [
+      "Go to work",
+      "Go home"
+    ],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "80",
+      "maxLabelWidth": "360",
+      "taskFontSize": "14",
+      "taskMargin": "50",
+      "textPlacement": "fo",
+      "titleFontSize": "28",
+      "width": "150"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Make tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 117,
+          "endColumn": 20,
+          "endLine": 9,
+          "start": 102,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "score": "5",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Go upstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 140,
+          "endColumn": 23,
+          "endLine": 10,
+          "start": 122,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "score": "3",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Do work",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 164,
+          "endColumn": 24,
+          "endLine": 11,
+          "start": 145,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "score": "1",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Go downstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 207,
+          "endColumn": 25,
+          "endLine": 13,
+          "start": 187,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "score": "5",
+        "section": "Go home"
+      }
+    ],
+    "title": "My working day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 46,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 79,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 118,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 102,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 141,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 122,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 165,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 145,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 167,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 187,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    }
+  ]
+}

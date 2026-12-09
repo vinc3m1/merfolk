@@ -41,9 +41,73 @@ public class JourneyTask internal constructor(
 }
 
 /**
+ * The `journey:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's
+ * configuration sets them: the margins ([diagramMarginX], the gap a section box spans between its
+ * tasks and the timeline's run past the last; [diagramMarginY], below the section boxes), the legend's
+ * [leftMargin] (grown for a wide name), the width it wraps a name at ([maxLabelWidth]) and its text's
+ * indent ([boxTextMargin], twice over), a task box's [width] and [height] and the gap between tasks
+ * ([taskMargin]), how task and section names are placed ([textPlacement]: `fo`, wrapped in the box;
+ * `tspan`, a line for each `<br>` at [taskFontSize]; `old`, one line) and the title's
+ * [titleFontSize] and colour (Mermaid's `titleColor`; none for the text colour).
+ */
+@MerfolkPreview
+public class JourneySettings internal constructor(
+    public val diagramMarginX: Double = 50.0,
+    public val diagramMarginY: Double = 10.0,
+    public val leftMargin: Double = 150.0,
+    public val maxLabelWidth: Double = 360.0,
+    public val width: Double = 150.0,
+    public val height: Double = 50.0,
+    public val boxTextMargin: Double = 5.0,
+    public val taskMargin: Double = 50.0,
+    public val taskFontSize: Double = 14.0,
+    public val textPlacement: String = FO,
+    public val titleFontSize: Double = 28.0,
+    internal val titleColor: Rgba? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is JourneySettings && diagramMarginX == other.diagramMarginX && diagramMarginY == other.diagramMarginY &&
+            leftMargin == other.leftMargin && maxLabelWidth == other.maxLabelWidth && width == other.width && height == other.height &&
+            boxTextMargin == other.boxTextMargin && taskMargin == other.taskMargin && taskFontSize == other.taskFontSize &&
+            textPlacement == other.textPlacement && titleFontSize == other.titleFontSize && titleColor == other.titleColor
+
+    override fun hashCode(): Int {
+        var result = diagramMarginX.hashCode()
+        result = 31 * result + diagramMarginY.hashCode()
+        result = 31 * result + leftMargin.hashCode()
+        result = 31 * result + maxLabelWidth.hashCode()
+        result = 31 * result + width.hashCode()
+        result = 31 * result + height.hashCode()
+        result = 31 * result + boxTextMargin.hashCode()
+        result = 31 * result + taskMargin.hashCode()
+        result = 31 * result + taskFontSize.hashCode()
+        result = 31 * result + textPlacement.hashCode()
+        result = 31 * result + titleFontSize.hashCode()
+        result = 31 * result + (titleColor?.hashCode() ?: 0)
+        return result
+    }
+
+    override fun toString(): String = "JourneySettings(width=$width, height=$height, textPlacement=$textPlacement)"
+
+    internal companion object {
+        /** [textPlacement]: Mermaid's default, an HTML label wrapped in the box. */
+        const val FO = "fo"
+
+        /** [textPlacement]: a line for each `<br>`, at [taskFontSize], not wrapped. */
+        const val TSPAN = "tspan"
+
+        /** [textPlacement]: the name on one line, its baseline 5 below the box's middle. */
+        const val OLD = "old"
+
+        val DEFAULT = JourneySettings()
+    }
+}
+
+/**
  * A user journey (`journey`): its `title` statement ([title]), [sections] and [tasks] as Mermaid's
  * database holds them, `accTitle`, `accDescr`, the frontmatter `title` (drawn when there is no
- * `title` statement, as Mermaid's renderer does) and the source's `themeVariables`.
+ * `title` statement, as Mermaid's renderer does), the source's `themeVariables` and the `journey:`
+ * [settings].
  */
 @MerfolkPreview
 public class JourneyModel internal constructor(
@@ -54,6 +118,7 @@ public class JourneyModel internal constructor(
     public val accDescr: String? = null,
     public val frontmatterTitle: String? = null,
     public val themeVariables: List<ThemeVariable> = emptyList(),
+    public val settings: JourneySettings = JourneySettings.DEFAULT,
 ) : DiagramModel {
     override val direction: FlowDirection?
         get() = null
@@ -92,7 +157,7 @@ public class JourneyModel internal constructor(
     override fun equals(other: Any?): Boolean =
         other is JourneyModel && title == other.title && sections == other.sections && tasks == other.tasks &&
             accTitle == other.accTitle && accDescr == other.accDescr && frontmatterTitle == other.frontmatterTitle &&
-            themeVariables == other.themeVariables
+            themeVariables == other.themeVariables && settings == other.settings
 
     override fun hashCode(): Int {
         var result = (title?.hashCode() ?: 0)
@@ -102,6 +167,7 @@ public class JourneyModel internal constructor(
         result = 31 * result + (accDescr?.hashCode() ?: 0)
         result = 31 * result + (frontmatterTitle?.hashCode() ?: 0)
         result = 31 * result + themeVariables.hashCode()
+        result = 31 * result + settings.hashCode()
         return result
     }
 

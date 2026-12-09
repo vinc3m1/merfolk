@@ -46,9 +46,66 @@ public struct JourneyTask: Hashable, Sendable, CustomStringConvertible {
     public var description: String { "JourneyTask(\(elementId), \"\(name)\", section=\"\(section)\", score=\(score), people=\(people), \(range))" }
 }
 
+/// The `journey:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's
+/// configuration sets them: the margins (`diagramMarginX`, the gap a section box spans between its
+/// tasks and the timeline's run past the last; `diagramMarginY`, below the section boxes), the legend's
+/// `leftMargin` (grown for a wide name), the width it wraps a name at (`maxLabelWidth`) and its text's
+/// indent (`boxTextMargin`, twice over), a task box's `width` and `height` and the gap between tasks
+/// (`taskMargin`), how task and section names are placed (`textPlacement`: `fo`, wrapped in the box;
+/// `tspan`, a line for each `<br>` at `taskFontSize`; `old`, one line) and the title's
+/// `titleFontSize` and colour (Mermaid's `titleColor`; none for the text colour).
+@_spi(Preview)
+public struct JourneySettings: Hashable, Sendable, CustomStringConvertible {
+    public let diagramMarginX: Double
+    public let diagramMarginY: Double
+    public let leftMargin: Double
+    public let maxLabelWidth: Double
+    public let width: Double
+    public let height: Double
+    public let boxTextMargin: Double
+    public let taskMargin: Double
+    public let taskFontSize: Double
+    public let textPlacement: String
+    public let titleFontSize: Double
+    package let titleColor: Rgba?
+
+    package init(
+        diagramMarginX: Double = 50.0, diagramMarginY: Double = 10.0, leftMargin: Double = 150.0, maxLabelWidth: Double = 360.0,
+        width: Double = 150.0, height: Double = 50.0, boxTextMargin: Double = 5.0, taskMargin: Double = 50.0, taskFontSize: Double = 14.0,
+        textPlacement: String = JourneySettings.fo, titleFontSize: Double = 28.0, titleColor: Rgba? = nil
+    ) {
+        self.diagramMarginX = diagramMarginX
+        self.diagramMarginY = diagramMarginY
+        self.leftMargin = leftMargin
+        self.maxLabelWidth = maxLabelWidth
+        self.width = width
+        self.height = height
+        self.boxTextMargin = boxTextMargin
+        self.taskMargin = taskMargin
+        self.taskFontSize = taskFontSize
+        self.textPlacement = textPlacement
+        self.titleFontSize = titleFontSize
+        self.titleColor = titleColor
+    }
+
+    public var description: String { "JourneySettings(width=\(width), height=\(height), textPlacement=\(textPlacement))" }
+
+    /// `textPlacement`: Mermaid's default, an HTML label wrapped in the box.
+    static let fo = "fo"
+
+    /// `textPlacement`: a line for each `<br>`, at `taskFontSize`, not wrapped.
+    static let tspan = "tspan"
+
+    /// `textPlacement`: the name on one line, its baseline 5 below the box's middle.
+    static let old = "old"
+
+    static let standard = JourneySettings()
+}
+
 /// A user journey (`journey`): its `title` statement (`title`), `sections` and `tasks` as Mermaid's
 /// database holds them, `accTitle`, `accDescr`, the frontmatter `title` (drawn when there is no
-/// `title` statement, as Mermaid's renderer does) and the source's `themeVariables`.
+/// `title` statement, as Mermaid's renderer does), the source's `themeVariables` and the `journey:`
+/// `settings`.
 @_spi(Preview)
 public struct JourneyModel: Hashable, Sendable, CustomStringConvertible {
     public let title: String?
@@ -58,10 +115,11 @@ public struct JourneyModel: Hashable, Sendable, CustomStringConvertible {
     public let accDescr: String?
     public let frontmatterTitle: String?
     public let themeVariables: [ThemeVariable]
+    public let settings: JourneySettings
 
     package init(
         _ title: String?, _ sections: [String], _ tasks: [JourneyTask], accTitle: String? = nil, accDescr: String? = nil,
-        frontmatterTitle: String? = nil, themeVariables: [ThemeVariable] = []
+        frontmatterTitle: String? = nil, themeVariables: [ThemeVariable] = [], settings: JourneySettings = JourneySettings.standard
     ) {
         self.title = title
         self.sections = sections
@@ -70,6 +128,7 @@ public struct JourneyModel: Hashable, Sendable, CustomStringConvertible {
         self.accDescr = accDescr
         self.frontmatterTitle = frontmatterTitle
         self.themeVariables = themeVariables
+        self.settings = settings
     }
 
     /// User journeys have no direction.

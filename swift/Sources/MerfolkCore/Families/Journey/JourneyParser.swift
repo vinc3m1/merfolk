@@ -277,7 +277,8 @@ final class JourneyParser {
     }
 
     func parse() -> ParseResult {
-        let reader = ctx.readConfig(JourneyFamily.configSection())
+        let section = JourneyConfigSection()
+        let reader = ctx.readConfig(section)
         if ctx.stopped { return ctx.result(nil) }
         tokens = JourneyLexer(t).tokenize()
         var i = 0
@@ -317,7 +318,7 @@ final class JourneyParser {
             .journey(
                 JourneyModel(
                     title, sections, tasks, accTitle: accTitle, accDescr: accDescr, frontmatterTitle: reader?.title,
-                    themeVariables: reader?.themeVariables() ?? []
+                    themeVariables: reader?.themeVariables() ?? [], settings: section.settings()
                 )
             )
         )

@@ -20,8 +20,8 @@ enum JourneyFamily: DiagramFamily {
     static var codes: [DiagnosticCode] { [] }
 
     /// The family's settings: the `journey:` object of the frontmatter `config:` and of directives,
-    /// where Mermaid moves a directive's top-level `config`. merfolk reads none of them yet (`MF2008`).
-    static func configSection() -> ConfigSection { IgnoredConfigSection("journey", "journey") }
+    /// where Mermaid moves a directive's top-level `config` (`JourneyConfigSection`).
+    static func configSection() -> ConfigSection { JourneyConfigSection() }
 
     /// Parses `context`'s source, which Mermaid detects as a user journey.
     static func parse(_ context: ParseContext) -> ParseResult { JourneyParser(context).parse() }

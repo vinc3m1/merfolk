@@ -273,7 +273,8 @@ internal class JourneyParser(private val ctx: ParseContext) {
     }
 
     fun parse(): ParseResult {
-        val reader = ctx.readConfig(JourneyFamily.configSection())
+        val section = JourneyConfigSection()
+        val reader = ctx.readConfig(section)
         if (ctx.stopped) return ctx.result(null)
         tokens = JourneyLexer(t).tokenize()
         var i = 0
@@ -312,7 +313,7 @@ internal class JourneyParser(private val ctx: ParseContext) {
         return ctx.result(
             JourneyModel(
                 title, ArrayList(sections), ArrayList(tasks), accTitle, accDescr, reader?.title,
-                reader?.themeVariables() ?: emptyList(),
+                reader?.themeVariables() ?: emptyList(), section.settings(),
             ),
         )
     }

@@ -5,6 +5,19 @@
     ],
     "frontmatterTitle": "Frontmatter title",
     "sections": [],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "200",
+      "maxLabelWidth": "360",
+      "taskFontSize": "14",
+      "taskMargin": "50",
+      "textPlacement": "fo",
+      "titleFontSize": "28",
+      "width": "150"
+    },
     "tasks": [
       {
         "elementId": "task:0",
@@ -13,12 +26,12 @@
           "Me"
         ],
         "range": {
-          "end": 93,
+          "end": 115,
           "endColumn": 14,
-          "endLine": 8,
-          "start": 82,
+          "endLine": 9,
+          "start": 104,
           "startColumn": 3,
-          "startLine": 8
+          "startLine": 9
         },
         "score": "5",
         "section": ""
@@ -31,24 +44,24 @@
       "complete": true,
       "kind": "header",
       "range": {
-        "end": 80,
+        "end": 102,
         "endColumn": 1,
-        "endLine": 8,
-        "start": 72,
+        "endLine": 9,
+        "start": 94,
         "startColumn": 1,
-        "startLine": 7
+        "startLine": 8
       }
     },
     {
       "complete": true,
       "kind": "declaration",
       "range": {
-        "end": 94,
+        "end": 116,
         "endColumn": 1,
-        "endLine": 9,
-        "start": 82,
+        "endLine": 10,
+        "start": 104,
         "startColumn": 3,
-        "startLine": 8
+        "startLine": 9
       }
     }
   ]

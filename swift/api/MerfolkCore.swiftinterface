@@ -2019,6 +2019,27 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct JourneySettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let diagramMarginX: Swift::Double
+  @_spi(Preview) public let diagramMarginY: Swift::Double
+  @_spi(Preview) public let leftMargin: Swift::Double
+  @_spi(Preview) public let maxLabelWidth: Swift::Double
+  @_spi(Preview) public let width: Swift::Double
+  @_spi(Preview) public let height: Swift::Double
+  @_spi(Preview) public let boxTextMargin: Swift::Double
+  @_spi(Preview) public let taskMargin: Swift::Double
+  @_spi(Preview) public let taskFontSize: Swift::Double
+  @_spi(Preview) public let textPlacement: Swift::String
+  @_spi(Preview) public let titleFontSize: Swift::Double
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::JourneySettings, b: MerfolkCore::JourneySettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct JourneyModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let title: Swift::String?
   @_spi(Preview) public let sections: [Swift::String]
@@ -2027,6 +2048,7 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let accDescr: Swift::String?
   @_spi(Preview) public let frontmatterTitle: Swift::String?
   @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let settings: MerfolkCore::JourneySettings
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }

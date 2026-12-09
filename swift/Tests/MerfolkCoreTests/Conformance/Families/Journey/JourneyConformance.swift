@@ -34,6 +34,20 @@ enum JourneyConformance {
             if let v = m.accDescr { members["accDescr"] = .string(v) }
             if let v = m.frontmatterTitle { members["frontmatterTitle"] = .string(v) }
             Conformance.themeVariables(m.themeVariables, &members)
+            let s = m.settings
+            if s != JourneySettings.standard {
+                // The `journey:` settings, when the source sets any: every one, the title's colour when it has one.
+                var settings: [String: JsonValue] = [
+                    "diagramMarginX": Conformance.number(s.diagramMarginX), "diagramMarginY": Conformance.number(s.diagramMarginY),
+                    "leftMargin": Conformance.number(s.leftMargin), "maxLabelWidth": Conformance.number(s.maxLabelWidth),
+                    "width": Conformance.number(s.width), "height": Conformance.number(s.height),
+                    "boxTextMargin": Conformance.number(s.boxTextMargin), "taskMargin": Conformance.number(s.taskMargin),
+                    "taskFontSize": Conformance.number(s.taskFontSize), "textPlacement": .string(s.textPlacement),
+                    "titleFontSize": Conformance.number(s.titleFontSize),
+                ]
+                if let c = s.titleColor { settings["titleColor"] = .string(c.hex()) }
+                members["settings"] = .object(settings)
+            }
             return .object(members)
         }
 

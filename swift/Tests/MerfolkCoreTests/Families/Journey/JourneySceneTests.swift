@@ -43,4 +43,52 @@ struct JourneySceneTests {
         #expect(dots(s, "task:0") == [green, cyan])
         #expect(dots(s, "task:1") == [lawn, green])
     }
+
+    @Test func aFontSizeIsACssSizeInMerfolksUnits() {
+        // px or no unit as written, em 14 and ex 7 (so Mermaid's default title, 4ex, is 28); anything
+        // else is not a size.
+        func size(_ s: String) -> Double? { JourneyConfigSection.cssSize(Array(s.utf16)) }
+        #expect(size("4ex") == 28.0)
+        #expect(size("2em") == 28.0)
+        #expect(size(" 30PX ") == 30.0)
+        #expect(size("12.5") == 12.5)
+        #expect(size("1e1px") == nil)
+        #expect(size("1.2.3") == nil)
+        #expect(size("px") == nil)
+        #expect(size("large") == nil)
+    }
+
+    @Test func textPlacementOtherThanFoOrOldIsTspan() throws {
+        // svgDraw's `textPlacement === 'fo' ? byFo : textPlacement === 'old' ? byText : byTspan`.
+        func placement(_ value: String) throws -> String {
+            let source = "%%{init: {\"journey\": {\"textPlacement\": " + value + "}}}%%\njourney\n  T: 5: Me\n"
+            guard case .journey(let model) = Merfolk().parse(source).model else { throw Failure(description: "no journey model") }
+            return model.settings.textPlacement
+        }
+        #expect(try placement("\"fo\"") == "fo")
+        #expect(try placement("\"old\"") == "old")
+        #expect(try placement("\"tspan\"") == "tspan")
+        #expect(try placement("\"FO\"") == "tspan")
+        #expect(try placement("3") == "tspan")
+        #expect(try placement("true") == "tspan")
+    }
+
+    @Test func tspanLinesAreTaskFontSizeApartAboutTheMiddle() throws {
+        let (_, s) = try scene("---\nconfig:\n  journey:\n    textPlacement: tspan\n    taskFontSize: 20\n---\njourney\n  A<br>B<br/>C: 5: Me\n")
+        var rect: DrawOp.Rect?
+        var texts: [DrawOp.Text] = []
+        for op in s.ops {
+            guard case .group(let g) = op, g.elementId == "task:0" else { continue }
+            for child in g.ops {
+                if case .rect(let r) = child { rect = r }
+                if case .text(let t) = child { texts.append(t) }
+            }
+        }
+        guard let rect else { throw Failure(description: "no task box") }
+        #expect(texts.map { $0.text } == ["A", "B", "C"])
+        let middle = rect.y + rect.height / 2.0
+        let expected = [middle - 20.0, middle, middle + 20.0]
+        for k in texts.indices where k < expected.count { #expect(abs(texts[k].box.y + texts[k].box.height / 2.0 - expected[k]) < 1e-9) }
+        for t in texts { #expect(t.size == 20.0) }
+    }
 }

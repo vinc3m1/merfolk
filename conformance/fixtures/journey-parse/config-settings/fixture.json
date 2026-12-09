@@ -1,0 +1,12 @@
+{
+  "description": "Every `journey:` key merfolk draws with in the model's settings (`2em` is 28, `16px` 16); the fonts (the host's), `useMaxWidth` and the sequence diagram's keys that change nothing in a journey are MF2008 information.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

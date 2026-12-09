@@ -9,6 +9,10 @@
 // under one section box at y 50, a dashed line down each task to 450 with a face on it at
 // 300 + (5 − score) × 30, the people as dots along the box's top edge, the title at the left margin
 // (baseline 25), the timeline arrow at y 200; everything 25 lower, as Mermaid's viewBox starts at −25.
+// The `journey:` settings (JourneySettings, JourneyConfig.swift) change those numbers as the renderer
+// reads them: the margins, the legend's wrapping width and text indent, the task boxes' size and
+// spacing, the title's size and colour, and where the names go (`textPlacement`). The faces, the task
+// lines' ends and the section boxes' top are the renderer's own numbers, which no setting changes.
 // Colours are the redux themes' as Mermaid's styles apply them: `fillType<n>` for the boxes (n the run
 // of sections, mod 7), `textColor` for texts, lines and the arrow; the actor colours, the face's
 // cream and greys, and the box outlines are Mermaid's literal ones in both schemes.
@@ -23,21 +27,13 @@
 // both languages, where Mermaid's path has SVG arcs.
 
 enum JourneyScene {
-    // Mermaid 12.2.0's `journey` defaults.
-    private static let leftMargin = 150.0
-    private static let taskWidth = 150.0
-    private static let taskHeight = 50.0
-    private static let taskMargin = 50.0
-    private static let marginX = 50.0
-    private static let marginY = 10.0
-    private static let maxLabelWidth = 360.0
     private static let sectionFills = 7
 
     /// Mermaid's viewBox starts 25 above its y 0: the scene's y is Mermaid's plus this.
     private static let top = 25.0
 
-    /// `titleFontSize` 4ex, about two body sizes.
-    private static let titleSize = 28.0
+    /// merfolk's canvas ends this far past the lowest and rightmost things drawn.
+    private static let canvasPad = 10.0
     private static let faceRadius = 15.0
     private static let kappa = 0.5522847498307936
 
@@ -221,19 +217,20 @@ enum JourneyScene {
     /// The text drawn for `s`: Mermaid's legend replaces `<br>` with a space.
     private static func legendText(_ s: String) -> String { LabelText.oneLine(MermaidLexing.breakLines(s)) }
 
-    /// drawActorLegend's lines for `person`: whole when it fits 360, else wrapped at spaces, long words cut with `-`.
-    private static func legendLines(_ person: String, _ measure: Measure, _ size: Double) throws -> [String] {
-        if try measure.one(TextRequest(person, size: size)).width <= maxLabelWidth { return [person] }
+    /// drawActorLegend's lines for `person`: whole when it fits `maxWidth` (`maxLabelWidth`, 360), else
+    /// wrapped at spaces, long words cut with `-`.
+    private static func legendLines(_ person: String, _ measure: Measure, _ size: Double, _ maxWidth: Double) throws -> [String] {
+        if try measure.one(TextRequest(person, size: size)).width <= maxWidth { return [person] }
         var lines: [String] = []
         var current: [UInt16] = []
         // parity: splits an array of UTF-16 units, not a String.
         for word in Array(person.utf16).split(separator: ch(" "), omittingEmptySubsequences: false).map({ Array($0) }) {
             let test = current.isEmpty ? word : current + [ch(" ")] + word
-            if try measure.one(TextRequest(utf16String(test), size: size)).width > maxLabelWidth {
+            if try measure.one(TextRequest(utf16String(test), size: size)).width > maxWidth {
                 if !current.isEmpty { lines.append(utf16String(current)) }
                 current = word
-                if try measure.one(TextRequest(utf16String(word), size: size)).width > maxLabelWidth {
-                    current = try breakWord(word, measure, size, &lines)
+                if try measure.one(TextRequest(utf16String(word), size: size)).width > maxWidth {
+                    current = try breakWord(word, measure, size, maxWidth, &lines)
                 }
             } else {
                 current = test
@@ -243,15 +240,17 @@ enum JourneyScene {
         return lines
     }
 
-    /// drawActorLegend's cut of a `word` wider than 360, a character (scalar) at a time: a line ends
-    /// before the character that makes it, with `-` after it, wider than 360, and the next starts with
-    /// that character. Adds the full lines to `lines` and returns the last, unfinished one.
+    /// drawActorLegend's cut of a `word` wider than `maxWidth`, a character (scalar) at a time: a line
+    /// ends before the character that makes it, with `-` after it, wider than `maxWidth`, and the next
+    /// starts with that character. Adds the full lines to `lines` and returns the last, unfinished one.
     ///
     /// Mermaid measures each longer prefix in turn, which is quadratic in a line of zero-width marks;
     /// here each line's end is found by doubling the prefix until it is too wide, then halving the
     /// step, so a line of n characters takes about 2 log2 n measurements. The same lines, since a
     /// longer prefix is never narrower.
-    private static func breakWord(_ word: [UInt16], _ measure: Measure, _ size: Double, _ lines: inout [String]) throws -> [UInt16] {
+    private static func breakWord(
+        _ word: [UInt16], _ measure: Measure, _ size: Double, _ maxWidth: Double, _ lines: inout [String]
+    ) throws -> [UInt16] {
         // The UTF-16 offset where each character starts, and the end.
         var bounds: [Int] = []
         bounds.reserveCapacity(word.count + 1)
@@ -262,9 +261,9 @@ enum JourneyScene {
         }
         let n = bounds.count
         bounds.append(word.count)
-        // Whether characters [start, end] with `-` after them are wider than 360.
+        // Whether characters [start, end] with `-` after them are wider than maxWidth.
         func over(_ start: Int, _ end: Int) throws -> Bool {
-            try measure.one(TextRequest(utf16String(Array(word[bounds[start]..<bounds[end + 1]]) + [ch("-")]), size: size)).width > maxLabelWidth
+            try measure.one(TextRequest(utf16String(Array(word[bounds[start]..<bounds[end + 1]]) + [ch("-")]), size: size)).width > maxWidth
         }
         var start = 0
         // Mermaid tries the first character on its own; after a cut, the line already holds one.
@@ -297,6 +296,7 @@ enum JourneyScene {
     }
 
     private static func authored(_ model: JourneyModel, _ measure: Measure, _ fontSize: Double, _ control: Control) throws -> Built? {
+        let s = model.settings
         var ops: [DrawOp] = []
         let text = ColorRef.token(textColor)
         let actors = model.actors
@@ -307,15 +307,17 @@ enum JourneyScene {
         var right = 0.0
         var bottom = 0.0
 
-        // The actor legend: a circle and the name (wrapped), each 20 lower; the left margin grows for a wide name.
+        // The actor legend: a circle and the name (wrapped), each 20 lower, the name's text at 40 and
+        // twice `boxTextMargin`; the left margin grows for a wide name.
         var maxWidth = 0.0
         var yPos = 60.0
         var legendGroups: [DrawOp] = []
         let order = legendOrder(actors)
+        let nameX = 40.0 + s.boxTextMargin * 2.0
         for a in order {
             if !control.charge(1) { return nil }
             let person = actors[a]
-            let lines = try legendLines(person, measure, fontSize)
+            let lines = try legendLines(person, measure, fontSize, s.maxLabelWidth)
             var groupOps: [DrawOp] = []
             let cy = yPos + top
             groupOps.append(.ellipse(DrawOp.Ellipse(20.0, cy, 7.0, 7.0, actorColour(a), Stroke(black, 1.0, []))))
@@ -328,9 +330,9 @@ enum JourneyScene {
                 let m = try measure.one(req)
                 let baseline = yPos + 7.0 + Double(k) * 20.0 + top
                 let firstBaseline = m.lines.first?.baseline ?? m.height
-                let op = SceneText.placed(req, m, left: 50.0, top: baseline - firstBaseline, width: m.width, align: .left, color: text)
+                let op = SceneText.placed(req, m, left: nameX, top: baseline - firstBaseline, width: m.width, align: .left, color: text)
                 groupOps.append(.text(op))
-                if m.width > maxWidth && m.width > leftMargin - m.width { maxWidth = m.width }
+                if m.width > maxWidth && m.width > s.leftMargin - m.width { maxWidth = m.width }
                 if op.box.x + op.box.width > r { r = op.box.x + op.box.width }
                 if op.box.y < boxTop { boxTop = op.box.y }
                 if op.box.y + op.box.height > b { b = op.box.y + op.box.height }
@@ -342,23 +344,30 @@ enum JourneyScene {
             yPos += Double(lines.count) * 20.0 > 20.0 ? Double(lines.count) * 20.0 : 20.0
         }
         ops.append(contentsOf: legendGroups)
-        let margin = leftMargin + maxWidth
+        let margin = s.leftMargin + maxWidth
 
         // The tasks, with each run's section box before its first task.
         let tasks = model.tasks
         let runs = runs(model)
-        let taskY = taskHeight * 2.0 + marginY
+        let taskY = s.height * 2.0 + s.diagramMarginY
         let lineBottom = 300.0 + 5.0 * 30.0
-        var taskRequests: [TextRequest] = []
-        for t in tasks { taskRequests.append(TextRequest(MermaidLexing.jsTrim(t.name), size: fontSize, maxWidth: taskWidth)) }
-        var sectionRequests: [TextRequest] = []
+        // Each task's and section's name, as `textPlacement` places it: its requests, from labelAt[k] to
+        // labelAt[k + 1] (the tasks in order, then each run with a section box).
+        var labelRequests: [TextRequest] = []
+        var labelAt: [Int] = []
+        labelAt.reserveCapacity(tasks.count + runs.count + 1)
+        for t in tasks {
+            labelAt.append(labelRequests.count)
+            labelRequests.append(contentsOf: nameRequests(MermaidLexing.jsTrim(t.name), s.width, fontSize, s))
+        }
         for run in runs {
             if run.number < 0 { continue }
-            let w = taskWidth * Double(run.count) + marginX * Double(run.count - 1)
-            sectionRequests.append(TextRequest(run.section, size: fontSize, maxWidth: w))
+            labelAt.append(labelRequests.count)
+            labelRequests.append(contentsOf: nameRequests(run.section, s.width * Double(run.count) + s.diagramMarginX * Double(run.count - 1), fontSize, s))
         }
-        let measured = try measure.all(taskRequests + sectionRequests)
-        if measured.count != taskRequests.count + sectionRequests.count { throw MeasurerFailed() }
+        labelAt.append(labelRequests.count)
+        let measured = try measure.all(labelRequests)
+        if measured.count != labelRequests.count { throw MeasurerFailed() }
         var readingOrder = 0
         var sectionAt = tasks.count
         for run in runs {
@@ -366,16 +375,16 @@ enum JourneyScene {
             let num = run.number < 0 ? 0 : run.number % sectionFills
             let fill = ColorRef.token(fillType(num))
             if run.number >= 0 {
-                let x = Double(run.first) * (taskMargin + taskWidth) + margin
-                let w = taskWidth * Double(run.count) + marginX * Double(run.count - 1)
-                let box = Box(x, 50.0 + top, w, taskHeight)
+                let x = Double(run.first) * (s.taskMargin + s.width) + margin
+                // svgDraw's drawSection: the tasks' widths and `diagramMarginX` (not `taskMargin`) between them.
+                let w = s.width * Double(run.count) + s.diagramMarginX * Double(run.count - 1)
+                let box = Box(x, 50.0 + top, w, s.height)
                 let id = "section:" + String(run.number)
-                let label = measured[sectionAt]
-                let labelOp = middle(sectionRequests[sectionAt - tasks.count], label, box, text)
+                var groupOps: [DrawOp] = []
+                groupOps.append(.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(grey, 1.0, []))))
+                for op in labelOps(labelRequests, measured, labelAt[sectionAt], labelAt[sectionAt + 1], box, s, text) { groupOps.append(.text(op)) }
                 sectionAt += 1
-                ops.append(
-                    .group(DrawOp.Group(id, [.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(grey, 1.0, []))), .text(labelOp)]))
-                )
+                ops.append(.group(DrawOp.Group(id, groupOps)))
                 clusterElements.append(
                     SceneElement(
                         id, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, "Section: " + run.section, readingOrder, nil,
@@ -384,17 +393,18 @@ enum JourneyScene {
                 )
                 readingOrder += 1
                 if box.x + box.width > right { right = box.x + box.width }
+                if box.y + box.height > bottom { bottom = box.y + box.height }
             }
             for i in run.first..<(run.first + run.count) {
                 let t = tasks[i]
-                let x = Double(i) * (taskMargin + taskWidth) + margin
-                let center = x + taskWidth / 2.0
+                let x = Double(i) * (s.taskMargin + s.width) + margin
+                let center = x + s.width / 2.0
                 var groupOps: [DrawOp] = []
                 groupOps.append(
                     .path(DrawOp.Path([.moveTo(x: center, y: taskY + top), .lineTo(x: center, y: lineBottom + top)], nil, Stroke(text, 1.0, [4.0, 2.0])))
                 )
                 groupOps.append(contentsOf: face(center, faceY(t.score) + top, t.score, faceRadius, text))
-                let box = Box(x, taskY + top, taskWidth, taskHeight)
+                let box = Box(x, taskY + top, s.width, s.height)
                 groupOps.append(.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(grey, 1.0, []))))
                 var dotX = x + 14.0
                 for p in t.people {
@@ -402,21 +412,22 @@ enum JourneyScene {
                     groupOps.append(.ellipse(DrawOp.Ellipse(dotX, box.y, 7.0, 7.0, actorColour(a), Stroke(black, 1.0, []))))
                     dotX += 10.0
                 }
-                groupOps.append(.text(middle(taskRequests[i], measured[i], box, text)))
+                for op in labelOps(labelRequests, measured, labelAt[i], labelAt[i + 1], box, s, text) { groupOps.append(.text(op)) }
                 ops.append(.group(DrawOp.Group(t.elementId, groupOps)))
                 var b = lineBottom + top
                 if !t.score.isNaN {
                     let fy = faceY(t.score) + top + faceRadius + 1.0
                     if fy > b { b = fy }
                 }
+                if box.y + box.height > b { b = box.y + box.height }
                 let boundsTop = box.y - 8.0
-                let bounds = Box(x, boundsTop, taskWidth, b - boundsTop)
+                let bounds = Box(x, boundsTop, s.width, b - boundsTop)
                 nodeElements.append(
                     SceneElement(t.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, spoken(t), readingOrder, nil, t.range)
                 )
                 readingOrder += 1
                 if b > bottom { bottom = b }
-                if x + taskWidth > right { right = x + taskWidth }
+                if x + s.width > right { right = x + s.width }
             }
         }
         // The legend is read after the tasks, in its own order.
@@ -434,24 +445,27 @@ enum JourneyScene {
             readingOrder += 1
         }
 
-        // The title at the left margin, baseline 25.
+        // The title at the left margin, baseline 25, `titleFontSize` (4ex: 28) and `titleColor`.
         if let title = shownTitle(model) {
-            let req = TextRequest(title, size: titleSize, maxWidth: Double.infinity, weight: 700)
+            let req = TextRequest(title, size: s.titleFontSize, maxWidth: Double.infinity, weight: 700)
             let m = try measure.one(req)
             let firstBaseline = m.lines.first?.baseline ?? m.height
-            let op = SceneText.placed(req, m, left: margin, top: 25.0 + top - firstBaseline, width: m.width, align: .left, color: text)
+            let op = SceneText.placed(req, m, left: margin, top: 25.0 + top - firstBaseline, width: m.width, align: .left, color: titleColor(s))
             ops.append(.text(op))
             if op.box.x + op.box.width > right { right = op.box.x + op.box.width }
+            if op.box.y + op.box.height > bottom { bottom = op.box.y + op.box.height }
         }
 
-        // The timeline: a 4-wide line at y 200 with Mermaid's arrowhead marker (M0,0 V4 L6,2 Z, its
-        // reference point 5, 2) drawn at the stroke's width.
+        // The timeline: a 4-wide line at four task heights (200) with Mermaid's arrowhead marker
+        // (M0,0 V4 L6,2 Z, its reference point 5, 2) drawn at the stroke's width. Its end is Mermaid's
+        // width less the left margin: the last task's bounds (its x, `diagramMarginX` and `taskMargin`)
+        // and `diagramMarginX` twice.
         let n = tasks.count
-        let stopX = n > 0 ? Double(n - 1) * (taskMargin + taskWidth) + margin + marginX + taskMargin : margin
-        let mermaidWidth = margin + stopX + 2.0 * marginX
+        let stopX = n > 0 ? Double(n - 1) * (s.taskMargin + s.width) + margin + s.diagramMarginX + s.taskMargin : margin
+        let mermaidWidth = margin + stopX + 2.0 * s.diagramMarginX
         let x1 = margin
         let x2 = mermaidWidth - margin - 4.0
-        let y = taskHeight * 4.0 + top
+        let y = s.height * 4.0 + top
         ops.append(.path(DrawOp.Path([.moveTo(x: x1, y: y), .lineTo(x: x2, y: y)], nil, Stroke(text, 4.0, []))))
         ops.append(
             .path(
@@ -462,12 +476,68 @@ enum JourneyScene {
         )
         if x2 + 4.0 > right { right = x2 + 4.0 }
         if lineBottom + top > bottom { bottom = lineBottom + top }
+        if y + 8.0 > bottom { bottom = y + 8.0 }
 
         var elements: [SceneElement] = []
         elements.append(contentsOf: nodeElements)
         elements.append(contentsOf: actorElements)
         elements.append(contentsOf: clusterElements)
-        return Built(width: right + marginY, height: bottom + marginY, ops: ops, elements: elements)
+        return Built(width: right + canvasPad, height: bottom + canvasPad, ops: ops, elements: elements)
+    }
+
+    /// The title's colour: `titleColor` when the settings have one Mermaid's SVG reads, else the text colour.
+    private static func titleColor(_ s: JourneySettings) -> ColorRef {
+        guard let c = s.titleColor else { return .token(textColor) }
+        return .literal(c)
+    }
+
+    /// The requests for a task's or section's name `text` in a box `width` wide, as `s`'s
+    /// `textPlacement` places it: `fo` (svgDraw's byFo, an HTML label) one wrapped at the width; `tspan`
+    /// (byTspan) one for each line between `<br>`s, at `taskFontSize`, unwrapped; `old` (byText) one
+    /// line as written, at the text size.
+    private static func nameRequests(_ text: String, _ width: Double, _ fontSize: Double, _ s: JourneySettings) -> [TextRequest] {
+        if s.textPlacement == JourneySettings.old { return [TextRequest(MermaidLexing.jsTrim(text), size: fontSize)] }
+        if s.textPlacement != JourneySettings.tspan { return [TextRequest(text, size: fontSize, maxWidth: width)] }
+        let broken = Array(MermaidLexing.breakLines(text).utf16)
+        var out: [TextRequest] = []
+        var start = 0
+        while true {
+            var end = start
+            while end < broken.count && broken[end] != ch("\n") { end += 1 }
+            out.append(TextRequest(MermaidLexing.jsTrim(utf16String(broken[start..<end])), size: s.taskFontSize))
+            if end >= broken.count { break }
+            start = end + 1
+        }
+        return out
+    }
+
+    /// The text ops of a name measured as `requests` from `from` to `to` (`nameRequests`) in `box`:
+    /// `fo` centred in the box (`middle`); `tspan` each line centred across, the lines `taskFontSize`
+    /// apart about the box's middle (each line's middle there, as `dominant-baseline: central` puts it;
+    /// an empty line keeps its place but draws nothing); `old` centred across with its baseline 5 below
+    /// the box's middle.
+    private static func labelOps(
+        _ requests: [TextRequest], _ measured: [TextMeasurement], _ from: Int, _ to: Int, _ box: Box, _ s: JourneySettings, _ color: ColorRef
+    ) -> [DrawOp.Text] {
+        var out: [DrawOp.Text] = []
+        let cx = box.x + box.width / 2.0
+        let cy = box.y + box.height / 2.0
+        if s.textPlacement == JourneySettings.tspan {
+            let lines = to - from
+            for k in from..<to {
+                if requests[k].text.isEmpty { continue }
+                let m = measured[k]
+                let mid = cy + Double(k - from) * s.taskFontSize - s.taskFontSize * Double(lines - 1) / 2.0
+                out.append(SceneText.placed(requests[k], m, left: cx - m.width / 2.0, top: mid - m.height / 2.0, width: m.width, align: .center, color: color))
+            }
+        } else if s.textPlacement == JourneySettings.old {
+            let m = measured[from]
+            let firstBaseline = m.lines.first?.baseline ?? m.height
+            out.append(SceneText.placed(requests[from], m, left: cx - m.width / 2.0, top: cy + 5.0 - firstBaseline, width: m.width, align: .center, color: color))
+        } else {
+            out.append(middle(requests[from], measured[from], box, color))
+        }
+        return out
     }
 
     /// Each person's range: the first task that names them. One pass, so thousands of actors cost no more than their names.
@@ -620,7 +690,7 @@ enum JourneyScene {
         if let title = shownTitle(model) {
             let req = TextRequest(title, size: stackTitleSize, maxWidth: room, weight: 700)
             let m = try measure.one(req)
-            ops.append(.text(SceneText.placed(req, m, left: pad, top: y, width: m.width, align: .left, color: text)))
+            ops.append(.text(SceneText.placed(req, m, left: pad, top: y, width: m.width, align: .left, color: titleColor(model.settings))))
             y += m.height + 12.0
         }
         let tasks = model.tasks
@@ -721,30 +791,39 @@ enum JourneyScene {
         return Built(width: room + 2.0 * pad, height: y + pad, ops: ops, elements: elements)
     }
 
-    /// `EstimatedSize.of` for `model`: Mermaid's grid across (the left margin, 200 a task) and its fixed
-    /// height; the stacked cards for a bounded width the grid does not fit.
+    /// `EstimatedSize.of` for `model`: Mermaid's grid across (the left margin, a task's width and gap
+    /// each; 200 by default) to the end of the task or the timeline, whichever is further, and its
+    /// fixed height (or the boxes' and the timeline's, when the settings put them lower); the stacked
+    /// cards for a bounded width the grid does not fit.
     static func estimate(_ model: JourneyModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return EstimatedSize.zero }
+        let s = model.settings
         let n = model.tasks.count
-        // The left margin grows for a legend name wider than 75, and the title may reach past the
-        // tasks: guessed at nameAdvance and titleAdvance ems a UTF-16 unit, a name at most 360.
+        // The left margin grows for a legend name wider than half of it, and the title may reach past
+        // the tasks: guessed at nameAdvance and titleAdvance ems a UTF-16 unit, a name at most
+        // `maxLabelWidth`.
         var maxName = 0.0
         for a in model.actors {
             if !inLegend(a) { continue }
             var w = Double(a.utf16.count) * 14.0 * nameAdvance
-            if w > maxLabelWidth { w = maxLabelWidth }
-            if w > maxName && w > leftMargin - w { maxName = w }
+            if w > s.maxLabelWidth { w = s.maxLabelWidth }
+            if w > maxName && w > s.leftMargin - w { maxName = w }
         }
-        let margin = leftMargin + maxName
-        var width = margin + (n > 0 ? Double(n) * (taskMargin + taskWidth) : taskWidth - marginX) + marginY
+        let margin = s.leftMargin + maxName
+        let lastEnd = s.width > 3.0 * s.diagramMarginX ? s.width : 3.0 * s.diagramMarginX
+        var width = margin + (n > 0 ? Double(n - 1) * (s.taskMargin + s.width) + s.taskMargin + lastEnd : 2.0 * s.diagramMarginX) + canvasPad
         let title = shownTitle(model)
         if let title {
-            let reach = margin + Double(title.utf16.count) * titleSize * titleAdvance + marginY
+            let reach = margin + Double(title.utf16.count) * s.titleFontSize * titleAdvance + canvasPad
             if reach > width { width = reach }
         }
         var legend = 0.0
         for a in model.actors where inLegend(a) { legend += 20.0 }
-        let height = top + (legend + 60.0 > 465.0 ? legend + 60.0 : 465.0) + marginY
+        var lowest = 465.0
+        if legend + 60.0 > lowest { lowest = legend + 60.0 }
+        if s.height * 3.0 + s.diagramMarginY > lowest { lowest = s.height * 3.0 + s.diagramMarginY }
+        if s.height * 4.0 + 8.0 > lowest { lowest = s.height * 4.0 + 8.0 }
+        let height = top + lowest + canvasPad
         let budget = viewport.budget(14.0)
         if policy == .adaptive && budget != Double.infinity && width > budget {
             var h = 2.0 * pad + (title != nil ? 36.0 : 0.0)

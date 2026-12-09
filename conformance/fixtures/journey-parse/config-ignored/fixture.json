@@ -1,5 +1,5 @@
 {
-  "description": "The frontmatter title is drawn when there is no title statement (it is not in Mermaid's database); 'journey' settings are MF2008 information.",
+  "description": "The frontmatter title is drawn when there is no title statement (it is not in Mermaid's database); `journey.leftMargin` is read into the settings, and `rightAngles`, which changes nothing in a journey, is MF2008 information.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

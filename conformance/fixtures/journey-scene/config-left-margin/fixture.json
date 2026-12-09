@@ -1,0 +1,13 @@
+{
+  "description": "`journey.leftMargin` 80: the title, sections and tasks start 80 from the left, and a legend name wider than 40 grows it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

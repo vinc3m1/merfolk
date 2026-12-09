@@ -58,7 +58,7 @@ FAMILIES = {
     "gitGraph": ("Git graph", ["gitGraph"],
                  "Commits, branches, merges, cherry-picks, tags, `LR`/`TB`/`BT`."),
     "journey": ("User journey", ["journey"],
-                "Sections, scores, people; on a phone the tasks stack as cards. `journey:` settings are not used yet."),
+                "Sections, scores, people; on a phone the tasks stack as cards. The `journey:` settings Mermaid's renderer reads: margins, box sizes, the title's size and colour, `textPlacement`."),
     "quadrant": ("Quadrant chart", ["quadrantChart"],
                  "Axes, quadrants, styled points."),
     "xychart": ("XY chart", ["xychart", "xychart-beta"],

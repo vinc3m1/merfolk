@@ -41,9 +41,10 @@ For apps built from the development snapshots of `main`, the sections below list
 
 - **Every family reads `="…"` inside an HTML tag as `='…'`**, as Mermaid's preprocessing does before parsing: a flowchart label such as `C[<img src="logo.svg"> more text]` parses (it was `MF1003`), a state id written as page HTML is the id Mermaid makes, and frontmatter and directives see the same rewrite. Pie, architecture, packet and radar charts already did this in their own parsers, and XY charts in Swift only; it is now one step of the shared preprocessing in both cores. Labels are still drawn as text. No API change.
 
-### New since the development snapshots: ER settings
+### New since the development snapshots: ER and journey settings
 
 - **`er:` settings** ([design](docs/design/2026-11-22-er-diagrams.md), choice 13), as Mermaid 12.2.0's renderer reads them, from the frontmatter and `%%{init}%%` directives: `diagramPadding` and `entityPadding` pad an entity's texts and `minEntityWidth` widens a box without attributes, as Mermaid's erBox does; `nodeSpacing` and `rankSpacing` space the layout, as `flowchart.nodeSpacing` does for flowcharts (0 is unset). They were `MF2008` information and changed nothing. `titleTopMargin`, `useMaxWidth` and the keys 12.2.0 no longer reads (`layoutDirection`, `minEntityHeight`, `stroke`, `fill`, `fontSize`) are still `MF2008`, now with the reason. **API (preview):** `ErSettings` and `ErModel.settings`.
+- **`journey:` settings** ([design](docs/design/2026-11-22-journeys-and-quadrant-charts.md), choice 9), the same way: `leftMargin`, `maxLabelWidth` and `boxTextMargin` for the legend, `width`, `height`, `taskMargin`, `diagramMarginX` and `diagramMarginY` for the boxes, `titleFontSize` (a number or `px`, `em`, `ex`) and `titleColor`, and `textPlacement`: `fo` (the default, names wrapped in their boxes), `tspan` (a line for each `<br>` at `taskFontSize`) or `old` (one line). Fonts, `useMaxWidth` and the sequence diagram's keys the schema shares are `MF2008` with the reason. **API (preview):** `JourneySettings` and `JourneyModel.settings`.
 
 ### New since the development snapshots: validation
 

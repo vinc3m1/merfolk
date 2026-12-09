@@ -1,0 +1,266 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.taskFontFamily' is ignored: the host sets the font",
+      "range": {
+        "end": 294,
+        "endColumn": 19,
+        "endLine": 16,
+        "start": 280,
+        "startColumn": 5,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.titleFontFamily' is ignored: the host sets the font",
+      "range": {
+        "end": 321,
+        "endColumn": 20,
+        "endLine": 17,
+        "start": 306,
+        "startColumn": 5,
+        "startLine": 17
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.useMaxWidth' is ignored: the views fit the diagram to their width",
+      "range": {
+        "end": 344,
+        "endColumn": 16,
+        "endLine": 18,
+        "start": 333,
+        "startColumn": 5,
+        "startLine": 18
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.boxMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 365,
+        "endColumn": 14,
+        "endLine": 19,
+        "start": 356,
+        "startColumn": 5,
+        "startLine": 19
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.noteMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 383,
+        "endColumn": 15,
+        "endLine": 20,
+        "start": 373,
+        "startColumn": 5,
+        "startLine": 20
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.messageMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 404,
+        "endColumn": 18,
+        "endLine": 21,
+        "start": 391,
+        "startColumn": 5,
+        "startLine": 21
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.messageAlign' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 424,
+        "endColumn": 17,
+        "endLine": 22,
+        "start": 412,
+        "startColumn": 5,
+        "startLine": 22
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.bottomMarginAdj' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 450,
+        "endColumn": 20,
+        "endLine": 23,
+        "start": 435,
+        "startColumn": 5,
+        "startLine": 23
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.rightAngles' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 469,
+        "endColumn": 16,
+        "endLine": 24,
+        "start": 458,
+        "startColumn": 5,
+        "startLine": 24
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.activationWidth' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 495,
+        "endColumn": 20,
+        "endLine": 25,
+        "start": 480,
+        "startColumn": 5,
+        "startLine": 25
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.taskFontFamily' is ignored: the host sets the font",
+      "range": {
+        "end": 294,
+        "endColumn": 19,
+        "endLine": 16,
+        "start": 280,
+        "startColumn": 5,
+        "startLine": 16
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.titleFontFamily' is ignored: the host sets the font",
+      "range": {
+        "end": 321,
+        "endColumn": 20,
+        "endLine": 17,
+        "start": 306,
+        "startColumn": 5,
+        "startLine": 17
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.useMaxWidth' is ignored: the views fit the diagram to their width",
+      "range": {
+        "end": 344,
+        "endColumn": 16,
+        "endLine": 18,
+        "start": 333,
+        "startColumn": 5,
+        "startLine": 18
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.boxMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 365,
+        "endColumn": 14,
+        "endLine": 19,
+        "start": 356,
+        "startColumn": 5,
+        "startLine": 19
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.noteMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 383,
+        "endColumn": 15,
+        "endLine": 20,
+        "start": 373,
+        "startColumn": 5,
+        "startLine": 20
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.messageMargin' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 404,
+        "endColumn": 18,
+        "endLine": 21,
+        "start": 391,
+        "startColumn": 5,
+        "startLine": 21
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.messageAlign' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 424,
+        "endColumn": 17,
+        "endLine": 22,
+        "start": 412,
+        "startColumn": 5,
+        "startLine": 22
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.bottomMarginAdj' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 450,
+        "endColumn": 20,
+        "endLine": 23,
+        "start": 435,
+        "startColumn": 5,
+        "startLine": 23
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.rightAngles' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 469,
+        "endColumn": 16,
+        "endLine": 24,
+        "start": 458,
+        "startColumn": 5,
+        "startLine": 24
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.activationWidth' is ignored: Mermaid 12.2.0 does not use it in a journey either",
+      "range": {
+        "end": 495,
+        "endColumn": 20,
+        "endLine": 25,
+        "start": 480,
+        "startColumn": 5,
+        "startLine": 25
+      },
+      "severity": "info"
+    }
+  ]
+}

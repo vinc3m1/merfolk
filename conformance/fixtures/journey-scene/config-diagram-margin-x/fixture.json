@@ -1,0 +1,13 @@
+{
+  "description": "`journey.diagramMarginX` 20: a section box spans its tasks with 20 between them, and the timeline ends 20, 40 and 60 past the last task's place, as Mermaid's journey renderer reads it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

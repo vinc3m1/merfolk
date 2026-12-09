@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JourneyFamily
 import com.makeramen.merfolk.core.JourneyModel
+import com.makeramen.merfolk.core.JourneySettings
 import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.DiagramFamily
 
@@ -37,6 +38,24 @@ internal object JourneyConformance : FamilyConformance {
         m.accDescr?.let { members["accDescr"] = JsonString(it) }
         m.frontmatterTitle?.let { members["frontmatterTitle"] = JsonString(it) }
         Conformance.themeVariables(m.themeVariables, members)
+        val s = m.settings
+        if (s != JourneySettings.DEFAULT) {
+            // The `journey:` settings, when the source sets any: every one, the title's colour when it has one.
+            val settings = LinkedHashMap<String, JsonValue>()
+            settings["diagramMarginX"] = Conformance.number(s.diagramMarginX)
+            settings["diagramMarginY"] = Conformance.number(s.diagramMarginY)
+            settings["leftMargin"] = Conformance.number(s.leftMargin)
+            settings["maxLabelWidth"] = Conformance.number(s.maxLabelWidth)
+            settings["width"] = Conformance.number(s.width)
+            settings["height"] = Conformance.number(s.height)
+            settings["boxTextMargin"] = Conformance.number(s.boxTextMargin)
+            settings["taskMargin"] = Conformance.number(s.taskMargin)
+            settings["taskFontSize"] = Conformance.number(s.taskFontSize)
+            settings["textPlacement"] = JsonString(s.textPlacement)
+            settings["titleFontSize"] = Conformance.number(s.titleFontSize)
+            s.titleColor?.let { settings["titleColor"] = JsonString(it.hex()) }
+            members["settings"] = JsonObject(settings)
+        }
         return JsonObject(members)
     }
 

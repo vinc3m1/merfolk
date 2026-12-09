@@ -1,0 +1,198 @@
+{
+  "model": {
+    "actors": [
+      "Cat",
+      "Me",
+      "Somebody with a longname"
+    ],
+    "sections": [
+      "Go to work",
+      "Go home"
+    ],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "150",
+      "maxLabelWidth": "60",
+      "taskFontSize": "14",
+      "taskMargin": "50",
+      "textPlacement": "fo",
+      "titleFontSize": "28",
+      "width": "150"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Make tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 120,
+          "endColumn": 20,
+          "endLine": 9,
+          "start": 105,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "score": "5",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Go upstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 143,
+          "endColumn": 23,
+          "endLine": 10,
+          "start": 125,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "score": "3",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Do work",
+        "people": [
+          "Me",
+          "Cat",
+          "Somebody with a longname"
+        ],
+        "range": {
+          "end": 193,
+          "endColumn": 50,
+          "endLine": 11,
+          "start": 148,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "score": "1",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Go downstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 236,
+          "endColumn": 25,
+          "endLine": 13,
+          "start": 216,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "score": "5",
+        "section": "Go home"
+      }
+    ],
+    "title": "My working day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 59,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 82,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 105,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 144,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 194,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 148,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 196,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 237,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 216,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    }
+  ]
+}

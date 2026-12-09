@@ -1,0 +1,188 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.width' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 35,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.height' is ignored: it is not a number",
+      "range": {
+        "end": 52,
+        "endColumn": 17,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 13,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.leftMargin' is outside 0 to 10,000; merfolk uses 0",
+      "range": {
+        "end": 72,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 17,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.taskMargin' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 93,
+        "endColumn": 21,
+        "endLine": 7,
+        "start": 89,
+        "startColumn": 17,
+        "startLine": 7
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.taskFontSize' is ignored: it is not a font size from 1 to 200 in px, em or ex",
+      "range": {
+        "end": 117,
+        "endColumn": 24,
+        "endLine": 8,
+        "start": 112,
+        "startColumn": 19,
+        "startLine": 8
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.titleFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 140,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 137,
+        "startColumn": 20,
+        "startLine": 9
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.titleColor' is ignored: it is not a colour merfolk can read, so the title is drawn in the text colour, as in Mermaid",
+      "range": {
+        "end": 171,
+        "endColumn": 31,
+        "endLine": 10,
+        "start": 157,
+        "startColumn": 17,
+        "startLine": 10
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.width' is outside 1 to 10,000; merfolk uses 1",
+      "range": {
+        "end": 35,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.height' is ignored: it is not a number",
+      "range": {
+        "end": 52,
+        "endColumn": 17,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 13,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.leftMargin' is outside 0 to 10,000; merfolk uses 0",
+      "range": {
+        "end": 72,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 17,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.taskMargin' is outside 0 to 1,000; merfolk uses 1,000",
+      "range": {
+        "end": 93,
+        "endColumn": 21,
+        "endLine": 7,
+        "start": 89,
+        "startColumn": 17,
+        "startLine": 7
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.taskFontSize' is ignored: it is not a font size from 1 to 200 in px, em or ex",
+      "range": {
+        "end": 117,
+        "endColumn": 24,
+        "endLine": 8,
+        "start": 112,
+        "startColumn": 19,
+        "startLine": 8
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.titleFontSize' is outside 1 to 200; merfolk uses 200",
+      "range": {
+        "end": 140,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 137,
+        "startColumn": 20,
+        "startLine": 9
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'journey.titleColor' is ignored: it is not a colour merfolk can read, so the title is drawn in the text colour, as in Mermaid",
+      "range": {
+        "end": 171,
+        "endColumn": 31,
+        "endLine": 10,
+        "start": 157,
+        "startColumn": 17,
+        "startLine": 10
+      },
+      "severity": "info"
+    }
+  ]
+}

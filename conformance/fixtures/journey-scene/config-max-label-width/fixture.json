@@ -1,0 +1,13 @@
+{
+  "description": "`journey.maxLabelWidth` 60: a legend name wider than 60 wraps at its spaces and long words are cut with `-`, as Mermaid's drawActorLegend does.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

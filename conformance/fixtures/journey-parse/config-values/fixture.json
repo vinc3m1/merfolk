@@ -1,0 +1,12 @@
+{
+  "description": "`journey:` values merfolk cannot draw with: out-of-range numbers are the nearer end (MF2008 warnings), text where a number goes and font sizes that are not a CSS size are ignored, a colour merfolk cannot read is the text colour, `textPlacement` other than fo or old is tspan; the init directive's empty `titleColor` is the text colour and its top-level `config` is the `journey:` object.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

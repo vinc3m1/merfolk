@@ -1,0 +1,13 @@
+{
+  "description": "`journey.boxTextMargin` 15: the legend's names start at 70, 40 and twice the margin.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

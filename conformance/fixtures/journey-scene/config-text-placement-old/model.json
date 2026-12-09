@@ -1,0 +1,226 @@
+{
+  "model": {
+    "actors": [
+      "Cat",
+      "Me"
+    ],
+    "sections": [
+      "Go to work",
+      "Go home"
+    ],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "150",
+      "maxLabelWidth": "360",
+      "taskFontSize": "14",
+      "taskMargin": "50",
+      "textPlacement": "old",
+      "titleFontSize": "28",
+      "width": "150"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Make tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 121,
+          "endColumn": 20,
+          "endLine": 9,
+          "start": 106,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "score": "5",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Go upstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 144,
+          "endColumn": 23,
+          "endLine": 10,
+          "start": 126,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "score": "3",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Do work",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 168,
+          "endColumn": 24,
+          "endLine": 11,
+          "start": 149,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "score": "1",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Go downstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 211,
+          "endColumn": 25,
+          "endLine": 13,
+          "start": 191,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "score": "5",
+        "section": "Go home"
+      },
+      {
+        "elementId": "task:4",
+        "name": "Walk<br>the dog",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 243,
+          "endColumn": 32,
+          "endLine": 14,
+          "start": 216,
+          "startColumn": 5,
+          "startLine": 14
+        },
+        "score": "4",
+        "section": "Go home"
+      }
+    ],
+    "title": "My working day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 50,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 60,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 83,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 122,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 106,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 126,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 149,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 187,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 171,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 191,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 244,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 216,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    }
+  ]
+}

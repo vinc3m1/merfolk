@@ -2,14 +2,14 @@
   "lenient": [
     {
       "code": "MF2008",
-      "message": "The config key 'journey.leftMargin' is ignored: merfolk does not use it",
+      "message": "The config key 'journey.rightAngles' is ignored: Mermaid 12.2.0 does not use it in a journey either",
       "range": {
-        "end": 62,
-        "endColumn": 15,
-        "endLine": 5,
-        "start": 52,
+        "end": 83,
+        "endColumn": 16,
+        "endLine": 6,
+        "start": 72,
         "startColumn": 5,
-        "startLine": 5
+        "startLine": 6
       },
       "severity": "info"
     }
@@ -17,14 +17,14 @@
   "strict": [
     {
       "code": "MF2008",
-      "message": "The config key 'journey.leftMargin' is ignored: merfolk does not use it",
+      "message": "The config key 'journey.rightAngles' is ignored: Mermaid 12.2.0 does not use it in a journey either",
       "range": {
-        "end": 62,
-        "endColumn": 15,
-        "endLine": 5,
-        "start": 52,
+        "end": 83,
+        "endColumn": 16,
+        "endLine": 6,
+        "start": 72,
         "startColumn": 5,
-        "startLine": 5
+        "startLine": 6
       },
       "severity": "info"
     }

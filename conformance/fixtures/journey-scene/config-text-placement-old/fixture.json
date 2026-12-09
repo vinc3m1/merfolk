@@ -1,0 +1,13 @@
+{
+  "description": "`journey.textPlacement` old: each name on one line at the text size, its baseline 5 below the box's middle, `<br>` drawn as written.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

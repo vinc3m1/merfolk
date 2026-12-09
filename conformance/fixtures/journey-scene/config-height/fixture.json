@@ -1,0 +1,13 @@
+{
+  "description": "`journey.height` 80: task and section boxes 80 high, the tasks at 240 down and the timeline at 320, below the faces, as Mermaid draws it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

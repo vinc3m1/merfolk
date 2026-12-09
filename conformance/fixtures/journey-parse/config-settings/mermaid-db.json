@@ -1,0 +1,20 @@
+{
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "A"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "A",
+      "task": "Task"
+    }
+  ],
+  "title": "Day"
+}

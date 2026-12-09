@@ -1,0 +1,67 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "70",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "0",
+      "maxLabelWidth": "360",
+      "taskFontSize": "14",
+      "taskMargin": "1000",
+      "textPlacement": "tspan",
+      "titleFontSize": "200",
+      "width": "1"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 283,
+          "endColumn": 14,
+          "endLine": 15,
+          "start": 272,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "score": "5",
+        "section": ""
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 270,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 262,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 284,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 272,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    }
+  ]
+}

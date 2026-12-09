@@ -22,9 +22,9 @@ internal object JourneyFamily : DiagramFamily<JourneyModel> {
 
     /**
      * The family's settings: the `journey:` object of the frontmatter `config:` and of directives,
-     * where Mermaid moves a directive's top-level `config`. merfolk reads none of them yet (`MF2008`).
+     * where Mermaid moves a directive's top-level `config` ([JourneyConfigSection]).
      */
-    override fun configSection(): ConfigSection = IgnoredConfigSection("journey", "journey")
+    override fun configSection(): ConfigSection = JourneyConfigSection()
 
     /** Parses [context]'s source, which Mermaid detects as a user journey. */
     override fun parse(context: ParseContext): ParseResult = JourneyParser(context).parse()

@@ -5,6 +5,7 @@ Every feature of Mermaid's event modeling diagrams, and what merfolk does with i
 - **Date**: 2026-12-09T03:44-08:00
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -135,14 +136,14 @@ Syntax Mermaid 12.2.0's grammar takes that its event modeling page does not desc
 | Statements on one line | `eventmodeling tf 01 ui A tf 02 cmd B` | Supported | Line breaks are white space like any other in Mermaid's grammar, so statements may share a line or run across lines. |
 | The header with nothing after it | `eventmodeling` | Drawn differently | Mermaid accepts it and draws an empty picture. merfolk's views show their empty placeholder, and `merfolk check` (`Merfolk.validate`) fails it with error `MF5002` ("The diagram has nothing to draw"), in strict and lenient mode alike. Why: deliberate, as for a header alone in every type ([common features](common.md#reading-a-source); [`MF5002`](../../conformance/diagnostics.md#mf5002)). |
 | The header or a keyword in another case | `EVENTMODELING`, `TF 01 ui A` | Supported | Mermaid rejects them, and so does merfolk: `EVENTMODELING` is no diagram type (`MF1001`, with a hint), `TF` is a name where a statement should start (`MF1003`). |
-| Names outside ASCII | `tf 01 ui Café` | Supported | Mermaid's names are ASCII letters, digits and `_`, so it rejects the source, and so does merfolk (`MF1004`, "Unrecognized text 'é'"). |
+| Names outside ASCII | `tf 01 ui Café` | Supported | Rejected, as in Mermaid. Mermaid's names are ASCII letters, digits and `_`, so it rejects the source, and so does merfolk (`MF1004`, "Unrecognized text 'é'"). |
 | Spaces in a qualified name | `tf 01 evt Cart . ItemAdded` | Supported | Read as `Cart.ItemAdded`, as in Mermaid. |
 | Data in quotes | `tf 01 cmd A "quoted"`, `tf 01 cmd A 'quoted'` | Drawn differently | Read as Mermaid reads it. merfolk shows the text between the quotes; Mermaid shows no data for a value without a `{`. Why: deliberate (choice 5 of the design). |
 | `note` | `note 01 {` … `}` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram from `Merfolk.parse`: `EventModelingModel.notes` (preview API). |
 | `entity` | `entity Cart` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram: `EventModelingModel.entities`. |
 | Given-when-then lists | `gwt 01 given evt ItemAdded then rmo CartItems` | Data only | Read and not drawn, as in Mermaid. In the parsed diagram: `EventModelingModel.gwts`, each entry with its type, which Mermaid's tree drops. |
 | `title`, `accTitle` and `accDescr` after a space | `eventmodeling title Cart` | Supported | Read, and not drawn, as in Mermaid. merfolk gives the last `accTitle` and `accDescr` to screen readers as the diagram's title and description; Mermaid does not. A `title` statement is not used for that: the accessibility title is `accTitle`, else the frontmatter title. |
-| `title`, `accTitle` and `accDescr` at the start of a line | `eventmodeling` then `title Cart` on the next line | Supported | Mermaid's lexer reads the word there as a name, and rejects the source; so does merfolk (`MF1003`, "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line"). |
+| `title`, `accTitle` and `accDescr` at the start of a line | `eventmodeling` then `title Cart` on the next line | Supported | Rejected, as in Mermaid. Mermaid's lexer reads the word there as a name, and rejects the source; so does merfolk (`MF1003`, "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line"). |
 | A title in the frontmatter | `---` `title: Cart` `---` | Supported | Not drawn, as in Mermaid. merfolk uses it as the diagram's accessibility title when there is no `accTitle`. |
 | Comments | `%% a comment`, `// a comment`, `/* … */` | Supported | All three, as in Mermaid's grammar. |
 | HTML in a name or data | `tf 01 cmd A { <b>x</b> }` | Drawn differently | Drawn as written, tags and all. Mermaid draws box text as HTML, so `<b>x</b>` is bold there. Why: deliberate, merfolk draws text, never HTML ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |

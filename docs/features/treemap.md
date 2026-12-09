@@ -5,6 +5,7 @@ Every feature of Mermaid's treemaps, and what merfolk does with it. The statuses
 - **Date**: 2026-12-09T03:57-08:00
 - **Revised**: 2026-12-09T04:06-08:00 (the reason in the index's three words)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -39,7 +40,7 @@ The tables follow the headings of Mermaid 12.2.0's treemap page (Syntax, Styling
 |---|---|---|---|
 | `classDef` | `classDef class1 fill:red,color:blue,stroke:#FFD600;` | Supported | Its declarations split as Mermaid splits them (a `,` is a `;` unless written `\,`). A section's or leaf's rectangle takes `fill`, `stroke`, `stroke-width` and `stroke-dasharray`; its texts take `color`, `font-weight` and `font-style`, and a section's name and total take `font-size` too. A leaf's texts are still shrunk to fit, as Mermaid's are. A golden image shows them (`conformance/render/treemap/class-styles`). |
 | A class defined twice | `classDef big fill:red` then `classDef big stroke:blue` | Supported | The second adds its declarations to the first's, as in Mermaid. |
-| A class name of one character | `classDef a fill:red` | Supported | Mermaid's grammar takes a class name of two or more characters only, so this is no `classDef` and Mermaid rejects the source; so does merfolk (`MF1003`, "… found 'classDef'"). |
+| A class name of one character | `classDef a fill:red` | Supported | Rejected, as in Mermaid. Mermaid's grammar takes a class name of two or more characters only, so this is no `classDef` and Mermaid rejects the source; so does merfolk (`MF1003`, "… found 'classDef'"). |
 | Other style properties | `classDef big opacity:0.5` | Ignored | No note. Mermaid applies them as CSS ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
 | A style value merfolk cannot read | `classDef big fill:notacolour` | Supported | Warning `MF4002` ("The fill value 'notacolour' is not a colour; it is ignored"); the tile keeps its slot's colour, as a browser ignores the value in Mermaid. |
 | The `theme` setting | `theme: 'forest'` | Ignored | Info `MF2008` ("The config key 'theme' is ignored: merfolk draws one look, in light or dark"). merfolk draws one look; light or dark comes from the system or the app. |
@@ -99,11 +100,11 @@ Syntax Mermaid 12.2.0's grammar takes that its treemap page does not describe, a
 | An item on the header's line | `treemap "A": 1` | Supported | Read as the first item, as in Mermaid. |
 | Several items on one line | `"A" "B": 1 "C": 2` | Supported | As in Mermaid, the space before each item is its indentation: `B` goes under `A`, and `C` under `A` too. |
 | White space at a line's end before a row at the line's start | `"A"␠␠` then `"B": 1` | Supported | Mermaid reads the white space as the next row's indentation, so `B` goes under `A`; so does merfolk. |
-| White space at a line's end before an indented row | `"A"␠␠` then `␠␠"x": 1` | Supported | Mermaid reads two indentations in a row and rejects the source; so does merfolk (`MF1841`, "White space at the end of a line before an indented row"). The lenient views drop the white space. |
+| White space at a line's end before an indented row | `"A"␠␠` then `␠␠"x": 1` | Supported | Rejected, as in Mermaid. Mermaid reads two indentations in a row and rejects the source; so does merfolk (`MF1841`, "White space at the end of a line before an indented row"). The lenient views drop the white space. |
 | White space at the end of the source | `"A": 1␠␠` with nothing after it | Supported | Mermaid rejects it, and so does merfolk (`MF1841`, "White space at the end of the source: Mermaid rejects it"). |
 | `%%` comments | `%% a comment` on its own line, or `"A": 1%% after` | Supported | Left out, as in Mermaid. A space before a `%%` at the end of the source is white space at the end of the source (above): `"A": 1 %% after` as the last line is rejected, in Mermaid and in merfolk. |
 | Numbers | `1,000.5`, `1_000`, `12.5.3`, `.` | Supported | Read as Mermaid reads them: commas are dropped, then the number is read up to what cannot continue it: 1000.5, 1, 12.5, and no number at all for `.`. |
-| A negative value | `"A": -1` | Supported | Mermaid's lexer has no rule for `-`, and Mermaid rejects the source; so does merfolk (`MF1004`, "Unrecognized text '-'"). |
+| A negative value | `"A": -1` | Supported | Rejected, as in Mermaid. Mermaid's lexer has no rule for `-`, and Mermaid rejects the source; so does merfolk (`MF1004`, "Unrecognized text '-'"). |
 | A missing value | `"A":` at the end | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected a number after the ':'"). |
 | Single quotes | `'A': 1` | Supported | A name in single quotes, as in Mermaid. Neither quote can be escaped inside a name. |
 | A name that is not quoted | `foo: 1` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected an item such as \"name\": 10, …"). |
@@ -111,7 +112,7 @@ Syntax Mermaid 12.2.0's grammar takes that its treemap page does not describe, a
 | A leaf followed by a deeper row | `"A": 1` then `  "B": 2` | Supported | A leaf holds nothing, so `B` goes to the section before `A`, or to the top, as in Mermaid. |
 | A section with nothing in it | `"A"` then `"B": 1` | Supported | Kept, with no area, so not drawn, as in Mermaid. |
 | `classDef` with nothing after its name | `classDef big` then `"B": 2` | Supported | Mermaid's pattern runs over the line break, so the next line becomes the class's styles and its item is not drawn; merfolk reads it the same, with warning `MF2841`. |
-| A `class` statement | `class A big` | Supported | Mermaid's treemap grammar has none, and rejects the source; so does merfolk (`MF1003`, "… found 'class'"). Use `:::big` on the item. |
+| A `class` statement | `class A big` | Supported | Rejected, as in Mermaid. Mermaid's treemap grammar has none, and rejects the source; so does merfolk (`MF1003`, "… found 'class'"). Use `:::big` on the item. |
 | `title` | `title Budget` | Supported | Drawn above the tiles, centred, in `titleColor`, as in Mermaid. An empty `title` draws none. |
 | A title in the frontmatter | `---` `title: Budget` `---` | Supported | Drawn as a `title` statement is, when there is none, as in Mermaid. |
 | `accTitle` and `accDescr` | `accTitle: Budget`, `accDescr { … }` | Supported | Not drawn, as in Mermaid. merfolk gives them to screen readers: the title, else the drawn title, and the description. |

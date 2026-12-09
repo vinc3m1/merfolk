@@ -8,6 +8,7 @@ Every feature of Mermaid's architecture diagrams, and what merfolk does with it.
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:06-08:00 (radar and architecture: merfolk draws them today, and whether it keeps them while Mermaid calls them beta is not decided yet, said plainly)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -41,7 +42,7 @@ The tables follow the headings of Mermaid 12.2.0's architecture diagram page, th
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | The header | `architecture-beta` | Supported | |
-| `architecture` alone | `architecture` | Supported | Mermaid's detector takes it but its grammar does not, so Mermaid rejects it, and so does merfolk (`MF1003`, "Expected 'architecture-beta'"). The views draw what follows anyway. |
+| `architecture` alone | `architecture` | Supported | Rejected, as in Mermaid. Mermaid's detector takes it but its grammar does not, so Mermaid rejects it, and so does merfolk (`MF1003`, "Expected 'architecture-beta'"). The views draw what follows anyway. |
 | The header in another case | `ARCHITECTURE-BETA` | Supported | Mermaid finds no diagram type, and neither does merfolk (`MF1001`, with the hint to write `architecture-beta`); nothing is drawn. |
 | Statements in any order | an edge written before the services it joins | Supported | Mermaid adds every group, then every service, then every junction, then the edges and `align` hints, whatever order they are written in, and merfolk does the same. So an edge or a service may name something written after it; only a group's parent must come before the group (next table). |
 | A diagram with only its header | `architecture-beta` | Drawn differently | Mermaid draws an empty picture; merfolk's views show their empty placeholder, and `Merfolk.validate` fails it with `MF5002` ([common features](common.md#reading-a-source)). |
@@ -74,7 +75,7 @@ The tables follow the headings of Mermaid 12.2.0's architecture diagram page, th
 |---|---|---|---|
 | An edge between two services | `db:R -- L:server` | Supported | |
 | An edge naming a service that does not exist | `a:R -- L:ghost` | Supported | Mermaid rejects it, and so does merfolk (`MF1722`, "The right-hand id [ghost] does not yet exist"). The views leave the edge out. |
-| An edge to a group's id | `a:R -- L:api` | Supported | Mermaid's page says group ids cannot be used in edges: Mermaid fails with an error reading the group's parent, and merfolk rejects it too (`MF1722`, which says so). Use `{group}`, below. The views leave the edge out. |
+| An edge to a group's id | `a:R -- L:api` | Supported | Rejected, as in Mermaid. Mermaid's page says group ids cannot be used in edges: Mermaid fails with an error reading the group's parent, and merfolk rejects it too (`MF1722`, which says so). Use `{group}`, below. The views leave the edge out. |
 | An edge between services that do not line up | `a:R -- L:b` where the layout puts `b` lower | Drawn differently | merfolk draws every edge with right angles, from the side named at one end to the side named at the other, routed around what is in the way; edges into one side of a service from several others meet in a shared line. Mermaid draws a straight line, or one bend, from side to side, slanted when the two do not line up. Why: deliberate, part of merfolk's grid layout ([the architecture design](../design/2026-11-22-architecture-and-packet-diagrams.md), choices 1 and 2). |
 | An edge from the bottom of a service | `a:B -- T:b` | Drawn differently | merfolk starts it below the service's title; Mermaid starts it at the icon and draws it through the title. Why: deliberate, so the title stays readable ([the architecture design](../design/2026-11-22-architecture-and-packet-diagrams.md#where-merfolk-draws-differently-from-mermaid)). |
 | Missing `:` or side | `a R -- L b`, `a:X -- L:b` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
@@ -190,10 +191,10 @@ Syntax Mermaid 12.2.0's grammar takes, and theme variables its renderer reads, t
 | `accTitle` and `accDescr` | `accTitle: Checkout` | Supported | The screen reader's label and description for the diagram ([common features](common.md#accessibility)). |
 | A description over several lines | `accDescr {` … `}` | Supported | Without its `}`, Mermaid rejects it, and so does merfolk (`MF1004` at the `{`). |
 | `%%` comments | `%% a comment`, `service a(server)[A] %% note` | Supported | On their own line or after a statement. |
-| `#` comments | `# a comment` | Supported | Not a comment in this type: Mermaid rejects it, and so does merfolk (`MF1004`). |
-| `;` between statements | `a:R -- L:b; b:B -- T:a` | Supported | Not a separator in this type: Mermaid rejects it, and so does merfolk (`MF1004`). One statement to a line. |
+| `#` comments | `# a comment` | Supported | Rejected, as in Mermaid. Not a comment in this type: Mermaid rejects it, and so does merfolk (`MF1004`). |
+| `;` between statements | `a:R -- L:b; b:B -- T:a` | Supported | Rejected, as in Mermaid. Not a separator in this type: Mermaid rejects it, and so does merfolk (`MF1004`). One statement to a line. |
 | Ids: letters, digits, `_` and `-` | `service my-svc_1(server)`, `service 2b(server)` | Supported | An id may not end with `-`. |
-| An id starting with `L`, `R`, `T` or `B` | `service Router(server)[R]` | Supported | Mermaid reads the letter as a side, and rejects the source; so does merfolk (`MF1003`). After `service`, `group` or `junction` the message is only "Expected an id after 'service', found 'R'"; where such an id starts a line, as in the edge `Router:R -- L:a`, it adds "(an id may not start with L, R, T or B, which Mermaid reads as a side)". Use a lower-case id, such as `router`. |
+| An id starting with `L`, `R`, `T` or `B` | `service Router(server)[R]` | Supported | Rejected, as in Mermaid. Mermaid reads the letter as a side, and rejects the source; so does merfolk (`MF1003`). After `service`, `group` or `junction` the message is only "Expected an id after 'service', found 'R'"; where such an id starts a line, as in the edge `Router:R -- L:a`, it adds "(an id may not start with L, R, T or B, which Mermaid reads as a side)". Use a lower-case id, such as `router`. |
 | A keyword as an id | `service in(server)`, `service row(server)` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A letter outside ASCII in an id | `service café(server)` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). Any letter is fine in a title. |
 | An icon name with spaces | `service a( server )` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). An icon name is letters, digits, `_`, `-` and `:`. |

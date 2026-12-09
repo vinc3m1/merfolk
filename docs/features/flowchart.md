@@ -8,6 +8,7 @@ Every feature of Mermaid's flowcharts, and what merfolk does with it. The status
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:05-08:00 (a link to an edge's id: strict mode rejects a source Mermaid accepts, and why)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -155,7 +156,7 @@ Shape data names a shape: `A@{ shape: name, label: "text" }`. Every name Mermaid
 | A shape name Mermaid does not have | `A@{ shape: nosuch }` | Supported | Mermaid rejects it, and so does merfolk (`MF1006`, "No such shape"). Mermaid's own internal names written with capitals or `_` (`squareRect`, `lean_right`, `labelRect`) are rejected the same way, as Mermaid rejects them. |
 | A label in shape data | `A@{ shape: rect, label: "This is a process" }` | Supported | Read as a Markdown label, as in Mermaid, unless `labelType: text`. The label must be text: for a number or `true`, see the next row. |
 | A label that is a number or `true`/`false` | `A@{ shape: circle, label: 2024 }`, `A@{ label: true }` | Not supported | Mermaid takes it as the text `2024`. merfolk gives warning `MF2004` ("Shape data with a 'label' that merfolk cannot read is not supported yet"): the views leave out the whole statement, an edge on the same line included, so `A@{ shape: circle, label: 2024 } --> B` draws neither the edge nor `B` (and a diagram with nothing else fails); strict mode rejects the source. Quote it: `label: "2024"`. Why: not yet ([`MF2004`](../../conformance/diagnostics.md#mf2004)). |
-| Shape data Mermaid's YAML reader rejects | `A@{ shape: rect, shape: circle }`, `A@{ label: "a\qb" }` | Supported | A key given twice, an unknown escape in a double-quoted string, or a control character. Mermaid rejects the source, and so does merfolk (`MF1007`, "Mermaid cannot read this shape data: the key 'shape' is given twice"); the views skip the statement. |
+| Shape data Mermaid's YAML reader rejects | `A@{ shape: rect, shape: circle }`, `A@{ label: "a\qb" }` | Supported | Rejected, as in Mermaid. A key given twice, an unknown escape in a double-quoted string, or a control character. Mermaid rejects the source, and so does merfolk (`MF1007`, "Mermaid cannot read this shape data: the key 'shape' is given twice"); the views skip the statement. |
 
 ## Special shapes
 
@@ -417,7 +418,7 @@ Syntax Mermaid 12.2.0's grammar takes that its flowchart page does not describe.
 | No direction | `graph` alone on the first line | Supported | Top to bottom, as in Mermaid. |
 | Directions as arrows | `graph <`, `graph >`, `graph ^`, `graph v` | Supported | Right to left, left to right, bottom to top and top to bottom, as Mermaid reads them. |
 | Direction `BR` | `flowchart BR` | Not supported | Mermaid accepts it and lays it out top to bottom (its layout does not know `BR`). merfolk's views draw it top to bottom too, with warning `MF2004` ("Direction BR is not supported yet; using TB"), and strict mode rejects the source although Mermaid accepts it. Why: not yet. |
-| A direction Mermaid does not know | `flowchart td`, `graph lr`, `graph ;` | Supported | Directions are upper case only. Mermaid rejects these, and so does merfolk (`MF1002`, "Unknown direction 'td'; use TB, TD, BT, LR or RL"). The views draw the diagram top to bottom, with that error. |
+| A direction Mermaid does not know | `flowchart td`, `graph lr`, `graph ;` | Supported | Rejected, as in Mermaid. Directions are upper case only. Mermaid rejects these, and so does merfolk (`MF1002`, "Unknown direction 'td'; use TB, TD, BT, LR or RL"). The views draw the diagram top to bottom, with that error. |
 | The header in capitals | `FLOWCHART LR` | Supported | Mermaid rejects it, and so does merfolk (`MF1001`, with a hint). |
 | `swimlane-beta` | `swimlane-beta TD` | Not supported | Mermaid's flowchart grammar takes it as a header, but it is a separate diagram type, beta in Mermaid. Error `MF1001`; nothing is drawn. Why: deliberate ([the index](README.md#types-merfolk-does-not-draw)). |
 | A frontmatter title | `---` `title: Node` `---` | Drawn differently | Not drawn; used as the diagram's accessibility label when there is no `accTitle`. Mermaid draws it above the diagram. Flowcharts have no `title` statement. Why: not decided yet ([frontmatter title](../differences-from-mermaid.md#a-frontmatter-title-is-not-drawn-in-seven-families)). |
@@ -431,7 +432,7 @@ Syntax Mermaid 12.2.0's grammar takes that its flowchart page does not describe.
 | Shape data over several lines | `A@{` `shape: rect` `label: \|` … `}` | Supported | Block mappings, and literal and folded text (`\|`, `>`), read as js-yaml reads them. |
 | Shape data merfolk's YAML reader does not read | `A@{ shape: &s rect }`, `A@{ shape: rect, h: 1e3 }`, `A@{ hello }` | Not supported | Anchors, aliases, tags and collections as values, hex numbers and exponents, a key with no value, a `label`, `icon`, `img`, `form`, `pos` or `constraint` that is not text ([above](#expanded-node-shapes)), and a `w` or `h` that is not a number. Warning `MF2004`: the views leave out the whole statement, an edge on the same line included, and strict mode rejects the source although Mermaid accepts it. Mermaid reads `0x10` as 16 and `1e3` as 1,000. Why: not yet ([YAML merfolk does not read](../differences-from-mermaid.md#yaml-merfolk-does-not-read)). |
 | Edge data merfolk's YAML reader does not read | `e1@{ curve: [basis] }`, `e1@{ animate: 0x10 }` | Not supported | What the row above lists, and an `animate`, `animation` or `curve` that is a collection, or a number merfolk cannot write back as JavaScript does (more than 15 significant digits, hex, `.inf`). Mermaid accepts the source. merfolk gives warning `MF2004` ("Edge data with a value that is not plain text or a string is not supported yet"): the views skip the statement and draw the edge without its data, and strict mode rejects the source. Why: not yet ([`MF2004`](../../conformance/diagnostics.md#mf2004)). |
-| Edge data Mermaid's YAML reader rejects | `e1@{ curve: linear, curve: basis }` | Supported | A key given twice, a bad escape or a control character, as for shape data. Mermaid rejects the source, and so does merfolk (`MF1007`, "Mermaid cannot read this edge data"); the views skip the statement. |
+| Edge data Mermaid's YAML reader rejects | `e1@{ curve: linear, curve: basis }` | Supported | Rejected, as in Mermaid. A key given twice, a bad escape or a control character, as for shape data. Mermaid rejects the source, and so does merfolk (`MF1007`, "Mermaid cannot read this edge data"); the views skip the statement. |
 | A space before shape data | `A @{ shape: rect }` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | Keys Mermaid does not use | `A@{ shape: rect, foo: 1 }`, `e1@{ foo: 1 }` | Supported | Ignored with no note, in both. |
 | Edges whose two ends do not match | `A x-- a --> B`, `A <-- a --- B` | Not supported | Mermaid accepts the source and draws a plain arrow, by accident of its code. merfolk warns with `MF2003`: the views leave the statement out, and strict mode rejects the source. Why: not yet ([`MF2003`](../../conformance/diagnostics.md#mf2003)). |
@@ -471,7 +472,7 @@ merfolk has these defaults, which an app can change (`Limits`, set for the views
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| More than 500 edges | 501 `a --> b` lines | Supported | Error `MF3003`. Mermaid's `maxEdges` is also 500, and Mermaid rejects the source too. |
+| More than 500 edges | 501 `a --> b` lines | Supported | Rejected, as in Mermaid. Error `MF3003`. Mermaid's `maxEdges` is also 500, and Mermaid rejects the source too. |
 | More than 2,000 nodes | 2,001 node lines | Not supported | Error `MF3002`. Mermaid has no such limit. |
 | Subgraphs nested more than 64 deep | 65 `subgraph` lines, then their `end`s | Not supported | Error `MF3007`. Mermaid has no such limit. |
 | More than 1,000 subgraphs | 1,001 `subgraph` … `end` blocks | Not supported | Error `MF3008`. Mermaid has no such limit. |

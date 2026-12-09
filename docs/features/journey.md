@@ -6,6 +6,7 @@ Every feature of Mermaid's user journey diagrams, and what merfolk does with it.
 - **Revised**: 2026-12-09T03:21-08:00 (review fixes: a journey with no tasks, task names that start with a keyword, `%%` after text, `click` and `style` in a journey, `primaryColor` and the section fills, when the cards are used, and the summary split by status)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -58,7 +59,7 @@ Mermaid 12.2.0's user journey page has one heading, an example and three short p
 | A long task name | `Walk to the station and catch the train: 3: Me` | Supported | Wrapped at the box's width (150, or [`width`](#settings)) and centred, as Mermaid's HTML label wraps it. |
 | A task without `:` | `Make tea` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected ':' and a score after the task"). |
 | A `:` with no score after it | `Make tea:` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Expected a score after 'Make tea:'"). |
-| `#` in a task name | `Make tea #1: 5: Me` | Supported | `#` starts a comment, so the task has no `:` left. Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `#` in a task name | `Make tea #1: 5: Me` | Supported | Rejected, as in Mermaid. `#` starts a comment, so the task has no `:` left. Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A third `:` | `Make tea: 5: Me: extra` | Supported | Everything from the third `:` on is ignored, as in Mermaid. |
 
 ### Scores
@@ -148,7 +149,7 @@ Syntax Mermaid 12.2.0's grammar takes that its user journey page does not descri
 | A task name that starts with a keyword | `Journey home: 3: Me`, `Section review: 3: Me`, `Title page: 3: Me` | Supported | Mermaid reads `journey`, `title` and `section` in any case, ahead of a task, and so does merfolk, so none of these is a task. `Journey home` is the header again: Mermaid rejects it, and so does merfolk (`MF1003`, "'journey' may only start the diagram"). `Section review` is a section named "review" followed by `: 3: Me`: rejected (`MF1003`). `Title page: 3: Me` is accepted with no error or warning as the diagram's title, "page: 3: Me", and no task is drawn for it. Only the whole word counts: `Journeys end: 3: Me` and `Titles: 3: Me` are tasks. Reword such a name, for example `Home journey: 3: Me`. |
 | `click`, `style`, `classDef` and `class` | `click Make href "x"`, `style x fill:red` | Supported | Not journey syntax, in Mermaid or in merfolk: a journey has no links, callbacks, tooltips or styles of its own, so [the common page's `click` rows](common.md#links-callbacks-and-tooltips) do not apply. Each line is read as a task, as Mermaid reads it. `click Make href "x"`, `classDef foo fill:#f00` and `class x foo` have no score: Mermaid rejects them, and so does merfolk (`MF1003`, "Expected ':' and a score after the task …", or for `classDef foo fill:#f00`, whose `#` starts a comment, "Expected a score after 'classDef foo fill:'"). `style x fill:red` is accepted as a task named "style x fill" whose score, `red`, is not a number, so its box is drawn with no face ([scores](#scores)). |
 | `title` or `section` alone on its line | `title` then `My day` on the next line | Supported | The next line becomes the title or the section's name, as in Mermaid. |
-| `;` | `Make tea: 5: Me; Go: 3: Me` | Supported | A journey has no statement separator. Mermaid rejects `;` anywhere outside a comment or an accessibility text, and so does merfolk (`MF1004`, "Unrecognized text ';'"). |
+| `;` | `Make tea: 5: Me; Go: 3: Me` | Supported | Rejected, as in Mermaid. A journey has no statement separator. Mermaid rejects `;` anywhere outside a comment or an accessibility text, and so does merfolk (`MF1004`, "Unrecognized text ';'"). |
 | The word `journey` again | `journey` on a later line | Supported | Mermaid reads it as the header again and rejects it, and so does merfolk (`MF1003`, "'journey' may only start the diagram"). |
 | A longer first word | `journeyX` | Supported | Mermaid takes it for a journey and then rejects it, and so does merfolk (`MF1003`). |
 | Line breaks | `Make<br>tea: 5: Me` | Supported | With the default `textPlacement` (`fo`), `<br>` is drawn as written, as Mermaid draws it; with `tspan` each `<br>` starts a new line ([settings](#settings)). At the left, a `<br>` in a person's name is drawn as a space, as in Mermaid. |

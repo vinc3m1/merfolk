@@ -15,7 +15,10 @@ each file is found by its name anywhere in its core), each with:
   parsed diagram. A fixture counts unless it is pending in that language (`pendingIn`) or marked as a
   deliberate difference (`mermaidException`). This is reading only: nothing about drawing.
 - the counts of its feature page, docs/features/<family>.md (the corpus name, lower case): how many
-  rows of its `| Feature | Example | Status | Details |` tables have each status (STATUSES). Every
+  rows of its `| Feature | Example | Status | Details |` tables have each status (STATUSES), with the
+  Supported rows about a source Mermaid rejects, which merfolk's strict parser rejects too, counted
+  apart as "rejected by both" (REJECTED: their Details start "Rejected, as in Mermaid", "Mermaid
+  rejects", "Mermaid fails" or "Mermaid finds no diagram"), so that "supported" counts only what works. Every
   registered family must have a page, so a new family must write one; a family that is not registered
   needs none.
 
@@ -56,6 +59,11 @@ END = "<!-- families:end -->"
 
 # The statuses of the feature pages, in the index's order (docs/features/README.md, "Statuses").
 STATUSES = ["Supported", "Drawn differently", "Data only", "Ignored", "Not supported"]
+# A Supported row about a source both Mermaid and merfolk's strict parser reject: the index's definition of
+# Supported says how such a row's Details start. Counted apart from the other Supported rows.
+REJECTED = re.compile(r"(Rejected, as in Mermaid|Mermaid rejects|Mermaid fails|Mermaid finds no diagram)")
+# The columns of the counts, in the index's order: Supported less the rejected rows, then those, then the rest.
+COLUMNS = ["Supported", "Rejected by both", "Drawn differently", "Data only", "Ignored", "Not supported"]
 FEATURE_HEADER = ["Feature", "Example", "Status", "Details"]
 COMMON_PAGE = "common"
 
@@ -261,7 +269,7 @@ def page_counts(name, problems):
     path = os.path.join(FEATURES, name + ".md")
     if not os.path.isfile(path):
         return None
-    counts = {s: 0 for s in STATUSES}
+    counts = {s: 0 for s in COLUMNS}
     in_table = False
     with open(path, encoding="utf-8") as f:
         for number, line in enumerate(f, 1):
@@ -277,8 +285,10 @@ def page_counts(name, problems):
             where = f"docs/features/{name}.md:{number}"
             if len(row) != len(FEATURE_HEADER):
                 problems.append(f"{where}: a row with {len(row)} cells, not 4 (an unescaped `|`? write it `\\|`)")
-            elif row[2] not in counts:
+            elif row[2] not in STATUSES:
                 problems.append(f"{where}: the status {row[2]!r} is none of {STATUSES}")
+            elif row[2] == "Supported" and REJECTED.match(row[3]):
+                counts["Rejected by both"] += 1
             else:
                 counts[row[2]] += 1
     return counts
@@ -286,7 +296,7 @@ def page_counts(name, problems):
 
 def features_cell(name, counts):
     """The README's link to a page, with its counts per status (statuses with no rows left out)."""
-    parts = [f"{counts[s]:,} {s.lower()}" for s in STATUSES if counts[s]]
+    parts = [f"{counts[s]:,} {s.lower()}" for s in COLUMNS if counts[s]]
     return f"[{', '.join(parts)}](docs/features/{name}.md)"
 
 
@@ -338,15 +348,15 @@ def index_text(index, families, counts, common, problems):
             problems.append(f"docs/features/README.md: a row for {page}.md, which is no registered family's page")
             out.append(line)
             continue
-        if len(row) != 9:
-            problems.append(f"docs/features/README.md: the row for {page}.md has {len(row)} cells, not 9")
+        if len(row) != 10:
+            problems.append(f"docs/features/README.md: the row for {page}.md has {len(row)} cells, not 10")
             out.append(line)
             continue
         seen.add(page)
         if figure is not None:
             text, folder = figure
             row[3] = f"[{text}](../../conformance/fixtures/{folder}/)"
-        row[4:9] = [str(page_counts_[s]) for s in STATUSES]
+        row[4:10] = [str(page_counts_[s]) for s in COLUMNS]
         out.append(row_text(row))
     for page in [COMMON_PAGE] + [page_name(t) for t in families]:
         if page not in seen:

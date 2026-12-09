@@ -6,6 +6,7 @@ Every feature of Mermaid's pie charts, and what merfolk does with it. The status
 - **Revised**: 2026-12-09T03:09-08:00 (an open quote or `accDescr {` block, `MF1005`; a very large value's result; number settings in quotes and a `textPosition` outside 0 to 10 are drawn differently; the header's summary lists every row that is not Supported)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -131,14 +132,14 @@ Syntax Mermaid 12.2.0's grammar takes that its pie chart page does not describe,
 | A description over several lines | `accDescr {` … `}` | Supported | |
 | A description block with no closing `}` | `accDescr {` then `no end`, and no `}` after | Supported | Mermaid rejects it, and so does merfolk: error `MF1005` ("An accessibility description is not closed with '}'"), and the lines meant for the description are read as statements (`MF1004` for `no end`). Lenient mode skips those lines and draws the sections that follow. |
 | A quote left open on the last line | `"Cats" : 2` then `"Dogs : 3` | Supported | Mermaid rejects it, and so does merfolk: error `MF1005` ("A quoted text is not closed with '"'"). Lenient mode draws the sections before it. |
-| A quote left open before more lines | `"Cats" : 2`, `"Dogs : 3`, `"Rats" : 4` | Supported | The label runs on to the next quote, the one that opens `"Rats"`, so the error is on the next line: `MF1004` ("Unrecognized text 'Rats"'"). Mermaid rejects it, and so does merfolk. Lenient mode draws the sections before the open quote; the sections after it are lost too, since every later quote pairs with the wrong one, and with no section before it the chart fails. |
+| A quote left open before more lines | `"Cats" : 2`, `"Dogs : 3`, `"Rats" : 4` | Supported | Rejected, as in Mermaid. The label runs on to the next quote, the one that opens `"Rats"`, so the error is on the next line: `MF1004` ("Unrecognized text 'Rats"'"). Mermaid rejects it, and so does merfolk. Lenient mode draws the sections before the open quote; the sections after it are lost too, since every later quote pairs with the wrong one, and with no section before it the chart fails. |
 | `accTitle` without a colon | `accTitle Pets` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 | A frontmatter title | `---` `title: Pets` `---` | Supported | Drawn as the title when there is no `title` statement, as Mermaid draws it. |
 | `%%` comments | `%% a comment`, `"Dogs" : 3 %% after` | Supported | On their own line or after a statement. |
 | `#` comments | `# a comment` | Supported | Mermaid rejects them in a pie chart, and so does merfolk (`MF1004`). |
 | `;` between statements | `"Dogs" : 3; "Cats" : 2` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). Put each section on its own line. |
 | Two sections on one line | `"Dogs" : 3 "Cats" : 2` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
-| `click`, `style`, `classDef` | `click Dogs "https://…"` | Supported | Not part of a pie chart: Mermaid rejects them, and so does merfolk (`MF1004`). |
+| `click`, `style`, `classDef` | `click Dogs "https://…"` | Supported | Rejected, as in Mermaid. Not part of a pie chart: Mermaid rejects them, and so does merfolk (`MF1004`). |
 | A `---` block or `%%{ … }%%` after the header | `---` … `---` between sections | Supported | Mermaid's grammar hides everything inside one, and so does merfolk. |
 | Quotes inside an HTML tag in a label | `"<b class="big">Big</b>" : 3` | Supported | One label, `<b class='big'>Big</b>`, as Mermaid reads it. |
 | HTML in a label | `"<b>Dogs</b>" : 3` | Supported | Drawn as written, tags and all, as Mermaid's pie chart draws it. |

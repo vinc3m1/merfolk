@@ -6,6 +6,7 @@ Every feature of Mermaid's block diagrams, and what merfolk does with it. The st
 - **Revised**: 2026-12-09T03:28-08:00 (review fixes: a two-headed link and a link's text are drawn differently; the frontmatter title is not an accessibility label; rows for `~~~`, shapes in a link, the thick and dotted lines with no head, `:::` and `@{ }`; which theme colours a source can set, and what a value that is not a colour does)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -167,7 +168,7 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 | Other CSS properties | `style c opacity:0.5`, `style d font-family:serif` | Ignored | No note. Mermaid applies them (a see-through block, a serif label); merfolk draws natively, with no CSS. Why: fonts are the app's (deliberate, [fonts](../differences-from-mermaid.md#fonts)); the other properties are not yet, and no decision records them. |
 | A value merfolk cannot use | `style a fill:notacolor`, `style a font-size:300px` | Ignored | No note: block diagrams give no `MF4002`, which flowcharts give for the same declaration. Mermaid's CSS ignores the colour too, but draws the 300-pixel text; merfolk takes sizes up to 200. |
 | `style` before the block | `style a fill:#f00` then `a` | Supported | Mermaid rejects it (its database throws), and so does merfolk (`MF1701`). |
-| `style` on a list of blocks | `style a,b fill:#f00` | Supported | Mermaid looks up `a,b` as one id and rejects the source, and so does merfolk (`MF1701`). |
+| `style` on a list of blocks | `style a,b fill:#f00` | Supported | Rejected, as in Mermaid. Mermaid looks up `a,b` as one id and rejects the source, and so does merfolk (`MF1701`). |
 
 ## Class Styling
 
@@ -178,7 +179,7 @@ Each shape is drawn as Mermaid draws it with its `neo` look, at the size Mermaid
 | A space after the comma | `class a, b x` | Supported | Mermaid looks up `" b"`, and its database ends up with a second, unstyled `b` that is the one drawn; only `a` takes the class. merfolk reads and draws the same. Write `class a,b x`. |
 | Two classes on one block | `class a x` then `class a y` | Supported | Both apply, in order. |
 | `classDef default` | `classDef default fill:#f00` | Ignored | No note. Mermaid applies it to every block with no class of its own; merfolk applies it to none. Why: not yet, and no decision records it (flowchart and ER diagrams apply it). |
-| The `:::` shorthand | `a:::x` | Supported | Block diagrams have no `:::`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004` at the first `:`). Use `class a x`. |
+| The `:::` shorthand | `a:::x` | Supported | Rejected, as in Mermaid. Block diagrams have no `:::`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004` at the first `:`). Use `class a x`. |
 | A `class` before the block | `class a x` then `a` | Supported | Mermaid's database then never places the block, so it is not drawn, in Mermaid or merfolk. A diagram with nothing else draws nothing (`MF5002` from `Merfolk.validate`, as for [an empty diagram](common.md#reading-a-source)). |
 
 ## Detailed Examples Illustrating Various Features
@@ -236,12 +237,12 @@ Syntax Mermaid 12.2.0's grammar takes, or rejects, that its block page does not 
 | `title` | `title Hello` | Supported | Block diagrams have no `title` statement: `title` and `Hello` are two blocks, in Mermaid and merfolk. |
 | A frontmatter title | `---` `title: Hello` `---` | Supported | Read and not used, as in Mermaid: it is not drawn, and it is not the diagram's accessibility label (Mermaid's block SVG has no title either). A screen reader hears merfolk's summary of the diagram for the whole, then each block, composite and link. |
 | `direction` | `direction LR` | Supported | Not a statement: `direction` and `LR` are blocks, as in Mermaid. |
-| `accTitle` and `accDescr` | `accTitle: Checkout`, `accDescr: …`, `accDescr { … }` | Supported | Mermaid's block grammar has no statement for them, so it rejects the source, and so does merfolk (`MF1003`). merfolk's views still give the screen reader each block (its label, or its id), each composite ("Group: label") and each link ("start to end", and its label). |
+| `accTitle` and `accDescr` | `accTitle: Checkout`, `accDescr: …`, `accDescr { … }` | Supported | Rejected, as in Mermaid. Mermaid's block grammar has no statement for them, so it rejects the source, and so does merfolk (`MF1003`). merfolk's views still give the screen reader each block (its label, or its id), each composite ("Group: label") and each link ("start to end", and its label). |
 | An empty description block | `accDescr { }` | Supported | Accepted with no effect, as in Mermaid. |
-| `click`, `linkStyle`, `interpolate`, `default` | `click a href "https://…"` | Supported | Not block statements: Mermaid rejects them, and so does merfolk (`MF1003`). Block diagrams have no links or callbacks. |
+| `click`, `linkStyle`, `interpolate`, `default` | `click a href "https://…"` | Supported | Rejected, as in Mermaid. Not block statements: Mermaid rejects them, and so does merfolk (`MF1003`). Block diagrams have no links or callbacks. |
 | A flowchart link label | `a -->\|x\| b` | Supported | Not a label: Mermaid reads `\|x\|` as a block, linked from `a`, then `b`. merfolk reads and draws the same. |
 | `&` between blocks | `a & b` | Supported | A block named `&`, as in Mermaid. |
-| Shape data | `a@{ shape: rect }` | Supported | Block diagrams have no `@{ }`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004`). Give the shape with brackets (`a["x"]`). |
+| Shape data | `a@{ shape: rect }` | Supported | Rejected, as in Mermaid. Block diagrams have no `@{ }`: Mermaid rejects it ("Unrecognized text"), and so does merfolk (`MF1004`). Give the shape with brackets (`a["x"]`). |
 | Markdown labels | ``a["`**bold**`"]`` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "found a Markdown text, which block diagrams do not take"). |
 | Line breaks | `a["one<br>two"]` | Supported | `<br>`, `<br/>` and `<br />`. Also in link text. |
 | HTML in labels | `a["<b>Bold</b> text"]` | Drawn differently | merfolk draws the tags as written; Mermaid draws block labels as HTML and shows **Bold** in bold. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |

@@ -6,6 +6,7 @@ Every feature of Mermaid's git graphs, and what merfolk does with it. The status
 - **Revised**: 2026-12-09T03:21-08:00 (review fixes: which look the Supported rows compare with; an `id:` that spells a made-up id, for commits and merges; a theme colour that is not a colour, which Mermaid accepts in a git graph; `lineColor` and `primaryColor`; the directions a git graph does not take)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -79,7 +80,7 @@ The Supported rows about drawing compare merfolk with what Mermaid 12.2.0 draws 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `checkout` | `checkout main` | Supported | Later commits go on that branch. |
-| A branch that does not exist | `checkout nope` | Supported | Mermaid's page says this logs a console error; in fact Mermaid rejects the diagram, and so does merfolk (`MF1581`, "Trying to checkout branch which is not yet created"). |
+| A branch that does not exist | `checkout nope` | Supported | Rejected, as in Mermaid. Mermaid's page says this logs a console error; in fact Mermaid rejects the diagram, and so does merfolk (`MF1581`, "Trying to checkout branch which is not yet created"). |
 
 ## Merging two branches
 
@@ -238,7 +239,7 @@ Syntax Mermaid 12.2.0's grammar takes that its git graph page does not describe.
 | A statement on the header's line | `gitGraph commit`, `gitGraph TB:commit` | Supported | |
 | `gitGraph:` and `gitGraph :` | `gitGraph:` | Supported | The same as `gitGraph`. |
 | `%%` comments | `%% a comment`, `commit %% at the end` | Supported | |
-| `#` | `# not a comment` | Supported | Not a comment in a git graph: Mermaid rejects it, and so does merfolk (`MF1004`). |
+| `#` | `# not a comment` | Supported | Rejected, as in Mermaid. Not a comment in a git graph: Mermaid rejects it, and so does merfolk (`MF1004`). |
 | A YAML block between statements | `---` `foo: bar` `---` after `commit` | Supported | Skipped, as Mermaid's grammar skips it. |
 | Keywords in another case | `COMMIT`, `Branch dev` | Supported | Mermaid rejects them, and so does merfolk (`MF1003`, "Expected a statement"). |
 | `;` between statements, or two on a line | `commit; commit`, `commit commit` | Supported | Mermaid rejects both, and so does merfolk (`MF1004`, `MF1003`). Each statement takes its own line. |

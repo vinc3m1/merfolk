@@ -6,6 +6,7 @@ Every feature of Mermaid's packet diagrams, and what merfolk does with it. The s
 - **Revised**: 2026-12-09T03:24-08:00 (review fixes: a packet with no fields, the general theme variables in dark mode, label and title sizes merfolk does not take, a `bitsPerRow` that is not a whole number read differently, and more than 10,000 rows as Not supported at the default limits)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -32,7 +33,7 @@ The tables follow the headings of Mermaid 12.2.0's packet diagram page, then lis
 | A field that crosses a row's end | `0-39: "Big"` | Supported | Split at the row's end into pieces, each drawn as its own box with the field's whole label and its own bit numbers, as Mermaid draws it. A screen reader reads the field once, and a tap on any of its pieces is a tap on the field. |
 | The first field not starting at bit 0 | `5-7: "a"` as the first field | Supported | Mermaid rejects it, and so does merfolk (`MF1741`, "Packet block 5 - 7 is not contiguous. It should start from 0."). |
 | Fields that leave a gap | `0-7: "a"` then `9-15: "b"` | Supported | Mermaid rejects it, and so does merfolk (`MF1741`, "… It should start from 8."). The views leave the field out and draw the rest; each later field must then follow the last field kept. |
-| Fields that overlap or repeat | `0-7: "a"` then `5-15: "b"` | Supported | As a gap: Mermaid rejects it, and so does merfolk (`MF1741`). |
+| Fields that overlap or repeat | `0-7: "a"` then `5-15: "b"` | Supported | Rejected, as in Mermaid. As a gap: Mermaid rejects it, and so does merfolk (`MF1741`). |
 
 ## Bits Syntax
 
@@ -154,7 +155,7 @@ Syntax Mermaid 12.2.0's grammar takes that its packet page does not describe, an
 | `accTitle` and `accDescr` | `accTitle: TCP header` | Supported | The screen reader's label and description for the diagram ([common features](common.md#accessibility)). |
 | A description over several lines | `accDescr {` … `}` | Supported | |
 | `%%` comments | `%% a comment` | Supported | On their own line or after a statement. |
-| `#` comments | `# a comment` | Supported | Not a comment in a packet diagram: Mermaid rejects it, and so does merfolk (`MF1004`). |
+| `#` comments | `# a comment` | Supported | Rejected, as in Mermaid. Not a comment in a packet diagram: Mermaid rejects it, and so does merfolk (`MF1004`). |
 | More than 10,000 rows | `0-399999: "Payload"` | Not supported | At merfolk's default limits such a packet fails with error `MF3002` and nothing is drawn ([limits](#limits)), where Mermaid draws its first 10,000 rows: it packs at most 10,000 rows and silently leaves out every bit after them. With `Limits.maxNodes` raised past the packet's fields and pieces, merfolk packs the same 10,000 rows as Mermaid and leaves out the same bits. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)). |
 
 ## At a phone's width

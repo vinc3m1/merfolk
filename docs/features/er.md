@@ -6,6 +6,7 @@ Every feature of Mermaid's entity relationship (ER) diagrams, and what merfolk d
 - **Revised**: 2026-12-09T03:13-08:00 (review fixes: dark mode's entity fills and a subgraph's own direction are drawn differently; `themeCSS` is ignored; every theme variable by what it does; the keywords a label cannot be; names in quotes with `%` or `\`; labels cut at 2,000 characters and the layout's share of the work budget)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -259,7 +260,7 @@ Syntax Mermaid 12.2.0's grammar takes that its ER page does not describe, and ho
 | An entity named as a subgraph's id, before the subgraph | `X \|\|--\|\| S : before`, then `subgraph S` … `end` | Drawn differently | Mermaid drops the entity `S` and draws the relationship to nothing; merfolk draws it to the subgraph's box, as Pele does ([ER design](../design/2026-11-22-er-diagrams.md), choice 11). |
 | A subgraph id used twice | `subgraph S` … `end`, then `subgraph S [Second]` … `end` | Supported | Drawn once, with its last definition, as Mermaid looks it up. |
 | `click` | `click A href "https://example.com"` | Supported | Not an ER statement: Mermaid reads `click`, `href` and `https://example.com` as three more entities, and so does merfolk. ER diagrams have no links. |
-| `linkStyle` | `linkStyle 0 stroke:#f00` | Supported | Not an ER statement: Mermaid rejects it, and so does merfolk (`MF1003`). Relationships cannot be styled. |
+| `linkStyle` | `linkStyle 0 stroke:#f00` | Supported | Rejected, as in Mermaid. Not an ER statement: Mermaid rejects it, and so does merfolk (`MF1003`). Relationships cannot be styled. |
 | Line breaks | `A \|\|--\|\| B : "one<br>two"`, `"One<br>two"` | Supported | `<br>`, `<br/>` and `<br />`, in names, labels and attribute cells. |
 | HTML other than `<br>` | `"<b>Bold</b>" \|\|--\|\| B : "<i>it</i>"` | Drawn differently | Drawn as written, tags and all. Mermaid draws ER labels as HTML and shows the formatting. Use Markdown, which both draw. Why: deliberate ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |
 | Entity codes | `"Fish #amp; chips" \|\|--\|\| B : "I #9829; it"` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself where you can. |

@@ -5,6 +5,7 @@ Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does w
 - **Date**: 2026-12-09T03:42-08:00
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -68,7 +69,7 @@ Syntax Mermaid 12.2.0's grammar takes that its Ishikawa page does not describe, 
 | A header and a line break, nothing else | `ishikawa` and a line break | Drawn differently | Mermaid accepts it and draws an empty picture. merfolk's views show their empty placeholder, and `merfolk check` (`Merfolk.validate`) fails it with error `MF5002` ("The diagram has nothing to draw"), in strict and lenient mode alike. Why: deliberate, as for a header alone in every type ([common features](common.md#reading-a-source); [`MF5002`](../../conformance/diagnostics.md#mf5002)). |
 | A blank line right after the header | `ishikawa`, a blank line, then the effect | Supported | Mermaid rejects it, and so does merfolk (`MF1003`, "Mermaid does not allow a blank line right after 'ishikawa'"). Blank lines later on are fine. |
 | White space at the end of the header's line | `ishikawa␠␠` then the effect | Supported | Mermaid rejects it (its lexer reads the white space and the line break as one token, as it reads a blank line), and so does merfolk (`MF1003`, "Mermaid does not allow white space at the end of the line of 'ishikawa'"). |
-| A line that starts with the word `ishikawa` | `  Ishikawa diagram`, `  ishikawa-2` | Supported | Mermaid reads the word as the diagram's keyword wherever a line starts with it, and rejects the source; so does merfolk (`MF1861`, "A line cannot start with the word 'Ishikawa': Mermaid reads it as the diagram's keyword"). A longer word is fine: `ishikawas` and `ishikawa_x` are text. |
+| A line that starts with the word `ishikawa` | `  Ishikawa diagram`, `  ishikawa-2` | Supported | Rejected, as in Mermaid. Mermaid reads the word as the diagram's keyword wherever a line starts with it, and rejects the source; so does merfolk (`MF1861`, "A line cannot start with the word 'Ishikawa': Mermaid reads it as the diagram's keyword"). A longer word is fine: `ishikawas` and `ishikawa_x` are text. |
 | `%%` comment lines | `  %% a comment` | Supported | Left out, as in Mermaid. |
 | `%%` after a line's text | `  Cause %% not a comment` | Supported | Part of the text, as in Mermaid: the cause is `Cause %% not a comment`. |
 | `title`, `accTitle` and `accDescr` | `  accTitle: x`, `  title Y` | Supported | Mermaid's Ishikawa grammar has no such statements, so each is a cause with that text, in Mermaid and in merfolk. |

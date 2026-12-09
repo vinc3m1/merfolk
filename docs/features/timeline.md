@@ -6,6 +6,7 @@ Every feature of Mermaid's timelines, and what merfolk does with it. The statuse
 - **Revised**: 2026-12-09T03:19-08:00 (review fixes: periods that start with a keyword, no white space after a `:`, the `disableMultiColor` spelling, `%%` after a period, theme colours that are not colours, which `timeline:` settings Mermaid reads, and when the views draw nothing)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -48,7 +49,7 @@ The tables follow the headings of Mermaid 12.2.0's timeline page, then list [eve
 | A time period with no events | `2002` | Supported | Its box is drawn and joined to the axis. Mermaid draws the dashed line below it anyway; merfolk stops it at the axis. |
 | A `:` inside an event | `2002 : at 12:00 lunch` | Supported | An event runs to the end of the line or to a `:` followed by white space, so `12:00` stays in the text, as in Mermaid. |
 | A `:` inside a time period | `12:00 : lunch` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`, "an event needs white space after ':'"): a period runs only to the first `:`. Write `12.00` or `noon`. |
-| No white space after the `:` | `2002:LinkedIn`, `2002 :LinkedIn`, `2004 :` as the last line | Supported | An event starts at a `:` followed by white space (a space, a tab or a line break) and at least one more character. Without that, Mermaid rejects the source, and so does merfolk (`MF1004`, "an event needs white space after ':'"). Write `2002 : LinkedIn`. |
+| No white space after the `:` | `2002:LinkedIn`, `2002 :LinkedIn`, `2004 :` as the last line | Supported | Rejected, as in Mermaid. An event starts at a `:` followed by white space (a space, a tab or a line break) and at least one more character. Without that, Mermaid rejects the source, and so does merfolk (`MF1004`, "an event needs white space after ':'"). Write `2002 : LinkedIn`. |
 | An event before any time period | `: orphan` as the first statement | Supported | Mermaid rejects it (its database fails), and so does merfolk (`MF1561`). |
 
 ## Grouping of time periods in sections/ages

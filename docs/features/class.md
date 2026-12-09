@@ -6,6 +6,7 @@ Every feature of Mermaid's class diagrams, and what merfolk does with it. The st
 - **Revised**: 2026-12-09T03:22-08:00 (review fixes: `classDef` applies only to the classes before it in Mermaid; member and annotation text smaller than Mermaid's; every theme colour by what it does; names `style` and `classDef` cannot take; `name : Type` one member at a time; a diagram whose statements make nothing; examples Mermaid accepts)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -57,7 +58,7 @@ The tables follow the headings of Mermaid 12.2.0's class diagram page, then list
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | One member at a time, after `:` | `BankAccount : +String owner` | Drawn differently | In merfolk's smaller member text ([the class box](#class)). |
-| `name : Type` one member at a time | `Student : -idCard : IdCard` | Supported | The member after the first `:` ends at the next `:`, so Mermaid rejects it, and so does merfolk (`MF1003`). Inside braces, as Mermaid's own `direction` example writes it, `-idCard : IdCard` is one attribute, drawn as written in both. |
+| `name : Type` one member at a time | `Student : -idCard : IdCard` | Supported | Rejected, as in Mermaid. The member after the first `:` ends at the next `:`, so Mermaid rejects it, and so does merfolk (`MF1003`). Inside braces, as Mermaid's own `direction` example writes it, `-idCard : IdCard` is one attribute, drawn as written in both. |
 | Members in braces | `class BankAccount{` … `}` | Drawn differently | In merfolk's smaller member text ([the class box](#class)). |
 | A method or an attribute, by its `()` | `+deposit(amount)` | Drawn differently | A member with `(` and `)` is a method, drawn in the third compartment; any other is an attribute. In merfolk's smaller member text ([the class box](#class)). |
 | A member that names an undeclared class | `Ghost : +int x` | Supported | The class is made, as in Mermaid. |
@@ -220,8 +221,8 @@ Mermaid's page shows these with a web page around the diagram. merfolk never ope
 | `font-weight` | `style A fill:#ff0,font-weight:normal` | Ignored | No note. merfolk keeps names bold and members regular; Mermaid applies it. Why: not yet; no decision records it. |
 | Other CSS properties | `style A fill:#ff0,opacity:0.5` | Ignored | No note. Mermaid applies them as CSS. Why: not decided yet ([smaller differences](../differences-from-mermaid.md#smaller-differences)). |
 | A value that is not a colour or size | `style A fill:notacolor,stroke:#f00` | Supported | The declaration is left out and the others apply, as Mermaid leaves it out: both draw `A` in its palette fill with a red outline. No note in a class diagram (a flowchart warns with `MF4002`). |
-| A first property with a `-` in its name | `style A font-size:30px` | Supported | Mermaid's grammar takes a `-` in a `style` or `classDef` only after a `:`, so Mermaid rejects this, and so does merfolk (`MF1003`). Put another property first: `style A fill:#fff,font-size:30px`. |
-| A class whose name is not plain letters, digits and `_` | `style my-class fill:#f00`, `style com.ex.Foo fill:#f00`, ``style `A b` fill:#f00``, `style 日本 fill:#f00` | Supported | Mermaid's grammar takes only ASCII letters, digits and `_` after `style`, so Mermaid rejects these, and so does merfolk (`MF1003`). Give the class a `classDef` instead: `cssClass "com.ex.Foo" red` or `class com.ex.Foo:::red`, with `classDef red fill:#f00` after it. |
+| A first property with a `-` in its name | `style A font-size:30px` | Supported | Rejected, as in Mermaid. Mermaid's grammar takes a `-` in a `style` or `classDef` only after a `:`, so Mermaid rejects this, and so does merfolk (`MF1003`). Put another property first: `style A fill:#fff,font-size:30px`. |
+| A class whose name is not plain letters, digits and `_` | `style my-class fill:#f00`, `style com.ex.Foo fill:#f00`, ``style `A b` fill:#f00``, `style 日本 fill:#f00` | Supported | Rejected, as in Mermaid. Mermaid's grammar takes only ASCII letters, digits and `_` after `style`, so Mermaid rejects these, and so does merfolk (`MF1003`). Give the class a `classDef` instead: `cssClass "com.ex.Foo" red` or `class com.ex.Foo:::red`, with `classDef red fill:#f00` after it. |
 | A style on a namespace or a note | `style N fill:#f00` | Supported | Accepted and changes nothing, as in Mermaid, whose page says notes and namespaces cannot be styled. |
 
 ### Classes
@@ -232,11 +233,11 @@ Mermaid's page shows these with a web page around the diagram. merfolk never ope
 | Several names in one `classDef` | `classDef first,second fill:#f96` | Drawn differently | Mermaid's own example, `classDef firstClassName,secondClassName font-size:12pt;`, starts with a `-` property, so Mermaid rejects it, and so does merfolk (`MF1003`). Each name is applied as [`classDef`](#classes) says. |
 | `cssClass` | `cssClass "Animal" someclass` | Drawn differently | As [`classDef`](#classes): in Mermaid the `classDef` must come after this line to style the class. |
 | `cssClass` for several classes | `cssClass "nodeId1,nodeId2" someclass` | Drawn differently | As [`classDef`](#classes): in Mermaid the `classDef` must come after this line to style the class. |
-| `;` at the end of a `cssClass` | `cssClass "nodeId1" className;` | Supported | Shown on Mermaid's page, but Mermaid rejects it, and so does merfolk (`MF1004`). |
+| `;` at the end of a `cssClass` | `cssClass "nodeId1" className;` | Supported | Rejected, as in Mermaid. Shown on Mermaid's page, but Mermaid rejects it, and so does merfolk (`MF1004`). |
 | `:::` after the name | `class Animal:::someclass` | Drawn differently | As [`classDef`](#classes): in Mermaid the `classDef` must come after this line to style the class. A dotted or dashed class name is fine here (`class com.ex.Foo:::red`). |
 | `:::` with a body | `class Animal:::someclass {` … `}` | Drawn differently | As [`classDef`](#classes): in Mermaid the `classDef` must come after this line to style the class. |
-| A `classDef` name that is not plain letters, digits and `_` | `classDef my-cls fill:#f00`, `class A:::my-cls`, `cssClass "A" my-cls` | Supported | Mermaid's grammar takes only ASCII letters, digits and `_` in these names, so Mermaid rejects them, and so does merfolk (`MF1003`). Use `my_cls`. |
-| `:::` in a relation | `A:::foo --> B` | Supported | Mermaid's page says this is not allowed: Mermaid rejects it, and so does merfolk (`MF1003`). |
+| A `classDef` name that is not plain letters, digits and `_` | `classDef my-cls fill:#f00`, `class A:::my-cls`, `cssClass "A" my-cls` | Supported | Rejected, as in Mermaid. Mermaid's grammar takes only ASCII letters, digits and `_` in these names, so Mermaid rejects them, and so does merfolk (`MF1003`). Use `my_cls`. |
+| `:::` in a relation | `A:::foo --> B` | Supported | Rejected, as in Mermaid. Mermaid's page says this is not allowed: Mermaid rejects it, and so does merfolk (`MF1003`). |
 
 ### Default class
 
@@ -311,16 +312,16 @@ Syntax Mermaid 12.2.0's grammar takes, or what it does with a source, that its c
 | A `title` statement | `title Shapes`, `title: Shapes` | Supported | Class diagrams have none. Mermaid reads `title Shapes` as a class name on its own line, which makes nothing, and `title: Shapes` as a member `Shapes` of a class named `title`; merfolk does the same. Use the frontmatter title. With nothing else in the diagram, see [a diagram whose statements make nothing](#not-in-mermaids-docs). |
 | A class name alone on a line | `Animal` | Supported | Accepted and makes nothing, as in Mermaid. Declare it with `class Animal`. With nothing else in the diagram, see the next row. |
 | A diagram whose statements make nothing | `classDiagram`, then `Animal` (or `title Shapes`) | Drawn differently | Mermaid accepts it and draws an empty picture. merfolk's views show their empty placeholder, and `Merfolk.validate` (and `merfolk check`) fails it with `MF5002`, as for any diagram with nothing to draw ([common features](common.md#reading-a-source)). |
-| A diagram with only its header | `classDiagram` | Supported | Unlike most types, Mermaid rejects a class diagram with no statement after the header, and so does merfolk (`MF1003`). |
+| A diagram with only its header | `classDiagram` | Supported | Rejected, as in Mermaid. Unlike most types, Mermaid rejects a class diagram with no statement after the header, and so does merfolk (`MF1003`). |
 | Names with dots | `class com.example.Foo` | Supported | One class named `com.example.Foo`. |
 | Names that start with a digit | `class 1st` | Supported | |
 | Keywords as names | `class link`, `class note` | Supported | Mermaid rejects them, and so does merfolk (`MF1003`). Names that only start with a keyword, such as `notes`, `linked` or `Style`, are fine. |
-| `;` between statements | `A --> B; B --> C` | Supported | Not a separator in class diagrams: Mermaid rejects it, and so does merfolk (`MF1004`). One statement per line. |
-| `#` comments | `# a comment` | Supported | Not a comment in class diagrams: Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `;` between statements | `A --> B; B --> C` | Supported | Rejected, as in Mermaid. Not a separator in class diagrams: Mermaid rejects it, and so does merfolk (`MF1004`). One statement per line. |
+| `#` comments | `# a comment` | Supported | Rejected, as in Mermaid. Not a comment in class diagrams: Mermaid rejects it, and so does merfolk (`MF1003`). |
 | `direction` anywhere in a line | `x direction LR y` | Supported | Mermaid's lexer takes any line holding `direction LR` (or `TB`, `BT`, `RL`) as the direction statement, and so does merfolk. |
 | A link target | `link A "https://example.com" _self`, `click B href "https://…" "Tip" _top` | Data only | `_self`, `_blank`, `_parent` or `_top`, handed to the app as `linkTarget`. |
 | Callback arguments | `click A call cb("x", 2)` | Data only | Handed to the app as `callbackArguments`, split as Mermaid splits them (`x`, `2`). |
-| `click` with a callback but no `call` | `click A cb` | Supported | Flowcharts take this; class diagrams do not. Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `click` with a callback but no `call` | `click A cb` | Supported | Rejected, as in Mermaid. Flowcharts take this; class diagrams do not. Mermaid rejects it, and so does merfolk (`MF1003`). |
 | The `state:` section in a class diagram | `config:` `state:` `nodeSpacing: 300` | Ignored | No note. Mermaid 12.2.0 applies the `state:` section's `nodeSpacing` and `rankSpacing` (with `layout: dagre`), `titleTopMargin` and `useMaxWidth` to class diagrams by mistake ([settings](#settings)); merfolk does not. |
 | `<br>` in names, labels and notes | `class A["one<br>two"]`, `A --> B : x<br>y` | Supported | A new line, as in Mermaid. In a member, `<br>` is drawn as written, as Mermaid draws it. |
 | HTML in names and relation labels | `class A["<b>Bold</b>"]`, `A --> B : <b>uses</b>` | Drawn differently | Drawn as written, tags and all. Mermaid draws class names and relation labels as HTML, so the tags format the text. In members Mermaid draws tags as written too, so there merfolk is the same. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |

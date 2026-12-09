@@ -6,6 +6,7 @@ Every feature of Mermaid's Gantt charts, and what merfolk does with it. The stat
 - **Revised**: 2026-12-09T03:14-08:00 (review fixes: the golden images as they are, other weekend and weekday words, the date formats that read nothing or stop Mermaid, unclosed links and descriptions, a task with no name, a click above its task, the pinned column's width, and the excluded-day walk where merfolk stops and Mermaid does not)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -104,7 +105,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 |---|---|---|---|
 | `weekend friday` | `weekend friday` | Supported | With `excludes weekends`, Friday and Saturday are skipped instead. |
 | `weekend saturday` | `weekend saturday` | Supported | The default: Saturday and Sunday. |
-| Any other day | `weekend sunday` | Supported | Mermaid's grammar has only `weekend friday` and `weekend saturday`, so a weekend is Friday and Saturday or Saturday and Sunday, nothing else. Any other word makes the line a task with no data: Mermaid rejects the chart, and so does merfolk (`MF1003`, "Expected ':' and the task's data after 'weekend sunday'"). The views skip the line and keep the Saturday and Sunday weekend. To skip other days, name them: `excludes sunday, monday`. |
+| Any other day | `weekend sunday` | Supported | Rejected, as in Mermaid. Mermaid's grammar has only `weekend friday` and `weekend saturday`, so a weekend is Friday and Saturday or Saturday and Sunday, nothing else. Any other word makes the line a task with no data: Mermaid rejects the chart, and so does merfolk (`MF1003`, "Expected ':' and the task's data after 'weekend sunday'"). The views skip the line and keep the Saturday and Sunday weekend. To skip other days, name them: `excludes sunday, monday`. |
 
 ## Section statements
 
@@ -169,7 +170,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 | A `tickInterval` Mermaid does not take | `tickInterval 1decade`, `tickInterval 0day` | Supported | Ignored without a note, as in Mermaid: d3's automatic ticks are drawn. |
 | An interval that would give more than 10,000 ticks | `tickInterval 1millisecond` on a chart of weeks | Supported | Automatic ticks instead, as in Mermaid. |
 | `weekday` for week ticks | `weekday monday` | Supported | Week ticks fall on that day; Sunday by default. The day is one of `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday` and `sunday`, in full. |
-| `weekday` with another word | `weekday mon` | Supported | Mermaid's grammar has only the seven full names, so the line is read as a task with no data: Mermaid rejects the chart, and so does merfolk (`MF1003`, "Expected ':' and the task's data after 'weekday mon'"). The views skip the line and tick on Sundays. |
+| `weekday` with another word | `weekday mon` | Supported | Rejected, as in Mermaid. Mermaid's grammar has only the seven full names, so the line is read as a task with no data: Mermaid rejects the chart, and so does merfolk (`MF1003`, "Expected ':' and the task's data after 'weekday mon'"). The views skip the line and tick on Sundays. |
 
 ## Output in compact mode
 
@@ -218,7 +219,7 @@ Mermaid's page has a table of the fifteen forms the data can take. Each is read 
 | A link and a callback together | `click c href "https://…" call cb()` | Data only | Both are carried. |
 | Several tasks at once | `click a,b href "https://…"` | Data only | Each task gets the link. |
 | A `click` above its task, or naming no task | `click a href "https://x.com"`, then `A :a, 2024-01-01, 3d` | Supported | Dropped without a note, as in Mermaid: a `click` applies only to the tasks already written above it, so this task has no link, no callback and no bold name. Put `click` lines after the tasks they name. |
-| A link, a callback or a description left open | `click a href "https://x`, `click a call cb(`, `accDescr {` with no `}` | Supported | When the input ends inside a link's quotes, a callback's parentheses or a multi-line `accDescr { … }`, Mermaid rejects the chart, and so does merfolk (`MF1005`, such as "A click callback is not closed with ')' before the end of the input"). The views skip an open `click` and draw the rest of the chart; an open `accDescr {` takes the rest of the source with it, so the views draw nothing. |
+| A link, a callback or a description left open | `click a href "https://x`, `click a call cb(`, `accDescr {` with no `}` | Supported | Rejected, as in Mermaid. When the input ends inside a link's quotes, a callback's parentheses or a multi-line `accDescr { … }`, Mermaid rejects the chart, and so does merfolk (`MF1005`, such as "A click callback is not closed with ')' before the end of the input"). The views skip an open `click` and draw the rest of the chart; an open `accDescr {` takes the rest of the source with it, so the views draw nothing. |
 
 ## Examples
 
@@ -268,12 +269,12 @@ Syntax Mermaid 12.2.0's grammar takes that its Gantt page does not describe.
 | A frontmatter title | `---` `title: Release plan` `---` | Drawn differently | Not drawn; used as the chart's accessibility label when there is no `accTitle` or `title`. Mermaid draws it as it draws `title`, unless the chart has a `title` too. Why: not decided yet ([frontmatter title](../differences-from-mermaid.md#a-frontmatter-title-is-not-drawn-in-seven-families)). |
 | `accTitle` and `accDescr` | `accTitle: Release plan` | Supported | The screen reader's label and description for the chart ([common features](common.md#accessibility)). Beyond Mermaid, each task is its own screen-reader element, read with its states and dates ("Parser, active, critical, 2026-11-12 to 2026-11-24"), and each section and marker too. |
 | A description over several lines | `accDescr {` … `}` | Supported | |
-| `accDescription` | `accDescription Plan` | Supported | Mermaid's lexer has the word but its grammar has no statement for it, so Mermaid rejects it, and so does merfolk (`MF1003`, which suggests `accDescr: …`). |
+| `accDescription` | `accDescription Plan` | Supported | Rejected, as in Mermaid. Mermaid's lexer has the word but its grammar has no statement for it, so Mermaid rejects it, and so does merfolk (`MF1003`, which suggests `accDescr: …`). |
 | Keywords in any case | `DATEFORMAT YYYY-MM-DD`, `SECTION One`, `EXCLUDES weekends` | Supported | Every keyword after the header, as in Mermaid's grammar. The header itself must be written `gantt`: Mermaid rejects `GANTT`, and so does merfolk (`MF1001`). |
 | A keyword with nothing after it | `title` or `dateFormat` alone on a line | Supported | As with `section` ([above](#section-statements)), Mermaid takes the next line as its text, and so does merfolk. |
 | `;` | `A :a, 2024-01-01, 2d; B :b, 2024-01-01, 3d` | Supported | `;` does not separate statements in a Gantt chart. It ends a task's data, and what follows is read as the next task's name: here a task named `; B`. A `;` at the end of a line makes Mermaid reject the chart, and merfolk too (`MF1003`). |
-| `#` after a task's data | `A :a, 2024-01-01, 2d # note` | Supported | `#` ends a task's data, so Mermaid reads `# note` as a task with no data and rejects the chart; so does merfolk (`MF1003`). In a title or a section name, `#` is text. |
-| A task name that starts with a date | `2024-01-01 release :a, 2024-01-01, 2d` | Supported | Mermaid reads the date as a date, not a name, and rejects the chart; so does merfolk (`MF1003`, which says why). Put a word first: `Release 2024-01-01`. |
+| `#` after a task's data | `A :a, 2024-01-01, 2d # note` | Supported | Rejected, as in Mermaid. `#` ends a task's data, so Mermaid reads `# note` as a task with no data and rejects the chart; so does merfolk (`MF1003`). In a title or a section name, `#` is text. |
+| A task name that starts with a date | `2024-01-01 release :a, 2024-01-01, 2d` | Supported | Rejected, as in Mermaid. Mermaid reads the date as a date, not a name, and rejects the chart; so does merfolk (`MF1003`, which says why). Put a word first: `Release 2024-01-01`. |
 | Two tasks with the same id | `A :a, 2024-01-01, 2d`, then `B :a, 2024-02-01, 2d` | Supported | Both are drawn; `after a` means the later one, as in Mermaid. |
 | Section names that are whole numbers | `section 2`, then `section 1` | Supported | Drawn as Mermaid draws them, quirk included: Mermaid places the section names in JavaScript's object key order, which puts whole numbers first, in number order, so a name can sit beside another section's tasks. Give such sections a word too (`section Phase 2`). |
 | HTML in names | `<b>Bold</b> :a, 2024-01-01, 2d` | Supported | Drawn as written, tags and all, as Mermaid's Gantt renderer draws task names, section names and the title. |

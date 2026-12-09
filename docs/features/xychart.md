@@ -6,6 +6,7 @@ Every feature of Mermaid's XY charts, and what merfolk does with it. The statuse
 - **Revised**: 2026-12-09T03:25-08:00 (review fixes: what the views do after a character no word may hold or an unclosed quote, the label length limit, a line written before the categories and a value too large for a number, a palette entry that is not a colour, HTML Mermaid's sanitizer removes, and which demo charts were compared with Mermaid's render)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -244,8 +245,8 @@ Syntax Mermaid 12.2.0's grammar takes that its XY chart page does not describe.
 | `;` between statements | `xychart; title "T"; bar [1, 2]` | Supported | A `;` in an unquoted text ends the statement, so `title a;b` is rejected by Mermaid and by merfolk (`MF1003`); in quotes it is text. |
 | A line ending in a space | `bar [1, 2, ` and `3]` on the next line | Supported | The space takes the line break with it, so the statement goes on to the next line, as in Mermaid. |
 | `%%` comments | `%% a comment`, `bar [1, 2] %% values` | Supported | On their own line or after a statement. |
-| `%%` straight after a character | `x-axis [a, b]%% x` | Supported | Mermaid's comment rule takes the character before `%%` too (here the `]`), so Mermaid rejects it, and so does merfolk (`MF1003`). Leave a space before `%%`. |
-| `#` comments | `# a comment` | Supported | Not a comment in an XY chart: Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `%%` straight after a character | `x-axis [a, b]%% x` | Supported | Rejected, as in Mermaid. Mermaid's comment rule takes the character before `%%` too (here the `]`), so Mermaid rejects it, and so does merfolk (`MF1003`). Leave a space before `%%`. |
+| `#` comments | `# a comment` | Supported | Rejected, as in Mermaid. Not a comment in an XY chart: Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A keyword inside an unquoted text | `title sales bar chart`, `x-axis [line, bar]`, `title horizontally` | Supported | `bar`, `line`, `title`, `x-axis` and `y-axis` as whole words, and `vertical` or `horizontal` at the start of a word, are keywords there too, as in Mermaid. Mostly the source is then rejected, by Mermaid and by merfolk (`MF1003`); `title my title here` is accepted by both as two `title` statements, and the title drawn is `here`. A word that only contains one, such as `barchart` or `titles`, is fine. Quote the text: `x-axis ["line", "bar"]`. |
 | Markdown | ``title "`**bold**`"`` | Supported | Drawn as written, backticks and stars, as Mermaid's XY chart draws it: its text is not Markdown. A backtick outside quotes is rejected by both (`MF1004`). |
 | HTML and `<br>` | `title "one<br>two"`, `title "<b>bold</b>"` | Supported | Drawn as written, tags and all, on one line, as Mermaid's XY chart draws it. This holds for HTML that Mermaid's sanitizer keeps as written, as it keeps these two; the next row has the rest. |

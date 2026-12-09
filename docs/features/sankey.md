@@ -8,6 +8,7 @@ Every feature of Mermaid's Sankey diagrams, and what merfolk does with it. The s
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps compare layout numbers too)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 
 | | |
 |---|---|
@@ -164,12 +165,12 @@ Syntax Mermaid 12.2.0's grammar takes, or turns away, that its Sankey page does 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `accTitle` and `accDescr` | `accTitle: Energy` | Supported | Mermaid's Sankey grammar has no accessibility statements: the line is read as a record without commas, and Mermaid rejects it. So does merfolk (`MF1003`). For the screen reader's label, use a frontmatter title (next row). |
-| `title` | `title Energy` | Supported | The same: Mermaid rejects it, and so does merfolk (`MF1003`). |
+| `accTitle` and `accDescr` | `accTitle: Energy` | Supported | Rejected, as in Mermaid. Mermaid's Sankey grammar has no accessibility statements: the line is read as a record without commas, and Mermaid rejects it. So does merfolk (`MF1003`). For the screen reader's label, use a frontmatter title (next row). |
+| `title` | `title Energy` | Supported | Rejected, as in Mermaid. The same: Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A frontmatter title | `---` `title: Energy` `---` | Supported | Not drawn, in Mermaid or merfolk. merfolk reads it out as the diagram's accessibility label. Beyond Mermaid, each node and each link is its own screen-reader element, read column by column, each node followed by the links leaving it: "Coal, 75.57", "Coal to Solid, 75.57" ([accessibility guide](../accessibility.md)). |
 | A quoted name over several lines | `"Line` on one line, `one",B,10` on the next | Supported | The name holds the line break, as in Mermaid, and is drawn on one line, `Line one`, as Mermaid's SVG shows it. Several line breaks in a row inside quotes are read as one, as Mermaid reads them. |
-| Characters outside printable ASCII | `Café,B,10`, a tab, `北京`, an emoji | Supported | Mermaid's Sankey grammar takes only printable ASCII, even between quotes, so Mermaid rejects these, and so does merfolk (`MF1004`, "a Sankey field holds printable ASCII only"). This is Mermaid's limit, not merfolk's: a Sankey diagram cannot name a node `Café` in either. |
-| Entity codes | `Fish #amp; chips,B,10` | Supported | Mermaid turns the code into characters its grammar does not take, and rejects the diagram; so does merfolk (`MF1004`). Write the character itself: `Fish & chips` works in both. |
+| Characters outside printable ASCII | `Café,B,10`, a tab, `北京`, an emoji | Supported | Rejected, as in Mermaid. Mermaid's Sankey grammar takes only printable ASCII, even between quotes, so Mermaid rejects these, and so does merfolk (`MF1004`, "a Sankey field holds printable ASCII only"). This is Mermaid's limit, not merfolk's: a Sankey diagram cannot name a node `Café` in either. |
+| Entity codes | `Fish #amp; chips,B,10` | Supported | Rejected, as in Mermaid. Mermaid turns the code into characters its grammar does not take, and rejects the diagram; so does merfolk (`MF1004`). Write the character itself: `Fish & chips` works in both. |
 | `;` | `A,B,10;` | Supported | Ordinary text, not a statement separator: this value reads as 10, and `A,B,10; B,C,5` is a fourth field, which Mermaid rejects, and so does merfolk (`MF1003`). |
 | HTML that Mermaid keeps | `A,<b>B</b>,10`, `A,One<br>two,10` | Supported | Drawn as written, tags and all, on one line, as Mermaid's Sankey renderer draws it: neither reads HTML in a Sankey label, `<br>` included. |
 | A `<` or `>` that is not a tag | `A,x < y,10` | Drawn differently | merfolk draws `x < y`. Mermaid's sanitiser stores the name as `x &lt; y`, and its renderer shows those characters: `x &lt; y`. Why: deliberate, Mermaid's sanitiser (DOMPurify) is not ported ([DOMPurify is not ported](../differences-from-mermaid.md#dompurify-is-not-ported)). |

@@ -6,6 +6,7 @@ The generator of the side-by-side pictures in [docs/differences-from-mermaid.md]
 - **Revised**: 2026-12-09T01:48-08:00 (18 cases: `entity-codes` and `frontmatter-title-sequence`)
 - **Revised**: 2026-12-09T02:15-08:00 (19 cases: `info-canvas`; Mermaid's side draws an SVG with no view box, an info diagram's, as wide as its `max-width`)
 - **Revised**: 2026-12-09T02:29-08:00 (20 cases: `ishikawa-first-pair`)
+- **Revised**: 2026-12-09T03:20-08:00 (21 cases: `eventmodeling-boxes`)
 
 ## What is here
 

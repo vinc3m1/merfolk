@@ -9,6 +9,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T02:29-08:00 (Ishikawa diagrams are supported, 23 families, with Mermaid's warning that their syntax may change; their one change to Mermaid's drawing, a short cause's box moved off the head, under "Each family")
 - **Revised**: 2026-12-09T02:40-08:00 ("Settings merfolk does not use" no longer calls the `er:` and `journey:` settings planned: they are used, as the entry on them says)
 - **Revised**: 2026-12-09T03:07-08:00 (settings merfolk does not use: Sankey, packet, block and architecture diagrams keep the default for a number out of range, rather than clamping it)
+- **Revised**: 2026-12-09T03:20-08:00 (event modeling diagrams are supported, 24 families, and leave "Being added"; a new entry under "Each family" with a picture pair: a box moved off an earlier box of its lane, lane labels wrapped; event modeling among the types whose frontmatter title neither draws)
 
 merfolk's strict parser (`Merfolk.validate`, and strict mode) reads Mermaid's language as Mermaid does: it accepts and rejects the same sources, and reads the same diagram from them. The [conformance corpus](../conformance/README.md) checks this on thousands of sources from Mermaid's own repository, and every one of them agrees. Two kinds of exception are listed below: syntax merfolk does not read yet, which strict mode rejects although Mermaid accepts it ([YAML](#yaml-merfolk-does-not-read) and [edges whose two ends do not match](#smaller-differences)), and merfolk's views, which parse leniently and draw what they can of a source Mermaid rejects ([Errors](#errors)). The other differences are in what is drawn, and in the few things merfolk reads but does not act on.
 
@@ -42,7 +43,7 @@ The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a
 
 ### Supported
 
-The 23 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
+The 24 families in the [README's table](../README.md#diagrams). Two of them are still beta in Mermaid 12.2.0, and merfolk supports them as Mermaid has them:
 
 | Type | Header | Why it counts as beta |
 |---|---|---|
@@ -55,12 +56,11 @@ Ishikawa (fishbone) diagrams, `ishikawa` and `ishikawa-beta`, count as stable by
 
 ### Being added
 
-Stable in Mermaid 12.2.0 by the header test, and being built now. Until each lands, merfolk fails it with `MF1001`, which names the type.
+Stable in Mermaid 12.2.0 by the header test, and being built now. Until it lands, merfolk fails it with `MF1001`, which names the type.
 
 | Type | Header |
 |---|---|
 | Treemap | `treemap` (also `treemap-beta`) |
-| Event modeling | `eventmodeling` |
 
 Treemap is a close call, as Ishikawa is (above). Mermaid 12.2.0 takes its plain header, but its own page writes every example with `treemap-beta` and carries the warning the Venn and swimlane pages do: "This is a new diagram type in Mermaid. Its syntax may evolve in future versions." Mermaid's changelog never graduated it, as it did XY chart, block and Sankey. So its syntax may change in a later Mermaid release, as a beta type's may; what differs is that a source written with the plain header works in Mermaid today. [The decision record](decisions/0013-mermaid-beta-diagram-types.md#treemap-and-ishikawa-stable-by-the-keyword-but-mermaids-pages-warn) has the evidence, and the owner may still move it to the list below.
 
@@ -533,7 +533,7 @@ Why: [flowchart parser choice 6](../conformance/README.md#styles-classes-click-c
 
 *Open question.* Mermaid 12.2.0 draws a frontmatter `title:` above a flowchart, sequence, class, state, ER, requirement or Gantt diagram. merfolk does not draw it in any of these. It keeps it as the diagram's accessibility label when there is no `accTitle` (a sequence or Gantt diagram's own `title` statement comes first), and draws only a `title` statement where the family has one.
 
-Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4 and info diagrams, and neither does merfolk.
+Pie, XY, radar, quadrant, journey, git graph and packet diagrams draw the frontmatter title when there is no `title` statement, as Mermaid does. Mermaid draws none for block, kanban, Sankey, timeline, mindmap, architecture, C4, info and event modeling diagrams, and neither does merfolk.
 
 ```text
 ---
@@ -695,6 +695,31 @@ ishikawa
 <td valign="top"><img src="images/differences/ishikawa-first-pair-merfolk.png" width="312" alt="merfolk: the Weather box is above and to the left of the head, clear of it, on a longer bone"></td>
 </tr>
 </table>
+
+### Event modeling: a box is moved off an earlier box of its lane, and lane labels wrap
+
+*Deliberate.* Mermaid places each box from the one before it, overlapping it by 70, whatever lane that box is in. After a wide box, a short box in another lane and then one back in the first lane, the third box can start inside the first, and Mermaid draws it there, over the first box's text. merfolk starts a box no further left than 10 past the last box of its own lane, and every later box follows from there, so such a diagram is wider than Mermaid's. Every other placement rule is Mermaid's.
+
+Mermaid draws each lane's label on one line, so a long one (a namespaced stream's, `Stream: <namespace>`) runs on under the boxes of its lane. merfolk wraps it at 210 points, before the first box at 250; the lanes keep Mermaid's heights.
+
+Boxes are also narrower in merfolk: Mermaid sizes a box from its markup (the `<b></b>` around the name counts), merfolk from the text it draws.
+
+```text
+eventmodeling
+  tf 01 cmd ACommandWithAVeryLongNameThatMakesItsBoxWide
+  tf 02 evt OrderFulfilmentAndExpressShipping.E
+  tf 03 cmd C
+```
+
+<table>
+<tr><th>Mermaid 12.2.0</th><th>merfolk</th></tr>
+<tr>
+<td valign="top"><img src="images/differences/eventmodeling-boxes-mermaid.png" width="400" alt="Mermaid: the C box sits on top of the right end of the long command box, covering its last letters; the stream label is on one line"></td>
+<td valign="top"><img src="images/differences/eventmodeling-boxes-merfolk.png" width="377" alt="merfolk: the C box starts just past the long command box, both names whole; the stream label wraps onto three lines"></td>
+</tr>
+</table>
+
+Why: [the event modeling design](design/2026-12-09-event-modeling-diagrams.md), choices 4 and 7.
 
 ### Kanban, requirement and C4
 

@@ -981,6 +981,82 @@ function projectIshikawa(db, diagramType) {
   return { ...common(db), diagramType, nodes };
 }
 
+// ---- Event modeling ----
+
+/**
+ * The event modeling DB keeps the Langium tree it is given (`setAst`) where no getter reaches it, so
+ * `record` wraps `setAst` once and keeps the last tree on the DB (`merfolkAst`). `clear()` empties it.
+ */
+function instrumentEventModeling(db) {
+  const setAst = db.setAst;
+  db.setAst = function (ast) {
+    db.merfolkAst = null;
+    const r = setAst.call(this, ast);
+    db.merfolkAst = ast;
+    return r;
+  };
+  const clear = db.clear;
+  db.clear = function (...a) {
+    db.merfolkAst = null;
+    return clear.apply(this, a);
+  };
+}
+
+/**
+ * The event modeling DB: the tree's statements as Langium built them (each reference as its
+ * `$refText`, every value as written: `entityIdentifier` is the qualified name's parts joined with
+ * `.`, `dataInlineValue` and `dataBlockValue` the whole token, delimiters and all), then what
+ * getState() lays out from them that no text measurement decides: the swimlanes (`index`, `label`)
+ * in their drawing order, each frame's swimlane (`boxes`, in frame order) and the relations it draws
+ * (`source` and `target` frame names, in order). `config` is the `eventmodeling:` padding the renderer
+ * reads.
+ */
+function projectEventModeling(db, diagramType) {
+  const ast = db.merfolkAst ?? {};
+  const ref = (r) => (r ? str(r.$refText) : null);
+  const frames = (ast.frames ?? []).map((f) => ({
+    dataInlineValue: str(f.dataInlineValue),
+    dataReference: ref(f.dataReference),
+    dataType: str(f.dataType),
+    entityIdentifier: str(f.entityIdentifier),
+    modelEntityType: str(f.modelEntityType),
+    name: str(f.name),
+    reset: f.$type === 'EmResetFrame',
+    sourceFrames: (f.sourceFrames ?? []).map(ref),
+  }));
+  const dataEntities = (ast.dataEntities ?? []).map((d) => ({ dataBlockValue: str(d.dataBlockValue), dataType: str(d.dataType), name: str(d.name) }));
+  const noteEntities = (ast.noteEntities ?? []).map((n) => ({
+    dataBlockValue: str(n.dataBlockValue),
+    dataType: str(n.dataType),
+    sourceFrame: ref(n.sourceFrame),
+  }));
+  const modelEntities = (ast.modelEntities ?? []).map((m) => ({ name: str(m.name) }));
+  const statements = (list) => (list ?? []).map((s) => ref(s.entityIdentifier));
+  const gwtEntities = (ast.gwtEntities ?? []).map((g) => ({
+    given: statements(g.givenStatements),
+    sourceFrame: ref(g.sourceFrame),
+    then: statements(g.thenStatements),
+    when: statements(g.whenStatements),
+  }));
+  const state = db.merfolkAst ? db.getState() : { boxes: [], relations: [], sortedSwimlanesArray: [] };
+  const swimlanes = state.sortedSwimlanesArray.map((s) => ({ index: plain(s.index), label: str(s.label) }));
+  const boxes = state.boxes.map((b) => ({ frame: str(b.frame.name), swimlane: plain(b.swimlane.index) }));
+  const relations = state.relations.map((r) => ({ source: str(r.sourceBox.frame.name), target: str(r.targetBox.frame.name) }));
+  return {
+    ...common(db),
+    boxes,
+    config: { padding: plain(db.getConfig().padding) },
+    dataEntities,
+    diagramType,
+    frames,
+    gwtEntities,
+    modelEntities,
+    noteEntities,
+    relations,
+    swimlanes,
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -1192,6 +1268,20 @@ export const FAMILIES = {
     // Every node keeps its text and parent (null for the root).
     compact: (p) => strip(p, keep(['nodes', 'parent', 'text'])),
     specs: ['packages/mermaid/src/diagrams/ishikawa'],
+  },
+  eventmodeling: {
+    diagramTypes: ['eventmodeling'],
+    detectorIds: ['eventmodeling'],
+    instrument: instrumentEventModeling,
+    project: projectEventModeling,
+    // Every frame keeps its name, type and identifier; every swimlane, box and relation all of theirs.
+    compact: (p) =>
+      strip(p, keep(['frames', 'swimlanes', 'boxes', 'relations', 'config', 'name', 'modelEntityType', 'entityIdentifier', 'index', 'label', 'frame', 'swimlane', 'source', 'target', 'padding'])),
+    specs: ['packages/mermaid/src/diagrams/eventmodeling'],
+    // The Langium grammar's own tests, which call the parser package's `eventModelingParse` helper.
+    tests: ['packages/parser/tests/eventmodeling.test.ts'],
+    // The database spec reads `SVGElement.prototype` as it loads: a bare class lets it load.
+    domGlobals: ['SVGElement'],
   },
 };
 

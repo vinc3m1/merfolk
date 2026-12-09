@@ -251,6 +251,16 @@ async function recordSpec(file) {
     afterAll: () => {},
     expect: makeExpect(),
   });
+  // Browser classes a family's spec touches as it loads (`domGlobals`: the event modeling spec reads
+  // `SVGElement.prototype`), as bare classes for its harvest only, so every other family's specs load
+  // and stop as they always have.
+  const added = [];
+  for (const name of FAMILIES[family].domGlobals ?? []) {
+    if (globalThis[name] === undefined) {
+      globalThis[name] = class {};
+      added.push(name);
+    }
+  }
   try {
     await import(pathToFileURL(out).href);
   } catch (e) {
@@ -265,6 +275,7 @@ async function recordSpec(file) {
       // A test whose assertions need real results may stop early; its parse calls so far are kept.
     }
   }
+  for (const name of added) delete globalThis[name];
   return recorded;
 }
 

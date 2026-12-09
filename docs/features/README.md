@@ -33,6 +33,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:22-08:00 (the class diagram counts after its review fixes)
 - **Revised**: 2026-12-09T03:24-08:00 (the Sankey page's counts after its review fixes; what the Sankey corpus compares of the drawing, and what it does not)
 - **Revised**: 2026-12-09T03:24-08:00 (the architecture page's counts, after its review fixes)
+- **Revised**: 2026-12-09T03:24-08:00 (the packet page's counts after its review fixes)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -91,7 +92,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | XY chart (page coming) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | | | | | |
 | [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
 | Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
-| [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 63 | 6 | 0 | 7 | 2 |
+| [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
 | Kanban (page coming) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | | | | | |
 | Requirement (page coming) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | | | | | |
 | C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |

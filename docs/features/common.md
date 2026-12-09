@@ -5,6 +5,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Date**: 2026-12-09T02:08-08:00
 - **Revised**: 2026-12-09T02:24-08:00 (review fixes: a theme value Mermaid rejects, the theme variables that are not colours, which types draw HTML labels and which the older look, icons type by type, Markdown code fences, layout cut short)
 - **Revised**: 2026-12-09T02:44-08:00 (info and Ishikawa diagrams are drawn: the example of a type merfolk does not draw is `treemap`, and two stable types are still to come)
+- **Revised**: 2026-12-09T03:16-08:00 (`markdownAutoWrap` has no effect in mindmaps)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -74,7 +75,7 @@ Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's 
 | `layout` | `layout: elk` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | `elk` | `elk: {}` | Ignored | Info `MF2008`. |
 | `htmlLabels` | `htmlLabels: false` | Ignored | Info `MF2008` ("merfolk draws its own labels"). merfolk's labels are text either way ([HTML in labels](#labels-and-text)). |
-| `markdownAutoWrap` | `markdownAutoWrap: false` | Supported | `false` keeps Markdown labels on the lines they are written on. |
+| `markdownAutoWrap` | `markdownAutoWrap: false` | Supported | `false` keeps Markdown labels on the lines they are written on. Not in mindmaps: merfolk still wraps their labels, with no note ([mindmap page](mindmap.md#markdown-strings)). |
 | `wrap` | `wrap: true` | Supported | Read by sequence and C4 diagrams. Other types: info `MF2008` ("merfolk does not use it"). |
 | `securityLevel` | `securityLevel: loose` | Ignored | Info `MF2008` ("only the host may set it"). merfolk never opens a link or runs a callback, whatever the level ([links](#links-callbacks-and-tooltips)). |
 | `secure` | `secure: [theme]` | Ignored | Info `MF2008`. |

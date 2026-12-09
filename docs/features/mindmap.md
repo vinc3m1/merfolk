@@ -3,6 +3,7 @@
 Every feature of Mermaid's mindmaps, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T02:46-08:00
+- **Revised**: 2026-12-09T03:16-08:00 (review fixes: an icon or class on the node's own line, a comment after a node's brackets, which nodes Mermaid's `padding` changes, square, rounded and hexagon labels wrap at `flowchart.wrappingWidth`)
 
 | | |
 |---|---|
@@ -10,8 +11,8 @@ Every feature of Mermaid's mindmaps, and what merfolk does with it. The statuses
 | Starts with | `mindmap` |
 | Mermaid 12.2.0 calls it | stable: Mermaid takes it under `mindmap`, with no `-beta`. Its page still calls the diagram experimental, because of the icon syntax. |
 | Reads the same as Mermaid | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (82 accepted, 2 rejected), and on the 82 it reads the same diagram: node by node, the same id, text, shape, indentation level, parent, colour section, icon and class as Mermaid's database holds. No setting is compared as such; the colour sections are, so `colorBy` is checked through them, but a source's `maxNodeWidth`, `padding` or theme is not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (a map, its shapes, Markdown labels); the 2026-11-22 side-by-side audit did not cover mindmaps (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
-| Where it is drawn differently | merfolk lays the tree out itself: the root in the middle, its branches split to its left and right, each subtree in a band of its own. Mermaid places nodes with a force-directed layout, so positions differ. Mermaid 12.2.0 draws mindmaps in its older `default` theme and `classic` look; merfolk draws them in its one look, after Mermaid's `redux-color` theme and `neo` look: other colours, a white root, every link in one dark colour. A node without brackets is a rounded box. Node sizes are merfolk's own, not Mermaid's `padding`, and square, rounded and hexagon labels wrap at 200, where Mermaid wraps them at 120. At a phone's width a map too wide to read is drawn as an outline ([below](#at-a-phones-width)). |
-| Not supported or not drawn | Icons and classes are kept as data and not drawn (Mermaid 12.2.0 draws no icons either); HTML, entity codes, math and Font Awesome codes in labels are drawn as written; `markdownAutoWrap: false`, `mindmap.padding`, `layout: tidy-tree` and the theme have no effect; a map with more than 500 links fails. |
+| Where it is drawn differently | merfolk lays the tree out itself: the root in the middle, its branches split to its left and right, each subtree in a band of its own. Mermaid places nodes with a force-directed layout, so positions differ. Mermaid 12.2.0 draws mindmaps in its older `default` theme and `classic` look; merfolk draws them in its one look, after Mermaid's `redux-color` theme and `neo` look: other colours, a white root, every link in one dark colour. A node without brackets is a rounded box. Node sizes are merfolk's own, not Mermaid's `padding`, and square, rounded and hexagon labels wrap at `maxNodeWidth` (200), where Mermaid wraps them at `flowchart.wrappingWidth` (120 by default). At a phone's width a map too wide to read is drawn as an outline ([below](#at-a-phones-width)). |
+| Not supported or not drawn | Icons and classes are kept as data and not drawn (Mermaid 12.2.0 draws no icons either); HTML, entity codes, math and Font Awesome codes in labels are drawn as written; `markdownAutoWrap: false`, `flowchart.wrappingWidth`, `mindmap.padding`, `layout: tidy-tree` and the theme have no effect; a map with more than 500 links fails. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/mindmap.html) · [merfolk's mindmaps and timelines design](../design/2026-11-22-mindmaps-and-timelines.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#mindmaps) |
 
 The tables follow the headings of Mermaid 12.2.0's mindmap page, then list [every mindmap setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
@@ -68,6 +69,7 @@ The shapes are drawn as Mermaid draws them, at merfolk's own sizes: 18 across an
 |---|---|---|---|
 | `::icon()` | `B(B)` then `::icon(mdi mdi-skull-outline)` | Data only | Not drawn: the node is drawn without it. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. Mermaid 12.2.0 does not draw it either: it keeps the icon in its database, but none of its mindmap shapes draws one, so the two pictures match ([mindmap icons](../differences-from-mermaid.md#mindmap-icon)). The icon is in the parsed diagram as written, `MindmapNode.icon`, from `Merfolk().parse(source).model` (preview API: `@OptIn(MerfolkPreview::class)` in Kotlin, `@_spi(Preview) import MerfolkCore` in Swift). Why: merfolk has no icon fonts or icon packs ([icons and images](../differences-from-mermaid.md#icons-and-images)). |
 | An icon or class decorates the node written last | `A` / `  A1` / `::icon(fa fa-book)` | Supported | The icon goes to `A1`, wherever it is in the tree, and a later icon replaces an earlier one, as in Mermaid. |
+| An icon on the node's own line | `A ::icon(fa fa-book)`, `A[x] ::icon(fa)` | Supported | Read as Mermaid reads it, which is not as an icon: an icon goes on a line of its own, under its node. After text without brackets the rest of the line is part of the node, so `A ::icon(fa fa-book)` is a rounded node with id `A ::icon` and text `fa fa-book`, and no icon, in both. After brackets, Mermaid rejects it, and so does merfolk (`MF1003`). |
 | An icon before any node | `mindmap` / `::icon(fa fa-book)` / `root` | Supported | Mermaid rejects it (a TypeError in its code), and so does merfolk (`MF1542`). |
 | An icon not closed | `::icon(fa fa-book` at the end | Supported | Mermaid rejects it, and so does merfolk (`MF1005`). |
 
@@ -76,6 +78,7 @@ The shapes are drawn as Mermaid draws them, at merfolk's own sizes: 18 across an
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `:::` classes | `A[A]` then `:::urgent large` | Data only | Not drawn, and no note. Mermaid adds them to the node as CSS classes, which change it only when the web page's stylesheet defines them ("supplied by the site administrator"); merfolk draws without CSS. They are in the parsed diagram as written, `MindmapNode.cssClass` (preview API, as icons). Why: deliberate, merfolk draws natively ([theming design](../design/2026-11-01-theming-and-look.md)). Recolour with `themeVariables` or from the app ([theming guide](../theming.md)). |
+| A class on the node's own line | `A :::urgent`, `A[x]:::urgent` | Supported | Read as Mermaid reads it, which is not as a class: a class goes on a line of its own, under its node. After text without brackets it is part of the text, so `A :::urgent` is one node with text `A :::urgent`, and no class, in both. After brackets, Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A class before any node | `mindmap` / `:::urgent` / `root` | Supported | Mermaid rejects it, and so does merfolk (`MF1542`). |
 
 ## Unclear indentation
@@ -91,7 +94,8 @@ The shapes are drawn as Mermaid draws them, at merfolk's own sizes: 18 across an
 | Bold and italic | ``id1["`**Root** with *style*`"]`` | Supported | `**` bold, `*` or `_` italic. Other Markdown is shown as its text, as Mermaid shows it ([common features](common.md#labels-and-text)). |
 | A new line in a Markdown string | ``id1["`**Root** with`` / ``a second line`"]`` | Supported | Unicode and emoji too. |
 | Markdown in every label | `A[**bold** text]`, `A["plain **bold**"]` | Supported | Mermaid reads every mindmap label as Markdown, with or without the backticks, and so does merfolk. Backticks outside quotes are text: `` `**C**` `` is drawn as written, in both. |
-| Long labels wrap | ``id2["`The dog in **the** hog... a *very long text* that wraps to a new line`"]`` | Drawn differently | merfolk wraps every label at `maxNodeWidth` (200 by default), never splitting a word. Mermaid wraps default, circle, cloud and bang labels at `maxNodeWidth`, but square, rounded and hexagon labels at 120, whatever the setting, so those wrap wider in merfolk. Why: not yet; no decision records it. |
+| Long labels wrap | ``id2["`The dog in **the** hog... a *very long text* that wraps to a new line`"]`` | Drawn differently | merfolk wraps every label at `maxNodeWidth` (200 by default), never splitting a word. Mermaid wraps default, circle, cloud and bang labels at `maxNodeWidth`, but square, rounded and hexagon labels at `flowchart.wrappingWidth` (120 by default), so with the defaults those wrap wider in merfolk. Why: not yet; no decision records it. |
+| Where square, rounded and hexagon labels wrap | `config:` `flowchart:` `wrappingWidth: 400` | Ignored | No note. merfolk wraps them at `maxNodeWidth` whatever this says; Mermaid wraps them at this width in a mindmap too, so there a square root runs about 400 wide. Why: not yet; no decision records it. |
 | Labels kept on the lines written | `config:` `markdownAutoWrap: false` | Ignored | No note. merfolk still wraps mindmap labels at `maxNodeWidth`; Mermaid then keeps each line whole and widens the node. Why: not yet; no decision records it. |
 | A lone backtick inside a Markdown string | ``root["`a ` b`"]`` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 
@@ -114,8 +118,8 @@ Every key of the `mindmap:` section of Mermaid 12.2.0's configuration, set in th
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `colorBy` | `colorBy: depth` | Supported | `branch` (the default) or `depth` ([above](#coloring-by-depth-v1220)). Another value colours by branch, as in Mermaid, with no note. |
-| `maxNodeWidth` | `maxNodeWidth: 120` | Drawn differently | Where every label wraps. Mermaid applies it to default, circle, cloud and bang nodes only ([long labels](#markdown-strings)). A number over 2,000 is taken as 2,000, with warning `MF2008`; 0 or less, or not a number, is ignored with info `MF2008`. |
-| `padding` | `padding: 40` | Ignored | Info `MF2008`. Mermaid adds it inside each node (twice in square, rounded and hexagon nodes) and around the diagram; merfolk sizes nodes as its layout does ([shapes](#different-shapes)). Why: deliberate ([the mindmaps and timelines design](../design/2026-11-22-mindmaps-and-timelines.md), choice 8). |
+| `maxNodeWidth` | `maxNodeWidth: 120` | Drawn differently | Where every label wraps. Mermaid applies it to default, circle, cloud and bang nodes only, and wraps square, rounded and hexagon labels at `flowchart.wrappingWidth` ([long labels](#markdown-strings)). A number over 2,000 is taken as 2,000, with warning `MF2008`; 0 or less, or not a number, is ignored with info `MF2008`. |
+| `padding` | `padding: 40` | Ignored | Info `MF2008`. Mermaid adds it inside default, circle, cloud and bang nodes, twice inside hexagons, and around the diagram; square and rounded nodes keep Mermaid's fixed padding (10 and 15) whatever it says; merfolk sizes nodes as its layout does ([shapes](#different-shapes)). Why: deliberate ([the mindmaps and timelines design](../design/2026-11-22-mindmaps-and-timelines.md), choice 8). |
 | `layoutAlgorithm` | `layoutAlgorithm: tidy-tree` | Ignored | Info `MF2008`. Mermaid 12.2.0 does not read it either: its layout comes from the top-level `layout`. |
 | `useMaxWidth` | `useMaxWidth: false` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. |
 | `useWidth` | `useWidth: 600` | Ignored | Info `MF2008`. |
@@ -131,7 +135,8 @@ Syntax Mermaid 12.2.0's grammar takes that its mindmap page does not describe.
 |---|---|---|---|
 | `%%` comment lines | `%% a comment` | Supported | On a line of their own, before the header too. |
 | A comment on the header's line | `mindmap %% the map` | Supported | It ends the header, so the root can follow on the next line. |
-| `%%` after a node's text | `A %% not a comment` | Supported | Part of the node's text, as in Mermaid: a comment only starts a line. |
+| A comment after a node's brackets | `a(x) %% a comment` | Supported | The comment ends the line, as in Mermaid: the node is `a`, with text `x`. |
+| `%%` after text without brackets | `A %% not a comment` | Supported | Part of the node's text, as in Mermaid: after text without brackets the rest of the line belongs to the node, so the node's text is `A %% not a comment`. |
 | `#` is text | `# Heading` | Supported | A node with that text, as in Mermaid. |
 | `;` is text | `A; B` | Supported | One node, `A; B`, as in Mermaid. |
 | Blank lines between nodes | `A`, a blank line, `B` | Supported | |
@@ -144,7 +149,7 @@ Syntax Mermaid 12.2.0's grammar takes that its mindmap page does not describe.
 | Text in quotes | `q("a quoted (text)")` | Supported | Brackets inside the quotes are text. |
 | Brackets that do not match | `a(x((`, `b(-y-)`, `c-)z(-` | Supported | Read as Mermaid reads them: a cloud with text `x`; a default node with text `y-`; a cloud with id `c-` and text `z`. |
 | Empty brackets | `a()` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
-| Text after a node's brackets | `a(x) more` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
+| Text after a node's brackets | `a(x) more` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). A `%%` comment there is fine (the comment rows above), and so is a class or icon on the next line ([icons](#icons), [classes](#classes)). |
 | Brackets not closed | `a(never closed` | Supported | Mermaid rejects it, and so does merfolk (`MF1005`). |
 | A lone `{` or `}` | `a}b` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 | The same id twice | `A` and `A` again | Supported | Two nodes, as in Mermaid. |

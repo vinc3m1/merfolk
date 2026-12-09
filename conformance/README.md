@@ -82,6 +82,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T01:32-08:00 (Mermaid's attribute-quote rewriting ported to every family's preprocessing (`MermaidSource`, flowchart parser choice 2), the frontmatter and directives included: `e2e-flowchart-visual-check-4023-…` and `platform-knsv-4442-004` agree, so every harvested fixture of every family does, with no marker left; both languages)
 - **Revised**: 2026-12-09T01:36-08:00 (the `er:` settings: `er-parse/config-settings` and `config-values`, an `er-scene/config-*` fixture for each setting merfolk draws with and for zero spacing, `settings` in the ER `model.json`; both languages)
 - **Revised**: 2026-12-09T01:36-08:00 (the `journey:` settings: `journey-parse/config-settings` and `config-values`, `config-ignored` now with a key merfolk reads and one that changes nothing in a journey, a `journey-scene/config-*` fixture for each setting merfolk draws with and each text placement, `settings` in the journey `model.json`; both languages)
+- **Revised**: 2026-12-09T01:36-08:00 (info diagrams: the `mermaid-info` corpus (7), all agreeing in both languages, its `mermaid-db.json` with what Mermaid's grammar read and its renderer drew; the `info-parse`, `info-scene`, `info-stream` and `info-phone-fit` fixtures; `flowchart-parse/not-a-flowchart`, `flowchart-stream/not-a-flowchart` and `validate/not-drawn-type` use a Venn diagram now that info diagrams parse, and `diagram-family/info-prefix` is rejected by the info parser; the section "Info diagrams"; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:45-08:00 (the intro links docs/differences-from-mermaid.md; no fixture changed)
 - **Revised**: 2026-12-09T02:02-08:00 (`er-parse/config-number-forms`: the ER paddings and minimum width read text and booleans as JavaScript's `Number()` does, as erBox's arithmetic reads them; `config-values` now pads with its `"30"`; both languages)
 - **Revised**: 2026-12-09T02:04-08:00 (`journey-scene/config-text-placement-tspan-unit`: `tspan` lines with a `taskFontSize` that has a unit, kept apart where Mermaid draws them one over the other; both languages)
@@ -284,7 +285,7 @@ Current exceptions:
 
 | Fixture | Mermaid | Strict mode | Why |
 |---|---|---|---|
-| `not-a-flowchart` | accept | reject | a valid requirement diagram; merfolk does not parse requirement diagrams |
+| `not-a-flowchart`, `validate/not-drawn-type` | accept | reject | a valid Venn diagram; merfolk does not parse Venn diagrams |
 | `diagram-family/error-diagram` | accept | reject | the word `error` alone is Mermaid's error diagram, which merfolk does not parse |
 | `unsupported-edges`, `edge-data-unsupported`, `flowchart-shapes/unsupported-yaml` | accept | reject | syntax merfolk does not support yet (`MF2xxx`) |
 | `flowchart-shapes/constructor-shape` | accept | reject | Mermaid's shape check (`shape in shapes`) also lets `Object.prototype`'s `constructor` through; its renderer then fails |
@@ -297,7 +298,7 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81) and `mermaid-c4` (196), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196) and `mermaid-info` (7), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), and with labels compared as DOMPurify writes them (2026-12-09), both runners agree with Mermaid 12.2.0 on:
 
@@ -324,6 +325,7 @@ After the four families were merged (2026-11-22T07:10-08:00), and with labels co
 | `mermaid-kanban` (added 2026-11-22T13:50-08:00) | 46 | 46 | 46 | 0 |
 | `mermaid-requirement` (added 2026-11-22T13:50-08:00) | 81 | 81 | 81 | 0 |
 | `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
+| `mermaid-info` (added 2026-12-09T01:36-08:00) | 7 | 7 | 7 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -967,6 +969,25 @@ The family (`C4*` files in each language, the same line by line) is described in
 - `c4-stream/every-prefix`; `fuzz-regressions/c4-empty-boundary-with-a-wide-name`.
 
 `model.json` for a C4 diagram is `{"type": "c4", "c4Type", "shapeInRow", "boundaryInRow", "elements", "boundaries", "rels"}`, plus `title`, `accDescr`, `settings` (when not Mermaid's defaults; its `colors` hold the per-type colours set, by config key, as `#rrggbbaa`), `frontmatterTitle` and `themeVariables` when set; each element, boundary and relationship `elementId`, `fields` (each key as the projection writes it: a string, `{"text": …}`, `{key: value}`, `{"text": {key: value}}`, a number, `true` for `wrap`) and `range`; the row counts as JavaScript writes them. The `mermaidDb` stage compares `c4Type`, `title`, `accDescr`, `c4ShapeInRow`, `c4BoundaryInRow`, and each shape, boundary (the `global` one first) and relationship structurally, key by key, after turning Mermaid's entity placeholders back in keys and values; two strings are equal when Mermaid's is merfolk's as DOMPurify writes it ("Labels Mermaid sanitised").
+
+## Info diagrams
+
+The family (`Info*` files in each language, the same line by line) is described in [its design](../docs/design/2026-12-09-info.md). Its fixtures:
+
+- `mermaid-info/` (7: Mermaid accepts 6 and rejects `info unsupported`), harvested from Mermaid's e2e tests, demo pages, `info.spec.ts` and the Langium grammar's own tests (`packages/parser/tests/info.test.ts`, the `test-info-*` fixtures); all agree in both languages, with no marker and no `mermaidException`;
+- `info-parse/` (21): `showInfo` on the header's line and on its own, a statement after `info` or `showInfo` on its line, titles and accessibility texts (Langium's clean-ups, the last of each, an empty one as none), comments, blank lines, CRLF, frontmatter, an init directive and a hidden `---` block, `info:` settings (`MF2008`), attribute quotes in a title, each kind of rejection (`showInfo` after a title or twice, `info` twice, `infox`, `info;`, `showinfo`, a quoted text, `titlex`, a statement after an `accDescr { … }` block, an unclosed block) and lenient recovery. Each has Mermaid's verdict, the 10 accepted ones with Mermaid's record (`mermaid-db.json`);
+- `info-scene/` (6): Mermaid's picture as authored, `showInfo`, the accessibility title from `accTitle`, the `title` statement or the frontmatter, and a source `textColor`, in both schemes;
+- `info-stream/` (3): every prefix, an open `accDescr {` and an unclosed `---` holding back what follows;
+- `info-phone-fit/narrow`: the `adapt` stage at 360 and 160 points (the whole picture, readable), with a minimum text size of 16 or 40 (the left half, `fitChart`), as authored, and unbounded, with the size estimates.
+
+`model.json` for an info diagram is `{"type": "info", "version", "elementId", "range"}` (the header's range), plus `showInfo`, `title`, `accTitle`, `accDescr`, `frontmatterTitle` and `themeVariables` when set. Mermaid's info database holds only its version, so the projection (tools/oracle/README.md) also records the `title`, `accTitle` and `accDescr` of the Langium tree its parser built, which the database drops, and what its renderer drew. `InfoConformance.compareDb` (Kotlin and Swift):
+
+| merfolk | Mermaid | Rule |
+|---|---|---|
+| `version` | `version` (`getVersion()`) | equal: both `12.2.0`, the version merfolk follows |
+| `title`, `accTitle`, `accDescr` | `parsed.title`, `parsed.accTitle`, `parsed.accDescr` | equal; an empty one is none |
+| the scene's constants (`InfoScene`) | `drawn`: the text, `x`, `y`, `font-size`, `text-anchor`, the SVG's `max-width` | `v` and the version, 100, 40, 32, `middle`, `400px` |
+| nothing | any other key | must be absent |
 
 ## Not here yet
 

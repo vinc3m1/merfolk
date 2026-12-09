@@ -39,7 +39,7 @@ jobs:
         env:
           REQUESTED: ${{ github.event.inputs.families }}
         run: |
-          all="architecture block c4 class er flowchart gantt gitgraph journey kanban mindmap packet pie quadrant radar requirement sankey sequence state timeline xychart"
+          all="architecture block c4 class er flowchart gantt gitgraph info journey kanban mindmap packet pie quadrant radar requirement sankey sequence state timeline xychart"
           if [ -n "$REQUESTED" ] && [ "$REQUESTED" != all ]; then
             chosen=$REQUESTED
           elif [ -n "$REQUESTED" ]; then

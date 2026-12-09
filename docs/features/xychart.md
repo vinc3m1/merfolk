@@ -3,20 +3,25 @@
 Every feature of Mermaid's XY charts, and what merfolk does with it. The statuses are explained in [the index](README.md#statuses); features every diagram type shares (frontmatter, directives, the global settings, labels, links, limits) are on [the common features page](common.md).
 
 - **Date**: 2026-12-09T02:58-08:00
+- **Revised**: 2026-12-09T03:25-08:00 (review fixes: what the views do after a character no word may hold or an unclosed quote, the label length limit, a line written before the categories and a value too large for a number, a palette entry that is not a colour, HTML Mermaid's sanitizer removes, and which demo charts were compared with Mermaid's render)
 
 | | |
 |---|---|
 | What it is | Bar and line series over two axes: a category or number axis along the bottom (or the left, turned sideways) and a number axis up the side. |
 | Starts with | `xychart`, or the older `xychart-beta`, optionally followed by `vertical` or `horizontal` |
 | Mermaid 12.2.0 calls it | stable |
-| Reads the same as Mermaid | [120 of 120](../../conformance/fixtures/mermaid-xychart/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (101 accepted, 19 rejected), and on the 101 it reads the same diagram: the same axes (categories, or range, and title), series (bar or line, title, the `[x, value]` pairs Mermaid's database makes, point labels), title, accessibility text and orientation as Mermaid's database holds. The orientation, from the header or the `chartOrientation` setting, is the one setting compared; the other `xyChart:` settings and the theme variables are not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (three XY charts) and a one-off comparison of three demo charts with Mermaid's own render, recorded in [the design](../design/2026-11-22-xy-and-radar-charts.md#checked-by); the 2026-11-22 visual audit did not cover XY charts (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
-| Where it is drawn differently | Positions and sizes follow Mermaid's own chart builder, ported number for number, so they match Mermaid's given the same text sizes; text is in the app's font, so sizes differ a little. Colours are neo-lite's, not the older theme Mermaid draws XY charts in. In a view of fixed width the chart is laid out at the view's width, its bottom labels turned when they would run into each other ([below](#at-a-phones-width)). Bar values are left out where Mermaid draws them at its base size or fails. |
+| Reads the same as Mermaid | [120 of 120](../../conformance/fixtures/mermaid-xychart/) sources harvested from Mermaid's own repository, in both Kotlin and Swift. On every one, merfolk's strict parser accepts or rejects as Mermaid 12.2.0 does (101 accepted, 19 rejected), and on the 101 it reads the same diagram: the same axes (categories, or range, and title), series (bar or line, title, the `[x, value]` pairs Mermaid's database makes, point labels), title, accessibility text and orientation as Mermaid's database holds. The orientation, from the header or the `chartOrientation` setting, is the one setting compared; the other `xyChart:` settings and the theme variables are not part of the check. This checks reading only. Drawing is checked against merfolk's own golden images (three XY charts) and a one-off comparison of the two demo XY charts (`xychart` and `xychart-horizontal`) with Mermaid's own render, recorded in [the design](../design/2026-11-22-xy-and-radar-charts.md#checked-by); the 2026-11-22 visual audit did not cover XY charts (see [the index](README.md#what-reads-the-same-as-mermaid-means)). |
+| Where it is drawn differently | Positions and sizes follow Mermaid's own chart builder, ported number for number, so they match Mermaid's given the same text sizes; text is in the app's font, so sizes differ a little. Colours are neo-lite's, not the older theme Mermaid draws XY charts in. In a view of fixed width the chart is laid out at the view's width, its bottom labels turned when they would run into each other ([below](#at-a-phones-width)). Bar values are left out where Mermaid draws them at its base size or fails. Labels are not run through Mermaid's HTML sanitizer, so a tag it removes, such as `<script>`, is drawn as written ([below](#not-in-mermaids-docs)). |
 | Not supported or not drawn | Settings from the web page (`mermaid.initialize`); `useMaxWidth`, `useWidth`, `theme`, `look`, `layout` and `wrap` have no effect; entity codes such as `#9829;` are drawn as written; more than 2,000 categories or data points fail. |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/xyChart.html) · [merfolk's XY and radar chart design](../design/2026-11-22-xy-and-radar-charts.md) · [Differences from Mermaid](../differences-from-mermaid.md) · [diagnostic codes](../../conformance/diagnostics.md#xy-charts) |
 
 The tables follow the headings of Mermaid 12.2.0's XY chart page, then list [every XY chart setting](#settings), the syntax [Mermaid's page leaves out](#not-in-mermaids-docs), what happens [at a phone's width](#at-a-phones-width) and [the size limits](#limits).
 
-"Mermaid rejects it" below means Mermaid 12.2.0 fails the whole diagram. merfolk's strict parser (`Merfolk.validate`, `merfolk check`) rejects it too, with the code given; merfolk's views parse leniently and draw the rest of the chart without the broken statement.
+"Mermaid rejects it" below means Mermaid 12.2.0 fails the whole diagram. merfolk's strict parser (`Merfolk.validate`, `merfolk check`) rejects it too, with the code given. merfolk's views parse leniently and draw what they can, which depends on the code:
+
+- `MF1003` (a statement that does not fit the grammar): the broken statement is skipped and the rest of the chart is drawn.
+- `MF1004` (a character no word may hold, outside quotes: a letter outside ASCII, `(`, `{`, `!`, a backtick, an entity code): reading stops at that character. What comes before it is kept, the statement it is in too when that part is whole (`title a(b` gives the title `a`), and nothing after it is read, so every later statement is lost. A chart left with no series draws nothing: `xychart`, `title a(b`, `bar [1, 2]` fails.
+- `MF1005` (a quote never closed): the rest of the source becomes that quoted text, so every later statement is lost in the same way.
 
 ## Default theme and look
 
@@ -38,7 +43,8 @@ The tables follow the headings of Mermaid 12.2.0's XY chart page, then list [eve
 | A one-word text without quotes | `title Sales` | Supported | Letters, digits and `& + = * . # - _` make up a word (`Q-1`, `R&D`, `2024`). |
 | A text with spaces, in quotes | `title "Sales Revenue"` | Supported | Anything but `"` may go inside the quotes, `;` and letters outside ASCII included. |
 | Several words without quotes | `title Sales Revenue` | Supported | Read as Mermaid reads it: the words are joined with no space, so the title is drawn `SalesRevenue`. Quote a text with spaces, as Mermaid's page says. |
-| A character outside a word, without quotes | `title a:b`, `x-axis [é, b]` | Supported | Mermaid rejects it, and so does merfolk (`MF1003` for `:`, `MF1004` for a letter outside ASCII, `(`, `{` or `!`). Quote the text. |
+| A character outside a word, without quotes | `title a:b`, `x-axis [é, b]` | Supported | Mermaid rejects it, and so does merfolk (`MF1003` for `:`, `MF1004` for a letter outside ASCII, `(`, `{` or `!`). With `MF1004` the views read nothing after the character, as the list before the first table says. Quote the text. |
+| A quote never closed | `title "Sales` | Supported | Mermaid rejects it, and so does merfolk (`MF1005`: `A quoted text is not closed with '"'`). The views take the rest of the source as the quoted text, so nothing after it is drawn as a statement, and a chart with no series before it draws nothing. |
 
 ## Orientations
 
@@ -94,6 +100,7 @@ The tables follow the headings of Mermaid 12.2.0's XY chart page, then list [eve
 | No values | `line []` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |
 | More values than categories | `x-axis [a, b]` then `line [1, 2, 3, 4]` | Supported | Cut to the categories, as Mermaid's database cuts it; the y-axis range comes from the values kept. |
 | Fewer values than categories | `x-axis [a, b, c, d]` then `line [1, 2]` | Supported | The line stops at its last value, as a browser stops drawing Mermaid's path at its first missing point. |
+| A value too large for a number | `y-axis 0 --> 10` then `line [1 "p", 1000…0 "q", 3 "r"]`, the middle value 310 digits or more | Drawn differently | Read as Mermaid reads it (the value is infinite). Both stop the line at that point. Mermaid then draws that point's label in the chart's top-left corner and the labels after it at their points; merfolk draws no point label from that point on. Why: not yet; a browser draws Mermaid's label whose position is not a number at the corner, and merfolk draws nothing it cannot place ([the design](../design/2026-11-22-xy-and-radar-charts.md#where-merfolk-draws-differently-from-mermaid)). |
 
 ## Bar chart
 
@@ -104,7 +111,7 @@ The tables follow the headings of Mermaid 12.2.0's XY chart page, then list [eve
 | Several bar series | `bar [3, 5]` then `bar [4, 2]` | Supported | Drawn on top of each other at each category, the later series in front, as Mermaid draws them (not side by side). |
 | A bar with no value | `x-axis [a, b, c, d]` then `bar [1, 2]` | Supported | Not drawn, as Mermaid's bar is not; a screen reader reads it as "no value". |
 | A bar below the y-axis's minimum | `y-axis 5 --> 10` then `bar [1, 8]` | Supported | Not drawn (its height would be below 0), as in Mermaid. |
-| A series written before the x-axis's categories | `bar [1, 2, 3]` then `x-axis [a, b]` | Supported | The series' points keep the numbers 1, 2, 3, which are not categories, so every bar is drawn at the first category, on top of each other, as Mermaid draws them. Write the axis first. |
+| A series written before the x-axis's categories | `bar [1, 2, 3]` then `x-axis [a, b]`; `line [1 "p", 2 "q", 3]` then `x-axis [a, b]` | Supported | The series' points keep the numbers 1, 2, 3, which are not categories, so every point is placed at the first category, as Mermaid places them: the bars on top of each other there, a line straight up through its points, with its point labels at them. Write the axis first. |
 
 ## Legend
 
@@ -151,7 +158,7 @@ Set under `themeVariables:` `xyChart:`. A value that is not a colour is ignored 
 |---|---|---|---|
 | One colour per series, in order | `plotColorPalette: '#000000, #0000FF, #00FF00, #FF0000'` | Supported | The first series takes the first colour, and so on, bars and lines alike. |
 | More series than colours | eleven series with the default palette | Supported | The colours are taken round again, as in Mermaid. |
-| An entry that is not a colour | `plotColorPalette: 'red, nope'` | Supported | That series is black, as a browser draws Mermaid's invalid fill. No note. |
+| An entry that is not a colour | `plotColorPalette: 'red, nope'` | Drawn differently | merfolk draws that series black, bars and lines alike, with no note. Mermaid writes the entry into its picture as it is; a browser ignores the colour, so its bars take the chart's text fill, `#333`, and its line is not drawn at all (a line has no other stroke to take). Why: not decided; no decision records it. Write a colour. |
 
 ## Displaying individual values on a bar chart
 
@@ -239,7 +246,8 @@ Syntax Mermaid 12.2.0's grammar takes that its XY chart page does not describe.
 | `#` comments | `# a comment` | Supported | Not a comment in an XY chart: Mermaid rejects it, and so does merfolk (`MF1003`). |
 | A keyword inside an unquoted text | `title sales bar chart`, `x-axis [line, bar]`, `title horizontally` | Supported | `bar`, `line`, `title`, `x-axis` and `y-axis` as whole words, and `vertical` or `horizontal` at the start of a word, are keywords there too, as in Mermaid. Mostly the source is then rejected, by Mermaid and by merfolk (`MF1003`); `title my title here` is accepted by both as two `title` statements, and the title drawn is `here`. A word that only contains one, such as `barchart` or `titles`, is fine. Quote the text: `x-axis ["line", "bar"]`. |
 | Markdown | ``title "`**bold**`"`` | Supported | Drawn as written, backticks and stars, as Mermaid's XY chart draws it: its text is not Markdown. A backtick outside quotes is rejected by both (`MF1004`). |
-| HTML and `<br>` | `title "one<br>two"`, `title "<b>bold</b>"` | Supported | Drawn as written, tags and all, on one line, as Mermaid's XY chart draws it. |
+| HTML and `<br>` | `title "one<br>two"`, `title "<b>bold</b>"` | Supported | Drawn as written, tags and all, on one line, as Mermaid's XY chart draws it. This holds for HTML that Mermaid's sanitizer keeps as written, as it keeps these two; the next row has the rest. |
+| HTML Mermaid's sanitizer changes | `title "<script>x</script>T"`, `title "a<img src=x onerror=y>b"`, `title "a<br/>b"`, `title "a < b"` | Drawn differently | Mermaid runs each text through its HTML sanitizer (DOMPurify) before it keeps it, then draws what is left as written: `T`, `a<img src="x">b`, `a<br>b`, `a &lt; b`. merfolk keeps and draws the text as the source has it. Both accept these sources, and the corpus check compares such labels as the sanitizer would write merfolk's, so it does not catch this. Why: deliberate ([DOMPurify is not ported](../differences-from-mermaid.md#dompurify-is-not-ported)). |
 | Entity codes | `title "I #9829; charts"` | Drawn differently | Read as Mermaid reads them, and drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). Write the character itself. |
 | Entity codes outside quotes | `title Fish#amp;chips` | Supported | Mermaid rejects it, and so does merfolk (`MF1004`). |
 | `wrap` and `%%{wrap}%%` | `config:` `wrap: true` | Ignored | Info `MF2008`. Mermaid's XY chart does not wrap its text either. |
@@ -256,9 +264,10 @@ Mermaid draws one picture and the page scales it. merfolk's views change the lay
 
 ## Limits
 
-Mermaid has no size limits on an XY chart. merfolk has these defaults, which an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`). Past one, the chart fails: the views draw nothing, and `merfolk check` says it fails. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
+Mermaid has no size limits on an XY chart. merfolk has the limits below. The first two are defaults an app can change (`Limits`, set for the views with `MermaidConfiguration.limits`); past either, the chart fails: the views draw nothing, and `merfolk check` says it fails. The label length limit in the last row is fixed, and the chart is still drawn. The source-length limit and the work budget on [the common features page](common.md#limits) apply too. Why: deliberate, to bound the work on a phone ([render limits](../design/2026-12-01-render-limits.md)).
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | More than 2,000 categories | `x-axis [c0, c1, …, c2000]` | Not supported | Error `MF3002` ("More than 2000 categories"). |
 | More than 2,000 data points | `bar […]` with 1,001 values and `line […]` with 1,000 | Not supported | Error `MF3002` ("More than 2000 data points"), counted over every series together. |
+| A text longer than 2,000 characters | a `title`, axis title, category or series name of 2,100 characters | Drawn differently | The chart is drawn, the text cut to its first 1,999 characters and `…`, with warning `MF3011` ([the label length limit](../../conformance/diagnostics.md#mf3011)). A point label that long is cut the same way, without the warning. Mermaid draws the text whole. Why: deliberate, to bound the work. |

@@ -4,53 +4,10 @@
       "cssClasses": [
         "default"
       ],
-      "id": "ClassName",
-      "label": "ClassName",
-      "members": [
-        {
-          "classifier": "",
-          "id": "attribute:type",
-          "memberType": "attribute",
-          "text": "\\-attribute:type",
-          "visibility": "-"
-        },
-        {
-          "classifier": "",
-          "id": " attribute : type",
-          "memberType": "attribute",
-          "text": "\\- attribute : type",
-          "visibility": "-"
-        },
-        {
-          "classifier": "",
-          "id": "test",
-          "memberType": "attribute",
-          "text": "test",
-          "visibility": ""
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": " GetAttribute",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "type",
-          "text": "\\+ GetAttribute() : type",
-          "visibility": "+"
-        },
-        {
-          "classifier": "",
-          "id": " GetAttribute",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "type",
-          "text": "\\+ GetAttribute() : type",
-          "visibility": "+"
-        }
-      ],
-      "text": "ClassName",
-      "type": ""
+      "id": "Animal",
+      "label": "Animal with a label",
+      "text": "Animal with a label<test>",
+      "type": "test"
     }
   ],
   "diagramType": "classDiagram",

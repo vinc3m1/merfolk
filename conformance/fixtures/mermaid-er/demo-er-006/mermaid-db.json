@@ -3,62 +3,123 @@
   "direction": "TB",
   "entities": [
     {
-      "alias": "",
+      "alias": "Person",
       "attributes": [
         {
           "comment": "",
-          "keys": [
-            "PK"
-          ],
-          "name": "id",
-          "type": "bigint"
+          "name": "firstName",
+          "type": "string"
         },
         {
           "comment": "",
-          "keys": [
-            "FK"
-          ],
-          "name": "customer_id",
-          "type": "bigint"
-        },
-        {
-          "comment": "",
-          "name": "shipping_address",
-          "type": "text"
-        },
-        {
-          "comment": "",
-          "name": "delivery_method",
-          "type": "text"
-        },
-        {
-          "comment": "",
-          "name": "ordered_at",
-          "type": "timestamp_with_time_zone"
-        },
-        {
-          "comment": "",
-          "name": "total_tax_amount",
-          "type": "numeric"
-        },
-        {
-          "comment": "",
-          "name": "total_price",
-          "type": "numeric"
-        },
-        {
-          "comment": "",
-          "name": "payment_method",
-          "type": "text"
+          "name": "lastName",
+          "type": "string"
         }
       ],
       "cssClasses": [
         "default"
       ],
-      "label": "_customer_order",
+      "label": "p",
       "labelType": "markdown",
-      "name": "_customer_order"
+      "name": "p"
+    },
+    {
+      "alias": "Customer Account",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "a",
+      "labelType": "markdown",
+      "name": "a"
+    },
+    {
+      "alias": "Customer Account Secondary",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "b",
+      "labelType": "markdown",
+      "name": "b"
+    },
+    {
+      "alias": "Customer Account Tertiary",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "c",
+      "labelType": "markdown",
+      "name": "c"
+    },
+    {
+      "alias": "Customer Account Nth",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "d",
+      "labelType": "markdown",
+      "name": "d"
     }
   ],
-  "relationships": []
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "a",
+      "relType": "IDENTIFYING",
+      "roleA": "has<br />one"
+    },
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "b",
+      "relType": "IDENTIFYING",
+      "roleA": "has<br />one<br />two"
+    },
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "c",
+      "relType": "IDENTIFYING",
+      "roleA": "has<br />one<br />two<br />three"
+    },
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "d",
+      "relType": "IDENTIFYING",
+      "roleA": "has<br />one<br />two<br />three<br />...<br />Nth"
+    }
+  ]
 }

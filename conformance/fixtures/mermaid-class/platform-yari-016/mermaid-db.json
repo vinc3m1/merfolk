@@ -4,8 +4,8 @@
       "cssClasses": [
         "default"
       ],
-      "id": "Duck",
-      "label": "Duck",
+      "id": "Hand",
+      "label": "Hand",
       "members": [
         {
           "classifier": "",
@@ -35,7 +35,12 @@
           "visibility": "+"
         }
       ],
-      "text": "Duck",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#29f",
+        "stroke-width:2px"
+      ],
+      "text": "Hand",
       "type": ""
     }
   ],

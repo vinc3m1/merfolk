@@ -1,9 +1,36 @@
 {
+  "classDefs": [
+    {
+      "id": "pink",
+      "styles": [
+        "fill:#f9f"
+      ]
+    },
+    {
+      "id": "default",
+      "styles": [
+        "color:#f1e"
+      ],
+      "textStyles": [
+        "color:#f1e"
+      ]
+    },
+    {
+      "id": "bold",
+      "styles": [
+        "stroke:#333,stroke-width:6px,color:#fff"
+      ],
+      "textStyles": [
+        "stroke:#333,stroke-width:6px,color:#fff"
+      ]
+    }
+  ],
   "classes": [
     {
       "cssClasses": [
         "default",
-        "styleClass"
+        "bold",
+        "pink"
       ],
       "id": "Duck",
       "label": "Duck",
@@ -36,7 +63,48 @@
           "visibility": "+"
         }
       ],
+      "styles": [
+        "fill:#f9f",
+        "color:#f1e",
+        "stroke:#333",
+        "stroke-width:6px",
+        "color:#fff"
+      ],
       "text": "Duck",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "pink"
+      ],
+      "id": "Dog",
+      "label": "Dog",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int numTeeth",
+          "memberType": "attribute",
+          "text": "\\+int numTeeth",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "bark",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+bark()",
+          "visibility": "+"
+        }
+      ],
+      "styles": [
+        "fill:#f9f",
+        "color:#f1e"
+      ],
+      "text": "Dog",
       "type": ""
     }
   ],

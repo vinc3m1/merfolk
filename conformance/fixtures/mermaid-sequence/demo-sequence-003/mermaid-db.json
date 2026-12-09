@@ -1,27 +1,23 @@
 {
+  "accDescr": "Hello friends",
+  "accTitle": "Sequence diagram title is here",
   "actors": [
     {
-      "description": "multiline<br>using #lt;br#gt;",
-      "id": "1",
-      "name": "1",
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
       "type": "participant"
     },
     {
-      "description": "multiline<br />using #lt;br/#gt;",
-      "id": "2",
-      "name": "2",
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
       "type": "participant"
     },
     {
-      "description": "multiline<br />using #lt;br /#gt;",
-      "id": "3",
-      "name": "3",
-      "type": "participant"
-    },
-    {
-      "description": "multiline<br />using #lt;br /#gt;",
-      "id": "4",
-      "name": "4",
+      "description": "John<br />Second Line",
+      "id": "John",
+      "name": "John",
       "type": "participant"
     }
   ],
@@ -29,64 +25,177 @@
   "diagramType": "sequence",
   "messages": [
     {
-      "from": "1",
       "id": "0",
-      "message": "multiline<br>using #lt;br#gt;",
-      "to": "2",
-      "type": "SOLID"
+      "message": "rgb(200, 220, 100)",
+      "type": "RECT_START"
     },
     {
-      "from": "2",
       "id": "1",
-      "message": "multiline<br>using #lt;br#gt;",
-      "placement": "RIGHTOF",
-      "to": "2",
-      "type": "NOTE"
+      "message": "rgb(200, 255, 200)",
+      "type": "RECT_START"
     },
     {
-      "from": "2",
+      "from": "Alice",
       "id": "2",
-      "message": "multiline<br />using #lt;br/#gt;",
-      "to": "3",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
       "type": "SOLID"
     },
     {
-      "from": "3",
+      "from": "Bob",
       "id": "3",
-      "message": "multiline<br />using #lt;br/#gt;",
-      "placement": "RIGHTOF",
-      "to": "3",
-      "type": "NOTE"
+      "message": "How about you John?",
+      "to": "John",
+      "type": "DOTTED"
     },
     {
-      "from": "3",
       "id": "4",
-      "message": "multiline<br />using #lt;br /#gt;",
-      "to": "4",
-      "type": "SOLID"
+      "message": "",
+      "type": "RECT_END"
     },
     {
-      "from": "4",
+      "from": "Bob",
       "id": "5",
-      "message": "multiline<br />using #lt;br /#gt;",
+      "message": "I am good thanks!",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "6",
+      "message": "I am good thanks!",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "John thinks a long<br />long time, so long<br />that the text does<br />not fit on a row.",
       "placement": "RIGHTOF",
-      "to": "4",
+      "to": "John",
       "type": "NOTE"
     },
     {
-      "from": "4",
-      "id": "6",
-      "message": "multiline<br />using #lt;br /#gt;",
-      "to": "1",
+      "from": "Bob",
+      "id": "8",
+      "message": "Checking with John...",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "John",
+      "id": "9",
+      "message": "John looks like he's still thinking, so Bob prods him a bit.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE",
+      "wrap": true
+    },
+    {
+      "from": "Bob",
+      "id": "10",
+      "message": "Hey John - we're still waiting to know<br />how you're doing",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "11",
+      "message": "John's trying hard not to break his train of thought.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "12",
+      "message": "John! Are you still debating about how you're doing? How long does it take??",
+      "to": "John",
+      "type": "SOLID_CROSS",
+      "wrap": true
+    },
+    {
+      "from": "John",
+      "id": "13",
+      "message": "After a few more moments, John<br />finally snaps out of it.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "id": "14",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "15",
+      "message": "either this",
+      "type": "ALT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "16",
+      "message": "Yes",
+      "to": "John",
       "type": "SOLID"
     },
     {
-      "from": "1",
-      "id": "7",
-      "message": "multiline<br />using #lt;br /#gt;",
-      "placement": "RIGHTOF",
-      "to": "1",
-      "type": "NOTE"
+      "id": "17",
+      "message": "or this",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "18",
+      "message": "No",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "19",
+      "message": "or this will happen",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "20",
+      "message": "Maybe",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "id": "21",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "22",
+      "message": "this happens in parallel",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "23",
+      "message": "Parallel message 1",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "id": "24",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "25",
+      "message": "Parallel message 2",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "id": "26",
+      "message": "",
+      "type": "PAR_END"
     }
   ]
 }

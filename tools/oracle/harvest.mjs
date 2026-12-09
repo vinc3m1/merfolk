@@ -117,10 +117,12 @@ for (const f of walk(path.join(root, 'packages/mermaid/src/docs'), (p) => p.ends
 }
 
 // 3. Demo and platform pages: <pre class="mermaid"> blocks, decoded as a browser's innerHTML read would be.
+//    A block ends at `</pre` followed by optional white space and `>`, as a browser's tokenizer reads the
+//    end tag: Prettier splits a long line's closing tag as `</pre` and, on the next line, `>`.
 const htmlFiles = [...walk(path.join(root, 'demos'), (p) => p.endsWith('.html')), ...walk(path.join(root, 'e2e/platform'), (p) => p.endsWith('.html'))];
 for (const f of htmlFiles) {
   const html = fs.readFileSync(f, 'utf8');
-  const re = /<pre\b[^>]*class\s*=\s*["'][^"']*\bmermaid\b[^"']*["'][^>]*>([\s\S]*?)<\/pre>/gi;
+  const re = /<pre\b[^>]*class\s*=\s*["'][^"']*\bmermaid\b[^"']*["'][^>]*>([\s\S]*?)<\/pre[\t\n\f\r ]*>/gi;
   let m;
   let n = 0;
   const base = (rel(f).startsWith('demos/') ? 'demo-' : 'platform-') + slug(path.basename(f, '.html'));

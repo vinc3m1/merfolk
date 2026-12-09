@@ -1,0 +1,87 @@
+{
+  "axes": [
+    {
+      "label": "Feature Velocity",
+      "name": "f"
+    },
+    {
+      "label": "Stability",
+      "name": "s"
+    },
+    {
+      "label": "Resilience",
+      "name": "r"
+    },
+    {
+      "label": "Efficiency",
+      "name": "e"
+    },
+    {
+      "label": "Cost",
+      "name": "c"
+    },
+    {
+      "label": "DevSecOps",
+      "name": "d"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        5,
+        4.5,
+        3.8,
+        4.5,
+        3.5,
+        4.2
+      ],
+      "label": "App1",
+      "name": "app1"
+    },
+    {
+      "entries": [
+        4,
+        3,
+        4,
+        3,
+        3,
+        4
+      ],
+      "label": "App2",
+      "name": "app2"
+    },
+    {
+      "entries": [
+        3,
+        2,
+        4,
+        3,
+        2,
+        3
+      ],
+      "label": "App3",
+      "name": "app3"
+    },
+    {
+      "entries": [
+        2,
+        1,
+        3.2,
+        2.5,
+        1,
+        2
+      ],
+      "label": "App4",
+      "name": "app4"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "polygon",
+    "max": 5,
+    "min": 0,
+    "showLegend": true,
+    "ticks": 3
+  },
+  "title": "DevOps Radar"
+}

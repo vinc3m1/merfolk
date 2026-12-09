@@ -6,12 +6,23 @@
       ],
       "id": "Duck",
       "label": "Duck",
-      "members": [
+      "methods": [
         {
           "classifier": "",
-          "id": "String beakColor",
-          "memberType": "attribute",
-          "text": "\\+String beakColor",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
           "visibility": "+"
         }
       ],

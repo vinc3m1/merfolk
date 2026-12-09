@@ -1,21 +1,4 @@
----
-config:
-  theme: forest
-  look: handDrawn
-  layout: elk
----
 classDiagram
-  direction RL
-  class Student {
-    -idCard : IdCard
-  }
-  class IdCard{
-    -id : int
-    -name : string
-  }
-  class Bike{
-    -id : int
-    -name : string
-  }
-  Student "1" o--o "1" IdCard : carries
-  Student "1" o--o "1" Bike : rides
+  Customer "1" --> "*" Ticket
+  Student "1" --> "1..*" Course
+  Galaxy --> "many" Star : Contains

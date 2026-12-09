@@ -1,27 +1,21 @@
 {
   "actors": [
     {
-      "description": "$$\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}$$",
-      "id": "1",
-      "name": "1",
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
       "type": "participant"
     },
     {
-      "description": "$$\\beta$$",
-      "id": "2",
-      "name": "2",
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
       "type": "participant"
     },
     {
-      "description": "$$\\delta$$",
-      "id": "3",
-      "name": "3",
-      "type": "participant"
-    },
-    {
-      "description": "$$\\frac{\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}}{\\frac{\\text{d}}{\\text{d}x}{x^2}}$$",
-      "id": "4",
-      "name": "4",
+      "description": "John",
+      "id": "John",
+      "name": "John",
       "type": "participant"
     }
   ],
@@ -29,64 +23,87 @@
   "diagramType": "sequence",
   "messages": [
     {
-      "from": "1",
       "id": "0",
-      "message": "$$\\sqrt{2}$$",
-      "to": "2",
-      "type": "SOLID"
+      "message": "Section title",
+      "type": "PAR_OVER_START"
     },
     {
-      "from": "2",
+      "from": "Alice",
       "id": "1",
-      "message": "$$\\frac{1+\\frac{1+\\frac{1+\\frac{1}{2}}{2}}{2}}{2}+\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$",
-      "placement": "RIGHTOF",
-      "to": "2",
-      "type": "NOTE"
+      "message": "Message 1<br>Second line",
+      "to": "Bob",
+      "type": "SOLID"
     },
     {
-      "from": "2",
+      "from": "Bob",
       "id": "2",
-      "message": "$$\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}$$",
-      "to": "3",
+      "message": "Message 2",
+      "to": "John",
       "type": "SOLID"
     },
     {
-      "from": "3",
       "id": "3",
-      "message": "$$\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$",
-      "placement": "RIGHTOF",
-      "to": "3",
-      "type": "NOTE"
+      "message": "",
+      "type": "PAR_END"
     },
     {
-      "from": "3",
       "id": "4",
-      "message": "$$\\lim_{x\\rightarrow0}{\\frac{1}{x}}$$",
-      "to": "4",
-      "type": "SOLID"
+      "message": "Two line<br>section title",
+      "type": "PAR_OVER_START"
     },
     {
-      "from": "4",
+      "from": "Alice",
       "id": "5",
-      "message": "multiline",
-      "placement": "RIGHTOF",
-      "to": "4",
+      "message": "Alice note",
+      "placement": "OVER",
+      "to": "Alice",
       "type": "NOTE"
     },
     {
-      "from": "4",
+      "from": "Bob",
       "id": "6",
-      "message": "multiline<br />using #lt;br /#gt;",
-      "to": "1",
+      "message": "Bob note<br>Second line",
+      "placement": "OVER",
+      "to": "Bob",
+      "type": "NOTE"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "John note",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "9",
+      "message": "Mixed section",
+      "type": "PAR_OVER_START"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "Message 1",
+      "to": "Bob",
       "type": "SOLID"
     },
     {
-      "from": "1",
-      "id": "7",
-      "message": "multiline<br />$$\\frac{1}{2}$$<br />3rd line",
-      "placement": "RIGHTOF",
-      "to": "1",
+      "from": "Bob",
+      "id": "11",
+      "message": "Alice/Bob Note",
+      "placement": "LEFTOF",
+      "to": "Bob",
       "type": "NOTE"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "PAR_END"
     }
   ]
 }

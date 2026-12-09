@@ -2,52 +2,8 @@
   "classes": [
     {
       "cssClasses": [
-        "default"
-      ],
-      "id": "Animal",
-      "label": "Animal",
-      "members": [
-        {
-          "classifier": "",
-          "id": "int age",
-          "memberType": "attribute",
-          "text": "\\+int age",
-          "visibility": "+"
-        },
-        {
-          "classifier": "",
-          "id": "String gender",
-          "memberType": "attribute",
-          "text": "\\+String gender",
-          "visibility": "+"
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "isMammal",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\+isMammal()",
-          "visibility": "+"
-        },
-        {
-          "classifier": "",
-          "id": "mate",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\+mate()",
-          "visibility": "+"
-        }
-      ],
-      "text": "Animal",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+        "default",
+        "styleClass"
       ],
       "id": "Duck",
       "label": "Duck",
@@ -81,64 +37,6 @@
         }
       ],
       "text": "Duck",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Fish",
-      "label": "Fish",
-      "members": [
-        {
-          "classifier": "",
-          "id": "int sizeInFeet",
-          "memberType": "attribute",
-          "text": "\\-int sizeInFeet",
-          "visibility": "-"
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "canEat",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\-canEat()",
-          "visibility": "-"
-        }
-      ],
-      "text": "Fish",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Zebra",
-      "label": "Zebra",
-      "members": [
-        {
-          "classifier": "",
-          "id": "bool is_wild",
-          "memberType": "attribute",
-          "text": "\\+bool is_wild",
-          "visibility": "+"
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "run",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\+run()",
-          "visibility": "+"
-        }
-      ],
-      "text": "Zebra",
       "type": ""
     }
   ],

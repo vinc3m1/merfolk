@@ -1,0 +1,271 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "core2",
+      "id": "L_core0_core2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "core0",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "core2",
+      "id": "L_rom_core2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "rom",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "gx",
+      "id": "L_mem_gx_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mem",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "radeon",
+      "id": "L_mem_radeon_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mem",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "mem",
+      "id": "L_rom_mem_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "rom",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "sata",
+      "id": "L_mem_sata_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mem",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "exi",
+      "id": "L_mem_exi_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mem",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "sata",
+      "id": "L_dram_sata_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "dram",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "exi",
+      "id": "L_dram_exi_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "dram",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "ddr3",
+      "id": "L_mem_ddr3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mem",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "ddr3",
+      "id": "L_dram_ddr3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "dram",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "ddr3",
+      "id": "L_edram_ddr3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "edram",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "mem",
+      "id": "L_core1_mem_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "core1",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "rtc",
+      "id": "L_exi_rtc_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "exi",
+      "stroke": "normal",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "ibm",
+      "labelType": "text",
+      "nodes": [
+        "core0",
+        "core1",
+        "core2",
+        "rom"
+      ],
+      "title": "IBM Espresso CPU"
+    },
+    {
+      "dir": null,
+      "id": "gx",
+      "labelType": "text",
+      "nodes": [
+        "sram"
+      ],
+      "title": "GX"
+    },
+    {
+      "dir": null,
+      "id": "amd",
+      "labelType": "markdown",
+      "nodes": [
+        "mem",
+        "dram",
+        "edram",
+        "sata",
+        "exi",
+        "gx",
+        "radeon"
+      ],
+      "title": "**AMD** Latte GPU"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "core0",
+      "label": "IBM PowerPC Broadway Core 0",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "core1",
+      "label": "IBM PowerPC Broadway Core 1",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "core2",
+      "label": "IBM PowerPC Broadway Core 2",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "rom",
+      "label": "512 B SEEPROM",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "mem",
+      "label": "Memory & I/O Bridge",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "dram",
+      "label": "DRAM Controller",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "edram",
+      "label": "32 MB EDRAM MEM1",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "sata",
+      "label": "SATA IF",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "exi",
+      "label": "EXI",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "sram",
+      "label": "3 MB 1T-SRAM",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "radeon",
+      "label": "AMD Radeon R7xx GX2",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "gx",
+      "label": "gx",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "ddr3",
+      "label": "2 GB DDR3 RAM MEM2",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "rtc",
+      "label": "rtc",
+      "labelType": "text",
+      "shape": "hexagon"
+    }
+  ]
+}

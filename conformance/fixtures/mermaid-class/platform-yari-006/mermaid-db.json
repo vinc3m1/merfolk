@@ -6,6 +6,15 @@
       ],
       "id": "Duck",
       "label": "Duck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
       "text": "Duck",
       "type": ""
     }

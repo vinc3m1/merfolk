@@ -1,4 +1,21 @@
+---
+config:
+  theme: forest
+  look: handDrawn
+  layout: elk
+---
 classDiagram
-  note "This is a general note"
-  note for MyClass "This is a note for a class"
-  class MyClass
+  direction RL
+  class Student {
+    -idCard : IdCard
+  }
+  class IdCard{
+    -id : int
+    -name : string
+  }
+  class Bike{
+    -id : int
+    -name : string
+  }
+  Student "1" o--o "1" IdCard : carries
+  Student "1" o--o "1" Bike : rides

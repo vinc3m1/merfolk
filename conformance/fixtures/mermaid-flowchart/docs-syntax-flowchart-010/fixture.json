@@ -1,5 +1,6 @@
 {
   "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/flowchart-refactor.html block 1",
     "obsidianmd/pele@3a2f075 tests/corpus/flowchart-docs.json entry 10"
   ],
   "description": "Flowchart documentation example, as Mermaid 12.2.0 parses it.",

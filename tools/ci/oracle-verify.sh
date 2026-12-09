@@ -5,7 +5,7 @@
 #
 #   tools/ci/oracle-verify.sh MODULES_DIR
 #
-# About 5 minutes on a laptop, timed with 5,889 fixtures with a verdict (6,301 since the treemap corpus). Node runs with a larger stack:
+# About 5 minutes on a laptop, timed with 5,889 fixtures with a verdict (6,393 since the page blocks were re-harvested on 2026-12-09). Node runs with a larger stack:
 # with the default one, projecting a deeply nested database (a fixture's 2,500-deep JSON) overflows
 # in families.mjs's plain().
 set -eu

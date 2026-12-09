@@ -1,12 +1,12 @@
 {
   "branches": [
     {
-      "head": "generated-6",
+      "head": "generated-3",
       "name": "main"
     },
     {
-      "head": "generated-5",
-      "name": "develop"
+      "head": "generated-1",
+      "name": "newbranch"
     }
   ],
   "commits": [
@@ -19,7 +19,7 @@
       "type": "NORMAL"
     },
     {
-      "branch": "develop",
+      "branch": "newbranch",
       "id": "generated-1",
       "message": "",
       "parents": [
@@ -31,54 +31,22 @@
     {
       "branch": "main",
       "id": "generated-2",
-      "message": "merged branch develop into main",
+      "message": "",
       "parents": [
-        "generated-0",
-        "generated-1"
+        "generated-0"
       ],
       "seq": 2,
-      "type": "MERGE"
+      "type": "NORMAL"
     },
     {
       "branch": "main",
       "id": "generated-3",
-      "message": "",
+      "message": "merged branch newbranch into main",
       "parents": [
-        "generated-2"
+        "generated-2",
+        "generated-1"
       ],
       "seq": 3,
-      "type": "NORMAL"
-    },
-    {
-      "branch": "develop",
-      "id": "generated-4",
-      "message": "merged branch main into develop",
-      "parents": [
-        "generated-1",
-        "generated-3"
-      ],
-      "seq": 4,
-      "type": "MERGE"
-    },
-    {
-      "branch": "develop",
-      "id": "generated-5",
-      "message": "",
-      "parents": [
-        "generated-4"
-      ],
-      "seq": 5,
-      "type": "NORMAL"
-    },
-    {
-      "branch": "main",
-      "id": "generated-6",
-      "message": "merged branch develop into main",
-      "parents": [
-        "generated-3",
-        "generated-5"
-      ],
-      "seq": 6,
       "type": "MERGE"
     }
   ],
@@ -93,5 +61,5 @@
   "currentBranch": "main",
   "diagramType": "gitGraph",
   "direction": "TB",
-  "head": "generated-6"
+  "head": "generated-3"
 }

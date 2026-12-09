@@ -5,32 +5,102 @@
     "padding": 40
   },
   "diagramType": "architecture",
-  "edges": [],
-  "groups": [],
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "left_disk",
+      "rhsDir": "L",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "top_disk",
+      "rhsDir": "T",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "bottom_disk",
+      "rhsDir": "B",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "top_gateway",
+      "lhsInto": true,
+      "rhsDir": "T",
+      "rhsId": "juncR"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "bottom_gateway",
+      "lhsInto": true,
+      "rhsDir": "B",
+      "rhsId": "juncR"
+    },
+    {
+      "lhsDir": "R",
+      "lhsGroup": true,
+      "lhsId": "juncC",
+      "rhsDir": "L",
+      "rhsGroup": true,
+      "rhsId": "juncR",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "left"
+    },
+    {
+      "id": "right"
+    }
+  ],
   "nodes": [
     {
-      "icon": "logos:aws-s3",
-      "id": "s3",
-      "title": "Cloud Store",
+      "icon": "disk",
+      "id": "left_disk",
+      "in": "left",
+      "title": "Disk",
       "type": "service"
     },
     {
-      "icon": "logos:aws-ec2",
-      "id": "ec2",
-      "title": "Server",
+      "icon": "disk",
+      "id": "top_disk",
+      "in": "left",
+      "title": "Disk",
       "type": "service"
     },
     {
-      "icon": "logos:aws-api-gateway",
-      "id": "api",
-      "title": "Api Gateway",
+      "icon": "disk",
+      "id": "bottom_disk",
+      "in": "left",
+      "title": "Disk",
       "type": "service"
     },
     {
-      "icon": "fa:image",
-      "id": "fa",
-      "title": "Font Awesome Icon",
+      "icon": "internet",
+      "id": "top_gateway",
+      "in": "right",
+      "title": "Gateway",
       "type": "service"
+    },
+    {
+      "icon": "internet",
+      "id": "bottom_gateway",
+      "in": "right",
+      "title": "Gateway",
+      "type": "service"
+    },
+    {
+      "id": "juncC",
+      "in": "left",
+      "type": "junction"
+    },
+    {
+      "id": "juncR",
+      "in": "right",
+      "type": "junction"
     }
   ]
 }

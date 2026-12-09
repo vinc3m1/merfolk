@@ -1,11 +1,11 @@
 {
   "branches": [
     {
-      "head": "A",
+      "head": "generated-6",
       "name": "main"
     },
     {
-      "head": "generated-4",
+      "head": "generated-5",
       "name": "develop"
     }
   ],
@@ -30,20 +30,21 @@
     },
     {
       "branch": "main",
-      "id": "A",
-      "message": "",
+      "id": "generated-2",
+      "message": "merged branch develop into main",
       "parents": [
-        "generated-0"
+        "generated-0",
+        "generated-1"
       ],
       "seq": 2,
-      "type": "NORMAL"
+      "type": "MERGE"
     },
     {
-      "branch": "develop",
+      "branch": "main",
       "id": "generated-3",
       "message": "",
       "parents": [
-        "generated-1"
+        "generated-2"
       ],
       "seq": 3,
       "type": "NORMAL"
@@ -51,16 +52,34 @@
     {
       "branch": "develop",
       "id": "generated-4",
-      "message": "cherry-picked  into develop",
+      "message": "merged branch main into develop",
       "parents": [
-        "generated-3",
-        "A"
+        "generated-1",
+        "generated-3"
       ],
       "seq": 4,
-      "tags": [
-        "cherry-pick:A"
+      "type": "MERGE"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "generated-4"
       ],
-      "type": "CHERRY_PICK"
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "merged branch develop into main",
+      "parents": [
+        "generated-3",
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "MERGE"
     }
   ],
   "config": {
@@ -71,8 +90,8 @@
     "showBranches": true,
     "showCommitLabel": true
   },
-  "currentBranch": "develop",
+  "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "LR",
-  "head": "generated-4"
+  "direction": "BT",
+  "head": "generated-6"
 }

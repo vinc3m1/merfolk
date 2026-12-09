@@ -1,4 +1,16 @@
 {
+  "demo-packet-002": {
+    "unbounded": "9a5dba752786cbc4",
+    "w320": "e68447f72f5d7518"
+  },
+  "demo-packet-003": {
+    "unbounded": "2ac301adf4b77ae7",
+    "w320": "db2ef5862ebac688"
+  },
+  "demo-packet-004": {
+    "unbounded": "95bd4636f6f20d7d",
+    "w320": "af7cdaf13b938d20"
+  },
   "docs-syntax-packet-001": {
     "unbounded": "ac2959d44ff0ecb1",
     "w320": "97ab1fc932068d0c"

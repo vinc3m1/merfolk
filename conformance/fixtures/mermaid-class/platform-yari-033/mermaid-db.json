@@ -4,38 +4,36 @@
       "cssClasses": [
         "default"
       ],
-      "id": "C1",
-      "label": "C1",
-      "parent": "Namespace1",
-      "text": "C1",
+      "id": "Triangle",
+      "label": "Triangle",
+      "parent": "BaseShapes",
+      "text": "Triangle",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "C2",
-      "label": "C2",
-      "parent": "Namespace1",
-      "text": "C2",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+      "id": "Rectangle",
+      "label": "Rectangle",
+      "members": [
+        {
+          "classifier": "",
+          "id": "double width",
+          "memberType": "attribute",
+          "text": "double width",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "double height",
+          "memberType": "attribute",
+          "text": "double height",
+          "visibility": ""
+        }
       ],
-      "id": "C3",
-      "label": "C3",
-      "text": "C3",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "C4",
-      "label": "C4",
-      "text": "C4",
+      "parent": "BaseShapes",
+      "text": "Rectangle",
       "type": ""
     }
   ],
@@ -44,23 +42,13 @@
   "namespaces": [
     {
       "classes": [
-        "C1",
-        "C2"
+        "Triangle",
+        "Rectangle"
       ],
       "explicit": true,
-      "id": "Namespace1",
-      "label": "Namespace1"
+      "id": "BaseShapes",
+      "label": "BaseShapes"
     }
   ],
-  "relations": [
-    {
-      "id1": "C1",
-      "id2": "C2",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "none",
-      "type2": "DEPENDENCY"
-    }
-  ]
+  "relations": []
 }

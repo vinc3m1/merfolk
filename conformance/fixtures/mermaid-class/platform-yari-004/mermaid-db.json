@@ -1,0 +1,86 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Square",
+      "label": "Square",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "int id",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~int~ position",
+          "memberType": "attribute",
+          "text": "List&lt;int&gt; position",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~string~ messages",
+          "memberType": "attribute",
+          "text": "\\-List&lt;string&gt; messages",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "setPoints",
+          "memberType": "method",
+          "parameters": "List~int~ points",
+          "returnType": "",
+          "text": "setPoints(List&lt;int&gt; points)",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "getPoints",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~int~",
+          "text": "getPoints() : List&lt;int&gt;",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "setMessages",
+          "memberType": "method",
+          "parameters": "List~string~ messages",
+          "returnType": "",
+          "text": "\\+setMessages(List&lt;string&gt; messages)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "getMessages",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~string~",
+          "text": "\\+getMessages() : List&lt;string&gt;",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "getDistanceMatrix",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~List~int~~",
+          "text": "\\+getDistanceMatrix() : List&lt;List&lt;int&gt;&gt;",
+          "visibility": "+"
+        }
+      ],
+      "text": "Square&lt;Shape&gt;",
+      "type": "Shape"
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

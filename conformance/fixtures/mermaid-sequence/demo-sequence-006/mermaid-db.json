@@ -1,34 +1,66 @@
 {
   "actors": [
     {
-      "description": "Alice",
-      "id": "Alice",
-      "name": "Alice",
-      "type": "actor"
+      "box": 0,
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
     },
     {
-      "description": "John",
-      "id": "John",
-      "name": "John",
-      "type": "actor"
+      "box": 0,
+      "description": "J",
+      "id": "J",
+      "name": "J",
+      "type": "participant"
+    },
+    {
+      "box": 1,
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
     }
   ],
-  "boxes": [],
+  "boxes": [
+    {
+      "actorKeys": [
+        "A",
+        "J"
+      ],
+      "fill": "lightgreen",
+      "name": "Alice & John"
+    },
+    {
+      "actorKeys": [
+        "B"
+      ],
+      "fill": "transparent",
+      "name": "Another Group very very long description not wrapped"
+    }
+  ],
   "diagramType": "sequence",
   "messages": [
     {
-      "from": "Alice",
+      "from": "A",
       "id": "0",
       "message": "Hello John, how are you?",
-      "to": "John",
-      "type": "SOLID_CROSS"
+      "to": "J",
+      "type": "SOLID"
     },
     {
-      "from": "John",
+      "from": "J",
       "id": "1",
       "message": "Great!",
-      "to": "Alice",
-      "type": "DOTTED_CROSS"
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "Hello Bob, how are you ?",
+      "to": "B",
+      "type": "SOLID"
     }
   ]
 }

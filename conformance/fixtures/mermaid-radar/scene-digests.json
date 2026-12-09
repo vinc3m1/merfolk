@@ -1,7 +1,27 @@
 {
   "demo-radar-001": {
-    "unbounded": "2b8173f1ef5f9377",
-    "w320": "2b8173f1ef5f9377"
+    "unbounded": "24140b2d9462c95a",
+    "w320": "f2447de7f43750f2"
+  },
+  "demo-radar-002": {
+    "unbounded": "6d8ec53b4d06e0db",
+    "w320": "37048fe4f834b114"
+  },
+  "demo-radar-003": {
+    "unbounded": "270bc6f7fb357798",
+    "w320": "643c1ebd43c4bc45"
+  },
+  "demo-radar-004": {
+    "unbounded": "09609214e01db751",
+    "w320": "93bf9d1bc9154f44"
+  },
+  "demo-radar-005": {
+    "unbounded": "6d42bd28a4898e34",
+    "w320": "06f6c7ff46082507"
+  },
+  "demo-radar-006": {
+    "unbounded": "5a75c8b77e5d441d",
+    "w320": "348aec342bd01e76"
   },
   "docs-syntax-radar-001": {
     "unbounded": "71b9cc74c1521850",

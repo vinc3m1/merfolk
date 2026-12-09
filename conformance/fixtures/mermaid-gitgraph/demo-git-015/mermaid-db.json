@@ -1,7 +1,7 @@
 {
   "branches": [
     {
-      "head": "generated-5",
+      "head": "generated-4",
       "name": "main"
     },
     {
@@ -61,17 +61,6 @@
         "cherry-pick:Pick me"
       ],
       "type": "CHERRY_PICK"
-    },
-    {
-      "branch": "main",
-      "id": "generated-5",
-      "message": "merged branch newbranch into main",
-      "parents": [
-        "generated-4",
-        "generated-3"
-      ],
-      "seq": 5,
-      "type": "MERGE"
     }
   ],
   "config": {
@@ -84,6 +73,6 @@
   },
   "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
-  "head": "generated-5"
+  "direction": "BT",
+  "head": "generated-4"
 }

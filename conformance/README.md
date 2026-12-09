@@ -101,6 +101,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T03:50-08:00 (adding a family: its feature page in docs/features/, which the README family table check requires)
 - **Revised**: 2026-12-09T03:51-08:00 (the intro says what "agrees with Mermaid" means here: the same verdict and parsed diagram, never the drawing)
 - **Revised**: 2026-12-09T04:04-08:00 (the `mermaid-treemap` corpus (50, all agreeing in both languages) in the oracle's list of corpora and the agreement table; adding a family: the next free code block is `MFx900` to `MFx919`)
+- **Revised**: 2026-12-09T04:21-08:00 (the harvest ends a page block at `</pre` with white space before `>`, as a browser does: every corpus re-harvested, the ten sources that held page HTML hold their block alone, 92 new fixtures (flowchart 58, git graph 18, radar 5, packet 3, sequence 3, class 2, ER, requirement and state 1 each), later blocks of the same pages renamed by their new place, all agreeing in both languages with no marker)
 - **Revised**: 2026-12-09T04:35-08:00 (`validate/unclosed-frontmatter`, a source that starts with `---` and never closes it, which Mermaid rejects; both languages)
 
 **What "agrees with Mermaid" means in this file.** A `mermaid-<type>` fixture is a source harvested from Mermaid's own repository, with Mermaid 12.2.0's verdict and database recorded by the oracle. merfolk agrees with Mermaid on it when its strict parser accepts the source exactly when Mermaid accepts it and, when both accept it, its parsed diagram holds what Mermaid's database holds (the `mermaidDb` stage). That is reading only: no fixture compares merfolk's drawing with Mermaid's (the Sankey corpus's layout numbers are the one partial exception), and the scene and golden-image fixtures check merfolk against its own approved output. How each feature is drawn, and where it differs from Mermaid, is in [what merfolk supports](../docs/features/README.md).
@@ -316,39 +317,39 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (250), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (103), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (29), `mermaid-kanban` (46), `mermaid-requirement` (81), `mermaid-c4` (196), `mermaid-info` (7), `mermaid-ishikawa` (16), `mermaid-eventmodeling` (34) and `mermaid-treemap` (50), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (403 sources), `mermaid-state` (306), `mermaid-class` (604), `mermaid-er` (672), `mermaid-pie` (62), `mermaid-gantt` (129), `mermaid-mindmap` (84), `mermaid-timeline` (44), `mermaid-gitgraph` (268), `mermaid-journey` (28), `mermaid-quadrant` (50), `mermaid-xychart` (120), `mermaid-radar` (108), `mermaid-sankey` (35), `mermaid-block` (118), `mermaid-architecture` (78), `mermaid-packet` (32), `mermaid-kanban` (46), `mermaid-requirement` (82), `mermaid-c4` (196), `mermaid-info` (7), `mermaid-ishikawa` (16), `mermaid-eventmodeling` (34) and `mermaid-treemap` (50), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), and with labels compared as DOMPurify writes them (2026-12-09), both runners agree with Mermaid 12.2.0 on:
 
 | Corpus | Fixtures | Kotlin `agree` | Swift `agree` | Others, each marked with its `pendingReason` |
 |---|---|---|---|---|
-| `mermaid-flowchart` (2026-12-09T01:32-08:00) | 1,500 | 1,500 | 1,500 | 0 |
-| `mermaid-sequence` | 400 | 400 | 400 | 0 |
-| `mermaid-state` (2026-12-09T01:32-08:00) | 305 | 305 | 305 | 0 |
-| `mermaid-class` | 602 | 602 | 602 | 0 |
-| `mermaid-er` | 671 | 671 | 671 | 0 |
+| `mermaid-flowchart` (2026-12-09T04:21-08:00) | 1,558 | 1,558 | 1,558 | 0 |
+| `mermaid-sequence` (2026-12-09T04:21-08:00) | 403 | 403 | 403 | 0 |
+| `mermaid-state` (2026-12-09T04:21-08:00) | 306 | 306 | 306 | 0 |
+| `mermaid-class` (2026-12-09T04:21-08:00) | 604 | 604 | 604 | 0 |
+| `mermaid-er` (2026-12-09T04:21-08:00) | 672 | 672 | 672 | 0 |
 | `mermaid-pie` (2026-11-22T12:00) | 62 | 62 | 62 | 0 |
 | `mermaid-gantt` (2026-12-09T01:17-08:00) | 129 | 129 | 129 | 0 |
 | `mermaid-mindmap` (2026-11-22T09:40-08:00) | 84 | 84 | 84 | 0 |
 | `mermaid-timeline` (2026-11-22T09:40-08:00) | 44 | 44 | 44 | 0 |
-| `mermaid-gitgraph` | 250 | 250 | 250 | 0 |
+| `mermaid-gitgraph` (2026-12-09T04:21-08:00) | 268 | 268 | 268 | 0 |
 | `mermaid-journey` (added 2026-11-22T09:40-08:00) | 28 | 28 | 28 | 0 |
 | `mermaid-quadrant` (added 2026-11-22T09:40-08:00) | 50 | 50 | 50 | 0 |
 | `mermaid-xychart` (added 2026-11-22T13:55-08:00) | 120 | 120 | 120 | 0 |
-| `mermaid-radar` (added 2026-11-22T13:55-08:00) | 103 | 103 | 103 | 0 |
+| `mermaid-radar` (added 2026-11-22T13:55-08:00) | 108 | 108 | 108 | 0 |
 | `mermaid-sankey` (added 2026-11-22T13:40-08:00) | 35 | 35 | 35 | 0 |
 | `mermaid-block` (added 2026-11-22T13:50-08:00) | 118 | 118 | 118 | 0 |
 | `mermaid-architecture` (added 2026-11-22T13:45-08:00) | 78 | 78 | 78 | 0 |
-| `mermaid-packet` (added 2026-11-22T13:45-08:00) | 29 | 29 | 29 | 0 |
+| `mermaid-packet` (added 2026-11-22T13:45-08:00) | 32 | 32 | 32 | 0 |
 | `mermaid-kanban` (added 2026-11-22T13:50-08:00) | 46 | 46 | 46 | 0 |
-| `mermaid-requirement` (added 2026-11-22T13:50-08:00) | 81 | 81 | 81 | 0 |
+| `mermaid-requirement` (added 2026-11-22T13:50-08:00) | 82 | 82 | 82 | 0 |
 | `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
 | `mermaid-info` (added 2026-12-09T01:36-08:00) | 7 | 7 | 7 | 0 |
 | `mermaid-ishikawa` (added 2026-12-09T02:01-08:00) | 16 | 16 | 16 | 0 |
 | `mermaid-eventmodeling` (added 2026-12-09T02:41-08:00) | 34 | 34 | 34 | 0 |
 | `mermaid-treemap` (added 2026-12-09T02:13-08:00) | 50 | 50 | 50 | 0 |
 
-`fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
+`fixtures/mermaid-flowchart/` holds 1,558 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
 The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked as for every fixture with `mermaid` (above). When both accept, the strict model is compared with `mermaid-db.json`, field by field, for what merfolk models:
 
@@ -450,7 +451,7 @@ There is no CI job for the oracle: the recorded verdicts and databases are in th
 
 ### The ER corpus
 
-`mermaid-er` holds 671 sources (Mermaid accepts 634 and rejects 37). Since 2026-11-22 every one agrees in both languages (`agree` 671), with no marker and no `mermaidException`. `ErConformance.compareDb` (Kotlin and Swift) compares the strict `ErModel` with `mermaid-db.json`, after turning Mermaid's entity placeholders back into `#name;` in every string:
+`mermaid-er` holds 672 sources (Mermaid accepts 636 and rejects 36). Since 2026-11-22 every one agrees in both languages (`agree` 672), with no marker and no `mermaidException`. `ErConformance.compareDb` (Kotlin and Swift) compares the strict `ErModel` with `mermaid-db.json`, after turning Mermaid's entity placeholders back into `#name;` in every string:
 
 | merfolk | Mermaid | Rule |
 |---|---|---|
@@ -807,7 +808,7 @@ The state `model.json` model is `{"type": "state", "direction", "nodes", "edges"
 
 ### The pending state fixtures
 
-No `mermaid-state` fixture is pending since 2026-12-09T01:32-08:00. Five were `html-label` (choice 4) until the comparison modelled DOMPurify. The sixth, `platform-knsv-4442-004`, was `bug-model-differs`, and was not a state parser difference: its source is a state diagram followed by page HTML (`end note    </pre`, then a `>` line, `<pre id="diagram" class="mermaid2">`, two mindmaps and more `<pre>` tags), caught by the harvest (tools/oracle/README.md, "What is harvested": a `</pre` closing tag split over two lines does not end a block). Mermaid accepts it, and merfolk reads it as Mermaid does: the note ends at `end note`, and every word after it is a state, with the same ids, in the same order. The models differed only where Mermaid changes the HTML: its preprocessing rewrites attribute quotes inside a tag (`id="diagram"` becomes the state id `id='diagram'`, `class="mermaid2">` becomes `class='mermaid2'>`), which merfolk did not port until 2026-12-09 (flowchart parser choice 2), and DOMPurify empties `</pre` and `<pre` and cuts `<br` from three labels. The attribute quotes were the only difference outside labels with HTML; with that rewriting ported (flowchart parser choice 2) and the labels compared as DOMPurify writes them, the fixture agrees. It stays in the corpus rather than being dropped from the harvest: Mermaid's verdict on it is real, and the nine other sources the same harvest artefact produced (in the architecture, class, ER, flowchart, radar, requirement, sequence and state corpora) are rejected by Mermaid and merfolk alike.
+No `mermaid-state` fixture is pending since 2026-12-09T01:32-08:00. Five were `html-label` (choice 4) until the comparison modelled DOMPurify. The sixth, `platform-knsv-4442-004`, was `bug-model-differs`, and was not a state parser difference: until 2026-12-09T04:21-08:00 its source was a state diagram followed by page HTML (`end note    </pre`, then a `>` line, `<pre id="diagram" class="mermaid2">`, two mindmaps and more `<pre>` tags), which the harvest took in because a block ran on past a `</pre` closing tag split over two lines (tools/oracle/README.md, "What is harvested"). Mermaid accepted it, and merfolk read it as Mermaid does once Mermaid's rewriting of attribute quotes inside a tag (`id="diagram"` becomes the state id `id='diagram'`) was ported (flowchart parser choice 2) and DOMPurify's rewriting of three labels modelled. Since the harvest ends a block where a browser does, the fixture holds the state diagram alone, and it and the nine other sources the same flaw had made (in the architecture, class, ER, flowchart, radar, requirement, sequence and state corpora, all rejected by Mermaid and merfolk alike) hold only their own block.
 
 ## Class diagrams
 
@@ -829,15 +830,15 @@ Statement kinds: `header`; `declaration` for `class X` (with its body, one state
 
 | Category | Kotlin | Swift |
 |---|---|---|
-| `agree` | 602 | 602 |
+| `agree` | 604 | 604 |
 
-The three fixtures (`spec-classdiagram-332`, `333`, `341`) that were `html-label` until 2026-12-09 have a relation label `< owns`, which DOMPurify writes as `&lt; owns`; the model of DOMPurify explains it. Both languages give every fixture the same category; Mermaid accepts 532 and rejects 70, and strict mode does the same on all 602.
+The three fixtures (`spec-classdiagram-332`, `333`, `341`) that were `html-label` until 2026-12-09 have a relation label `< owns`, which DOMPurify writes as `&lt; owns`; the model of DOMPurify explains it. Both languages give every fixture the same category; Mermaid accepts 535 and rejects 69, and strict mode does the same on all 604.
 
 ## Entity relationship diagrams
 
 The ER family (`ErLexer`, `ErParser`, `ErModel`, `SceneEr` and `ErFamily` in each language, the same line by line) is described in [the ER design](../docs/design/2026-11-22-er-diagrams.md), which records the choices made where Mermaid and Pele were open. Its fixtures:
 
-- `mermaid-er/` (671, harvested; see [the ER corpus](#the-er-corpus));
+- `mermaid-er/` (672, harvested; see [the ER corpus](#the-er-corpus));
 - `er-parse/` (31): every cardinality symbol and word, identifying and non-identifying forms, attributes, aliases, classes and styles, direction, subgraphs and their member lists, accessibility, statements without separators, names (quoted, numbers, entity codes), the `er:` settings (`config-settings`: each key merfolk draws with, and the `MF2008` reasons for the rest; `config-values`: text that is a number, a boolean and numbers out of range, a directive's top-level `config` and its null; `config-number-forms`: the paddings and minimum width as JavaScript's `Number()` reads them, and text that is not a number), each kind of rejection with its lenient recovery, and the limits. Each has Mermaid's verdict: 13 accepted ones with its database (`mermaid-db.json`), 13 rejections checked by verdict (`mermaidDb` with no database), and 4 limit fixtures with a `mermaidException`, as Mermaid has none of these limits;
 - `er-scene/` (18): the scene under the test measurer (attribute tables, names without attributes wrapped at 120, every marker, self-relationships, subgraphs, styles, aliases and generics, accessibility, an empty diagram, names that begin or end with `-`, Markdown in every text, and one fixture for each `er:` setting merfolk draws with, `config-diagram-padding`, `config-entity-padding`, `config-min-entity-width`, `config-node-spacing` and `config-rank-spacing`, with `config-spacing-zero` for Mermaid's `||`); the runners check that no two scene elements share an id;
 - `er-stream/` (5): streaming every prefix (an attribute block draws once its line ends), a direction that arrives later, a subgraph, and lines ending in `direction`, `accTitle` or `accDescr`, which the next line may turn into one token. The stream runners check that each render keeps every id the one before had (a node may become the cluster with its id).
@@ -896,7 +897,7 @@ The five mindmaps that were `html-label` until 2026-12-09 (`demo-mindmap-001`, `
 
 The git graph family (`GitGraphLexer`, `GitGraphParser`, `GitGraphModel`, `GitGraphScene` and `GitGraphFamily` in each language, the same line by line) is described in [the git graph design](../docs/design/2026-11-22-git-graphs.md), which records the choices made where Mermaid and Pele were open. Its codes are in [diagnostics.md](diagnostics.md), "Git graphs". Its fixtures:
 
-- `mermaid-gitgraph/` (250, harvested; Mermaid accepts 223 and rejects 27): every one agrees in both languages, with no marker and no `mermaidException`;
+- `mermaid-gitgraph/` (268, harvested; Mermaid accepts 241 and rejects 27): every one agrees in both languages, with no marker and no `mermaidException`;
 - `gitgraph-parse/` (33): every statement, header form and setting (`mainBranchOrder` as text, infinite and not a number), string escapes, the Langium lexer's quirks (`titles`, `12.0`, names that start with a keyword, YAML and comments as hidden tokens), each error the database throws, a syntax error after a database error (the syntax error is what Mermaid reports), lenient recovery, and the limits (`mermaidException`: Mermaid has none);
 - `gitgraph-scene/` (19): the three directions, every commit symbol, flat ids, hidden branches and ids, parallel commits, colour cycling past the palette, titles, lines rerouted between lanes, source theme variables, the reading order; and phone fit through the `adapt` stage (a left-to-right graph turned to run down at 320 points, turned back at 2,048 points after a turn unless still streaming, kept across when it fits, a top-to-bottom one never turned);
 - `gitgraph-stream/` (4): every prefix (made-up ids never change as text is added), a string across lines, an `accDescr` block, a direction in the header.
@@ -923,7 +924,7 @@ In `scene.json` the quadrant chart's y-axis labels have a `rotation` (`{"degrees
 
 The two families (`XyChart*` and `Radar*` files in each language, the same line by line) are described in [their design](../docs/design/2026-11-22-xy-and-radar-charts.md). Their fixtures:
 
-- `mermaid-xychart/` (120, 19 rejected) and `mermaid-radar/` (103, 10 rejected), harvested from Mermaid's repository (the radar corpus with the Langium parser's own tests, whose `radarParse` helper records); all agree in both languages. Differential runs of 22,000 generated sources (11,000 XY charts, 3,142 of them accepted; 11,000 radar charts, 2,441 accepted) through Mermaid 12.2.0 and both cores' strict mode agreed on every verdict and database;
+- `mermaid-xychart/` (120, 19 rejected) and `mermaid-radar/` (108, 9 rejected), harvested from Mermaid's repository (the radar corpus with the Langium parser's own tests, whose `radarParse` helper records); all agree in both languages. Differential runs of 22,000 generated sources (11,000 XY charts, 3,142 of them accepted; 11,000 radar charts, 2,441 accepted) through Mermaid 12.2.0 and both cores' strict mode agreed on every verdict and database;
 - `xychart-parse/` (19) and `radar-parse/` (15): Mermaid's quirks (joined words, keywords inside texts, statements without separators, a line ending in white space going on to the next, the comment rule that takes the character before `%%`, an unclosed `accDescr {` accepted; a keyword or a value at the start of a radar name, Langium's number rule, axes written after the curves that name them), each kind of rejection with its lenient recovery, the settings, and a limit each (`mermaidException`);
 - `xychart-scene/` (8) and `radar-scene/` (8): the scene under the test measurer (vertical and horizontal charts with their legends, d3's ticks for a small range, bars not drawn and a line cut short, point labels and bar values inside and above the bars, turned labels, theme colours and a background; circle and polygon rings, fourteen curves, a skipped curve, clipped values and fractional ticks, theme variables, settings, a chart with only a title and one with only options);
 - `xychart-phone-fit/` (2) and `radar-phone-fit/` (2): the `adapt` stage at phone widths (a chart laid out at the width class with its month names turned; a horizontal chart laid out wider so its top values stand apart; a radar fitted to its labels with the legend below; a radar whose long side labels keep Mermaid's layout), as authored and wide, with the size estimates;
@@ -959,7 +960,7 @@ The family (`Block*` files in each language, the same line by line) is described
 
 The two families (`Architecture*`, `Packet*` and `LangiumTerminals` files in each language, the same line by line) are described in [their design](../docs/design/2026-11-22-architecture-and-packet-diagrams.md). Their fixtures:
 
-- `mermaid-architecture/` (78, 20 rejected) and `mermaid-packet/` (29, 7 rejected), harvested from Mermaid's repository (the Langium parser package's `architecture.test.ts` and `packet.test.ts` too); all agree in both languages. A differential run of 13,000 generated sources through Mermaid 12.2.0 and strict mode agreed on every verdict and database;
+- `mermaid-architecture/` (78, 19 rejected) and `mermaid-packet/` (32, 7 rejected), harvested from Mermaid's repository (the Langium parser package's `architecture.test.ts` and `packet.test.ts` too); all agree in both languages. A differential run of 13,000 generated sources through Mermaid 12.2.0 and strict mode agreed on every verdict and database;
 - `architecture-parse/` (23) and `packet-parse/` (20): every statement form, quoted titles and their escapes, the order populateDb adds things in, the settings and the ones merfolk ignores, Mermaid's lexer quirks (an id that starts with `L`, `R`, `T` or `B`, `titles`, keywords as ids, `architecture` alone, `packet-beta` glued to a field, `0.5`), each database rejection with Mermaid's message, lenient recovery, and a limit each (`mermaidException`);
 - `architecture-scene/` (8), `packet-scene/` (6): the scene under the test measurer (groups, nesting, `{group}` edges, junctions, every built-in icon, a service's text, a pack icon's placeholder, arrows and labels, `align`, source theme colours and widths; Mermaid's packet rows with and without bit numbers, descending order, the four `themeVariables.packet` keys Mermaid's sanitize keeps and the six it drops, an empty packet, the frontmatter title);
 - `architecture-phone-fit/` (2) and `packet-phone-fit/split-rows`: the `adapt` stage on a phone (tight spacing, the grid turned; rows of 8 bits), as authored and wide, with the size estimates (`turn-grid` also after a turn at 2,048 points: turned back, and held while streaming); `packet-phone-fit/past-row-cap`: the estimate of narrower rows that go past Mermaid's 10,000-row cap and still hold every field (the scene, too tall to keep, is checked by `PacketSceneTest` in each language);
@@ -971,7 +972,7 @@ The two families (`Architecture*`, `Packet*` and `LangiumTerminals` files in eac
 
 The two families (`Kanban*` and `Requirement*` files in each language, the same line by line; the kanban tokens are `OutlineLexer`'s kanban mode, `OutlineLexer.kt` and `OutlineLexer.swift`) are described in [their design](../docs/design/2026-11-22-kanban-boards-and-requirement-diagrams.md). Their fixtures:
 
-- `mermaid-kanban/` (46, one rejected) and `mermaid-requirement/` (81, nine rejected), harvested from Mermaid's repository; all agree in both languages. A differential run of 20,000 generated sources through Mermaid 12.2.0 and strict mode agreed on every verdict and database but for YAML numbers merfolk's shape data reader does not read (`MF2004`) and accessibility texts DOMPurify rewrites (`html-label`);
+- `mermaid-kanban/` (46, one rejected) and `mermaid-requirement/` (82, eight rejected), harvested from Mermaid's repository; all agree in both languages. A differential run of 20,000 generated sources through Mermaid 12.2.0 and strict mode agreed on every verdict and database but for YAML numbers merfolk's shape data reader does not read (`MF2004`) and accessibility texts DOMPurify rewrites (`html-label`);
 - `kanban-parse/` (22) and `requirement-parse/` (18): columns and cards by indentation, shape data (ticket, assigned, priority, label, numbers and booleans, block YAML, a block holding one scalar or null, a lower-case shape), decorations, a card shallower than the columns, two columns with one id, the `kanban:` settings; every requirement kind and relationship, quoted names and fields, repeated fields and names, styles and classes in every order, direction and accessibility, `#`, `%%` and `%` comments, entity codes, a relationship to a missing name; each kind of rejection with its lenient recovery, and a limit each (`mermaidException`);
 - `kanban-scene/` (7), `requirement-scene/` (5): Mermaid's kanban geometry (outlined columns, cards, the ticket and assignee row, priority lines, ticket links and their sanitising, Markdown, tall titles, twelve columns, source theme colours and `sectionWidth`); Mermaid's requirement boxes on Pele's layout (kind, name, divider and when there is none, fields, slots, markers, dashes, labels, styles, a self-relationship, LR, source theme colours);
 - `kanban-stream/` (2), `requirement-stream/` (2): every prefix, shape data across lines, a direction that arrives later;

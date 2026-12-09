@@ -1,16 +1,12 @@
 {
   "branches": [
     {
-      "head": "generated-1",
+      "head": "generated-5",
       "name": "main"
     },
     {
-      "head": "generated-5",
-      "name": "feature-001"
-    },
-    {
-      "head": "generated-4",
-      "name": "feature-002"
+      "head": "generated-3",
+      "name": "newbranch"
     }
   ],
   "commits": [
@@ -23,8 +19,8 @@
       "type": "NORMAL"
     },
     {
-      "branch": "main",
-      "id": "generated-1",
+      "branch": "newbranch",
+      "id": "Pick me",
       "message": "",
       "parents": [
         "generated-0"
@@ -33,42 +29,46 @@
       "type": "NORMAL"
     },
     {
-      "branch": "feature-001",
+      "branch": "main",
       "id": "generated-2",
       "message": "",
       "parents": [
-        "generated-1"
+        "generated-0"
       ],
       "seq": 2,
       "type": "NORMAL"
     },
     {
-      "branch": "feature-001",
+      "branch": "newbranch",
       "id": "generated-3",
       "message": "",
       "parents": [
-        "generated-2"
+        "Pick me"
       ],
       "seq": 3,
       "type": "NORMAL"
     },
     {
-      "branch": "feature-002",
+      "branch": "main",
       "id": "generated-4",
-      "message": "",
+      "message": "cherry-picked  into main",
       "parents": [
-        "generated-1"
+        "generated-2",
+        "Pick me"
       ],
       "seq": 4,
-      "type": "NORMAL"
+      "tags": [
+        "cherry-pick:Pick me"
+      ],
+      "type": "CHERRY_PICK"
     },
     {
-      "branch": "feature-001",
+      "branch": "main",
       "id": "generated-5",
-      "message": "merged branch feature-002 into feature-001",
+      "message": "merged branch newbranch into main",
       "parents": [
-        "generated-3",
-        "generated-4"
+        "generated-4",
+        "generated-3"
       ],
       "seq": 5,
       "type": "MERGE"
@@ -82,8 +82,8 @@
     "showBranches": true,
     "showCommitLabel": true
   },
-  "currentBranch": "feature-001",
+  "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
+  "direction": "BT",
   "head": "generated-5"
 }

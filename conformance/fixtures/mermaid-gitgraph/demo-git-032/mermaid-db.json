@@ -1,0 +1,157 @@
+{
+  "branches": [
+    {
+      "head": "generated-9",
+      "name": "main"
+    },
+    {
+      "head": "generated-11",
+      "name": "develop"
+    },
+    {
+      "head": "FIX-2",
+      "name": "featureA"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ONE",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "featureA",
+      "id": "FIX",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "featureA",
+      "id": "FIX-2",
+      "message": "",
+      "parents": [
+        "FIX"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "TWO",
+      "message": "",
+      "parents": [
+        "ONE"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-7",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "TWO",
+        "A"
+      ],
+      "seq": 7,
+      "tags": [
+        "cherry-pick:A"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "main",
+      "id": "THREE",
+      "message": "",
+      "parents": [
+        "generated-7"
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-9",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "THREE",
+        "FIX"
+      ],
+      "seq": 9,
+      "tags": [
+        "cherry-pick:FIX"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "develop",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 10,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-11",
+      "message": "merged branch featureA into develop",
+      "parents": [
+        "C",
+        "FIX-2"
+      ],
+      "seq": 11,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "generated-11"
+}

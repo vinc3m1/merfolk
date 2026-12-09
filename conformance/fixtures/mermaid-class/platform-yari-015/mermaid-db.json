@@ -2,45 +2,15 @@
   "classes": [
     {
       "cssClasses": [
-        "default"
+        "default",
+        "clickable"
       ],
-      "id": "Hand",
-      "label": "Hand",
-      "members": [
-        {
-          "classifier": "",
-          "id": "String beakColor",
-          "memberType": "attribute",
-          "text": "\\+String beakColor",
-          "visibility": "+"
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "swim",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\+swim()",
-          "visibility": "+"
-        },
-        {
-          "classifier": "",
-          "id": "quack",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "\\+quack()",
-          "visibility": "+"
-        }
-      ],
-      "styles": [
-        "fill:#f9f",
-        "stroke:#29f",
-        "stroke-width:2px"
-      ],
-      "text": "Hand",
+      "id": "Shape",
+      "label": "Shape",
+      "link": "https://www.github.com/",
+      "linkTarget": "_blank",
+      "text": "Shape",
+      "tooltip": "This is a tooltip for a link",
       "type": ""
     }
   ],

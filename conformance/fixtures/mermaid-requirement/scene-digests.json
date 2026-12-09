@@ -1,7 +1,11 @@
 {
   "demo-requirements-001": {
-    "unbounded": "8e3cc0b892839334",
-    "w320": "f30595a562589ae5"
+    "unbounded": "af2f67a4042d5127",
+    "w320": "dcd7de55ac629ad9"
+  },
+  "demo-requirements-002": {
+    "unbounded": "5fe75a5a356383ec",
+    "w320": "f78091c6855fa89f"
   },
   "docs-config-accessibility-008": {
     "unbounded": "aeddcb95f1a0b02c",

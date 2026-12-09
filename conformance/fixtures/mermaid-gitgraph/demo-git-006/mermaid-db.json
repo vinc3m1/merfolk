@@ -1,12 +1,12 @@
 {
   "branches": [
     {
-      "head": "generated-3",
+      "head": "generated-4",
       "name": "main"
     },
     {
-      "head": "generated-1",
-      "name": "newbranch"
+      "head": "generated-3",
+      "name": "develop"
     }
   ],
   "commits": [
@@ -19,7 +19,7 @@
       "type": "NORMAL"
     },
     {
-      "branch": "newbranch",
+      "branch": "develop",
       "id": "generated-1",
       "message": "",
       "parents": [
@@ -31,22 +31,33 @@
     {
       "branch": "main",
       "id": "generated-2",
-      "message": "",
+      "message": "merged branch develop into main",
       "parents": [
-        "generated-0"
+        "generated-0",
+        "generated-1"
       ],
       "seq": 2,
+      "type": "MERGE"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 3,
       "type": "NORMAL"
     },
     {
       "branch": "main",
-      "id": "generated-3",
-      "message": "merged branch newbranch into main",
+      "id": "generated-4",
+      "message": "merged branch develop into main",
       "parents": [
         "generated-2",
-        "generated-1"
+        "generated-3"
       ],
-      "seq": 3,
+      "seq": 4,
       "type": "MERGE"
     }
   ],
@@ -60,6 +71,6 @@
   },
   "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
-  "head": "generated-3"
+  "direction": "BT",
+  "head": "generated-4"
 }

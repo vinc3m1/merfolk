@@ -20,8 +20,9 @@ if (!FAMILIES[family]) {
   console.error(`unknown family ${family}; one of ${Object.keys(FAMILIES).join(', ')}`);
   process.exit(2);
 }
-// The families merfolk does not parse yet: their new fixtures start pending in both languages.
-const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'sankey', 'architecture', 'packet', 'kanban', 'requirement', 'c4', 'eventmodeling'];
+// The families merfolk does not parse yet: their new fixtures start pending in both languages. Every
+// family of families.mjs parses, so none is listed; a new family is listed here until it lands.
+const STUB_FAMILIES = [];
 await setup(opt.modules);
 const FAMILY = 'mermaid-' + family;
 const NOUN = {

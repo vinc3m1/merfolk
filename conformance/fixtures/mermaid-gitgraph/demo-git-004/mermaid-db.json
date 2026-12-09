@@ -71,6 +71,6 @@
   },
   "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
+  "direction": "LR",
   "head": "generated-4"
 }

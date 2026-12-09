@@ -1,12 +1,12 @@
 {
   "branches": [
     {
-      "head": "generated-4",
+      "head": "generated-6",
       "name": "main"
     },
     {
-      "head": "generated-3",
-      "name": "newbranch"
+      "head": "generated-5",
+      "name": "develop"
     }
   ],
   "commits": [
@@ -19,8 +19,8 @@
       "type": "NORMAL"
     },
     {
-      "branch": "newbranch",
-      "id": "Pick me",
+      "branch": "develop",
+      "id": "generated-1",
       "message": "",
       "parents": [
         "generated-0"
@@ -31,36 +31,55 @@
     {
       "branch": "main",
       "id": "generated-2",
-      "message": "",
+      "message": "merged branch develop into main",
       "parents": [
-        "generated-0"
+        "generated-0",
+        "generated-1"
       ],
       "seq": 2,
-      "type": "NORMAL"
+      "type": "MERGE"
     },
     {
-      "branch": "newbranch",
+      "branch": "main",
       "id": "generated-3",
       "message": "",
       "parents": [
-        "Pick me"
+        "generated-2"
       ],
       "seq": 3,
       "type": "NORMAL"
     },
     {
-      "branch": "main",
+      "branch": "develop",
       "id": "generated-4",
-      "message": "cherry-picked  into main",
+      "message": "merged branch main into develop",
       "parents": [
-        "generated-2",
-        "Pick me"
+        "generated-1",
+        "generated-3"
       ],
       "seq": 4,
-      "tags": [
-        "cherry-pick:Pick me"
+      "type": "MERGE"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "generated-4"
       ],
-      "type": "CHERRY_PICK"
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "merged branch develop into main",
+      "parents": [
+        "generated-3",
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "MERGE"
     }
   ],
   "config": {
@@ -73,6 +92,6 @@
   },
   "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
-  "head": "generated-4"
+  "direction": "LR",
+  "head": "generated-6"
 }

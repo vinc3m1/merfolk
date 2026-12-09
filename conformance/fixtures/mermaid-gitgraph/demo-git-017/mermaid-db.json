@@ -1,11 +1,11 @@
 {
   "branches": [
     {
-      "head": "generated-2",
+      "head": "A",
       "name": "main"
     },
     {
-      "head": "generated-3",
+      "head": "generated-4",
       "name": "develop"
     }
   ],
@@ -30,7 +30,7 @@
     },
     {
       "branch": "main",
-      "id": "generated-2",
+      "id": "A",
       "message": "",
       "parents": [
         "generated-0"
@@ -41,13 +41,26 @@
     {
       "branch": "develop",
       "id": "generated-3",
-      "message": "merged branch main into develop",
+      "message": "",
       "parents": [
-        "generated-1",
-        "generated-2"
+        "generated-1"
       ],
       "seq": 3,
-      "type": "MERGE"
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-4",
+      "message": "cherry-picked  into develop",
+      "parents": [
+        "generated-3",
+        "A"
+      ],
+      "seq": 4,
+      "tags": [
+        "cherry-pick:A"
+      ],
+      "type": "CHERRY_PICK"
     }
   ],
   "config": {
@@ -61,5 +74,5 @@
   "currentBranch": "develop",
   "diagramType": "gitGraph",
   "direction": "TB",
-  "head": "generated-3"
+  "head": "generated-4"
 }

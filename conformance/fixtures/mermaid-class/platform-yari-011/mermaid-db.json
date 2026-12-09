@@ -2,34 +2,34 @@
   "classes": [
     {
       "annotations": [
-        "superlongannotationtext"
+        "interface"
       ],
       "cssClasses": [
         "default"
       ],
-      "id": "Shape",
-      "label": "Shape",
+      "id": "ThisIsATestForALongClassName",
+      "label": "ThisIsATestForALongClassName",
       "members": [
         {
           "classifier": "",
-          "id": "noOfVertices",
+          "id": "noOfLetters",
           "memberType": "attribute",
-          "text": "noOfVertices",
+          "text": "noOfLetters",
           "visibility": ""
         }
       ],
       "methods": [
         {
           "classifier": "",
-          "id": "draw",
+          "id": "delete",
           "memberType": "method",
           "parameters": "",
           "returnType": "",
-          "text": "draw()",
+          "text": "delete()",
           "visibility": ""
         }
       ],
-      "text": "Shape",
+      "text": "ThisIsATestForALongClassName",
       "type": ""
     }
   ],

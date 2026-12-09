@@ -4,54 +4,54 @@
       "cssClasses": [
         "default"
       ],
-      "id": "Customer",
-      "label": "Customer",
-      "text": "Customer",
+      "id": "classA",
+      "label": "classA",
+      "text": "classA",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Ticket",
-      "label": "Ticket",
-      "text": "Ticket",
+      "id": "classB",
+      "label": "classB",
+      "text": "classB",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Student",
-      "label": "Student",
-      "text": "Student",
+      "id": "classC",
+      "label": "classC",
+      "text": "classC",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Course",
-      "label": "Course",
-      "text": "Course",
+      "id": "classD",
+      "label": "classD",
+      "text": "classD",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Galaxy",
-      "label": "Galaxy",
-      "text": "Galaxy",
+      "id": "classE",
+      "label": "classE",
+      "text": "classE",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Star",
-      "label": "Star",
-      "text": "Star",
+      "id": "classF",
+      "label": "classF",
+      "text": "classF",
       "type": ""
     }
   ],
@@ -59,32 +59,34 @@
   "direction": "TB",
   "relations": [
     {
-      "id1": "Customer",
-      "id2": "Ticket",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "type1": "none",
-      "type2": "DEPENDENCY"
-    },
-    {
-      "id1": "Student",
-      "id2": "Course",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "1..*",
-      "type1": "none",
-      "type2": "DEPENDENCY"
-    },
-    {
-      "id1": "Galaxy",
-      "id2": "Star",
+      "id1": "classA",
+      "id2": "classB",
       "lineType": "LINE",
       "relationTitle1": "none",
-      "relationTitle2": "many",
-      "title": "Contains",
-      "type1": "none",
-      "type2": "DEPENDENCY"
+      "relationTitle2": "none",
+      "title": "implements",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "classC",
+      "id2": "classD",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "composition",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "classE",
+      "id2": "classF",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "aggregation",
+      "type1": "AGGREGATION",
+      "type2": "none"
     }
   ]
 }

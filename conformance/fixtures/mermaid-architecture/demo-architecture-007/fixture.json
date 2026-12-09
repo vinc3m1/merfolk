@@ -1,8 +1,7 @@
 {
   "description": "Architecture diagram demo page example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
-  "mermaid": "reject",
-  "mermaidError": "Parsing failed: Lexer error on line 18, column 2: unexpected character: ->/<- at offset: 673, skipped 1 characters.",
+  "mermaid": "accept",
   "provenance": "mermaid-js/mermaid@12.2.0 demos/architecture.html block 7",
   "stages": [
     "mermaidDb"

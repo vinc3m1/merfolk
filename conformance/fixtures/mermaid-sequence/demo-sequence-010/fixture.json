@@ -1,7 +1,8 @@
 {
   "description": "Sequence diagram demo page example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
-  "mermaid": "accept",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 6:",
   "provenance": "mermaid-js/mermaid@12.2.0 demos/sequence.html block 10",
   "stages": [
     "mermaidDb"

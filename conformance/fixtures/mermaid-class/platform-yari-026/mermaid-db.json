@@ -4,221 +4,145 @@
       "cssClasses": [
         "default"
       ],
-      "id": "classA",
-      "label": "classA",
-      "text": "classA",
+      "id": "Animal",
+      "label": "Animal",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int age",
+          "memberType": "attribute",
+          "text": "\\+int age",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String gender",
+          "memberType": "attribute",
+          "text": "\\+String gender",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "isMammal",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+isMammal()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "mate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+mate()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Animal",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "classB",
-      "label": "classB",
-      "text": "classB",
+      "id": "Duck",
+      "label": "Duck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Duck",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "classC",
-      "label": "classC",
-      "text": "classC",
+      "id": "Fish",
+      "label": "Fish",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int sizeInFeet",
+          "memberType": "attribute",
+          "text": "\\-int sizeInFeet",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "canEat",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-canEat()",
+          "visibility": "-"
+        }
+      ],
+      "text": "Fish",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "classD",
-      "label": "classD",
-      "text": "classD",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+      "id": "Zebra",
+      "label": "Zebra",
+      "members": [
+        {
+          "classifier": "",
+          "id": "bool is_wild",
+          "memberType": "attribute",
+          "text": "\\+bool is_wild",
+          "visibility": "+"
+        }
       ],
-      "id": "classE",
-      "label": "classE",
-      "text": "classE",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+      "methods": [
+        {
+          "classifier": "",
+          "id": "run",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+run()",
+          "visibility": "+"
+        }
       ],
-      "id": "classF",
-      "label": "classF",
-      "text": "classF",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classG",
-      "label": "classG",
-      "text": "classG",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classH",
-      "label": "classH",
-      "text": "classH",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classI",
-      "label": "classI",
-      "text": "classI",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classJ",
-      "label": "classJ",
-      "text": "classJ",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classK",
-      "label": "classK",
-      "text": "classK",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classL",
-      "label": "classL",
-      "text": "classL",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classM",
-      "label": "classM",
-      "text": "classM",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classN",
-      "label": "classN",
-      "text": "classN",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classO",
-      "label": "classO",
-      "text": "classO",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classP",
-      "label": "classP",
-      "text": "classP",
+      "text": "Zebra",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
-  "direction": "TB",
-  "relations": [
-    {
-      "id1": "classA",
-      "id2": "classB",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "EXTENSION",
-      "type2": "none"
-    },
-    {
-      "id1": "classC",
-      "id2": "classD",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "COMPOSITION",
-      "type2": "none"
-    },
-    {
-      "id1": "classE",
-      "id2": "classF",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "AGGREGATION",
-      "type2": "none"
-    },
-    {
-      "id1": "classG",
-      "id2": "classH",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "DEPENDENCY",
-      "type2": "none"
-    },
-    {
-      "id1": "classI",
-      "id2": "classJ",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "none",
-      "type2": "none"
-    },
-    {
-      "id1": "classK",
-      "id2": "classL",
-      "lineType": "DOTTED_LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "DEPENDENCY",
-      "type2": "none"
-    },
-    {
-      "id1": "classM",
-      "id2": "classN",
-      "lineType": "DOTTED_LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "EXTENSION",
-      "type2": "none"
-    },
-    {
-      "id1": "classO",
-      "id2": "classP",
-      "lineType": "DOTTED_LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "none",
-      "type2": "none"
-    }
-  ]
+  "direction": "LR",
+  "relations": []
 }

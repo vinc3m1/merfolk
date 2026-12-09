@@ -1,0 +1,9 @@
+{
+  "description": "Packet diagram demo page example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/packet.html block 2",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "c",
+      "id": "L_b_c_0",
+      "label": "1o bold",
+      "labelType": "string",
+      "length": 1,
+      "start": "b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "b",
+      "label": "The dog in the hog.(1)\\nNL",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "c",
+      "label": "old strings svg labels",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

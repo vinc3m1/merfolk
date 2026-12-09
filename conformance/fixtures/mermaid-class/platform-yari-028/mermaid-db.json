@@ -4,54 +4,58 @@
       "cssClasses": [
         "default"
       ],
-      "id": "classA",
-      "label": "classA",
-      "text": "classA",
+      "id": "Animal",
+      "label": "Animal",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int size",
+          "memberType": "attribute",
+          "text": "int size",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "walk",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "walk()",
+          "visibility": ""
+        }
+      ],
+      "text": "Animal",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "classB",
-      "label": "classB",
-      "text": "classB",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+      "id": "Zebra",
+      "label": "Zebra",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int size",
+          "memberType": "attribute",
+          "text": "int size",
+          "visibility": ""
+        }
       ],
-      "id": "classC",
-      "label": "classC",
-      "text": "classC",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
+      "methods": [
+        {
+          "classifier": "",
+          "id": "walk",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "walk()",
+          "visibility": ""
+        }
       ],
-      "id": "classD",
-      "label": "classD",
-      "text": "classD",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classE",
-      "label": "classE",
-      "text": "classE",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "classF",
-      "label": "classF",
-      "text": "classF",
+      "text": "Zebra",
       "type": ""
     }
   ],
@@ -59,34 +63,13 @@
   "direction": "TB",
   "relations": [
     {
-      "id1": "classA",
-      "id2": "classB",
+      "id1": "Animal",
+      "id2": "Zebra",
       "lineType": "LINE",
       "relationTitle1": "none",
       "relationTitle2": "none",
-      "title": "implements",
-      "type1": "EXTENSION",
-      "type2": "none"
-    },
-    {
-      "id1": "classC",
-      "id2": "classD",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "title": "composition",
-      "type1": "COMPOSITION",
-      "type2": "none"
-    },
-    {
-      "id1": "classE",
-      "id2": "classF",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "title": "aggregation",
       "type1": "AGGREGATION",
-      "type2": "none"
+      "type2": "EXTENSION"
     }
   ]
 }

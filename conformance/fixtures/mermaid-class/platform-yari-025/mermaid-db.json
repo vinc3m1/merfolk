@@ -143,6 +143,6 @@
     }
   ],
   "diagramType": "classDiagram",
-  "direction": "LR",
+  "direction": "TB",
   "relations": []
 }

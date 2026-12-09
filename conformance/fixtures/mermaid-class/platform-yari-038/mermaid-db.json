@@ -1,0 +1,35 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "test",
+      "label": "test",
+      "text": "test",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "test2",
+      "label": "test2",
+      "text": "test2",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "test",
+      "id2": "test2",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "LOLLIPOP"
+    }
+  ]
+}

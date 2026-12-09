@@ -1,4 +1,7 @@
 {
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 demos/architecture.html block 8"
+  ],
   "description": "Five ungrouped servers arranged in a plus/star pattern (one center, four around it) connected by undirected edges each carrying an inline `-[Label]-` edge label, verifying label rendering across every compass-port combination.",
   "licence": "MIT",
   "mermaid": "accept",

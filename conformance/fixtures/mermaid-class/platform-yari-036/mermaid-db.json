@@ -1,309 +1,94 @@
 {
   "classes": [
     {
-      "annotations": [
-        "interface"
-      ],
       "cssClasses": [
         "default"
       ],
-      "id": "Class01",
-      "label": "Class01",
+      "id": "Outside",
+      "label": "Outside",
+      "parent": "Test",
+      "text": "Outside",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Triangle",
+      "label": "Triangle",
+      "parent": "BaseShapes",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "text": "Triangle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Rectangle",
+      "label": "Rectangle",
       "members": [
         {
           "classifier": "",
-          "id": "int chimp",
+          "id": "double width",
           "memberType": "attribute",
-          "text": "int chimp",
+          "text": "double width",
           "visibility": ""
         },
         {
           "classifier": "",
-          "id": "int gorilla",
+          "id": "double height",
           "memberType": "attribute",
-          "text": "int gorilla",
+          "text": "double height",
           "visibility": ""
         }
       ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "size",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "size()",
-          "visibility": ""
-        }
-      ],
-      "text": "Class01",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "AveryLongClass",
-      "label": "AveryLongClass",
-      "text": "AveryLongClass",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class03",
-      "label": "Class03",
-      "text": "Class03",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class04",
-      "label": "Class04",
-      "text": "Class04",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class05",
-      "label": "Class05",
-      "text": "Class05",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class06",
-      "label": "Class06",
-      "text": "Class06",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class07",
-      "label": "Class07",
-      "members": [
-        {
-          "classifier": "",
-          "id": "Object[] elementData",
-          "memberType": "attribute",
-          "text": "Object[] elementData",
-          "visibility": ""
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "equals",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "equals()",
-          "visibility": ""
-        }
-      ],
-      "text": "Class07",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class08",
-      "label": "Class08",
-      "text": "Class08",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class09",
-      "label": "Class09",
-      "text": "Class09",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "C2",
-      "label": "C2",
-      "text": "C2",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "C3",
-      "label": "C3",
-      "text": "C3",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "NewClass",
-      "label": "NewClass",
-      "text": "NewClass",
-      "type": ""
-    },
-    {
-      "annotations": [
-        "service"
-      ],
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Class10",
-      "label": "Class10",
-      "members": [
-        {
-          "classifier": "",
-          "id": "int id",
-          "memberType": "attribute",
-          "text": "int id",
-          "visibility": ""
-        }
-      ],
-      "methods": [
-        {
-          "classifier": "",
-          "id": "test",
-          "memberType": "method",
-          "parameters": "",
-          "returnType": "",
-          "text": "test()",
-          "visibility": ""
-        }
-      ],
-      "text": "Class10",
+      "parent": "BaseShapes",
+      "text": "Rectangle",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
   "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Outside"
+      ],
+      "explicit": true,
+      "id": "Test",
+      "label": "Test"
+    },
+    {
+      "classes": [
+        "Triangle",
+        "Rectangle"
+      ],
+      "explicit": true,
+      "id": "BaseShapes",
+      "label": "BaseShapes"
+    }
+  ],
+  "notes": [
+    {
+      "class": "Outside",
+      "id": "note0",
+      "text": "Note testing"
+    }
+  ],
   "relations": [
     {
-      "id1": "Class01",
-      "id2": "AveryLongClass",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "title": "Cool",
-      "type1": "EXTENSION",
-      "type2": "EXTENSION"
-    },
-    {
-      "id1": "Class03",
-      "id2": "Class04",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "type1": "COMPOSITION",
-      "type2": "none"
-    },
-    {
-      "id1": "Class05",
-      "id2": "Class06",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "many",
-      "type1": "AGGREGATION",
-      "type2": "none"
-    },
-    {
-      "id1": "Class07",
-      "id2": "Class08",
-      "lineType": "DOTTED_LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "type1": "none",
-      "type2": "none"
-    },
-    {
-      "id1": "Class09",
-      "id2": "C2",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "title": "Where am i?",
-      "type1": "none",
-      "type2": "DEPENDENCY"
-    },
-    {
-      "id1": "Class09",
-      "id2": "C3",
-      "lineType": "LINE",
-      "relationTitle1": "*",
-      "relationTitle2": "*",
-      "type1": "none",
-      "type2": "COMPOSITION"
-    },
-    {
-      "id1": "Class09",
-      "id2": "Class07",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "1",
-      "type1": "none",
-      "type2": "EXTENSION"
-    },
-    {
-      "id1": "NewClass",
-      "id2": "Class04",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "LOLLIPOP",
-      "type2": "LOLLIPOP"
-    },
-    {
-      "id1": "Class09",
-      "id2": "AveryLongClass",
+      "id1": "Outside",
+      "id2": "Rectangle",
       "lineType": "LINE",
       "relationTitle1": "none",
       "relationTitle2": "none",
       "type1": "EXTENSION",
       "type2": "EXTENSION"
-    },
-    {
-      "id1": "Class08",
-      "id2": "C2",
-      "lineType": "LINE",
-      "relationTitle1": "1",
-      "relationTitle2": "*",
-      "title": "Cool label",
-      "type1": "DEPENDENCY",
-      "type2": "DEPENDENCY"
-    },
-    {
-      "id1": "Class10",
-      "id2": "AveryLongClass",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "AGGREGATION",
-      "type2": "AGGREGATION"
-    },
-    {
-      "id1": "Class10",
-      "id2": "Class07",
-      "lineType": "LINE",
-      "relationTitle1": "none",
-      "relationTitle2": "none",
-      "type1": "DEPENDENCY",
-      "type2": "DEPENDENCY"
     }
   ]
 }

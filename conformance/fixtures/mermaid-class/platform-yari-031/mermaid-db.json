@@ -4,24 +4,93 @@
       "cssClasses": [
         "default"
       ],
-      "id": "MyClass",
-      "label": "MyClass",
-      "text": "MyClass",
+      "id": "Student",
+      "label": "Student",
+      "members": [
+        {
+          "classifier": "",
+          "id": "idCard : IdCard",
+          "memberType": "attribute",
+          "text": "\\-idCard : IdCard",
+          "visibility": "-"
+        }
+      ],
+      "text": "Student",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "IdCard",
+      "label": "IdCard",
+      "members": [
+        {
+          "classifier": "",
+          "id": "id : int",
+          "memberType": "attribute",
+          "text": "\\-id : int",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "name : string",
+          "memberType": "attribute",
+          "text": "\\-name : string",
+          "visibility": "-"
+        }
+      ],
+      "text": "IdCard",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Bike",
+      "label": "Bike",
+      "members": [
+        {
+          "classifier": "",
+          "id": "id : int",
+          "memberType": "attribute",
+          "text": "\\-id : int",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "name : string",
+          "memberType": "attribute",
+          "text": "\\-name : string",
+          "visibility": "-"
+        }
+      ],
+      "text": "Bike",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
-  "direction": "TB",
-  "notes": [
+  "direction": "RL",
+  "relations": [
     {
-      "id": "note0",
-      "text": "This is a general note"
+      "id1": "Student",
+      "id2": "IdCard",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "1",
+      "title": "carries",
+      "type1": "AGGREGATION",
+      "type2": "AGGREGATION"
     },
     {
-      "class": "MyClass",
-      "id": "note1",
-      "text": "This is a note for a class"
+      "id1": "Student",
+      "id2": "Bike",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "1",
+      "title": "rides",
+      "type1": "AGGREGATION",
+      "type2": "AGGREGATION"
     }
-  ],
-  "relations": []
+  ]
 }

@@ -1,12 +1,12 @@
 {
   "branches": [
     {
-      "head": "A",
+      "head": "generated-4",
       "name": "main"
     },
     {
-      "head": "generated-4",
-      "name": "develop"
+      "head": "generated-3",
+      "name": "newbranch"
     }
   ],
   "commits": [
@@ -19,8 +19,8 @@
       "type": "NORMAL"
     },
     {
-      "branch": "develop",
-      "id": "generated-1",
+      "branch": "newbranch",
+      "id": "Pick me",
       "message": "",
       "parents": [
         "generated-0"
@@ -30,7 +30,7 @@
     },
     {
       "branch": "main",
-      "id": "A",
+      "id": "generated-2",
       "message": "",
       "parents": [
         "generated-0"
@@ -39,26 +39,26 @@
       "type": "NORMAL"
     },
     {
-      "branch": "develop",
+      "branch": "newbranch",
       "id": "generated-3",
       "message": "",
       "parents": [
-        "generated-1"
+        "Pick me"
       ],
       "seq": 3,
       "type": "NORMAL"
     },
     {
-      "branch": "develop",
+      "branch": "main",
       "id": "generated-4",
-      "message": "cherry-picked  into develop",
+      "message": "cherry-picked  into main",
       "parents": [
-        "generated-3",
-        "A"
+        "generated-2",
+        "Pick me"
       ],
       "seq": 4,
       "tags": [
-        "cherry-pick:A"
+        "cherry-pick:Pick me"
       ],
       "type": "CHERRY_PICK"
     }
@@ -71,8 +71,8 @@
     "showBranches": true,
     "showCommitLabel": true
   },
-  "currentBranch": "develop",
+  "currentBranch": "main",
   "diagramType": "gitGraph",
-  "direction": "TB",
+  "direction": "LR",
   "head": "generated-4"
 }

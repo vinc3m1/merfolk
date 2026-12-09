@@ -2,7 +2,7 @@
   "classes": [
     {
       "annotations": [
-        "interface"
+        "superlongannotationtext"
       ],
       "cssClasses": [
         "default"
@@ -15,13 +15,6 @@
           "id": "noOfVertices",
           "memberType": "attribute",
           "text": "noOfVertices",
-          "visibility": ""
-        },
-        {
-          "classifier": "",
-          "id": "longtexttestkeepgoingandgoing",
-          "memberType": "attribute",
-          "text": "longtexttestkeepgoingandgoing",
           "visibility": ""
         }
       ],

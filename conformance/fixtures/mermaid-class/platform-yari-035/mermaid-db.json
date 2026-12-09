@@ -1,89 +1,194 @@
 {
+  "classDefs": [
+    {
+      "id": "test",
+      "styles": [
+        "fill:#f71"
+      ]
+    }
+  ],
   "classes": [
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Outside",
-      "label": "Outside",
-      "parent": "Test",
-      "text": "Outside",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Triangle",
-      "label": "Triangle",
-      "parent": "BaseShapes",
-      "styles": [
-        "fill:#f9f",
-        "stroke:#333",
-        "stroke-width:4px"
-      ],
-      "text": "Triangle",
-      "type": ""
-    },
-    {
-      "cssClasses": [
-        "default"
-      ],
-      "id": "Rectangle",
-      "label": "Rectangle",
+      "id": "Animal",
+      "label": "Animal",
       "members": [
         {
           "classifier": "",
-          "id": "double width",
+          "id": "int age",
           "memberType": "attribute",
-          "text": "double width",
-          "visibility": ""
+          "text": "\\+int age",
+          "visibility": "+"
         },
         {
           "classifier": "",
-          "id": "double height",
+          "id": "String gender",
           "memberType": "attribute",
-          "text": "double height",
-          "visibility": ""
+          "text": "\\+String gender",
+          "visibility": "+"
         }
       ],
-      "parent": "BaseShapes",
-      "text": "Rectangle",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "isMammal",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+isMammal()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "mate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+mate()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "test"
+      ],
+      "id": "Duck",
+      "label": "Duck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
+          "visibility": "+"
+        }
+      ],
+      "styles": [
+        "fill:#f71"
+      ],
+      "text": "Duck",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Fish",
+      "label": "Fish",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int sizeInFeet",
+          "memberType": "attribute",
+          "text": "\\-int sizeInFeet",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "canEat",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-canEat()",
+          "visibility": "-"
+        }
+      ],
+      "text": "Fish",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Zebra",
+      "label": "Zebra",
+      "members": [
+        {
+          "classifier": "",
+          "id": "bool is_wild",
+          "memberType": "attribute",
+          "text": "\\+bool is_wild",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "run",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+run()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Zebra",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
   "direction": "TB",
-  "namespaces": [
-    {
-      "classes": [
-        "Outside"
-      ],
-      "explicit": true,
-      "id": "Test",
-      "label": "Test"
-    },
-    {
-      "classes": [
-        "Triangle",
-        "Rectangle"
-      ],
-      "explicit": true,
-      "id": "BaseShapes",
-      "label": "BaseShapes"
-    }
-  ],
   "notes": [
     {
-      "class": "Outside",
       "id": "note0",
-      "text": "Note testing"
+      "text": "From Duck till Zebra"
+    },
+    {
+      "class": "Duck",
+      "id": "note1",
+      "text": "can fly<br>can swim<br>can dive<br>can help in debugging"
     }
   ],
   "relations": [
     {
-      "id1": "Outside",
-      "id2": "Rectangle",
+      "id1": "Animal",
+      "id2": "Duck",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "EXTENSION"
+    },
+    {
+      "id1": "Animal",
+      "id2": "Fish",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Animal",
+      "id2": "Zebra",
       "lineType": "LINE",
       "relationTitle1": "none",
       "relationTitle2": "none",

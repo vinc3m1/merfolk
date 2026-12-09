@@ -1,0 +1,130 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 5,
+    "rowHeight": 32,
+    "showBits": false
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 16,
+        "end": 15,
+        "label": "Source Port",
+        "start": 0
+      },
+      {
+        "bits": 16,
+        "end": 31,
+        "label": "Destination Port",
+        "start": 16
+      }
+    ],
+    [
+      {
+        "bits": 32,
+        "end": 63,
+        "label": "Sequence Number",
+        "start": 32
+      }
+    ],
+    [
+      {
+        "bits": 32,
+        "end": 95,
+        "label": "Acknowledgment Number",
+        "start": 64
+      }
+    ],
+    [
+      {
+        "bits": 4,
+        "end": 99,
+        "label": "Data Offset",
+        "start": 96
+      },
+      {
+        "bits": 6,
+        "end": 105,
+        "label": "Reserved",
+        "start": 100
+      },
+      {
+        "bits": 1,
+        "end": 106,
+        "label": "URG",
+        "start": 106
+      },
+      {
+        "bits": 1,
+        "end": 107,
+        "label": "ACK",
+        "start": 107
+      },
+      {
+        "bits": 1,
+        "end": 108,
+        "label": "PSH",
+        "start": 108
+      },
+      {
+        "bits": 1,
+        "end": 109,
+        "label": "RST",
+        "start": 109
+      },
+      {
+        "bits": 1,
+        "end": 110,
+        "label": "SYN",
+        "start": 110
+      },
+      {
+        "bits": 1,
+        "end": 111,
+        "label": "FIN",
+        "start": 111
+      },
+      {
+        "bits": 16,
+        "end": 127,
+        "label": "Window",
+        "start": 112
+      }
+    ],
+    [
+      {
+        "bits": 16,
+        "end": 143,
+        "label": "Checksum",
+        "start": 128
+      },
+      {
+        "bits": 16,
+        "end": 159,
+        "label": "Urgent Pointer",
+        "start": 144
+      }
+    ],
+    [
+      {
+        "bits": 32,
+        "end": 191,
+        "label": "(Options and Padding)",
+        "start": 160
+      }
+    ],
+    [
+      {
+        "bits": 32,
+        "end": 223,
+        "label": "data",
+        "start": 192
+      }
+    ]
+  ]
+}

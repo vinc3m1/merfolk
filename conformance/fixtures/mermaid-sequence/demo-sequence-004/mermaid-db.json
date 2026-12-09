@@ -1,15 +1,27 @@
 {
   "actors": [
     {
-      "description": "Alice",
-      "id": "Alice",
-      "name": "Alice",
+      "description": "multiline<br>using #lt;br#gt;",
+      "id": "1",
+      "name": "1",
       "type": "participant"
     },
     {
-      "description": "John",
-      "id": "John",
-      "name": "John",
+      "description": "multiline<br />using #lt;br/#gt;",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    },
+    {
+      "description": "multiline<br />using #lt;br /#gt;",
+      "id": "3",
+      "name": "3",
+      "type": "participant"
+    },
+    {
+      "description": "multiline<br />using #lt;br /#gt;",
+      "id": "4",
+      "name": "4",
       "type": "participant"
     }
   ],
@@ -17,52 +29,64 @@
   "diagramType": "sequence",
   "messages": [
     {
+      "from": "1",
       "id": "0",
-      "message": {
-        "visible": true
-      },
-      "type": "AUTONUMBER"
+      "message": "multiline<br>using #lt;br#gt;",
+      "to": "2",
+      "type": "SOLID"
     },
     {
-      "from": "Alice",
+      "from": "2",
       "id": "1",
-      "message": "Hello John,<br>how are you?",
-      "to": "John",
-      "type": "SOLID"
+      "message": "multiline<br>using #lt;br#gt;",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE"
     },
     {
+      "from": "2",
       "id": "2",
-      "message": {
-        "start": 50,
-        "step": 10,
-        "visible": true
-      },
-      "type": "AUTONUMBER"
-    },
-    {
-      "from": "Alice",
-      "id": "3",
-      "message": "John,<br />can you hear me?",
-      "to": "John",
+      "message": "multiline<br />using #lt;br/#gt;",
+      "to": "3",
       "type": "SOLID"
     },
     {
-      "from": "John",
+      "from": "3",
+      "id": "3",
+      "message": "multiline<br />using #lt;br/#gt;",
+      "placement": "RIGHTOF",
+      "to": "3",
+      "type": "NOTE"
+    },
+    {
+      "from": "3",
       "id": "4",
-      "message": "Hi Alice,<br />I can hear you!",
-      "to": "Alice",
-      "type": "DOTTED"
+      "message": "multiline<br />using #lt;br /#gt;",
+      "to": "4",
+      "type": "SOLID"
     },
     {
+      "from": "4",
       "id": "5",
-      "type": "AUTONUMBER"
+      "message": "multiline<br />using #lt;br /#gt;",
+      "placement": "RIGHTOF",
+      "to": "4",
+      "type": "NOTE"
     },
     {
-      "from": "John",
+      "from": "4",
       "id": "6",
-      "message": "I feel great!",
-      "to": "Alice",
-      "type": "DOTTED"
+      "message": "multiline<br />using #lt;br /#gt;",
+      "to": "1",
+      "type": "SOLID"
+    },
+    {
+      "from": "1",
+      "id": "7",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "placement": "RIGHTOF",
+      "to": "1",
+      "type": "NOTE"
     }
   ]
 }

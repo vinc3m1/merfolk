@@ -1,16 +1,42 @@
 {
   "classes": [
     {
+      "annotations": [
+        "interface"
+      ],
       "cssClasses": [
-        "default",
-        "clickable"
+        "default"
       ],
       "id": "Shape",
       "label": "Shape",
-      "link": "https://www.github.com/",
-      "linkTarget": "_blank",
+      "members": [
+        {
+          "classifier": "",
+          "id": "noOfVertices",
+          "memberType": "attribute",
+          "text": "noOfVertices",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "longtexttestkeepgoingandgoing",
+          "memberType": "attribute",
+          "text": "longtexttestkeepgoingandgoing",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "draw",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "draw()",
+          "visibility": ""
+        }
+      ],
       "text": "Shape",
-      "tooltip": "This is a tooltip for a link",
       "type": ""
     }
   ],

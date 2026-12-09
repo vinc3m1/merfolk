@@ -35,16 +35,30 @@
           "visibility": "+"
         }
       ],
-      "styles": [
-        "fill:#f9f",
-        "stroke:#333",
-        "stroke-width:8px"
-      ],
       "text": "Duck",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Dog",
+      "label": "Dog",
+      "text": "Dog",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
   "direction": "TB",
-  "relations": []
+  "relations": [
+    {
+      "id1": "Duck",
+      "id2": "Dog",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "none"
+    }
+  ]
 }

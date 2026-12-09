@@ -4,17 +4,26 @@
       "cssClasses": [
         "default"
       ],
+      "id": "Customer",
+      "label": "Customer",
+      "text": "Customer",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Ticket",
+      "label": "Ticket",
+      "text": "Ticket",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
       "id": "Student",
       "label": "Student",
-      "members": [
-        {
-          "classifier": "",
-          "id": "idCard : IdCard",
-          "memberType": "attribute",
-          "text": "\\-idCard : IdCard",
-          "visibility": "-"
-        }
-      ],
       "text": "Student",
       "type": ""
     },
@@ -22,75 +31,60 @@
       "cssClasses": [
         "default"
       ],
-      "id": "IdCard",
-      "label": "IdCard",
-      "members": [
-        {
-          "classifier": "",
-          "id": "id : int",
-          "memberType": "attribute",
-          "text": "\\-id : int",
-          "visibility": "-"
-        },
-        {
-          "classifier": "",
-          "id": "name : string",
-          "memberType": "attribute",
-          "text": "\\-name : string",
-          "visibility": "-"
-        }
-      ],
-      "text": "IdCard",
+      "id": "Course",
+      "label": "Course",
+      "text": "Course",
       "type": ""
     },
     {
       "cssClasses": [
         "default"
       ],
-      "id": "Bike",
-      "label": "Bike",
-      "members": [
-        {
-          "classifier": "",
-          "id": "id : int",
-          "memberType": "attribute",
-          "text": "\\-id : int",
-          "visibility": "-"
-        },
-        {
-          "classifier": "",
-          "id": "name : string",
-          "memberType": "attribute",
-          "text": "\\-name : string",
-          "visibility": "-"
-        }
+      "id": "Galaxy",
+      "label": "Galaxy",
+      "text": "Galaxy",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
       ],
-      "text": "Bike",
+      "id": "Star",
+      "label": "Star",
+      "text": "Star",
       "type": ""
     }
   ],
   "diagramType": "classDiagram",
-  "direction": "RL",
+  "direction": "TB",
   "relations": [
     {
-      "id1": "Student",
-      "id2": "IdCard",
+      "id1": "Customer",
+      "id2": "Ticket",
       "lineType": "LINE",
       "relationTitle1": "1",
-      "relationTitle2": "1",
-      "title": "carries",
-      "type1": "AGGREGATION",
-      "type2": "AGGREGATION"
+      "relationTitle2": "*",
+      "type1": "none",
+      "type2": "DEPENDENCY"
     },
     {
       "id1": "Student",
-      "id2": "Bike",
+      "id2": "Course",
       "lineType": "LINE",
       "relationTitle1": "1",
-      "relationTitle2": "1",
-      "title": "rides",
-      "type1": "AGGREGATION",
-      "type2": "AGGREGATION"
+      "relationTitle2": "1..*",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Galaxy",
+      "id2": "Star",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "many",
+      "title": "Contains",
+      "type1": "none",
+      "type2": "DEPENDENCY"
     }
   ]
 }

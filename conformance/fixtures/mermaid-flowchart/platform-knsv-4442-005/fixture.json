@@ -1,8 +1,7 @@
 {
   "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
-  "mermaid": "reject",
-  "mermaidError": "Parse error on line 51:",
+  "mermaid": "accept",
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/knsv-4442.html block 5",
   "stages": [
     "mermaidDb"

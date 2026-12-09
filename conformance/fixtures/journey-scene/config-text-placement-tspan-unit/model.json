@@ -1,0 +1,168 @@
+{
+  "model": {
+    "actors": [
+      "Cat",
+      "Me"
+    ],
+    "sections": [
+      "Go to work",
+      "Go home"
+    ],
+    "settings": {
+      "boxTextMargin": "5",
+      "diagramMarginX": "50",
+      "diagramMarginY": "10",
+      "height": "50",
+      "leftMargin": "150",
+      "maxLabelWidth": "360",
+      "taskFontSize": "20",
+      "taskMargin": "50",
+      "textPlacement": "tspan",
+      "titleFontSize": "28",
+      "width": "150"
+    },
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Make tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 148,
+          "endColumn": 20,
+          "endLine": 10,
+          "start": 133,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "score": "5",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Do work",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 172,
+          "endColumn": 24,
+          "endLine": 11,
+          "start": 153,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "score": "1",
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Walk<br>the dog",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 222,
+          "endColumn": 32,
+          "endLine": 13,
+          "start": 195,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "score": "4",
+        "section": "Go home"
+      }
+    ],
+    "title": "My working day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 77,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 87,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 129,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 133,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 153,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 191,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 175,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 223,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 195,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    }
+  ]
+}

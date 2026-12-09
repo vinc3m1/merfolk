@@ -1,0 +1,13 @@
+{
+  "description": "`journey.textPlacement` tspan with `taskFontSize` \"20px\", a size with a unit: names at 20, the lines of `Walk<br>the dog` 20 apart about the box's middle. Mermaid's byTspan gives such text a NaN `dy`, so its lines lie one over the other on the middle; merfolk keeps them apart (a deliberate difference, the journey design's list).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

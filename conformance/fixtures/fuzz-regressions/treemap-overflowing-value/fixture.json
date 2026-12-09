@@ -1,0 +1,13 @@
+{
+  "description": "A leaf whose value is near the largest double (a 308-digit number): d3's squarified treemap overflows on it and gives the tiles infinite widths, which Mermaid draws as rectangles that show nothing. merfolk draws only tiles at finite places, so the drawing stays finite (fuzzing found a scene width of Infinity).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "adapt"
+  ]
+}

@@ -156,7 +156,7 @@ internal object TreemapScene {
         var maxY = Double.NEGATIVE_INFINITY
         for (i in 0 until layout.count) {
             if (i == 0 && layout.hasChildren(0)) continue
-            if (!(layout.x1[i] > layout.x0[i] && layout.y1[i] > layout.y0[i])) continue
+            if (!shows(layout, i)) continue
             if (layout.x0[i] < minX) minX = layout.x0[i]
             if (layout.x1[i] > maxX) maxX = layout.x1[i]
             if (layout.y0[i] + titleHeight < minY) minY = layout.y0[i] + titleHeight
@@ -164,6 +164,15 @@ internal object TreemapScene {
         }
         return if (minX == Double.POSITIVE_INFINITY) null else doubleArrayOf(minX, minY, maxX, maxY)
     }
+
+    /**
+     * Whether tile [i] is drawn: it has an area, at a finite place. Values near the largest double, or
+     * past it (Infinity), overflow d3's arithmetic and leave tiles at infinite or NaN places, which
+     * Mermaid draws where nothing shows.
+     */
+    private fun shows(layout: TreemapLayout, i: Int): Boolean =
+        layout.x1[i] > layout.x0[i] && layout.y1[i] > layout.y0[i] && layout.x0[i].isFinite() && layout.x1[i].isFinite() &&
+            layout.y0[i].isFinite() && layout.y1[i].isFinite()
 
     /** The narrowest box the adaptive layout uses. */
     private const val MIN_FITTED = 100.0
@@ -257,7 +266,7 @@ internal object TreemapScene {
         for (i in sections) {
             if (i == 0) continue
             val w = layout.x1[i] - layout.x0[i]
-            if (layout.y1[i] - layout.y0[i] < HEADER || !(w > 0.0)) continue
+            if (layout.y1[i] - layout.y0[i] < HEADER || !shows(layout, i)) continue
             headerShown[i] = true
             val space = if (s.showValues && layout.value[i] != 0.0 && !layout.value[i].isNaN()) {
                 w - SECTION_VALUE_RIGHT - 30.0 - 10.0 - SECTION_LABEL_X
@@ -293,9 +302,8 @@ internal object TreemapScene {
             val valueTall = if (s.showValues) first[valueAt[i]].height / valueBase else tall
             val availW = w - 2.0 * sizes.padding
             val availH = h - 2.0 * sizes.padding
-            // A tile with no place (an infinite value leaves d3's arithmetic NaN) has no label either; Mermaid
-            // draws its label at NaN, which shows nothing.
-            if (!(availW >= sizes.threshold) || !(availH >= sizes.threshold)) continue
+            // A tile with no place has no label either (Mermaid draws it where nothing shows).
+            if (!shows(layout, i) || availW < sizes.threshold || availH < sizes.threshold) continue
             // Width: a point smaller at a time while too wide.
             var size = base
             while (measured * size / base > availW && size > sizes.minLabel) size -= 1.0
@@ -388,7 +396,7 @@ internal object TreemapScene {
             val strokeColor: ColorRef? = st?.stroke?.let { literal(it, SECTION_STROKE_ALPHA) } ?: if (slot == 0) null else ColorRef.Token(sectionStroke(slot - 1))
             val stroke = strokeColor?.let { Stroke(it, st?.strokeWidth ?: SECTION_STROKE, st?.strokeDash ?: emptyList()) }
             val group = ArrayList<DrawOp>(3)
-            if (w > 0.0 && h > 0.0) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
+            if (shows(layout, i)) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
             val color = st?.color?.let { ColorRef.Literal(it) } ?: labelColor(fill, labelSlot[i])
             if (drawnLabel[i] >= 0) {
                 val m = measured[drawnLabel[i]]
@@ -415,7 +423,7 @@ internal object TreemapScene {
             val strokeColor: ColorRef? = st?.stroke?.let { ColorRef.Literal(it) } ?: if (slot == 0) null else ColorRef.Token(leafStroke(slot - 1))
             val stroke = strokeColor?.let { Stroke(it, st?.strokeWidth ?: LEAF_STROKE, st?.strokeDash ?: emptyList()) }
             val group = ArrayList<DrawOp>(3)
-            if (w > 0.0 && h > 0.0) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
+            if (shows(layout, i)) group.add(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))
             val color = st?.color?.let { ColorRef.Literal(it) } ?: labelColor(fill, labelSlot[i])
             if (drawnLabel[i] >= 0) {
                 group.add(SceneText.centered(drawn[drawnLabel[i]], measured[drawnLabel[i]], x + w / 2.0, y + h / 2.0, color))

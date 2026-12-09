@@ -156,13 +156,21 @@ enum TreemapScene {
         var maxY = -Double.infinity
         for i in 0..<layout.count {
             if i == 0 && layout.hasChildren(0) { continue }
-            if !(layout.x1[i] > layout.x0[i] && layout.y1[i] > layout.y0[i]) { continue }
+            if !shows(layout, i) { continue }
             if layout.x0[i] < minX { minX = layout.x0[i] }
             if layout.x1[i] > maxX { maxX = layout.x1[i] }
             if layout.y0[i] + titleHeight < minY { minY = layout.y0[i] + titleHeight }
             if layout.y1[i] + titleHeight > maxY { maxY = layout.y1[i] + titleHeight }
         }
         return minX == Double.infinity ? nil : [minX, minY, maxX, maxY]
+    }
+
+    /// Whether tile `i` is drawn: it has an area, at a finite place. Values near the largest double, or
+    /// past it (Infinity), overflow d3's arithmetic and leave tiles at infinite or NaN places, which
+    /// Mermaid draws where nothing shows.
+    private static func shows(_ layout: TreemapLayout, _ i: Int) -> Bool {
+        layout.x1[i] > layout.x0[i] && layout.y1[i] > layout.y0[i] && layout.x0[i].isFinite && layout.x1[i].isFinite
+            && layout.y0[i].isFinite && layout.y1[i].isFinite
     }
 
     /// The narrowest box the adaptive layout uses.
@@ -263,7 +271,7 @@ enum TreemapScene {
         for i in sections {
             if i == 0 { continue }
             let w = layout.x1[i] - layout.x0[i]
-            if layout.y1[i] - layout.y0[i] < header || !(w > 0.0) { continue }
+            if layout.y1[i] - layout.y0[i] < header || !shows(layout, i) { continue }
             headerShown[i] = true
             let space = s.showValues && layout.value[i] != 0.0 && !layout.value[i].isNaN
                 ? w - sectionValueRight - 30.0 - 10.0 - sectionLabelX
@@ -298,9 +306,8 @@ enum TreemapScene {
             let valueTall = s.showValues ? first[valueAt[i]].height / valueBase : tall
             let availW = w - 2.0 * sizes.padding
             let availH = h - 2.0 * sizes.padding
-            // A tile with no place (an infinite value leaves d3's arithmetic NaN) has no label either; Mermaid
-            // draws its label at NaN, which shows nothing.
-            if !(availW >= sizes.threshold) || !(availH >= sizes.threshold) { continue }
+            // A tile with no place has no label either (Mermaid draws it where nothing shows).
+            if !shows(layout, i) || availW < sizes.threshold || availH < sizes.threshold { continue }
             // Width: a point smaller at a time while too wide.
             var size = base
             while measured * size / base > availW && size > sizes.minLabel { size -= 1.0 }
@@ -398,7 +405,7 @@ enum TreemapScene {
             let strokeColor: ColorRef? = st?.stroke.map { literal($0, sectionStrokeAlpha) } ?? (slot == 0 ? nil : .token(sectionStroke(slot - 1)))
             let stroke = strokeColor.map { Stroke($0, st?.strokeWidth ?? sectionStroke, st?.strokeDash ?? []) }
             var group: [DrawOp] = []
-            if w > 0.0 && h > 0.0 { group.append(.rect(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))) }
+            if shows(layout, i) { group.append(.rect(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))) }
             let color: ColorRef = st?.color.map { .literal($0) } ?? labelColor(fill, labelSlot[i])
             if drawnLabel[i] >= 0 {
                 let m = measured[drawnLabel[i]]
@@ -439,7 +446,7 @@ enum TreemapScene {
             let strokeColor: ColorRef? = st?.stroke.map { .literal($0) } ?? (slot == 0 ? nil : .token(leafStroke(slot - 1)))
             let stroke = strokeColor.map { Stroke($0, st?.strokeWidth ?? leafStroke, st?.strokeDash ?? []) }
             var group: [DrawOp] = []
-            if w > 0.0 && h > 0.0 { group.append(.rect(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))) }
+            if shows(layout, i) { group.append(.rect(DrawOp.Rect(x, y, w, h, 0.0, fill, stroke))) }
             let color: ColorRef = st?.color.map { .literal($0) } ?? labelColor(fill, labelSlot[i])
             if drawnLabel[i] >= 0 {
                 group.append(

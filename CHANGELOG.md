@@ -25,7 +25,7 @@ Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugi
 
 ### Known gaps
 
-The ELK layout (a `flowchart-elk` header or `layout: elk` is drawn with merfolk's own layout, with an `MF2008` note), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and the diagram types Mermaid 12.2.0 still calls beta (Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case, agent flow), which merfolk builds only once Mermaid calls them stable ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)). The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
+The ELK layout (a `flowchart-elk` header or `layout: elk` is drawn with merfolk's own layout, with an `MF2008` note), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and the diagram types Mermaid 12.2.0 still calls beta (Venn, tree view, Cynefin, Wardley, swimlane, railroad, use case, agent flow), which merfolk builds only once Mermaid calls them stable ([decision](docs/decisions/0013-mermaid-beta-diagram-types.md)), and four types Mermaid calls stable that are coming: `info`, treemap, Ishikawa and event modeling. The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
 
 ### API
 

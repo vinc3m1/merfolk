@@ -25,6 +25,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:19-08:00 (the timeline page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:20-08:00 (the quadrant chart's counts, after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (the user journey counts after its review fixes)
+- **Revised**: 2026-12-09T03:21-08:00 (Supported, for the types Mermaid draws in its older look, compares with its `redux-color` theme; what Pele is; the git graph and common counts after their review fixes)
 
 There is one page per diagram type, and [one for the features every type shares](common.md) (frontmatter, directives, the global settings, labels, links, the look and the limits). Each page follows the headings of the type's page in Mermaid 12.2.0's documentation, so you can read the two side by side. Then come every key of the type's settings, the syntax Mermaid's grammar takes but its page leaves out, and what merfolk does at a phone's width.
 
@@ -36,7 +37,7 @@ Each row has one of five statuses:
 
 | Status | Meaning |
 |---|---|
-| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout), timelines (Pele's timeline layout, not Mermaid's renderer) and git graphs (Pele's spacing, not Mermaid's fixed steps). The type's page says so once, at the top. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
+| **Supported** | Read as Mermaid 12.2.0 reads it, and drawn as Mermaid draws it. For the types merfolk lays out with a layout of its own, positions can differ from Mermaid's: flowchart, state, class, ER and requirement diagrams (a layered layout, not dagre or ELK), architecture diagrams (a grid, not a force layout), mindmaps (a tree, not a force layout), timelines (Pele's timeline layout, not Mermaid's renderer) and git graphs (spaced as Pele, another Mermaid renderer, spaces them, not at Mermaid's fixed steps: [git graph layout](gitgraph.md#layout)). The type's page says so once, at the top. Mermaid 12.2.0 draws most types in its older `default` theme and `classic` look unless the source names a theme ([the list](common.md#look-light-and-dark-fonts)); for those, "as Mermaid draws it" means as Mermaid draws them with `theme: redux-color`, the look merfolk draws every type in. That one difference is a row on the common features page and on each such type's page, not repeated on every row. Text is always in the app's font ([fonts](common.md#look-light-and-dark-fonts)). A row about a source Mermaid rejects is Supported when merfolk's strict parser rejects it too. |
 | **Drawn differently** | Read the same as Mermaid, drawn differently. The row says exactly how. |
 | **Data only** | Read and handed to the app, but not drawn, or drawn without the interaction Mermaid gives it. The row says where in the API to find it. |
 | **Ignored** | Accepted, with no effect on what is drawn. The row says which note merfolk gives (usually the information `MF2008`), or that it gives none. |
@@ -67,7 +68,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
-| [Every type](common.md) | | | | 29 | 17 | 4 | 29 | 13 |
+| [Every type](common.md) | | | | 29 | 18 | 4 | 29 | 14 |
 | [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |
@@ -77,7 +78,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |
 | [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 49 | 13 | 2 | 13 | 3 |
 | [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 54 | 11 | 0 | 19 | 4 |
-| [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 85 | 14 | 0 | 18 | 4 |
+| [Git graph](gitgraph.md) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | 86 | 14 | 0 | 20 | 6 |
 | [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 58 | 11 | 0 | 10 | 3 |
 | [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
 | XY chart (page coming) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | | | | | |

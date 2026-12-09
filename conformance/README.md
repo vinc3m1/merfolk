@@ -84,9 +84,9 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-12-09T01:36-08:00 (the `journey:` settings: `journey-parse/config-settings` and `config-values`, `config-ignored` now with a key merfolk reads and one that changes nothing in a journey, a `journey-scene/config-*` fixture for each setting merfolk draws with and each text placement, `settings` in the journey `model.json`; both languages)
 - **Revised**: 2026-12-09T01:36-08:00 (info diagrams: the `mermaid-info` corpus (7), all agreeing in both languages, its `mermaid-db.json` with what Mermaid's grammar read and its renderer drew; the `info-parse`, `info-scene`, `info-stream` and `info-phone-fit` fixtures; `flowchart-parse/not-a-flowchart`, `flowchart-stream/not-a-flowchart` and `validate/not-drawn-type` use a Venn diagram now that info diagrams parse, and `diagram-family/info-prefix` is rejected by the info parser; the section "Info diagrams"; Kotlin first, then Swift)
 - **Revised**: 2026-12-09T01:45-08:00 (the intro links docs/differences-from-mermaid.md; no fixture changed)
+- **Revised**: 2026-12-09T02:01-08:00 (Ishikawa diagrams: the `mermaid-ishikawa` corpus (16), all agreeing in both languages; `ishikawa-parse`, `ishikawa-scene`, `ishikawa-phone-fit` and `ishikawa-stream` fixtures; the section "Ishikawa diagrams"; Kotlin first, then Swift. See [the Ishikawa design](../docs/design/2026-12-09-ishikawa.md))
 - **Revised**: 2026-12-09T02:02-08:00 (`er-parse/config-number-forms`: the ER paddings and minimum width read text and booleans as JavaScript's `Number()` does, as erBox's arithmetic reads them; `config-values` now pads with its `"30"`; both languages)
 - **Revised**: 2026-12-09T02:04-08:00 (`journey-scene/config-text-placement-tspan-unit`: `tspan` lines with a `taskFontSize` that has a unit, kept apart where Mermaid draws them one over the other; both languages)
-- **Revised**: 2026-12-09T02:10-08:00 (Ishikawa diagrams: the `mermaid-ishikawa` corpus (16), all agreeing in both languages; `ishikawa-parse`, `ishikawa-scene`, `ishikawa-phone-fit` and `ishikawa-stream` fixtures; the section "Ishikawa diagrams"; Kotlin first, then Swift. See [the Ishikawa design](../docs/design/2026-12-09-ishikawa.md))
 
 ## Running
 
@@ -327,7 +327,7 @@ After the four families were merged (2026-11-22T07:10-08:00), and with labels co
 | `mermaid-requirement` (added 2026-11-22T13:50-08:00) | 81 | 81 | 81 | 0 |
 | `mermaid-c4` (added 2026-11-22T14:00-08:00) | 196 | 196 | 196 | 0 |
 | `mermaid-info` (added 2026-12-09T01:36-08:00) | 7 | 7 | 7 | 0 |
-| `mermaid-ishikawa` (added 2026-12-09T02:10-08:00) | 16 | 16 | 16 | 0 |
+| `mermaid-ishikawa` (added 2026-12-09T02:01-08:00) | 16 | 16 | 16 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 

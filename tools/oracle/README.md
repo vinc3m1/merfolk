@@ -20,7 +20,7 @@ Records what `mermaid@12.2.0` does with a source, so merfolk can be checked agai
 - **Revised**: 2026-12-09T01:21-08:00 (what is harvested: page blocks whose `</pre` closing tag is split over two lines run on to the next `</pre>`; the ten sources that hold page HTML)
 - **Revised**: 2026-12-09T01:32-08:00 (`platform-knsv-4442-004` agrees, since merfolk ports Mermaid's attribute-quote rewriting)
 - **Revised**: 2026-12-09T01:36-08:00 (info diagrams: the `info` projection, the database's version with the title and accessibility texts of the Langium tree its parser built (read again with Mermaid's own `@mermaid-js/parser`, `parserPackage()`) and what the renderer drew; a family's `instrument` hook is given the diagram too; corpus `mermaid-info`)
-- **Revised**: 2026-12-09T02:10-08:00 (Ishikawa diagrams: the `ishikawa` projection (IshikawaDB's tree in preorder: each node's text and parent, and the title), `--family ishikawa`; corpus `mermaid-ishikawa`)
+- **Revised**: 2026-12-09T02:01-08:00 (Ishikawa diagrams: the `ishikawa` projection (IshikawaDB's tree in preorder: each node's text and parent, and the title), `--family ishikawa`; corpus `mermaid-ishikawa`)
 
 Mermaid and jsdom are never installed in the repo. `package.json` and `package-lock.json` here pin them; install them in a scratch directory and pass that directory with `--modules`:
 
@@ -175,7 +175,7 @@ On 2026-11-22 the other families (named imports a stub did not know became stubs
 | requirement (2026-11-22T12:40) | 219 (e2e 174, docs 10, demos 1, platform 6, specs 28) | 81 | 72 | 9 |
 | C4 | 197 (e2e 32, docs 6, demos 5, specs 154) | 196 | 196 | 0 |
 | info (2026-12-09) | 23 (e2e 3, demos 4, platform 1, specs 3, parser package tests 12) | 7 | 6 | 1 |
-| Ishikawa (2026-12-09T02:10) | 22 (e2e 13, docs 1, demos 5, specs 3) | 16 | 16 | 0 |
+| Ishikawa (2026-12-09T02:01) | 22 (e2e 13, docs 1, demos 5, specs 3) | 16 | 16 | 0 |
 
 ### Gantt charts
 

@@ -1,5 +1,5 @@
 {
-  "description": "showValues false: no sums in the headers and no values under the leaf names, so the names may be larger.",
+  "description": "showValues false: no sums in the headers and no values under the leaf names. The names still keep room for a value below them, as Mermaid's do, so Leek's is 27 points where it would fit at 38 alone.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

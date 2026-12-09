@@ -10,14 +10,16 @@
 //
 // A section is its rectangle (its colour slot's `cScale` at 0.6, outlined 2 wide in its `cScalePeer`
 // at 0.4) with its name in bold 12 at its header's left, 6 in (cut with `...` to leave room for the
-// value), and its value (`valueFormat`) in 10 at the header's right, 10 in. A leaf is its rectangle
+// value), and its value (`valueFormat`) in italic 10 at the header's right, 10 in. A leaf is its rectangle
 // (its parent's slot's `cScale` at 0.3, outlined 3 wide in that colour) with its name centred, 38
 // points tall at most (16 with more than 20 leaves), smaller until it fits the rectangle's width and,
-// with its value below it at 0.6 of its size, its height; hidden when it cannot. Colour slots are
+// with its value below it at 0.6 of its size (room for it is kept with `showValues: false` too), its
+// height; hidden when it cannot. Colour slots are
 // Mermaid's d3 ordinal scales: names in the order the renderer first meets them (the sections breadth
 // first, the root's empty name first, then the leaves), the fills cycling through `transparent` and
 // the twelve `cScale` colours, the labels through the twelve `cScaleLabel` colours. A class's
-// `classDef` styles apply over these (fill, stroke, width, dash; the label's colour, size and weight).
+// `classDef` styles apply over these (fill, stroke, width, dash; the colour, size, weight and style of
+// its texts, though a leaf's label and value are still shrunk to fit, as Mermaid's are).
 // A label on a tile with no fill is in `titleColor` (Mermaid: its `cScaleLabel`, unreadable on a dark
 // canvas). The title is centred at the top, 14 points, in `titleColor`.
 //
@@ -229,21 +231,22 @@ enum TreemapScene {
             if i == 0 { continue }
             let st = styles[i]
             labelAt[i] = requests.count
-            requests.append(TextRequest(display(model, i), size: st?.fontSize ?? sectionLabelSize, weight: st?.fontWeight ?? 700))
+            requests.append(styled(display(model, i), st?.fontSize ?? sectionLabelSize, st?.fontWeight ?? 700, st?.italic == true))
             if s.showValues {
                 valueText[i] = valueOf(values, layout.value[i])
                 valueAt[i] = requests.count
-                requests.append(TextRequest(valueText[i] ?? "", size: sectionValueSize))
+                // Italic, as Mermaid draws it; a class's size, weight and style apply over that.
+                requests.append(styled(valueText[i] ?? "", st?.fontSize ?? sectionValueSize, st?.fontWeight ?? 400, st?.italic ?? true))
             }
         }
         for i in leaves {
             let st = styles[i]
             labelAt[i] = requests.count
-            requests.append(TextRequest(display(model, i), size: st?.fontSize ?? sizes.label, weight: st?.fontWeight ?? 400))
+            requests.append(styled(display(model, i), st?.fontSize ?? sizes.label, st?.fontWeight ?? 400, st?.italic == true))
             if s.showValues {
                 valueText[i] = valueOf(values, layout.value[i])
                 valueAt[i] = requests.count
-                requests.append(TextRequest(valueText[i] ?? "", size: sizes.value))
+                requests.append(styled(valueText[i] ?? "", sizes.value, st?.fontWeight ?? 400, st?.italic == true))
             }
         }
         if !control.charge(requests.count) { return nil }
@@ -289,8 +292,10 @@ enum TreemapScene {
             let measured = first[labelAt[i]].width
             // Heights are the text boxes' (the line height), where Mermaid's checks take the font size.
             let tall = first[labelAt[i]].height / base
+            // Mermaid leaves room for a value below the label even with `showValues: false`, where none
+            // is drawn: its line is then taken as tall as the label's, for its size.
             let valueBase = s.showValues ? requests[valueAt[i]].size : 1.0
-            let valueTall = s.showValues ? first[valueAt[i]].height / valueBase : 0.0
+            let valueTall = s.showValues ? first[valueAt[i]].height / valueBase : tall
             let availW = w - 2.0 * sizes.padding
             let availH = h - 2.0 * sizes.padding
             if availW < sizes.threshold || availH < sizes.threshold { continue }
@@ -328,11 +333,10 @@ enum TreemapScene {
         var drawnValue = [Int](repeating: -1, count: layout.count)
         for i in sections {
             if i == 0 { continue }
-            let st = styles[i]
             let text = sectionText[i] ?? ""
             if !text.isEmpty {
                 drawnLabel[i] = drawn.count
-                drawn.append(TextRequest(text, size: requests[labelAt[i]].size, weight: st?.fontWeight ?? 700))
+                drawn.append(like(requests[labelAt[i]], text))
             }
             if s.showValues && headerShown[i] && !(valueText[i] ?? "").isEmpty {
                 drawnValue[i] = drawn.count
@@ -343,11 +347,11 @@ enum TreemapScene {
             let st = styles[i]
             if leafShown[i] {
                 drawnLabel[i] = drawn.count
-                drawn.append(TextRequest(display(model, i), size: leafSize[i], weight: st?.fontWeight ?? 400))
+                drawn.append(styled(display(model, i), leafSize[i], st?.fontWeight ?? 400, st?.italic == true))
             }
             if valueShown[i] {
                 drawnValue[i] = drawn.count
-                drawn.append(TextRequest(valueText[i] ?? "", size: valueSize[i]))
+                drawn.append(styled(valueText[i] ?? "", valueSize[i], st?.fontWeight ?? 400, st?.italic == true))
             }
         }
         if !control.charge(drawn.count) { return nil }
@@ -540,6 +544,14 @@ enum TreemapScene {
     /// Node `i`'s name as SVG shows it: runs of white space as one space.
     private static func display(_ model: TreemapModel, _ i: Int) -> String { LabelText.displayText(nameOf(model, i)) }
 
+    /// `text` at `size` in `weight`, italic when `italic` (one span over it all).
+    private static func styled(_ text: String, _ size: Double, _ weight: Int, _ italic: Bool) -> TextRequest {
+        TextRequest(text, size: size, weight: weight, spans: Planner.labelSpans(text, [], weight, italic))
+    }
+
+    /// `text` in `full`'s size, weight and style.
+    private static func like(_ full: TextRequest, _ text: String) -> TextRequest { styled(text, full.size, full.weight, !full.spans.isEmpty) }
+
     private static func literal(_ c: Rgba, _ alpha: Int) -> ColorRef { .literal(faded(c, alpha)) }
 
     /// A label's colour: its slot's `cScaleLabel`, or on a tile with no fill (the root's transparent
@@ -576,7 +588,7 @@ enum TreemapScene {
                     hi[j] = lo[j]
                     continue
                 }
-                batch.append(TextRequest(utf16String(texts[j][0..<mid]) + ellipsis, size: full.size, weight: full.weight))
+                batch.append(like(full, utf16String(texts[j][0..<mid]) + ellipsis))
                 which.append(j)
                 mids.append(mid)
             }
@@ -597,7 +609,7 @@ enum TreemapScene {
             if lo[j] > 0 {
                 out[pending[j]] = utf16String(texts[j][0..<lo[j]]) + ellipsis
             } else {
-                alone.append(TextRequest(ellipsis, size: full.size, weight: full.weight))
+                alone.append(like(full, ellipsis))
                 aloneOf.append(j)
             }
         }

@@ -1,135 +1,135 @@
 {
   "demo-treemap-001": {
-    "unbounded": "646bb529ff7d3c1e",
-    "w320": "7ff703b68a64504e"
+    "unbounded": "4164a9c6eb9dd47a",
+    "w320": "6b0bd01627a3fc18"
   },
   "demo-treemap-002": {
-    "unbounded": "211060c95308f565",
-    "w320": "79857d9cc0716f6c"
+    "unbounded": "1d29515bdfad9265",
+    "w320": "6881712b62098df5"
   },
   "docs-syntax-treemap-001": {
-    "unbounded": "8f1eea93f73ab04d",
-    "w320": "88b7a7c8f33bf470"
+    "unbounded": "a10e10147c17b7f4",
+    "w320": "2b8bc962f4c5c92f"
   },
   "docs-syntax-treemap-002": {
-    "unbounded": "9bed73785677b3b0",
-    "w320": "d9e4096c1cb6b9fc"
+    "unbounded": "62bd0b917ffaef3b",
+    "w320": "dd9f857c4ad2cdf8"
   },
   "docs-syntax-treemap-003": {
-    "unbounded": "518444da39bb6f1b",
-    "w320": "12aceb15459fbf0b"
+    "unbounded": "70e8df470e568668",
+    "w320": "1a7d38cd5a241e42"
   },
   "docs-syntax-treemap-004": {
-    "unbounded": "69d562d8a2020217",
-    "w320": "8b98ac15bda3b6f7"
+    "unbounded": "0c01d49d8babc94f",
+    "w320": "d57f6e36c9738d1b"
   },
   "docs-syntax-treemap-005": {
-    "unbounded": "752473b0c88f73f2",
-    "w320": "252100b720c4e563"
+    "unbounded": "026af05305c1c6fe",
+    "w320": "4a15aead10eca6a6"
   },
   "docs-syntax-treemap-006": {
-    "unbounded": "8976eb1b78952727",
-    "w320": "27b729868ccebd28"
+    "unbounded": "18e261e239e61eb0",
+    "w320": "35d258103bbd5995"
   },
   "docs-syntax-treemap-007": {
-    "unbounded": "b3f9445909127343",
-    "w320": "2159d2a13c059643"
+    "unbounded": "a2e8fb5cdf18a02a",
+    "w320": "8ab3a9c28b64cc8a"
   },
   "docs-syntax-treemap-008": {
-    "unbounded": "3cbeb04cecaf7cf5",
-    "w320": "d375d60c0e681d53"
+    "unbounded": "c6685d2ce182313f",
+    "w320": "c306dd055905a8f5"
   },
   "e2e-platform-dev-diagrams-knsv-knsv2-02-treemap": {
-    "unbounded": "2535d145f06b0e32",
-    "w320": "181bf01263206ef7"
+    "unbounded": "007f0707253c9ee8",
+    "w320": "2c5c7b22117eb2ed"
   },
   "e2e-treemap-nightly-check-12-should-apply-classdef-fill-color-to-leaf-nodes": {
-    "unbounded": "d08dc37ef99c2f9d",
-    "w320": "1878227b5286b092"
+    "unbounded": "32ba2e142a4f7d12",
+    "w320": "9a15e1abdfd2cb99"
   },
   "e2e-treemap-nightly-check-14-should-apply-classdef-color-to-text-labels": {
-    "unbounded": "8c2395e2101a75af",
-    "w320": "e3e35bd5a4a4ed5a"
+    "unbounded": "5aeec13243486e2f",
+    "w320": "0ea5589a1d3d0d11"
   },
   "e2e-treemap-nightly-check-15-should-apply-multiple-classdef-properties-simultaneously": {
-    "unbounded": "0ed1191a454ae2f0",
-    "w320": "84c853964076362a"
+    "unbounded": "64e7f1a7578aa886",
+    "w320": "b83c09428e518087"
   },
   "e2e-treemap-nightly-check-16-should-handle-classdef-on-nested-sections-and-leaves": {
-    "unbounded": "6a2a66e1de76ac9b",
-    "w320": "4645fa3216d1a586"
+    "unbounded": "dcea7288e6e5877f",
+    "w320": "7303d55a97db5739"
   },
   "e2e-treemap-nightly-check-17-should-render-treemap-with-readable-text-on-dark-theme": {
-    "unbounded": "82a9909b45060604",
-    "w320": "72d961502ae6b56e"
+    "unbounded": "182191308966c585",
+    "w320": "a7551a3e3a76bb48"
   },
   "e2e-treemap-nightly-check-2-should-render-a-hierarchical-treemap": {
-    "unbounded": "850a28bccb24b8ce",
-    "w320": "dce8bf759743c634"
+    "unbounded": "4cd16817404a4fd1",
+    "w320": "bd7812f04e8b3613"
   },
   "e2e-treemap-nightly-check-4-should-handle-long-text-that-wraps": {
-    "unbounded": "a7028cf006c28a87",
-    "w320": "09f572d90bfbdb2c"
+    "unbounded": "3eef613b33cc1b5d",
+    "w320": "2ae9acf61c73dece"
   },
   "e2e-treemap-nightly-check-6-should-handle-multiple-levels-of-nesting": {
-    "unbounded": "9761e60db70b9957",
-    "w320": "2c0e8cdaa3b35d19"
+    "unbounded": "6142e20e56fbb59a",
+    "w320": "04cb633abcb3dd25"
   },
   "e2e-treemap-nightly-check-8-should-handle-dollar-value-formatting-with-thousands-separator": {
-    "unbounded": "eb9dbf12b22137d5",
-    "w320": "a5c63a15ea55c561"
+    "unbounded": "8cca7dbc8c164640",
+    "w320": "6449cdb6b15cc292"
   },
   "e2e-treemap-nightly-check-8a-should-handle-percentage-formatting": {
-    "unbounded": "d99769c041fabff1",
-    "w320": "5dcf7da99c105c4c"
+    "unbounded": "81b61706328257a3",
+    "w320": "393842867ff3a1c6"
   },
   "e2e-treemap-nightly-check-8b-should-handle-decimal-formatting": {
-    "unbounded": "b2343b9b7aa9f8c6",
-    "w320": "04a08e39652ca829"
+    "unbounded": "1a90dfb43e257f84",
+    "w320": "1d302ea0f9193565"
   },
   "e2e-treemap-nightly-check-8c-should-handle-dollar-sign-with-decimal-places": {
-    "unbounded": "7d2454c9959adecf",
-    "w320": "d68ab8199e732451"
+    "unbounded": "ce713c1c06986990",
+    "w320": "b2f7595336ef5f39"
   },
   "e2e-treemap-nightly-check-8e-should-handle-simple-thousands-separator": {
-    "unbounded": "dfd585bc98bd96c5",
-    "w320": "6c31a72196257c27"
+    "unbounded": "beda2e0609e3b816",
+    "w320": "32ce69b7db0b46fc"
   },
   "e2e-treemap-nightly-check-8f-should-handle-valueformat-set-via-directive-with-dollar-and-t": {
-    "unbounded": "c8e5262265a2e991",
-    "w320": "174045ae1334d97d"
+    "unbounded": "af6cbd19b7635c3d",
+    "w320": "12bfff866d072836"
   },
   "e2e-treemap-nightly-check-8g-should-handle-scientific-notation-format": {
-    "unbounded": "bbcca21ce3aa2e8d",
-    "w320": "3176bb0a78bbd476"
+    "unbounded": "8e6c560bbcc3603b",
+    "w320": "c5612826783f41e0"
   },
   "e2e-treemap-pr-check-10-should-render-the-example-from-documentation": {
-    "unbounded": "41b69a1c621d7ae7",
-    "w320": "682d7c93274e3c63"
+    "unbounded": "6c1d896cab087bde",
+    "w320": "7ee3fb14309b2e87"
   },
   "e2e-treemap-pr-check-11-should-handle-comments": {
-    "unbounded": "36c1e1f91e091b2c",
-    "w320": "68c2470c5865a849"
+    "unbounded": "aa115795256301da",
+    "w320": "47837c6402e9d386"
   },
   "e2e-treemap-pr-check-13-should-apply-classdef-stroke-styles-to-sections": {
-    "unbounded": "c32ee211d7bb5bb7",
-    "w320": "5872445f47e23953"
+    "unbounded": "232e7bf8abb607be",
+    "w320": "51cff63a34aeb9d8"
   },
   "e2e-treemap-pr-check-19-should-render-labels-in-complex-treemap-with-many-nested-blocks": {
-    "unbounded": "e3f66c335887e2f6",
-    "w320": "fd9fb524d74931c6"
+    "unbounded": "3580760b7d3f3503",
+    "w320": "b727646cc25241c5"
   },
   "e2e-treemap-pr-check-7-should-handle-classdef-with-multiple-styles": {
-    "unbounded": "c30ed92b3db996cc",
-    "w320": "c10ff916cce794df"
+    "unbounded": "3e700e2a5c1cd7ad",
+    "w320": "3a57b45576455546"
   },
   "e2e-treemap-pr-check-8d-should-handle-dollar-sign-with-thousands-separator-and-decimal-pla": {
-    "unbounded": "e0c0a5b38bef2108",
-    "w320": "b5396bcf5c0ce9a3"
+    "unbounded": "2af201e6b6ab35ce",
+    "w320": "0287afad6899a33c"
   },
   "e2e-treemap-pr-check-9-should-handle-a-complex-example-with-multiple-features": {
-    "unbounded": "f6217e51dad0a67a",
-    "w320": "ab339f60872b87ba"
+    "unbounded": "1564d85924856bbf",
+    "w320": "d7cb433644b21de1"
   },
   "test-treemap-001": {
     "unbounded": "73784f022e5c9e61",
@@ -140,8 +140,8 @@
     "w320": "aba4691fa3efcceb"
   },
   "test-treemap-003": {
-    "unbounded": "d6f1ad6d1a917d0c",
-    "w320": "b6388e7f29b85e32"
+    "unbounded": "619c269821185d8c",
+    "w320": "9756a0c134860b52"
   },
   "test-treemap-004": {
     "unbounded": "3fef265853362964",
@@ -156,20 +156,20 @@
     "w320": "a109550e6506f77f"
   },
   "test-treemap-007": {
-    "unbounded": "6151ee8512001b5a",
-    "w320": "1a97aeef25858ae5"
+    "unbounded": "13ab62d9fff3bb91",
+    "w320": "b204d67fc6fe3ab7"
   },
   "test-treemap-008": {
-    "unbounded": "fee8c7943c929d1d",
-    "w320": "22ab13a0f7ef9070"
+    "unbounded": "c1d1dbb84c21f264",
+    "w320": "596050f65fba6791"
   },
   "test-treemap-009": {
-    "unbounded": "5421f361e4da8f16",
-    "w320": "6d7fe601b4dd07ec"
+    "unbounded": "a932ad555896b38c",
+    "w320": "1040d2534aea08cd"
   },
   "test-treemap-010": {
-    "unbounded": "862d07ab48aa98cc",
-    "w320": "25476f55c4f5574f"
+    "unbounded": "9f8c877f249ca71a",
+    "w320": "b9ce2d780e340e00"
   },
   "test-treemap-011": {
     "unbounded": "73784f022e5c9e61",

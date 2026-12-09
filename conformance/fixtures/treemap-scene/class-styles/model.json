@@ -17,6 +17,19 @@
           "color:#ffffff",
           "font-weight:bold"
         ]
+      },
+      {
+        "id": "plain",
+        "styles": [
+          "font-size:14px",
+          "font-style:normal"
+        ]
+      },
+      {
+        "id": "slant",
+        "styles": [
+          "font-style:italic"
+        ]
       }
     ],
     "nodes": [
@@ -26,12 +39,12 @@
         "kind": "section",
         "name": "Team",
         "range": {
-          "end": 158,
+          "end": 239,
           "endColumn": 14,
-          "endLine": 4,
-          "start": 145,
+          "endLine": 6,
+          "start": 226,
           "startColumn": 1,
-          "startLine": 4
+          "startLine": 6
         },
         "styles": [
           "fill:#fde68a",
@@ -48,12 +61,12 @@
         "name": "Alice",
         "parent": 0,
         "range": {
-          "end": 178,
+          "end": 259,
           "endColumn": 20,
-          "endLine": 5,
-          "start": 159,
+          "endLine": 7,
+          "start": 240,
           "startColumn": 1,
-          "startLine": 5
+          "startLine": 7
         },
         "styles": [
           "fill:#1e3a8a",
@@ -69,26 +82,64 @@
         "name": "Bob",
         "parent": 0,
         "range": {
-          "end": 190,
+          "end": 271,
           "endColumn": 12,
-          "endLine": 6,
-          "start": 179,
+          "endLine": 8,
+          "start": 260,
           "startColumn": 1,
-          "startLine": 6
+          "startLine": 8
         },
         "value": "20"
       },
       {
-        "elementId": "leaf:3",
+        "classSelector": "plain",
+        "elementId": "section:3",
+        "kind": "section",
+        "name": "Ops",
+        "range": {
+          "end": 285,
+          "endColumn": 14,
+          "endLine": 9,
+          "start": 272,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "styles": [
+          "font-size:14px",
+          "font-style:normal"
+        ]
+      },
+      {
+        "classSelector": "slant",
+        "elementId": "leaf:4",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Carol",
+        "parent": 3,
+        "range": {
+          "end": 307,
+          "endColumn": 22,
+          "endLine": 10,
+          "start": 286,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "styles": [
+          "font-style:italic"
+        ],
+        "value": "15"
+      },
+      {
+        "elementId": "leaf:5",
         "kind": "leaf",
         "name": "Other",
         "range": {
-          "end": 202,
+          "end": 319,
           "endColumn": 12,
-          "endLine": 7,
-          "start": 191,
+          "endLine": 11,
+          "start": 308,
           "startColumn": 1,
-          "startLine": 7
+          "startLine": 11
         },
         "value": "25"
       }
@@ -134,10 +185,10 @@
     },
     {
       "complete": true,
-      "kind": "declaration",
+      "kind": "style",
       "range": {
-        "end": 158,
-        "endColumn": 14,
+        "end": 192,
+        "endColumn": 48,
         "endLine": 4,
         "start": 145,
         "startColumn": 1,
@@ -146,12 +197,12 @@
     },
     {
       "complete": true,
-      "kind": "declaration",
+      "kind": "style",
       "range": {
-        "end": 178,
-        "endColumn": 20,
+        "end": 225,
+        "endColumn": 33,
         "endLine": 5,
-        "start": 159,
+        "start": 193,
         "startColumn": 1,
         "startLine": 5
       }
@@ -160,24 +211,72 @@
       "complete": true,
       "kind": "declaration",
       "range": {
-        "end": 190,
-        "endColumn": 12,
+        "end": 239,
+        "endColumn": 14,
         "endLine": 6,
-        "start": 179,
+        "start": 226,
         "startColumn": 1,
         "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 259,
+        "endColumn": 20,
+        "endLine": 7,
+        "start": 240,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 271,
+        "endColumn": 12,
+        "endLine": 8,
+        "start": 260,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 285,
+        "endColumn": 14,
+        "endLine": 9,
+        "start": 272,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 307,
+        "endColumn": 22,
+        "endLine": 10,
+        "start": 286,
+        "startColumn": 1,
+        "startLine": 10
       }
     },
     {
       "complete": false,
       "kind": "declaration",
       "range": {
-        "end": 202,
+        "end": 319,
         "endColumn": 12,
-        "endLine": 7,
-        "start": 191,
+        "endLine": 11,
+        "start": 308,
         "startColumn": 1,
-        "startLine": 7
+        "startLine": 11
       }
     }
   ]

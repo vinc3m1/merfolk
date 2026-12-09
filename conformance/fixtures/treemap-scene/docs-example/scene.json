@@ -294,6 +294,15 @@
           ],
           "op": "text",
           "size": 10.000,
+          "spans": [
+            {
+              "end": 2,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
           "text": "45",
           "weight": 400
         }
@@ -366,6 +375,15 @@
           ],
           "op": "text",
           "size": 10.000,
+          "spans": [
+            {
+              "end": 2,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
           "text": "24",
           "weight": 400
         }
@@ -438,6 +456,15 @@
           ],
           "op": "text",
           "size": 10.000,
+          "spans": [
+            {
+              "end": 2,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
           "text": "12",
           "weight": 400
         }

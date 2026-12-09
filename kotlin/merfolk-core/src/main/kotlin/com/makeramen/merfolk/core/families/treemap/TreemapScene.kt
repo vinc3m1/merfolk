@@ -12,14 +12,16 @@ package com.makeramen.merfolk.core
 //
 // A section is its rectangle (its colour slot's `cScale` at 0.6, outlined 2 wide in its `cScalePeer`
 // at 0.4) with its name in bold 12 at its header's left, 6 in (cut with `...` to leave room for the
-// value), and its value (`valueFormat`) in 10 at the header's right, 10 in. A leaf is its rectangle
+// value), and its value (`valueFormat`) in italic 10 at the header's right, 10 in. A leaf is its rectangle
 // (its parent's slot's `cScale` at 0.3, outlined 3 wide in that colour) with its name centred, 38
 // points tall at most (16 with more than 20 leaves), smaller until it fits the rectangle's width and,
-// with its value below it at 0.6 of its size, its height; hidden when it cannot. Colour slots are
+// with its value below it at 0.6 of its size (room for it is kept with `showValues: false` too), its
+// height; hidden when it cannot. Colour slots are
 // Mermaid's d3 ordinal scales: names in the order the renderer first meets them (the sections breadth
 // first, the root's empty name first, then the leaves), the fills cycling through `transparent` and
 // the twelve `cScale` colours, the labels through the twelve `cScaleLabel` colours. A class's
-// `classDef` styles apply over these (fill, stroke, width, dash; the label's colour, size and weight).
+// `classDef` styles apply over these (fill, stroke, width, dash; the colour, size, weight and style of
+// its texts, though a leaf's label and value are still shrunk to fit, as Mermaid's are).
 // A label on a tile with no fill is in `titleColor` (Mermaid: its `cScaleLabel`, unreadable on a dark
 // canvas). The title is centred at the top, 14 points, in `titleColor`.
 //
@@ -223,21 +225,22 @@ internal object TreemapScene {
             if (i == 0) continue
             val st = styles[i]
             labelAt[i] = requests.size
-            requests.add(TextRequest(display(model, i), st?.fontSize ?: SECTION_LABEL_SIZE, weight = st?.fontWeight ?: 700))
+            requests.add(styled(display(model, i), st?.fontSize ?: SECTION_LABEL_SIZE, st?.fontWeight ?: 700, st?.italic == true))
             if (s.showValues) {
                 valueText[i] = valueOf(values, layout.value[i])
                 valueAt[i] = requests.size
-                requests.add(TextRequest(valueText[i] ?: "", SECTION_VALUE_SIZE))
+                // Italic, as Mermaid draws it; a class's size, weight and style apply over that.
+                requests.add(styled(valueText[i] ?: "", st?.fontSize ?: SECTION_VALUE_SIZE, st?.fontWeight ?: 400, st?.italic ?: true))
             }
         }
         for (i in leaves) {
             val st = styles[i]
             labelAt[i] = requests.size
-            requests.add(TextRequest(display(model, i), st?.fontSize ?: sizes.label, weight = st?.fontWeight ?: 400))
+            requests.add(styled(display(model, i), st?.fontSize ?: sizes.label, st?.fontWeight ?: 400, st?.italic == true))
             if (s.showValues) {
                 valueText[i] = valueOf(values, layout.value[i])
                 valueAt[i] = requests.size
-                requests.add(TextRequest(valueText[i] ?: "", sizes.value))
+                requests.add(styled(valueText[i] ?: "", sizes.value, st?.fontWeight ?: 400, st?.italic == true))
             }
         }
         if (!control.charge(requests.size.toLong())) return null
@@ -284,8 +287,10 @@ internal object TreemapScene {
             val measured = first[labelAt[i]].width
             // Heights are the text boxes' (the line height), where Mermaid's checks take the font size.
             val tall = first[labelAt[i]].height / base
+            // Mermaid leaves room for a value below the label even with `showValues: false`, where none
+            // is drawn: its line is then taken as tall as the label's, for its size.
             val valueBase = if (s.showValues) requests[valueAt[i]].size else 1.0
-            val valueTall = if (s.showValues) first[valueAt[i]].height / valueBase else 0.0
+            val valueTall = if (s.showValues) first[valueAt[i]].height / valueBase else tall
             val availW = w - 2.0 * sizes.padding
             val availH = h - 2.0 * sizes.padding
             if (availW < sizes.threshold || availH < sizes.threshold) continue
@@ -325,11 +330,10 @@ internal object TreemapScene {
         val drawnValue = IntArray(layout.count) { -1 }
         for (i in sections) {
             if (i == 0) continue
-            val st = styles[i]
             val text = sectionText[i] ?: ""
             if (text.isNotEmpty()) {
                 drawnLabel[i] = drawn.size
-                drawn.add(TextRequest(text, requests[labelAt[i]].size, weight = st?.fontWeight ?: 700))
+                drawn.add(like(requests[labelAt[i]], text))
             }
             if (s.showValues && headerShown[i] && (valueText[i] ?: "").isNotEmpty()) {
                 drawnValue[i] = drawn.size
@@ -340,11 +344,11 @@ internal object TreemapScene {
             val st = styles[i]
             if (leafShown[i]) {
                 drawnLabel[i] = drawn.size
-                drawn.add(TextRequest(display(model, i), leafSize[i], weight = st?.fontWeight ?: 400))
+                drawn.add(styled(display(model, i), leafSize[i], st?.fontWeight ?: 400, st?.italic == true))
             }
             if (valueShown[i]) {
                 drawnValue[i] = drawn.size
-                drawn.add(TextRequest(valueText[i] ?: "", valueSize[i]))
+                drawn.add(styled(valueText[i] ?: "", valueSize[i], st?.fontWeight ?: 400, st?.italic == true))
             }
         }
         if (!control.charge(drawn.size.toLong())) return null
@@ -514,6 +518,13 @@ internal object TreemapScene {
     /** Node [i]'s name as SVG shows it: runs of white space as one space. */
     private fun display(model: TreemapModel, i: Int): String = LabelText.displayText(nameOf(model, i))
 
+    /** [text] at [size] in [weight], italic when [italic] (one span over it all). */
+    private fun styled(text: String, size: Double, weight: Int, italic: Boolean): TextRequest =
+        TextRequest(text, size, weight = weight, spans = Planner.labelSpans(text, emptyList(), weight, italic))
+
+    /** [text] in [full]'s size, weight and style. */
+    private fun like(full: TextRequest, text: String): TextRequest = styled(text, full.size, full.weight, full.spans.isNotEmpty())
+
     private fun literal(c: Rgba, alpha: Int): ColorRef = ColorRef.Literal(faded(c, alpha))
 
     /**
@@ -556,7 +567,7 @@ internal object TreemapScene {
                     hi[j] = lo[j]
                     continue
                 }
-                batch.add(TextRequest(full.text.substring(0, mid) + ELLIPSIS, full.size, weight = full.weight))
+                batch.add(like(full, full.text.substring(0, mid) + ELLIPSIS))
                 which.add(j)
                 mids.add(mid)
             }
@@ -577,7 +588,7 @@ internal object TreemapScene {
             if (lo[j] > 0) {
                 out[pending[j]] = full.text.substring(0, lo[j]) + ELLIPSIS
             } else {
-                alone.add(TextRequest(ELLIPSIS, full.size, weight = full.weight))
+                alone.add(like(full, ELLIPSIS))
                 aloneOf.add(j)
             }
         }

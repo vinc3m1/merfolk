@@ -230,6 +230,15 @@
           ],
           "op": "text",
           "size": 10.000,
+          "spans": [
+            {
+              "end": 1,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
           "text": "5",
           "weight": 400
         }

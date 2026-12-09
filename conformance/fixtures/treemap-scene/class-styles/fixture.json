@@ -1,5 +1,5 @@
 {
-  "description": "classDef styles over the slot colours: a section's fill and dashed outline, a leaf's fill and text colour, bold text.",
+  "description": "classDef styles over the slot colours: a section's fill and dashed outline, a leaf's fill and text colour, bold text; a section whose class sets font-size 14 and font-style normal (its name and its sum at 14, the sum no longer italic, as Mermaid's inline styles do), a leaf in italic.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

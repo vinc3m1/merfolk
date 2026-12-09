@@ -74,6 +74,22 @@
           "startLine": 11
         },
         "value": "10"
+      },
+      {
+        "elementId": "leaf:5",
+        "indent": 2,
+        "kind": "leaf",
+        "name": "Leek",
+        "parent": 3,
+        "range": {
+          "end": 124,
+          "endColumn": 12,
+          "endLine": 12,
+          "start": 113,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "value": "3"
       }
     ],
     "settings": {
@@ -143,7 +159,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "declaration",
       "range": {
         "end": 112,
@@ -152,6 +168,18 @@
         "start": 100,
         "startColumn": 1,
         "startLine": 11
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 124,
+        "endColumn": 12,
+        "endLine": 12,
+        "start": 113,
+        "startColumn": 1,
+        "startLine": 12
       }
     }
   ]

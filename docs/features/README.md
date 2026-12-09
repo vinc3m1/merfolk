@@ -25,6 +25,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:10-08:00 (the architecture page and its counts)
 - **Revised**: 2026-12-09T03:11-08:00 (the kanban page, with its counts)
+- **Revised**: 2026-12-09T03:12-08:00 (the shared features' counts: kanban icons have their own row, Supported)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the flowchart page's counts after its review fixes)
@@ -82,7 +83,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 
 | Diagram | Starts with | Mermaid 12.2.0 calls it | Reads the same as Mermaid | Supported | Drawn differently | Data only | Ignored | Not supported |
 |---|---|---|---|---|---|---|---|---|
-| [Every type](common.md) | | | | 29 | 18 | 4 | 29 | 14 |
+| [Every type](common.md) | | | | 30 | 18 | 4 | 29 | 14 |
 | [Flowchart](flowchart.md) | `flowchart`, `graph`, `flowchart-elk` (read as `flowchart`, with information `MF2008`) | stable | [1,500 of 1,500](../../conformance/fixtures/mermaid-flowchart/) | 178 | 28 | 7 | 17 | 14 |
 | [Sequence](sequence.md) | `sequenceDiagram` | stable | [400 of 400](../../conformance/fixtures/mermaid-sequence/) | 126 | 13 | 2 | 16 | 7 |
 | [State](state.md) | `stateDiagram`, `stateDiagram-v2` | stable | [305 of 305](../../conformance/fixtures/mermaid-state/) | 67 | 26 | 2 | 17 | 6 |

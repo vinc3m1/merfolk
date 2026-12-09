@@ -25,7 +25,7 @@ Android API 24 or newer; apps compile with `compileSdk` 35, Android Gradle plugi
 
 ### Known gaps
 
-The ELK layout (`flowchart-elk`), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
+The ELK layout (a `flowchart-elk` header or `layout: elk` is drawn with merfolk's own layout, with an `MF2008` note), HTML in labels (drawn as text), icons and images other than Mermaid's built-in architecture icons (placeholders), Mermaid's `theme`, `look` and `fontFamily` settings, and Mermaid's newest experimental diagram types. The accessibility strings are English by default (an app replaces them with `MermaidConfiguration.strings`), and iOS has no role descriptions.
 
 ### API
 

@@ -33,7 +33,7 @@ END = "<!-- families:end -->"
 # modelType: (name, first words, notes and known gaps). In the registry's order.
 FAMILIES = {
     "flowchart": ("Flowchart", ["flowchart", "graph"],
-                  "Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. Not yet: `flowchart-elk` and the ELK layout; icons and images are drawn as placeholder boxes."),
+                  "Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes."),
     "sequence": ("Sequence", ["sequenceDiagram"],
                  "The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data."),
     "state": ("State", ["stateDiagram", "stateDiagram-v2"],

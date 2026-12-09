@@ -687,7 +687,17 @@ final class FlowParser: ProblemSink {
         }
         consume()
         let headerStart = graph.start
-        if slice(graph.start, graph.end) != "graph" && slice(graph.start, graph.end) != "flowchart" {
+        if slice(graph.start, graph.end) == "flowchart-elk" {
+            // Mermaid's `layout: elk`, asked for by the header: read as `flowchart`, laid out as every
+            // flowchart is, with the note the `layout` key gets (ELK's licence keeps it out of merfolk).
+            report(
+                Diagnostic(
+                    code: .ignoredConfig, severity: .info,
+                    message: "The 'flowchart-elk' header is read as 'flowchart': merfolk lays out every flowchart itself",
+                    range: range(graph.start, graph.end)
+                )
+            )
+        } else if slice(graph.start, graph.end) != "graph" && slice(graph.start, graph.end) != "flowchart" {
             problem(.unsupportedSyntax, "'\(slice(graph.start, graph.end))' is not supported yet; it is read as 'flowchart'", graph.start, graph.end)
             if stopped { return }
         }

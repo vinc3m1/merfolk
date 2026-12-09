@@ -27,7 +27,7 @@ Every family Mermaid 12.2.0 draws except the newest experimental ones. "Agrees" 
 <!-- families:begin -->
 | Diagram | Starts with | Agrees with Mermaid 12.2.0 (Kotlin / Swift) | Notes and known gaps |
 |---|---|---|---|
-| Flowchart | `flowchart`, `graph` | [1,489 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. Not yet: `flowchart-elk` and the ELK layout; icons and images are drawn as placeholder boxes. |
+| Flowchart | `flowchart`, `graph` | [1,493 of 1,500](conformance/fixtures/mermaid-flowchart/) | Every node shape, edge kind, subgraphs, `classDef`/`style`/`linkStyle`, `click` (as data), Markdown labels. Laid out with Pele's layered layout, not dagre, so positions differ from Mermaid's. `flowchart-elk` and `layout: elk` get the same layout, with a note: ELK is not ported. Not yet: icons and images are drawn as placeholder boxes. |
 | Sequence | `sequenceDiagram` | [400 of 400](conformance/fixtures/mermaid-sequence/) | The whole syntax: participant types, boxes, every arrow, activations, notes, every block, `autonumber`, `create`/`destroy`. On a phone the participant row stays pinned. Link menus are kept as data. |
 | State | `stateDiagram`, `stateDiagram-v2` | [299 of 305](conformance/fixtures/mermaid-state/) | Composite states, regions, fork/join/choice, notes. One harvested source's model differs from Mermaid's. |
 | Class | `classDiagram`, `classDiagram-v2` | [599 of 602](conformance/fixtures/mermaid-class/) | Members, generics, every relation, lollipops, namespaces, notes. |

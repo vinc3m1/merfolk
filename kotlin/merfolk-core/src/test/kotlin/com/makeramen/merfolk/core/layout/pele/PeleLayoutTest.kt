@@ -148,8 +148,8 @@ class PeleLayoutTest {
         val x = cnode(60.0, 40.0, 0)
         val y = cnode(60.0, 40.0, 1)
         val nodes = listOf(a, b, x, y)
-        // Validation rejects the cycle; compoundLayout itself survives it, as upstream does.
-        assertNotNull(PeleLayout.validate(nodes, listOf(CEdge(2, 3)), opt))
+        // Validation rejects the cycle, as a bug (not too large); compoundLayout itself survives it, as upstream does.
+        assertEquals("node 0: groups in a cycle", PeleLayout.validate(nodes, listOf(CEdge(2, 3)), opt))
         val result = compoundLayout(nodes, listOf(CEdge(2, 3)), Dir.TB, opt, Work(Control()))
         assertTrue(result.width.isFinite() && result.height.isFinite())
         for (c in nodes) assertTrue(c.x.isFinite() && c.y.isFinite())
@@ -251,10 +251,11 @@ class PeleLayoutTest {
         val (nodes, edges) = simple()
         nodes[1].parent = 7
         assertTrue(rejected(nodes, edges).contains("parent out of range"))
-        // A chain of 65 groups is one too deep.
+        // A chain of 65 groups is one too deep: too large to lay out, which only raised limits allow.
         val deep = ArrayList<CNode>()
         for (i in 0 until 66) deep.add(cnode(0.0, 0.0, i - 1).also { it.isGroup = i < 65 })
-        assertTrue(rejected(deep, emptyList()).contains("nested more than 64"))
+        assertEquals(LayoutValidation.TOO_DEEP, rejected(deep, emptyList()))
+        assertTrue(LayoutValidation.isTooLarge(LayoutValidation.TOO_DEEP))
         val ok = ArrayList<CNode>()
         for (i in 0 until 65) ok.add(cnode(10.0, 10.0, i - 1).also { it.isGroup = i < 64 })
         assertNull(PeleLayout.validate(ok, emptyList(), opt))

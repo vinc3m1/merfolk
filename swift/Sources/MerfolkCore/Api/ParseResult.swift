@@ -37,7 +37,8 @@ public struct Limits: Hashable, Sendable, CustomStringConvertible {
     public let maxEdges: Int
     /// Deepest cluster nesting: a top-level cluster is at depth 1. A `subgraph` line that would open a
     /// deeper one, or an `end` that would nest a cluster deeper (a subgraph can list another one by id),
-    /// is not applied and parsing stops.
+    /// is not applied and parsing stops. The layout takes groups 64 deep, so above 64 a flowchart,
+    /// entity relationship or class diagram nested deeper parses but is too large to lay out (`MF3006`).
     public let maxSubgraphDepth: Int
     /// Most distinct clusters. The `end` that would close one more is not applied and parsing stops.
     public let maxSubgraphs: Int

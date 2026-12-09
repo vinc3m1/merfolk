@@ -525,6 +525,34 @@ struct LayoutTests {
         #expect(d.range == SourceRange(start: 21, end: 49, startLine: 2, startColumn: 9, endLine: 4, endColumn: 16))
     }
 
+    @Test func groupsNestedDeeperThanTheLayoutTakesAreTooLarge() throws {
+        // The layout takes groups 64 deep. Only a maxSubgraphDepth above that lets a flowchart, an ER
+        // or a class diagram nest deeper: too large to lay out (MF3006), as one too wide is, not a bug.
+        // At 64 each draws.
+        let merfolk = Merfolk(limits: try Limits(maxSubgraphDepth: 100))
+        for n in [64, 65, 70] {
+            var subgraphs = ""
+            for k in 1...n { subgraphs += "subgraph s\(k)\n" }
+            subgraphs += "x\n"
+            for _ in 1...n { subgraphs += "end\n" }
+            let namespace = (1...n).map { "n\($0)" }.joined(separator: ".")
+            for source in ["flowchart TD\n" + subgraphs, "erDiagram\n" + subgraphs, "classDiagram\nnamespace \(namespace) {\nclass X\n}\n"] {
+                let parsed = merfolk.parse(source)
+                #expect(parsed.diagnostics.map { $0.message } == [], "\(source)")
+                let result = merfolk.scene(try #require(parsed.model), TestTextMeasurer())
+                if n <= 64 {
+                    #expect(result.scene != nil, "\(source): \(result.diagnostics.map { $0.message })")
+                    continue
+                }
+                #expect(result.scene == nil, "\(source)")
+                #expect(result.diagnostics.count == 1, "\(source)")
+                let d = try #require(result.diagnostics.first)
+                #expect(d.code == .tooLargeToLayOut, "\(source)")
+                #expect(d.message == "The diagram is too large to lay out: its groups are nested more than 64 deep", "\(source)")
+            }
+        }
+    }
+
     private func overlap(_ a: Box, _ b: Box) -> Bool {
         let eps = 1e-9
         return a.x + a.width > b.x + eps && b.x + b.width > a.x + eps && a.y + a.height > b.y + eps && b.y + b.height > a.y + eps

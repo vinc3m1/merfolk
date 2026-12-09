@@ -133,7 +133,8 @@ internal object PeleLayout {
      * spacing; no `groups` and no `orderOnly` (the compound layout sets those itself, for each group
      * it lays out, so a caller's are never valid); the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
      * also be +∞, Pele's "no limit"); every parent -1 or a node, with no cycle and at most
-     * [MAX_NESTING] deep; every edge end a node; every edge length 1 to [MAX_MINLEN].
+     * [MAX_NESTING] deep (deeper is [LayoutValidation.TOO_DEEP], too large rather than a bug); every
+     * edge end a node; every edge length 1 to [MAX_MINLEN].
      */
     fun validate(nodes: List<CNode>, edges: List<CEdge>, opt: LayeredOptions): String? {
         if (!isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom)) {
@@ -156,7 +157,14 @@ internal object PeleLayout {
             var depth = 0
             while (p >= 0) {
                 depth++
-                if (depth > MAX_NESTING) return "node $i: groups nested more than $MAX_NESTING deep, or in a cycle"
+                if (depth > MAX_NESTING) {
+                    // Deeper than the layout takes, or a cycle: a cycle comes round within n steps.
+                    while (p >= 0 && depth <= n) {
+                        depth++
+                        p = nodes[p].parent
+                    }
+                    return if (p >= 0) "node $i: groups in a cycle" else LayoutValidation.TOO_DEEP
+                }
                 p = nodes[p].parent
             }
         }

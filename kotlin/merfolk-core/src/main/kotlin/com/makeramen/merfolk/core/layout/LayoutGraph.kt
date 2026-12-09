@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core
 
+import com.makeramen.merfolk.core.layout.pele.PeleLayout
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -151,10 +152,16 @@ public object LayoutValidation {
     public const val MAX_SIZE: Double = 1_000_000.0
 
     /**
-     * How a layout's error starts when its input was valid but too large (a size past [MAX_SIZE], or
-     * more items than the layout takes): an `MF3006` for the host, not a bug.
+     * How a layout's error starts when its input was valid but too large (a size past [MAX_SIZE], more
+     * items than the layout takes, or groups nested deeper): an `MF3006` for the host, not a bug.
      */
     internal const val TOO_LARGE: String = "too large to lay out: "
+
+    /**
+     * The layout's error for groups nested more than [PeleLayout.MAX_NESTING] deep, which only a
+     * `Limits.maxSubgraphDepth` above it lets a parser make.
+     */
+    internal const val TOO_DEEP: String = TOO_LARGE + "groups nested more than " + PeleLayout.MAX_NESTING + " deep"
 
     /** Whether a layout [error] says the input was only too large ([TOO_LARGE]). */
     internal fun isTooLarge(error: String?): Boolean = error != null && error.startsWith(TOO_LARGE)

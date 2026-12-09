@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.core
 
+import com.makeramen.merfolk.core.layout.pele.PeleLayout
+
 // The entry point: stable tier. Port changes line by line to Merfolk.swift.
 
 /**
@@ -129,10 +131,17 @@ public class Merfolk(public val limits: Limits = Limits()) {
 
         /**
          * The error for a layout that failed with [error]: `MF3006` over [range] when its input was only
-         * too large ([LayoutValidation.isTooLarge]), else an internal error.
+         * too large ([LayoutValidation.isTooLarge]), saying so when its groups were nested too deep
+         * ([LayoutValidation.TOO_DEEP]), else an internal error.
          */
-        internal fun layoutFailedDiagnostic(error: String?, range: SourceRange = NO_RANGE): Diagnostic =
-            if (LayoutValidation.isTooLarge(error)) tooLargeToLayOutDiagnostic(range) else internalErrorDiagnostic(error ?: "layout failed")
+        internal fun layoutFailedDiagnostic(error: String?, range: SourceRange = NO_RANGE): Diagnostic = when {
+            error == LayoutValidation.TOO_DEEP -> Diagnostic(
+                DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
+                "The diagram is too large to lay out: its groups are nested more than ${PeleLayout.MAX_NESTING} deep", range,
+            )
+            LayoutValidation.isTooLarge(error) -> tooLargeToLayOutDiagnostic(range)
+            else -> internalErrorDiagnostic(error ?: "layout failed")
+        }
 
         /** From the start of the earliest node, edge or cluster range to the end of the latest one. */
         internal fun diagramRange(model: FlowchartModel): SourceRange {

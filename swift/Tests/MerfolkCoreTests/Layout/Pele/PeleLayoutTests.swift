@@ -152,8 +152,8 @@ struct PeleLayoutTests {
         let x = cnode(60.0, 40.0, 0)
         let y = cnode(60.0, 40.0, 1)
         let nodes = [a, b, x, y]
-        // Validation rejects the cycle; compoundLayout itself survives it, as upstream does.
-        #expect(PeleLayout.validate(nodes, [CEdge(2, 3)], opt) != nil)
+        // Validation rejects the cycle, as a bug (not too large); compoundLayout itself survives it, as upstream does.
+        #expect(PeleLayout.validate(nodes, [CEdge(2, 3)], opt) == "node 0: groups in a cycle")
         let result = try compoundLayout(nodes, [CEdge(2, 3)], .TB, opt, Work(Control()))
         #expect(result.width.isFinite && result.height.isFinite)
         for c in nodes { #expect(c.x.isFinite && c.y.isFinite) }
@@ -252,14 +252,15 @@ struct PeleLayoutTests {
         let (nodes, edges) = simple()
         nodes[1].parent = 7
         #expect(rejected(nodes, edges).contains("parent out of range"))
-        // A chain of 65 groups is one too deep.
+        // A chain of 65 groups is one too deep: too large to lay out, which only raised limits allow.
         var deep: [CNode] = []
         for i in 0..<66 {
             let c = cnode(0.0, 0.0, i - 1)
             c.isGroup = i < 65
             deep.append(c)
         }
-        #expect(rejected(deep, []).contains("nested more than 64"))
+        #expect(rejected(deep, []) == LayoutValidation.tooDeep)
+        #expect(LayoutValidation.isTooLarge(LayoutValidation.tooDeep))
         var ok: [CNode] = []
         for i in 0..<65 {
             let c = cnode(10.0, 10.0, i - 1)

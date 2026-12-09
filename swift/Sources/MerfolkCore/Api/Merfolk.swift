@@ -113,9 +113,17 @@ public struct Merfolk: Sendable {
     }
 
     /// The error for a layout that failed with `error`: `MF3006` over `range` when its input was only
-    /// too large (``LayoutValidation/isTooLarge(_:)``), else an internal error.
+    /// too large (``LayoutValidation/isTooLarge(_:)``), saying so when its groups were nested too deep
+    /// (``LayoutValidation/tooDeep``), else an internal error.
     static func layoutFailedDiagnostic(_ error: String?, _ range: SourceRange? = nil) -> Diagnostic {
-        LayoutValidation.isTooLarge(error) ? tooLargeToLayOutDiagnostic(range) : internalErrorDiagnostic(error ?? "layout failed")
+        if error == LayoutValidation.tooDeep {
+            return Diagnostic(
+                code: .tooLargeToLayOut, severity: .error,
+                message: "The diagram is too large to lay out: its groups are nested more than \(PeleLayout.maxNesting) deep",
+                range: range ?? noRange
+            )
+        }
+        return LayoutValidation.isTooLarge(error) ? tooLargeToLayOutDiagnostic(range) : internalErrorDiagnostic(error ?? "layout failed")
     }
 
     /// From the start of the earliest node, edge or cluster range to the end of the latest one.

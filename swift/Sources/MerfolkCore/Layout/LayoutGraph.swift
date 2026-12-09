@@ -198,9 +198,13 @@ package enum LayoutValidation {
     /// Largest accepted size or spacing, in points (native architecture doc, section 10).
     package static let maxSize: Double = 1_000_000.0
 
-    /// How a layout's error starts when its input was valid but too large (a size past ``maxSize``, or
-    /// more items than the layout takes): an `MF3006` for the host, not a bug.
+    /// How a layout's error starts when its input was valid but too large (a size past ``maxSize``, more
+    /// items than the layout takes, or groups nested deeper): an `MF3006` for the host, not a bug.
     static let tooLarge = "too large to lay out: "
+
+    /// The layout's error for groups nested more than ``PeleLayout/maxNesting`` deep, which only a
+    /// `Limits.maxSubgraphDepth` above it lets a parser make.
+    static let tooDeep = tooLarge + "groups nested more than \(PeleLayout.maxNesting) deep"
 
     /// Whether a layout `error` says the input was only too large (``tooLarge``).
     static func isTooLarge(_ error: String?) -> Bool {

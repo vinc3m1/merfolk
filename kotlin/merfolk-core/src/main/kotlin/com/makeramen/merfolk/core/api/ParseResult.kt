@@ -41,7 +41,9 @@ public enum class ParseMode {
  * @property maxEdges most edges, as Mermaid's `maxEdges`. The same rule as [maxNodes].
  * @property maxSubgraphDepth deepest cluster nesting: a top-level cluster is at depth 1. A `subgraph`
  *   line that would open a deeper one, or an `end` that would nest a cluster deeper (a subgraph can
- *   list another one by id), is not applied and parsing stops.
+ *   list another one by id), is not applied and parsing stops. The layout takes groups 64 deep, so
+ *   above 64 a flowchart, entity relationship or class diagram nested deeper parses but is too large
+ *   to lay out (`MF3006`).
  * @property maxSubgraphs most distinct clusters. The `end` that would close one more is not applied and parsing stops.
  * @property maxMessages most messages and notes in a sequence diagram. The same rule as [maxNodes].
  * @property maxMembers most attributes and methods, in all, in a class or entity relationship

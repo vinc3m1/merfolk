@@ -537,6 +537,34 @@ class LayoutTest {
         assertEquals(SourceRange(21, 49, 2, 9, 4, 16), d.range)
     }
 
+    @Test
+    fun groupsNestedDeeperThanTheLayoutTakesAreTooLarge() {
+        // The layout takes groups 64 deep. Only a maxSubgraphDepth above that lets a flowchart, an ER
+        // or a class diagram nest deeper: too large to lay out (MF3006), as one too wide is, not a bug.
+        // At 64 each draws.
+        val merfolk = Merfolk(Limits(maxSubgraphDepth = 100))
+        for (n in listOf(64, 65, 70)) {
+            val subgraphs = StringBuilder()
+            for (k in 1..n) subgraphs.append("subgraph s$k\n")
+            subgraphs.append("x\n")
+            for (k in 1..n) subgraphs.append("end\n")
+            val namespace = (1..n).joinToString(".") { "n$it" }
+            for (source in listOf("flowchart TD\n$subgraphs", "erDiagram\n$subgraphs", "classDiagram\nnamespace $namespace {\nclass X\n}\n")) {
+                val parsed = merfolk.parse(source)
+                assertEquals(emptyList(), parsed.diagnostics.map { it.message }, source)
+                val result = merfolk.scene(assertNotNull(parsed.model), TestTextMeasurer())
+                if (n <= 64) {
+                    assertNotNull(result.scene, "$source: ${result.diagnostics.map { it.message }}")
+                    continue
+                }
+                assertNull(result.scene, source)
+                val d = result.diagnostics.single()
+                assertEquals(DiagnosticCode.TOO_LARGE_TO_LAY_OUT, d.code, source)
+                assertEquals("The diagram is too large to lay out: its groups are nested more than 64 deep", d.message, source)
+            }
+        }
+    }
+
     /** Liang–Barsky: does the segment pass through the box's interior (shrunk by 1e-6)? */
     private fun segmentEntersBox(a: Point, b: Point, box: Box): Boolean {
         val eps = 1e-6

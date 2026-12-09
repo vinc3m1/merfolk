@@ -11,6 +11,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T02:44-08:00 (the Gantt page, and its counts in the table)
 - **Revised**: 2026-12-09T02:44-08:00 (the state diagram page, and its counts in the table)
 - **Revised**: 2026-12-09T02:49-08:00 (the mindmap page, and its counts in the table)
+- **Revised**: 2026-12-09T02:52-08:00 (the timeline page)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
 - **Revised**: 2026-12-09T03:14-08:00 (the Gantt page's counts after its review fixes)
@@ -68,7 +69,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 62 | 11 | 1 | 5 | 3 |
 | [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 104 | 20 | 4 | 11 | 5 |
 | [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 49 | 13 | 2 | 13 | 3 |
-| Timeline (page coming) | `timeline` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | | | | | |
+| [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 51 | 11 | 0 | 18 | 3 |
 | Git graph (page coming) | `gitGraph` | stable | [250 of 250](../../conformance/fixtures/mermaid-gitgraph/) | | | | | |
 | User journey (page coming) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | | | | | |
 | Quadrant chart (page coming) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | | | | | |

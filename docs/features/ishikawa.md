@@ -8,6 +8,7 @@ Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does w
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 - **Revised**: 2026-12-09T04:35-08:00 (past a limit, `merfolk check` now says merfolk cannot say whether Mermaid accepts the source, no longer that Mermaid rejects it)
+- **Revised**: 2026-12-09T04:36-08:00 (review against Mermaid 12.2.0's grammar, configuration and renderer: `theme`, `look` and `layout` in the `ishikawa:` section each in a row of its own, `look` (but hand-drawn) and `layout` Supported, since Mermaid's Ishikawa renderer does nothing with them; the hand-drawn look in the section too; the effect's wrapping follows Mermaid's font size)
 
 | | |
 |---|---|
@@ -18,7 +19,7 @@ Every feature of Mermaid's Ishikawa (fishbone) diagrams, and what merfolk does w
 | Layout | The geometry is Mermaid's: the same head, bone angles and lengths, pairs of causes, spacing and arrowheads, with merfolk's measured text. The differences: the colours and text sizes are merfolk's one look, not Mermaid's older default theme; text is in the app's font; a short cause's box that Mermaid draws over the head is moved clear of it; entity codes such as `#9829;` are drawn as written; a diagram with no effect shows the empty placeholder; in a narrow view the fishbone becomes an outline running down ([below](#at-a-phones-width)). |
 | Drawn differently | The colours and text sizes, and the font; a short cause's box over the head (moved off it); the picture's edges; a header and a line break, nothing else (an empty placeholder); entity codes (drawn as written); and the outline running down at a phone's width. |
 | Data only | None. |
-| Ignored | `useMaxWidth`, `theme`, `look` and `layout` in the `ishikawa:` section, and the global `fontSize`. |
+| Ignored | `useMaxWidth` and `theme` in the `ishikawa:` section, and the global `fontSize`. |
 | Not supported | The hand-drawn look; settings from the web page (`mermaid.initialize`); more than 2,000 nodes or 500 causes (the diagram fails). |
 | More | [Mermaid's page](https://mermaid.js.org/syntax/ishikawa.html) · [merfolk's Ishikawa design](../design/2026-12-09-ishikawa.md) · [Differences from Mermaid](../differences-from-mermaid.md#ishikawa-a-short-causes-box-is-moved-off-the-head) · [diagnostic codes](../../conformance/diagnostics.md#ishikawa-diagrams) |
 
@@ -30,7 +31,7 @@ The tables follow the one heading of Mermaid 12.2.0's Ishikawa page, Syntax, the
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The effect | `ishikawa-beta` then `    Blurry Photo` | Supported | The first line after the header is the effect, whatever its indentation, drawn in the head at the right: a box with a flat left side and a rounded right side, its text in bold, wrapped at 11 characters as Mermaid wraps it. |
+| The effect | `ishikawa-beta` then `    Blurry Photo` | Supported | The first line after the header is the effect, whatever its indentation, drawn in the head at the right: a box with a flat left side and a rounded right side, its text in bold, wrapped at 11 characters as Mermaid wraps it at its default font size (Mermaid wraps at fewer characters when the source sets a larger `fontSize`, which merfolk ignores: [settings](#settings)). |
 | Causes | `    Process` | Supported | Each later line is a cause. Causes go alternately above and below the spine, the first above, in pairs from the head leftwards, each on a bone at Mermaid's 82° with its text in a box at the bone's end. Bone lengths are Mermaid's: each side's share by the number of causes under it. |
 | Causes of a cause, by indentation | `        Out of focus` under `    Process` | Supported | A line indented further than the line before it is a cause of that line, as in Mermaid. Smaller causes are spread along their parent's bone, alternately horizontal and slanted, their texts wrapped at 15 characters, as Mermaid draws them. Every bone but the spine ends in an arrowhead at its parent. |
 | Nesting several levels deep | `LENS` with `Dirty lens` under it, under `Equipment` | Supported | Any depth. merfolk lays out without recursion, so a tree thousands deep does not run out of stack. |
@@ -46,11 +47,13 @@ Every key of the `ishikawa:` section of Mermaid 12.2.0's configuration, set in t
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | `diagramPadding` | `diagramPadding: 50` | Supported | The margin round the drawing (20). merfolk takes 0 to 1,000: outside that, warning `MF2008` and the nearer end ("outside 0 to 1,000; merfolk uses 1,000"); a value that is not a number, info `MF2008` and the default. Mermaid uses any value as written. |
-| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page. |
+| `useMaxWidth` | `useMaxWidth: true` | Ignored | Info `MF2008`. merfolk's views always fit the diagram to their width, scaling down but never below readable text. In Mermaid it decides whether the picture scales down to the width of the page, which it does by default. |
 | `useWidth` | `useWidth: 600` | Supported | Info `MF2008`. Mermaid 12.2.0 reads `useWidth` only for Gantt charts, so it changes nothing here either. |
-| `theme`, `look`, `layout` in the section | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. |
-| The hand-drawn look | `look: handDrawn` | Not supported | Info `MF2008`; drawn in merfolk's one look. Mermaid draws the bones and boxes as if by hand (roughjs). Why: deliberate, merfolk draws one look in every type ([one look](../differences-from-mermaid.md#one-look)). |
-| The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). Mermaid lays the fishbone out with it; merfolk lays it out with the app's font size ([common features](common.md#settings)). |
+| `theme` | `theme: dark` | Ignored | Info `MF2008`. merfolk draws one look; light or dark comes from the system or the app. In Mermaid it sets the theme for this type alone, as the global `theme` does for every type. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
+| `look` | `look: classic`, `look: neo` | Supported | Info `MF2008`. Mermaid's Ishikawa renderer tells only the hand-drawn look apart (next row), so `classic` and `neo` change nothing there either. |
+| The hand-drawn look | `look: handDrawn`, at the top level or in the `ishikawa:` section | Not supported | Info `MF2008`; drawn in merfolk's one look. Mermaid draws the bones and boxes as if by hand (roughjs). Why: deliberate, merfolk draws one look in every type ([one look](../differences-from-mermaid.md#one-look)). |
+| `layout` | `layout: elk` | Supported | Info `MF2008`. Mermaid's Ishikawa renderer has one layout too, so it changes nothing there either. |
+| The global `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). Mermaid lays the fishbone out with it and wraps the effect's text by it; merfolk lays it out with the app's font size ([common features](common.md#settings)). Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ ishikawa: { diagramPadding: 0 } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive. Why: not decided yet; no decision records it. |
 
 ## Look

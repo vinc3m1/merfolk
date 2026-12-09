@@ -1,114 +1,142 @@
 # merfolk on Android
 
-The Android View layer, merfolk-android: `MermaidView`, with `StaticLayoutTextMeasurer` and the
-`android.graphics.Canvas` renderer behind it. The Compose `Mermaid()` in `merfolk-compose` draws
-through the same measurer and renderer and follows every rule below. Plan of record:
-[the native architecture](design/2026-11-16-native-architecture.md), sections 8 and 9.
+How to use merfolk in an Android app: the Compose `Mermaid()`, the View `MermaidView`, the full-screen viewers, and diagrams drawn without a view.
 
-## API tiers
+`MermaidView` lives in merfolk-android, with `StaticLayoutTextMeasurer` and the `android.graphics.Canvas` renderer behind it. The Compose `Mermaid()` in merfolk-compose draws through the same measurer and renderer, and follows every rule below. Plan of record: [the native architecture](design/2026-11-16-native-architecture.md), sections 8 and 9.
 
-Stable: `MermaidView`, `Mermaid()` (from a source, and `Mermaid(state)` for a diagram the host
-already has), the full-screen viewers (`MermaidViewerDialog`, `MermaidViewerView`, Compose's
-`MermaidViewer`), `MermaidState`, `MermaidDiagram` (with the suspend `render` and
-`bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`,
-`MermaidViewport`, `MermaidViewportSnapshot`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
-Preview (`@MerfolkPreview`, opt in): `MermaidLayoutTarget` and Compose's `rememberMermaidState`. Internal (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and
-tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the viewers' bar
-(`ViewerChrome`, `ViewerGlyph`), the streaming session
-and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the
-views' test counters. iOS keeps the same split with `package` access and `@_spi`.
+The iOS guide is [docs/ios.md](ios.md). Colours, tokens and what a diagram's source may change are in [docs/theming.md](theming.md).
 
-The values a view takes and gives back that hold no Android type are in merfolk-core, package
-`com.makeramen.merfolk.core`, so a later view on another platform takes the same ones:
-`MermaidStyle` (with `MermaidColorScheme`, `MermaidSourceStyles`, `MermaidContrast`, `MermaidToken`, `MermaidColor`,
-`MermaidFont` and the presets `MermaidStyle.AUTOMATIC`, `LIGHT` and `DARK`), `MermaidOptions` (with
-`MermaidAdaptation` and `MermaidAdaptationKind`), `MermaidZoom` (with `MermaidFit`), `MermaidFailure`,
-`MermaidRenderException`, `MermaidState`, `MermaidDiagram`'s data (its elements, hit testing, summary
-and accessibility title), `MermaidElement` and `MermaidElementKind`, `MermaidBounds`,
-`MermaidTapEvent`, `MermaidPressEvent`, `MermaidViewport`, `MermaidViewportSnapshot` and `MermaidStrings`. Their Android
-parts are extensions here. `MermaidDiagrams.kt` draws and renders a diagram: `diagram.draw(canvas,
-context)`, `bitmap`, `bitmapBlocking`, `MermaidDiagram.render(context, source)`, `renderBlocking`,
-and what TalkBack says for it with `MermaidConfiguration.strings`, `diagram.accessibilityLabel` and
-`contentDescription`. `MermaidValues.kt` has `style.isDark(configuration)`,
-`options.withNow(now, timeZone)`, `bounds.toRectF()`, and a snapshot's `toBundle()` and
-`MermaidViewportSnapshot.fromBundle(bundle)` for saved state; merfolk-compose adds `bounds.toRect()`.
-Kotlin reads them as members once they are imported (`import com.makeramen.merfolk.android.*`). From
-Java they are static methods of `MermaidDiagrams` and `MermaidValues`
-(`MermaidDiagrams.bitmapBlocking(diagram, context)`,
-`MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source)`,
-`MermaidValues.isDark(style, configuration)`); the values themselves are plain classes Java builds
-directly (`new MermaidToken("pie1")`, `MermaidToken.borderColor(3)`,
-`new MermaidStyle().withFontSize(16.0)`). `MermaidFit` and `MermaidAdaptation` are open values, not
-enums: a `when` over one keeps an `else` branch, so a later fit or adaptation breaks no host.
+## Install
 
-One geometry vocabulary, the same on iOS: an element's box is `bounds`, a `MermaidBounds` (`left`,
-`top`, `width`, `height`, `right`, `bottom`) in diagram dp, and an edge's label box is
-`labelBounds`. A tap gives `x`, `y` (`Double`s) and `viewBounds` in the view's own pixels. Every
-scale is a `Double`, Compose's `MermaidViewportState.scale`, `minScale`, `maxScale`, `zoomTo` and
-`animateZoomTo` included.
-
-A custom font is a name: register its typeface once at app start, then name it in the style.
+API 24 (Android 7.0) or newer. Apps compile with `compileSdk` 35 or newer, Android Gradle plugin 8.13.2 or newer and Kotlin 2.3 or newer. Compose apps need Compose 1.11.4 (BOM 2026.06.01) or newer. CI builds an app at exactly these floors, with R8, on every change ([`tools/floor-app`](../tools/floor-app/check.sh)).
 
 ```kotlin
-MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)
-view.style = MermaidStyle(font = MermaidFont.Named("Inter"))
+dependencies {
+    implementation("com.makeramen:merfolk-android:0.1.0") // MermaidView (Android Views)
+    implementation("com.makeramen:merfolk-compose:0.1.0") // Mermaid() (Jetpack Compose); brings merfolk-android
+}
 ```
 
-One name stands for one typeface, which is what lets the name key the scene cache. A name never
-registered draws with the system family of that name (`serif`, `sans-serif-condensed`), or the
-default font when there is none. Registering another typeface for a name empties the scene cache;
-register before the first view renders with it.
+Until 0.1.0 is on Maven Central, run `./gradlew publishToMavenLocal` in `kotlin/`, add `mavenLocal()`, and use version `0.1.0-SNAPSHOT`.
 
-## Colours, contrast and fonts
+- `merfolk-core` comes with them. It is plain JVM: the parser, layout and scene, with no dependencies beyond the Kotlin standard library.
+- `merfolk-android` also brings `androidx.core`, and at runtime only `androidx.profileinstaller` ([Compiled ahead of time](#compiled-ahead-of-time)).
+- No R8 or ProGuard rules are needed.
+- It adds about 0.88 MB to a release APK built with R8 and resource shrinking (measured 2026-11-28, a Compose app using both views).
 
-What the README's "Theming" says, with the Android parts ([design](design/2026-11-30-host-styling.md)):
+## Quick start
 
-- **A style for a whole Compose screen**: `CompositionLocalProvider(LocalMermaidStyle provides style)`;
-  `Mermaid()` and `MermaidViewer()` take it when given no `style`. `LocalMermaidDarkTheme provides
-  darkTheme` makes `MermaidColorScheme.AUTOMATIC` follow an app's own dark setting instead of
-  `isSystemInDarkTheme()` (null, the default, follows the system). Views read night mode from their
-  configuration, which `AppCompatDelegate.setDefaultNightMode` already sets.
-- **Material 3**: merfolk-compose has no Material dependency. Copy the recipe
-  [`MermaidStyle.fromMaterial3(light, dark)`](recipes/android-material3.md) and provide
-  its result once: `LocalMermaidStyle provides MermaidStyle.fromMaterial3(lightScheme, darkScheme)`.
-- **Fonts**: `MermaidFont.of("Inter", typeface)` registers the typeface and names it (Java:
-  `MermaidValues.of(MermaidFont.Companion, "Inter", typeface)`); in Compose,
-  `rememberMermaidFont("Inter", interFontFamily)` resolves a `FontFamily` with the composition's font
-  resolver and registers it, again when a downloadable font loads.
-- **Increased contrast**: with `MermaidContrast.AUTOMATIC` (the default) the views follow the
-  system: `UiModeManager.getContrast()` at 0.5 or more (Android 14+, Settings > Accessibility >
-  Color and motion > Contrast) or high-contrast text (Android 16+), each watched with its listener
-  while the view is attached. They then draw the high-contrast variants of the style's colours with
-  the contrast floor: a repaint. `HIGH` always does, `STANDARD` never. `MermaidView.isHighContrast`
-  and `style.isHighContrast(context)` say which; `diagram.draw` and `bitmap` take `high`.
-- **Bold Text** (`Configuration.fontWeightAdjustment`, Android 12+): the measurer adds it to every
-  weight, as `TextView` does, so labels are measured and drawn bold; the views lay out again when it
-  changes, as for the font scale.
-- **Untrusted sources**: `sourceStyles` and `minFontSize`, as the README's "Theming" says. Both change
-  the layout; `contrast` and colours only repaint.
-- In a debuggable app, a colour token no diagram family reads is logged once, with the tag `Merfolk`.
+### Jetpack Compose
+
+```kotlin
+import com.makeramen.merfolk.compose.Mermaid
+
+Mermaid(
+    """
+    flowchart TD
+        A[Start] --> B{Is it working?}
+        B -->|Yes| C([Ship it])
+        B -->|No| D(Fix it)
+    """.trimIndent(),
+    modifier = Modifier.fillMaxWidth(),
+    onTap = { event -> Log.d("diagram", "tapped ${event.id}") },
+)
+```
+
+### Android Views
+
+```xml
+<com.makeramen.merfolk.android.MermaidView
+    android:id="@+id/diagram"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+```
+
+```kotlin
+val view = findViewById<MermaidView>(R.id.diagram)
+view.onTap = { event -> Log.d("diagram", "tapped ${event.id}") }
+view.setSource("sequenceDiagram\n  Alice->>Bob: Hello")
+```
+
+A view takes the diagram's size, scaled down to fit its width, never up. It stops at readable text: a diagram too wide to read pans sideways inside the view, and the view grows taller instead. Pinch zooms, double tap steps through the zoom levels, and a vertical drag scrolls the list around it. [Pan and zoom](#pan-and-zoom) has the details.
+
+## Streaming
+
+For text that arrives in pieces, such as a model's reply, pass the whole text so far each time with `isComplete` false. Pass it once more with `isComplete` true when it is all there.
+
+```kotlin
+Mermaid(textSoFar, isComplete = done)          // Compose
+view.setSource(textSoFar, isComplete = done)   // MermaidView
+```
+
+- Only complete statements are drawn.
+- The drawing changes only when a statement completes.
+- Errors wait until the end, with the last good diagram kept on screen.
+
+From its first frame the view reserves a height. It is guessed from the source's text first (the diagram type and how many statements it has), then taken from the parse's estimate, then from the diagram itself. So a list opened on many diagrams lays out, and renders, only the rows that fit, and its rows jump less ([Long lists](#long-lists)).
+
+### One content id per message
+
+In a list, give each row's view its message's id as the content id:
+
+```kotlin
+Mermaid(message.text, isComplete = message.done, contentId = message.id)   // Compose
+view.setSource(message.text, message.done, contentId = message.id)        // MermaidView
+```
+
+A recycled row then never shows the previous message's diagram: not for a frame, and not behind an error. Without an id, a text that does not continue the previous one counts as a new diagram.
+
+The last good diagram is kept behind an error only for the same content. So pass an id too where one document's text changes in the middle, as in an editor.
+
+### Threads, the work budget and the state
+
+Parsing and rendering run off the main thread. A view has one render in flight at a time. When it finishes, the newest text is rendered, and any text in between is skipped. A diagram drawn before (a row scrolled back) shows on the same frame, from the caches.
+
+No time limit fails a diagram. The one limit that does is the work budget, with `MF3004`: it fails the same diagrams on every device, as `Merfolk.validate` says ([Settings](#settings) has the numbers). A slow device only shows that it is still drawing:
+
+- A render that has not come back after a second shows a small progress indicator and "Drawing…". In a placeholder it sits in the middle. Over a streamed diagram's last good one, it is a small pill at the top end corner. TalkBack says it once.
+- `view.isDrawing` says so. A placeholder's state says so too (`MermaidState.Placeholder.isDrawing`), and Compose's `placeholder` slot reads it as `isDrawing`.
+- A backstop stops a render after 30 seconds of its thread's CPU time, with `MF3014`. That is work the budget did not count, and a bug to report.
+
+`onStateChange` reports each state: placeholder, ready, or failed with diagnostics and the last good diagram. It is a property of `MermaidView` and a parameter of `Mermaid()`.
+
+```kotlin
+view.onStateChange = { state ->
+    if (state is MermaidState.Failed) Log.w("diagram", state.message)
+}
+```
+
+### Mermaid fences in Markdown
+
+To draw the ```` ```mermaid ```` fences of a streamed Markdown message, split it with `MermaidMarkdown.split(text, isComplete)` from merfolk-core. You get a list of parts:
+
+- `MarkdownPart.Text`: Markdown, for your Markdown library;
+- `MarkdownPart.Diagram`: a fence's `source`, whether the fence has closed (its own `isComplete`), and an `index`. The message's id with the `index` makes the view's content id.
+
+It reads fences as CommonMark does, in list items and block quotes too, and holds back a half-typed fence line ([design](design/2026-11-30-markdown-fences.md), [how to use it](recipes/README.md#splitting-a-message-at-its-mermaid-fences)). The recipes show it with [Markwon](recipes/android-markwon.md) for Views and [mikepenz's multiplatform-markdown-renderer](recipes/android-compose-markdown.md) for Compose.
 
 ## Laid out for the width
 
-By default both views lay the diagram out for their width (`MermaidView.options` and
-`Mermaid(options = …)`, a `MermaidOptions` whose `adaptation` is `MermaidAdaptation.ADAPTIVE`): when it would not be readable at that width, the core's planner tightens
-the spacing, wraps long labels narrower and turns a left-to-right flowchart to run down, only as far
-as needed. `MermaidView` reads its content width in `onMeasure`, `Mermaid()` the width inside its
-`modifier`; both plan per width class, so a small resize only rescales, and a diagram seen before
-draws from the cache in the same layout pass. `MermaidAdaptation.AS_AUTHORED` lays it out as the
-source asks; `MermaidDiagram.adaptations` says what changed. The rules are in
-[docs/design/2026-11-21-phone-fit-planner-tier-1.md](design/2026-11-21-phone-fit-planner-tier-1.md).
-Pan and zoom below apply to whatever layout results.
+By default both views lay the diagram out for their width. When it would not be readable at that width, the core's planner, only as far as needed:
 
-A Gantt chart on a phone keeps its task names in a column at the left and its time axis at the top
-while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PINNED_COLUMN`); both
-views draw the pinned column and axis again over the chart as it pans, in the view or in a scrolling
-parent. merfolk never
-reads the clock: a Gantt chart's today line shows only when the host passes the time
-(`MermaidOptions(now = System.currentTimeMillis())` for `MermaidView.options` or `Mermaid(options = …)`),
-read in the options' time zone (`timeZoneId`, an IANA id such as `Europe/Berlin`; by default the
-device's zone when the view renders; `options.withNow(now, timeZone)` takes a `java.util.TimeZone`),
-and moves when the host passes a new one. Design: [docs/design/2026-11-22-gantt-charts.md](design/2026-11-22-gantt-charts.md).
+- tightens the spacing;
+- wraps long labels narrower;
+- turns a left-to-right flowchart to run down.
+
+That is `MermaidAdaptation.ADAPTIVE`, the `adaptation` of the default `MermaidOptions` (`MermaidView.options`, `Mermaid(options = …)`). `MermaidAdaptation.AS_AUTHORED` lays the diagram out as the source asks, and `TRANSCRIPT` lists a sequence diagram's messages. `MermaidDiagram.adaptations` says what changed.
+
+`MermaidView` reads its content width in `onMeasure`, and `Mermaid()` the width inside its `modifier`. Both plan per width class, so a small resize only rescales, and a diagram seen before draws from the cache in the same layout pass. The rules are in [the phone-fit planner design](design/2026-11-21-phone-fit-planner-tier-1.md). Pan and zoom, below, apply to whatever layout results.
+
+A Gantt chart on a phone keeps its task names in a column at the left and its time axis at the top, while the timeline, wider than the view, pans sideways (`MermaidAdaptationKind.PINNED_COLUMN`). Both views draw the pinned column and axis again over the chart as it pans, in the view or in a scrolling parent.
+
+merfolk never reads the clock. A Gantt chart's today line shows only when the host passes the time, and moves when the host passes a new one:
+
+```kotlin
+view.options = MermaidOptions(now = System.currentTimeMillis())
+Mermaid(source, options = MermaidOptions(now = System.currentTimeMillis()))
+```
+
+The time is read in the options' time zone, `timeZoneId`: an IANA id such as `Europe/Berlin`, or by default the device's zone when the view renders. `options.withNow(now, timeZone)` takes a `java.util.TimeZone`. Design: [Gantt charts](design/2026-11-22-gantt-charts.md).
 
 ## Long lists
 
@@ -155,42 +183,6 @@ LaunchedEffect(listState) {
 A width anywhere in the row's width class matches (`MermaidLayoutTarget.widthClassName`, such as
 `w360`). The scene cache keeps 64 diagrams, least recently used out first, so prefetch what is about
 to show, not a whole history; a fresh history can prefetch its last screenful when it loads.
-
-**Work budget.** Each render is bounded by `MermaidConfiguration.workBudget`, 1,000,000 work units
-by default (`Control.DEFAULT_WORK_BUDGET`): about 6 to 8 seconds of work on an A53-class phone at
-API 24, and at least twenty times what the largest Mermaid-harvested or chat-sized diagram uses. A render over it fails with `MF3004`, the same diagrams on every device and as
-`Merfolk.validate` says, and is remembered, so the row does not spend it again; a slow device only
-shows that it is still drawing. Raise it for larger diagrams on faster devices, or set `null` for no
-limit (the 30-second backstop, `MF3014`, still stops a render).
-
-## Compiled ahead of time
-
-merfolk-android's AAR carries a Baseline Profile (`baseline-prof.txt`) that names all of merfolk's
-code: merfolk-core's (a plain JVM jar, which cannot carry a profile of its own), the views' and
-merfolk-compose's. The app's build merges it into the app's own profile with nothing to set up, and
-ART compiles merfolk ahead of time, so the first diagram after the app is installed is not parsed and
-laid out by the interpreter. Measured on emulators with an app built with R8, the first render (parse,
-text measurement, layout and scene) of a 25-node flowchart in a fresh process takes about 8 ms instead
-of 21 on Android 16 and 11 instead of 53 on Android 7; a 55-node one 13 instead of 69, and 20 instead
-of 208. The cost is merfolk's compiled code in the app's odex on the phone: about 4 MB on Android 16
-and 8 MB on Android 7. When it is compiled:
-
-- **Installed from Google Play on Android 9 (API 28) or newer**: at install.
-- **Otherwise** (another store, a sideloaded APK, and Android 7 to 8.1 from Play too): the
-  `androidx.profileinstaller` library in the app writes the profile a few seconds after the app's
-  first launch, and the phone compiles it at its next background dexopt, when it is idle and charging,
-  usually overnight. Until then merfolk runs as it would without a profile. merfolk-android brings
-  `profileinstaller` 1.4.1 at runtime only (Maven's `runtime` scope, as Compose and
-  `androidx.activity` declare theirs: never on the app's compile classpath), so an app adds nothing
-  of its own. Android 14 and newer need 1.4.0 or newer; the 1.3.0 that `androidx.core` brings
-  writes nothing there. It adds an `androidx.startup` initializer that writes the profile once, a
-  few seconds after the first launch, and about 400 bytes to an APK built with R8. An app that does
-  not want it can leave it out:
-  `implementation("com.makeramen:merfolk-android:0.1.0") { exclude(group = "androidx.profileinstaller") }`.
-  Then only a Play install on Android 9 or newer compiles merfolk ahead of time, unless another
-  library brings the installer (Compose and `androidx.activity` do).
-
-How it is checked: [docs/testing.md](testing.md), "Baseline Profile".
 
 ## In a list of the other toolkit
 
@@ -249,6 +241,41 @@ A View list takes a drag as soon as it passes the touch slop, before Compose see
 Compose holds its View parents back only once it has used a move. So `Mermaid()` holds them back
 itself while the diagram can pan, as `MermaidView` does (Gestures, below): a zoomed diagram pans to
 its edge, then the list scrolls.
+
+## Taps and links
+
+A tap on an element, or TalkBack's activation of one, calls `onTap` with a `MermaidTapEvent`. It carries:
+
+- the `element`, and its `id`, `kind`, `role` (the family's role, such as `slice` or `message`), `label`, `sourceRange`, `bounds` and `labelBounds`, in diagram dp;
+- for an element with a `click` statement, its `link`, `linkTarget`, `tooltip`, `callback` and `callbackArguments`;
+- `x` and `y`, the tap in the view's pixels, and `viewBounds`, the element's box there, under the current zoom and pan.
+
+`viewBounds` is ready to anchor a popup: `viewBounds.toRectF()` gives a `RectF`, and in Compose `toRect()` gives a `Rect`. Elements are clickable for TalkBack only while there is an `onTap`.
+
+### Opening a tapped link safely
+
+merfolk never opens a link or calls a callback itself. The link text comes from wherever the diagram came from: a model, a user, a web page. Opened blindly, a `javascript:` or `intent:` link could do harm. So open only the schemes you mean to:
+
+```kotlin
+private val allowedSchemes = setOf("https", "http", "mailto")
+
+fun openDiagramLink(context: Context, event: MermaidTapEvent) {
+    val uri = event.link?.let(Uri::parse) ?: return
+    if (uri.scheme?.lowercase() !in allowedSchemes) return
+    val intent = Intent(Intent.ACTION_VIEW, uri)
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No app handles it.
+    }
+}
+
+// Compose: Mermaid(source, onTap = { openDiagramLink(context, it) }); Views: view.onTap = { openDiagramLink(context, it) }
+```
+
+`CATEGORY_BROWSABLE` limits the intent to activities that accept links from a browser.
 
 ## Taps, long presses and the row around the view
 
@@ -320,7 +347,19 @@ the release): pass the same action as `onBackgroundTap`.
 
 ## Full screen
 
-`MermaidViewerDialog` shows a diagram full screen: the row's, from the press event, as it was drawn, with no new render, as large as fits up to twice its size (`MermaidZoom.VIEWER`). A bar inside the system bars and the cutout has a close button on the leading side and, on the trailing side, copy source (when you pass the source; `viewer.showsCopySource` turns it off) and share (when you set `viewer.onShare`). The bar and the space around the diagram take the diagram's `background` colour and the glyphs its `lineColor`, for the style's scheme; the buttons are 48 dp, read as buttons by TalkBack, labelled with `MermaidStrings.close`, `copySource` and `share`. It is a framework `Dialog` that fills the window edge to edge, so it needs no AppCompat or fragment library. Its close button calls `dismiss()` and back calls `cancel()`, so the dismiss listener is the one place to hand the viewer's zoom back to the row, however it closed:
+Each toolkit has a full-screen viewer: `MermaidViewerDialog` for Views (with `MermaidViewerView` for a screen or `DialogFragment` of your own), and `MermaidViewer` for Compose ([below](#full-screen-in-compose)).
+
+`MermaidViewerDialog` shows the row's diagram, from the press event, as it was drawn: there is no new render. The diagram is as large as fits, up to twice its size (`MermaidZoom.VIEWER`).
+
+A bar sits inside the system bars and the cutout:
+
+- a close button on the leading side;
+- on the trailing side, copy source when you pass the source (`viewer.showsCopySource` turns it off);
+- and share, when you set `viewer.onShare`.
+
+The bar and the space around the diagram take the diagram's `background` colour, and the glyphs its `lineColor`, for the style's scheme. The buttons are 48 dp, read as buttons by TalkBack, and labelled with `MermaidStrings.close`, `copySource` and `share`.
+
+It is a framework `Dialog` that fills the window edge to edge, so it needs no AppCompat or fragment library. Its close button calls `dismiss()` and back calls `cancel()`. So the dismiss listener is the one place to hand the viewer's zoom back to the row, however it closed:
 
 ```kotlin
 row.onBackgroundTap = { event ->
@@ -336,7 +375,16 @@ row.onBackgroundTap = { event ->
 }
 ```
 
-A viewer back at its fit hands nothing back (`viewportSnapshot` is null), and the row resets. With `asAuthored` (`MermaidViewerDialog(context, diagram, source, asAuthored = true)`) the viewer renders the source again laid out as authored, through `MermaidDiagram.render` and its caches, and swaps it in when it is ready; until then, and if that fails, it keeps the given diagram. A style with another font, font size, source styles or minimum font size lays it out again, with the last layout as authored on screen, and given to `onShare`, until the new one is ready; if that fails, the given diagram shows. So does a new system text size (`Configuration.fontScale`), Bold Text, density or locale, in an activity that handles the change itself (`MermaidViewerView.onConfigurationChanged`; Compose's `MermaidViewer` reads them from `LocalConfiguration`), as Dynamic Type does on iOS (until 2026-12-01 the Android viewers kept the old layout). Its layout differs from the row's, so it then starts at its fit and hands nothing back, after a failure too.
+A viewer back at its fit hands nothing back (`viewportSnapshot` is null), and the row resets.
+
+**Laid out as written.** With `asAuthored` (`MermaidViewerDialog(context, diagram, source, asAuthored = true)`), the viewer renders the source again, laid out as authored, through `MermaidDiagram.render` and its caches. It swaps the new diagram in when it is ready. Until then, and if that fails, it keeps the given diagram.
+
+It lays the diagram out again for:
+
+- a style with another font, font size, source styles or minimum font size;
+- a new system text size (`Configuration.fontScale`), Bold Text, density or locale, in an activity that handles the change itself (`MermaidViewerView.onConfigurationChanged`; Compose's `MermaidViewer` reads them from `LocalConfiguration`). This is what Dynamic Type does on iOS; until 2026-12-01 the Android viewers kept the old layout.
+
+Until the new layout is ready, the last layout as authored stays on screen, and is what `onShare` is given. If it fails, the given diagram shows. Either way its layout differs from the row's, so the viewer starts at its fit and hands nothing back.
 
 **Rotation.** A framework dialog does not survive its activity being recreated: dismiss it in `onDestroy`, or let the activity handle the change. For a viewer that does survive, put a `MermaidViewerView` (the dialog's content, public) in a `DialogFragment` of your own and keep the message and the zoom in its arguments and saved state:
 
@@ -375,9 +423,123 @@ class DiagramViewerFragment : DialogFragment() {
 }
 ```
 
-`MermaidViewerView` also goes in a screen of your own (an activity, a navigation destination): it pads its bar and diagram by the window's insets, so it can be laid out edge to edge. `viewer.mermaidView` is the diagram's view, for what the viewer does not wrap (`onLongPress`, `onViewportChange`). In Compose, `MermaidViewer` is the same viewer, in a `Dialog` of yours (the main README's "Full screen").
+`MermaidViewerView` also goes in a screen of your own (an activity, a navigation destination). It pads its bar and diagram by the window's insets, so it can be laid out edge to edge. `viewer.mermaidView` is the diagram's view, for what the viewer does not wrap (`onLongPress`, `onViewportChange`).
+
+### Full screen in Compose
+
+`MermaidViewer` is the same viewer for Compose, with the same bar and the same rules. It is a composable, not a screen: show it in a `Dialog` of yours. Keep the row's zoom in a hoisted state, so the viewer starts from it and hands its own back when it closes:
+
+```kotlin
+val row = rememberMermaidViewportState()
+var open by remember { mutableStateOf<MermaidDiagram?>(null) }
+Mermaid(message.text, isComplete = message.done, contentId = message.id, viewportState = row, onBackgroundTap = { open = it.diagram })
+open?.let { diagram ->
+    val viewer = remember(diagram) { MermaidViewportState(restoring = row.snapshot) }
+    val close = { viewer.snapshot?.let(row::restore) ?: row.resetZoom(); open = null }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        MermaidViewer(diagram, onClose = close, source = message.text, viewportState = viewer)
+    }
+}
+```
+
+## Images and drawing without a view
+
+To draw a diagram with no view (a share sheet, a notification, a PDF), render it, then draw it:
+
+```kotlin
+import com.makeramen.merfolk.android.*   // render, bitmap and draw are extensions there
+import com.makeramen.merfolk.core.MermaidDiagram
+
+// In a coroutine (lifecycleScope.launch { … }):
+val diagram = MermaidDiagram.render(context, source, widthDp = 360.0)  // throws MermaidRenderException
+val bitmap = diagram.bitmap(context)                                      // drawn off the main thread
+// or diagram.draw(canvas, context) into a canvas of your own
+```
+
+- **Where it runs.** `render` suspends, and is safe to call from the main thread. The work runs where the views render, with their caches: a diagram a view already shows, at the same width, style and text size, comes back at once.
+- **Limits.** The views' own: `MermaidConfiguration.workBudget` and the 30-second backstop.
+- **Failures.** A source that cannot be drawn throws `MermaidRenderException`; its `failure` has the diagnostics.
+- **Cancelling.** Cancel the coroutine and the render stops, with nothing cached. It throws `CancellationException`.
+- **Images.** `bitmap` takes an optional `style`, `dark`, `scale` (the screen's density by default) and `high` (the high-contrast colours). `draw(canvas, context)` takes the same, except `scale`.
+- **Showing it.** `view.setDiagram(diagram)` or Compose's `Mermaid(MermaidState.Ready(diagram))` show it with no render ("A given diagram" in [Levels](#levels)).
+
+On a background thread of your own, `MermaidDiagram.renderBlocking(…)` and `diagram.bitmapBlocking(…)` do the same work on that thread. Keep them off the main thread: there, `renderBlocking` logs a warning in a debuggable app. An interrupted thread gets an `InterruptedException`.
+
+From Java they are static methods: `MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source)` and `MermaidDiagrams.bitmapBlocking(diagram, context)`.
+
+## Settings
+
+`MermaidConfiguration` is the one place for process-wide settings:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `limits` | the core's | the core's size limits: source length, nodes, edges, … |
+| `cacheSize` | 64 | how many diagrams the scene cache keeps, least recently used out first; `clearCache()` empties it |
+| `workBudget` | 1,000,000 units | the work each render may do (below); `null` for no limit |
+| `strings` | English | the words TalkBack hears, a `MermaidStrings` |
+| `registerFont(name, typeface)` | | a typeface a style can name ([Fonts](#colours-contrast-and-fonts)) |
+
+`strings` holds the summary (such as "Pie chart, 3 slices"), the failure text, the zoom actions, "Open" (the action that taps the diagram), "Drawing…" and the full-screen viewer's buttons.
+
+**The work budget.** It is 1,000,000 units by default (`Control.DEFAULT_WORK_BUDGET`). That is about 6 to 8 seconds of work on an A53-class phone at API 24, and at least twenty times what the largest Mermaid-harvested or chat-sized diagram uses.
+
+A render over it fails with `MF3004`. That is the one limit that fails a diagram, on the same diagrams on every device, as `Merfolk.validate` says. The failure is remembered, so a row does not spend the budget again. A slow device only shows that it is still drawing.
+
+Raise it for larger diagrams on faster devices. Set `null` for no limit; the 30-second backstop (`MF3014`) still stops a render.
+
+`MermaidOptions` is what a view lays a diagram out for: the adaptation, and the time a Gantt chart's today line marks. Set it as `MermaidView.options` or `Mermaid(options = …)` ([Laid out for the width](#laid-out-for-the-width)).
+
+## Colours, contrast and fonts
+
+One look, neo-lite, in light and dark, set through `MermaidStyle`:
+
+```kotlin
+Mermaid(source, style = MermaidStyle(colorScheme = MermaidColorScheme.DARK, fontSize = 16.0))
+view.style = MermaidStyle(drawBackground = false)
+```
+
+The colour tokens, what a diagram's source may change (`sourceStyles`), the contrast floor and `minFontSize` are the same on both platforms: [docs/theming.md](theming.md). The Android parts ([design](design/2026-11-30-host-styling.md)):
+
+- **A style for a whole Compose screen**: `CompositionLocalProvider(LocalMermaidStyle provides style)`. `Mermaid()` and `MermaidViewer()` take it when given no `style`.
+- **Your app's dark setting**: `LocalMermaidDarkTheme provides darkTheme` makes `MermaidColorScheme.AUTOMATIC` follow it instead of `isSystemInDarkTheme()` (null, the default, follows the system). Views read night mode from their configuration, which `AppCompatDelegate.setDefaultNightMode` already sets.
+- **Material 3**: merfolk-compose has no Material dependency. Copy the recipe [`MermaidStyle.fromMaterial3(light, dark)`](recipes/android-material3.md), and provide its result once: `LocalMermaidStyle provides MermaidStyle.fromMaterial3(lightScheme, darkScheme)`.
+- **Increased contrast**: with `MermaidContrast.AUTOMATIC` (the default) the views follow the system. That is `UiModeManager.getContrast()` at 0.5 or more (Android 14+, Settings > Accessibility > Color and motion > Contrast), or high-contrast text (Android 16+). Each is watched with its listener while the view is attached. The views then draw the high-contrast variants of the style's colours with the contrast floor: a repaint. `HIGH` always does, `STANDARD` never. `MermaidView.isHighContrast` and `style.isHighContrast(context)` say which; `diagram.draw` and `bitmap` take `high`.
+- **Bold Text** (`Configuration.fontWeightAdjustment`, Android 12+): the measurer adds it to every weight, as `TextView` does, so labels are measured and drawn bold. The views lay out again when it changes, as for the font scale.
+- **Untrusted sources**: `sourceStyles` and `minFontSize` ([docs/theming.md](theming.md)). Both change the layout; `contrast` and colours only repaint.
+- In a debuggable app, a colour token no diagram family reads is logged once, with the tag `Merfolk`.
+
+### Fonts
+
+A custom font is a name: register its typeface once at app start, then name it in the style.
+
+```kotlin
+MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.font.inter)!!)
+view.style = MermaidStyle(font = MermaidFont.Named("Inter"))
+```
+
+One name stands for one typeface, which is what lets the name key the scene cache. A name never registered draws with the system family of that name (`serif`, `sans-serif-condensed`), or the default font when there is none. Registering another typeface for a name empties the scene cache, so register before the first view renders with it.
+
+Two shorter ways:
+
+- `MermaidFont.of("Inter", typeface)` registers the typeface and names it in one call (Java: `MermaidValues.of(MermaidFont.Companion, "Inter", typeface)`).
+- In Compose, `rememberMermaidFont("Inter", interFontFamily)` resolves a `FontFamily` with the composition's font resolver and registers it, and again when a downloadable font loads.
 
 ## Pan and zoom
+
+In short: a view takes the diagram's size, scaled down to fit its width (never up), but not below readable text. A diagram too wide to read at that width pans sideways inside the view, and the view grows taller instead. Pinch zooms, double tap steps through the zoom levels, and a vertical drag scrolls the list around it.
+
+`MermaidZoom` says how the diagram fits and which touches move it. The presets, and the two changes most hosts want:
+
+```kotlin
+view.zoom = MermaidZoom.INLINE                                   // the default: pan and zoom, for list rows
+view.zoom = MermaidZoom.INLINE.withGestures(MermaidGestures.PAN) // a wide diagram pans, nothing zooms
+view.zoom = MermaidZoom.INLINE.withPan(MermaidPan.TWO_FINGERS)   // two fingers pan; one finger always scrolls the list
+view.zoom = MermaidZoom.FIXED                                    // a picture: it never moves, the list always scrolls
+view.zoom = MermaidZoom.VIEWER                                   // a screen of its own: fills the view, up to 2x
+Mermaid(source, zoom = MermaidZoom.FIXED)                        // Compose takes the same values
+```
+
+With `doubleTap` off, taps fire at once. The rest of this section is the full set of rules.
 
 Decided 2026-11-21. Written for both Android views, and as the spec for the iOS views
 (`MermaidUIView`, SwiftUI `MermaidView`), which behave the same. The iOS names, how iOS builds these
@@ -704,10 +866,84 @@ only two fingers pan ("Two fingers").
 - Compose has no hook for screen-reader focus, so focusing a sliver element does not pan it into
   view there; the scroll actions do.
 - Quick scale (double tap and drag) is View-only; Compose's `detectTapGestures` has no equivalent.
-- `MermaidView` does not save the transform across activity recreation; Compose's
-  `rememberMermaidViewportState()` does.
+- `MermaidView` saves the transform across activity recreation only when it has an id (its saved
+  instance state); Compose's `rememberMermaidViewportState()` always does.
 - The words a screen reader hears (the summary, from the core's per-family `DiagramSummary`, the
   role descriptions, the failure text and the Zoom in and Zoom out action names) are English by
   default; a host sets its own with `MermaidConfiguration.strings` (`MermaidStrings`), here and on
   iOS. Elements are clickable only while there is an `onTap`, and long-clickable only while there is
   an `onLongPress`; an element with a `click` link is described as a link.
+
+## Compiled ahead of time
+
+merfolk-android's AAR carries a Baseline Profile (`baseline-prof.txt`) that names all of merfolk's
+code: merfolk-core's (a plain JVM jar, which cannot carry a profile of its own), the views' and
+merfolk-compose's. The app's build merges it into the app's own profile with nothing to set up, and
+ART compiles merfolk ahead of time, so the first diagram after the app is installed is not parsed and
+laid out by the interpreter. Measured on emulators with an app built with R8, the first render (parse,
+text measurement, layout and scene) of a 25-node flowchart in a fresh process takes about 8 ms instead
+of 21 on Android 16 and 11 instead of 53 on Android 7; a 55-node one 13 instead of 69, and 20 instead
+of 208. The cost is merfolk's compiled code in the app's odex on the phone: about 4 MB on Android 16
+and 8 MB on Android 7. When it is compiled:
+
+- **Installed from Google Play on Android 9 (API 28) or newer**: at install.
+- **Otherwise** (another store, a sideloaded APK, and Android 7 to 8.1 from Play too): the
+  `androidx.profileinstaller` library in the app writes the profile a few seconds after the app's
+  first launch, and the phone compiles it at its next background dexopt, when it is idle and charging,
+  usually overnight. Until then merfolk runs as it would without a profile. merfolk-android brings
+  `profileinstaller` 1.4.1 at runtime only (Maven's `runtime` scope, as Compose and
+  `androidx.activity` declare theirs: never on the app's compile classpath), so an app adds nothing
+  of its own. Android 14 and newer need 1.4.0 or newer; the 1.3.0 that `androidx.core` brings
+  writes nothing there. It adds an `androidx.startup` initializer that writes the profile once, a
+  few seconds after the first launch, and about 400 bytes to an APK built with R8. An app that does
+  not want it can leave it out:
+  `implementation("com.makeramen:merfolk-android:0.1.0") { exclude(group = "androidx.profileinstaller") }`.
+  Then only a Play install on Android 9 or newer compiles merfolk ahead of time, unless another
+  library brings the installer (Compose and `androidx.activity` do).
+
+How it is checked: [docs/testing.md](testing.md), "Baseline Profile".
+
+## API tiers
+
+- **Stable**: `MermaidView`, `Mermaid()` (from a source, and `Mermaid(state)` for a diagram the host already has), the full-screen viewers (`MermaidViewerDialog`, `MermaidViewerView`, Compose's `MermaidViewer`), `MermaidState`, `MermaidDiagram` (with the suspend `render` and `bitmap`, their blocking `renderBlocking` and `bitmapBlocking`, and `draw`), `MermaidElement`, `MermaidTapEvent`, `MermaidStyle`, `MermaidZoom`, `MermaidOptions`, `MermaidViewport`, `MermaidViewportSnapshot`, `MermaidConfiguration`, `MermaidStrings`, `MermaidFailure` and the values they use.
+- **Preview** (`@MerfolkPreview`, opt in): `MermaidLayoutTarget` and Compose's `rememberMermaidState`.
+- **Internal** (`@MerfolkInternal`, a compile error in apps; merfolk's own modules and tests opt in): the measurer, the renderer, `DiagramViewport`, `DiagramFit`, the viewers' bar (`ViewerChrome`, `ViewerGlyph`), the streaming session and render step (`MermaidStream`, `MermaidRequest`, `MermaidRendering`), `MermaidDebug` and the views' test counters.
+
+iOS keeps the same split with `package` access and `@_spi`.
+
+### Where the types live
+
+The values a view takes and gives back that hold no Android type are in merfolk-core, package `com.makeramen.merfolk.core`, so a later view on another platform takes the same ones:
+
+- `MermaidStyle`, with `MermaidColorScheme`, `MermaidSourceStyles`, `MermaidContrast`, `MermaidToken`, `MermaidColor`, `MermaidFont` and the presets `MermaidStyle.AUTOMATIC`, `LIGHT` and `DARK`;
+- `MermaidOptions`, with `MermaidAdaptation` and `MermaidAdaptationKind`;
+- `MermaidZoom`, with `MermaidFit`;
+- `MermaidFailure`, `MermaidRenderException` and `MermaidState`;
+- `MermaidDiagram`'s data: its elements, hit testing, summary and accessibility title;
+- `MermaidElement` and `MermaidElementKind`, `MermaidBounds`, `MermaidTapEvent`, `MermaidPressEvent`, `MermaidViewport`, `MermaidViewportSnapshot` and `MermaidStrings`.
+
+Their Android parts are extensions in merfolk-android:
+
+- `MermaidDiagrams.kt` draws and renders a diagram: `diagram.draw(canvas, context)`, `bitmap`, `bitmapBlocking`, `MermaidDiagram.render(context, source)` and `renderBlocking`. It also has what TalkBack says for a diagram, with `MermaidConfiguration.strings`: `diagram.accessibilityLabel` and `contentDescription`.
+- `MermaidValues.kt` has `style.isDark(configuration)`, `options.withNow(now, timeZone)`, `bounds.toRectF()`, and a snapshot's `toBundle()` and `MermaidViewportSnapshot.fromBundle(bundle)` for saved state.
+- merfolk-compose adds `bounds.toRect()`.
+
+Kotlin reads them as members once they are imported (`import com.makeramen.merfolk.android.*`). From Java they are static methods of `MermaidDiagrams` and `MermaidValues`:
+
+```java
+MermaidDiagrams.bitmapBlocking(diagram, context);
+MermaidDiagrams.renderBlocking(MermaidDiagram.Companion, context, source);
+MermaidValues.isDark(style, configuration);
+```
+
+The values themselves are plain classes Java builds directly: `new MermaidToken("pie1")`, `MermaidToken.borderColor(3)`, `new MermaidStyle().withFontSize(16.0)`.
+
+`MermaidFit` and `MermaidAdaptation` are open values, not enums. A `when` over one keeps an `else` branch, so a later fit or adaptation breaks no host.
+
+### One geometry vocabulary
+
+The same names are used on iOS:
+
+- An element's box is `bounds`, a `MermaidBounds` (`left`, `top`, `width`, `height`, `right`, `bottom`) in diagram dp. An edge's label box is `labelBounds`.
+- A tap gives `x`, `y` (`Double`s) and `viewBounds`, in the view's own pixels.
+- Every scale is a `Double`, Compose's `MermaidViewportState.scale`, `minScale`, `maxScale`, `zoomTo` and `animateZoomTo` included.

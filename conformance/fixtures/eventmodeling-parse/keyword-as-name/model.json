@@ -1,0 +1,97 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 43,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "events",
+        "name": "03",
+        "range": {
+          "end": 62,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 24,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 12,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

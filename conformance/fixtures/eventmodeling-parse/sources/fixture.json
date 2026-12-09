@@ -1,0 +1,12 @@
+{
+  "description": "Sources after '->>' (with or without a space), a frame named twice in them, one named before it is drawn (no relation: its box does not exist yet), itself, and a name no frame has; frames without sources take the last box in another lane, but the first and reset frames.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

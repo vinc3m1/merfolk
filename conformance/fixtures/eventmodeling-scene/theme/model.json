@@ -1,0 +1,135 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "cmd",
+        "identifier": "AddItem",
+        "name": "01",
+        "range": {
+          "end": 223,
+          "endColumn": 20,
+          "endLine": 11,
+          "start": 206,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "evt",
+        "identifier": "ItemAdded",
+        "name": "02",
+        "range": {
+          "end": 245,
+          "endColumn": 22,
+          "endLine": 12,
+          "start": 226,
+          "startColumn": 3,
+          "startLine": 12
+        }
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "emEventFill",
+        "range": {
+          "end": 56,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 47,
+          "startColumn": 18,
+          "startLine": 4
+        },
+        "value": "#ffe0b2"
+      },
+      {
+        "name": "emCommandStroke",
+        "range": {
+          "end": 87,
+          "endColumn": 31,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 22,
+          "startLine": 5
+        },
+        "value": "#1565c0"
+      },
+      {
+        "name": "emSwimlaneBackgroundOdd",
+        "range": {
+          "end": 126,
+          "endColumn": 39,
+          "endLine": 6,
+          "start": 117,
+          "startColumn": 30,
+          "startLine": 6
+        },
+        "value": "#f5f5f5"
+      },
+      {
+        "name": "emArrowhead",
+        "range": {
+          "end": 153,
+          "endColumn": 27,
+          "endLine": 7,
+          "start": 144,
+          "startColumn": 18,
+          "startLine": 7
+        },
+        "value": "#d32f2f"
+      },
+      {
+        "name": "emRelationStroke",
+        "range": {
+          "end": 185,
+          "endColumn": 32,
+          "endLine": 8,
+          "start": 176,
+          "startColumn": 23,
+          "startLine": 8
+        },
+        "value": "#d32f2f"
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 203,
+        "endColumn": 14,
+        "endLine": 10,
+        "start": 190,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 223,
+        "endColumn": 20,
+        "endLine": 11,
+        "start": 206,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 245,
+        "endColumn": 22,
+        "endLine": 12,
+        "start": 226,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3003",
+      "message": "More than 2 frame sources",
+      "range": {
+        "end": 75,
+        "endColumn": 28,
+        "endLine": 4,
+        "start": 73,
+        "startColumn": 26,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3003",
+      "message": "More than 2 frame sources",
+      "range": {
+        "end": 75,
+        "endColumn": 28,
+        "endLine": 4,
+        "start": 73,
+        "startColumn": 26,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

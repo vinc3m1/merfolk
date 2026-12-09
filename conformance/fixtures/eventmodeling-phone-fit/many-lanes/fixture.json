@@ -1,0 +1,13 @@
+{
+  "description": "Five lanes on a phone: columns at their least (80) are wider than the width class allows, so the turned timeline does not fit and is shown smaller.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

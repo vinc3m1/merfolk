@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line, as in 'eventmodeling title …'",
+      "range": {
+        "end": 32,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line, as in 'eventmodeling title …'",
+      "range": {
+        "end": 32,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

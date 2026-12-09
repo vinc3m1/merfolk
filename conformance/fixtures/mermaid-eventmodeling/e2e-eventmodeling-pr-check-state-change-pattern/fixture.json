@@ -1,0 +1,9 @@
+{
+  "description": "The state change pattern: two sequential command/event pairs (AddItem → ItemAdded, then RemoveItem → ItemRemoved) chained after one UI frame, showing a series of state transitions.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/eventmodeling/pr-check/state-change-pattern.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -6,15 +6,16 @@ package com.makeramen.merfolk.core
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
  * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel], [GitGraphModel], [JourneyModel],
  * [QuadrantModel], [XyChartModel], [RadarModel], [SankeyModel], [BlockModel], [PacketModel],
- * [ArchitectureModel], [KanbanModel], [RequirementModel], [C4Model], [InfoModel] or [IshikawaModel].
+ * [ArchitectureModel], [KanbanModel], [RequirementModel], [C4Model], [InfoModel], [IshikawaModel] or
+ * [EventModelingModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {
     /**
      * The direction the diagram is drawn in (its header's or `direction` statement's), or null for a
      * family that has none (sequence diagrams, user journeys, quadrant charts, Sankey, block, packet and
-     * architecture diagrams, kanban boards, C4, info and Ishikawa diagrams). Views key their scene cache on it, and the streaming
-     * session holds the first one until the final update.
+     * architecture diagrams, kanban boards, C4, info, Ishikawa and event modeling diagrams). Views key
+     * their scene cache on it, and the streaming session holds the first one until the final update.
      */
     public val direction: FlowDirection?
 

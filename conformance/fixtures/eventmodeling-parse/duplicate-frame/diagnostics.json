@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1881",
+      "message": "Duplicate event modeling frame ID \"01\"",
+      "range": {
+        "end": 53,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1881",
+      "message": "Duplicate event modeling frame ID \"01\"",
+      "range": {
+        "end": 53,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

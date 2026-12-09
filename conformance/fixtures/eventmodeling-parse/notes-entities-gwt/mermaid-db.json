@@ -1,0 +1,83 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 100
+    },
+    {
+      "frame": "02",
+      "swimlane": 200
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "Add",
+      "modelEntityType": "cmd",
+      "name": "01"
+    },
+    {
+      "entityIdentifier": "Added",
+      "modelEntityType": "evt",
+      "name": "02"
+    }
+  ],
+  "gwtEntities": [
+    {
+      "given": [
+        "Added",
+        "Added"
+      ],
+      "sourceFrame": "02",
+      "then": [
+        "Added"
+      ],
+      "when": [
+        "Add"
+      ]
+    },
+    {
+      "given": [
+        "Order"
+      ],
+      "sourceFrame": "99",
+      "then": [
+        "Order"
+      ]
+    }
+  ],
+  "modelEntities": [
+    {
+      "name": "Cart.Item"
+    },
+    {
+      "name": "Order"
+    }
+  ],
+  "noteEntities": [
+    {
+      "dataBlockValue": "{\n  # A note\n  in Markdown\n}\n",
+      "dataType": "md",
+      "sourceFrame": "02"
+    }
+  ],
+  "relations": [
+    {
+      "source": "01",
+      "target": "02"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 100,
+      "label": "Command/Read Model"
+    },
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

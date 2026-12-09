@@ -61,6 +61,7 @@ class InvariantSourcesTest {
             "c4" to "14216 debaf720",
             "info" to "1991 f5135054",
             "ishikawa" to "12814 ae139614",
+            "eventmodeling" to "13745 75748dd8",
             "block grids" to "13428 ed4f199c",
         )
     }

@@ -1,0 +1,11 @@
+{
+  "description": "Text no lexer rule reads: a letter outside ASCII in a name, a ';', a single '-' (MF1004); lenient mode skips each to the next statement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

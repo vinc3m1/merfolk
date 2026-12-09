@@ -1,0 +1,78 @@
+{
+  "boxes": [
+    {
+      "frame": "03",
+      "swimlane": 201
+    },
+    {
+      "frame": "02",
+      "swimlane": 0
+    },
+    {
+      "frame": "04",
+      "swimlane": 100
+    },
+    {
+      "frame": "05",
+      "swimlane": 202
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "External.InventoryChanged",
+      "modelEntityType": "evt",
+      "name": "03"
+    },
+    {
+      "entityIdentifier": "InventoryProcessor",
+      "modelEntityType": "pcr",
+      "name": "02"
+    },
+    {
+      "entityIdentifier": "ChangeInventory",
+      "modelEntityType": "cmd",
+      "name": "04"
+    },
+    {
+      "entityIdentifier": "Cart.InventoryChanged",
+      "modelEntityType": "evt",
+      "name": "05"
+    }
+  ],
+  "relations": [
+    {
+      "source": "03",
+      "target": "02"
+    },
+    {
+      "source": "02",
+      "target": "04"
+    },
+    {
+      "source": "04",
+      "target": "05"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 0,
+      "label": "UI/Automation"
+    },
+    {
+      "index": 100,
+      "label": "Command/Read Model"
+    },
+    {
+      "index": 201,
+      "label": "Stream: External"
+    },
+    {
+      "index": 202,
+      "label": "Stream: Cart"
+    }
+  ]
+}

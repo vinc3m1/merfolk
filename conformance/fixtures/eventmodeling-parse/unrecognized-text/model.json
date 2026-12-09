@@ -1,0 +1,187 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "Caf",
+        "name": "01",
+        "range": {
+          "end": 28,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 43,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "C",
+        "name": "03",
+        "range": {
+          "end": 57,
+          "endColumn": 28,
+          "endLine": 3,
+          "start": 46,
+          "startColumn": 17,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "D",
+        "name": "04",
+        "range": {
+          "end": 71,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 60,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "evt",
+        "identifier": "E",
+        "name": "05",
+        "range": {
+          "end": 89,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 28,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 15,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 43,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 45,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 44,
+        "startColumn": 15,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 46,
+        "startColumn": 17,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 60,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 75,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 72,
+        "startColumn": 15,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 14,
+        "endLine": 5,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

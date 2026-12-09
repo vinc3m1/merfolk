@@ -95,6 +95,7 @@ internal object InvariantSources {
         InvariantFamily("c4", 20261221, 50, ::c4),
         InvariantFamily("info", 20261223, 50, ::info),
         InvariantFamily("ishikawa", 20261223, 50, ::ishikawa),
+        InvariantFamily("eventmodeling", 20261223, 50, ::eventModeling),
     )
 
     /**
@@ -795,6 +796,37 @@ internal object InvariantSources {
                 for (i in 0 until depth) sb.append("  ")
                 sb.append(g.label()).append('\n')
             }
+        }
+        return sb.toString()
+    }
+
+    fun eventModeling(g: Gen): String {
+        val types = listOf("ui", "pcr", "processor", "rmo", "readmodel", "cmd", "command", "evt", "event")
+        val names = listOf("AddItem", "ItemAdded", "CartScreen", "Checkout", "OrderPlaced", "Inventory", "PaymentTaken", "AFrameWithAVeryLongNameThatWraps")
+        val spaces = listOf("Cart", "Inventory", "Billing")
+        val sb = StringBuilder("eventmodeling\n")
+        val frames = 1 + g.int(9)
+        val data = ArrayList<String>()
+        for (i in 0 until frames) {
+            sb.append("  ").append(if (i > 0 && g.chance(6)) "rf 0" else "tf 0").append(i + 1).append(' ').append(g.pick(types)).append(' ')
+            if (g.chance(5)) sb.append(g.pick(spaces)).append('.')
+            sb.append(g.pick(names))
+            if (i > 0 && g.chance(3)) sb.append(" ->> 0").append(1 + g.int(i))
+            when (g.int(5)) {
+                0 -> sb.append(" { ").append(g.label()).append(" }")
+                1 -> {
+                    data.add("D$i")
+                    sb.append(" [[D").append(i).append("]]")
+                }
+                else -> {}
+            }
+            sb.append('\n')
+        }
+        for (d in data) {
+            sb.append("data ").append(d).append(" {\n")
+            val lines = 1 + g.int(3)
+            for (k in 0 until lines) sb.append("  ").append(g.word()).append(": ").append(g.label()).append('\n')
+            sb.append("}\n")
         }
         return sb.toString()
     }

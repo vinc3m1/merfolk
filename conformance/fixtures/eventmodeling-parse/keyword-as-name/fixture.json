@@ -1,0 +1,11 @@
+{
+  "description": "A keyword where a name goes (tf 01 ui data): rejected; lenient mode skips to the next statement keyword, which here is that 'data', whose own statement then fails too.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "model": {
+    "data": [
+      {
+        "block": "{\n  a: 1\n  }\n}\n",
+        "dataType": "json",
+        "name": "first",
+        "range": {
+          "end": 100,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 64,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "block": "{\n}\nnote 01 {\n  swallowed\n}\n",
+        "name": "second",
+        "range": {
+          "end": 140,
+          "endColumn": 1,
+          "endLine": 15,
+          "start": 100,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      },
+      {
+        "block": "{\n  c: 3\n}\n",
+        "name": "third",
+        "range": {
+          "end": 162,
+          "endColumn": 1,
+          "endLine": 19,
+          "start": 140,
+          "startColumn": 1,
+          "startLine": 15
+        }
+      }
+    ],
+    "frames": [
+      {
+        "dataReference": "first",
+        "elementId": "frame:01",
+        "entityType": "evt",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 37,
+          "endColumn": 24,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "dataReference": "second",
+        "elementId": "frame:02",
+        "entityType": "evt",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 62,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 24,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 25,
+        "endLine": 3,
+        "start": 40,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 100,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 162,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 140,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

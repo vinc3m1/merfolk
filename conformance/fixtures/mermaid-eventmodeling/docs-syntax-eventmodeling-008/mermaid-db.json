@@ -1,0 +1,65 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 200
+    },
+    {
+      "frame": "02",
+      "swimlane": 0
+    },
+    {
+      "frame": "03",
+      "swimlane": 100
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "ItemAdded",
+      "modelEntityType": "evt",
+      "name": "01"
+    },
+    {
+      "entityIdentifier": "OtherUI",
+      "modelEntityType": "ui",
+      "name": "02"
+    },
+    {
+      "entityIdentifier": "CartItems",
+      "modelEntityType": "rmo",
+      "name": "03",
+      "reset": true,
+      "sourceFrames": [
+        "01"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source": "01",
+      "target": "02"
+    },
+    {
+      "source": "01",
+      "target": "03"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 0,
+      "label": "UI/Automation"
+    },
+    {
+      "index": 100,
+      "label": "Command/Read Model"
+    },
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

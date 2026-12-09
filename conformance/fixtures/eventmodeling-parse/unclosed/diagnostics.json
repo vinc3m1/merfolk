@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "An inline value is not closed with '}' on its line",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A quoted value is not closed with '\"' on its line",
+      "range": {
+        "end": 47,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 46,
+        "startColumn": 15,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A block is not closed with '}' at the start of a line",
+      "range": {
+        "end": 71,
+        "endColumn": 9,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 8,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "An inline value is not closed with '}' on its line",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

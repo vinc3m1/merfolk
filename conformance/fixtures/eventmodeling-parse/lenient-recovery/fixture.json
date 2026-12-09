@@ -1,0 +1,11 @@
+{
+  "description": "Bad statements among good ones: strict mode rejects at the first; lenient mode warns for each, skips to the next statement keyword and draws the rest.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

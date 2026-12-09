@@ -1,0 +1,9 @@
+{
+  "description": "The state view pattern: a UI frame (CartScreen) followed by a command (AddItem) and the event it produces (ItemAdded) — the minimal three-frame building block of an event model.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/eventmodeling/pr-check/state-view-pattern.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

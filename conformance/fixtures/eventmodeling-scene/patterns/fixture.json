@@ -1,0 +1,13 @@
+{
+  "description": "The docs' patterns: a UI, a command and an event, a reset frame from an external stream, a processor fed by it, namespaced streams in lanes of their own; relations up and down.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

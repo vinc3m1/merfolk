@@ -1,0 +1,13 @@
+{
+  "description": "Data in boxes: an inline value between its braces, a quoted one, a referenced block's lines without their common indentation (the reference wins over an inline value), a reference to no block (the inline value then), the name above in bold.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 event modeling frames and other statements",
+      "range": {
+        "end": 54,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 event modeling frames and other statements",
+      "range": {
+        "end": 54,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

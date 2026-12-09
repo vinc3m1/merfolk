@@ -1,0 +1,187 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "Screen",
+        "name": "01",
+        "range": {
+          "end": 38,
+          "endColumn": 25,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "sources": [
+          "01"
+        ]
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "Do",
+        "name": "02",
+        "range": {
+          "end": 80,
+          "endColumn": 42,
+          "endLine": 3,
+          "start": 41,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "sources": [
+          "01",
+          "01",
+          "03",
+          "77"
+        ]
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "Done",
+        "name": "03",
+        "range": {
+          "end": 97,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 83,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "Reset",
+        "name": "04",
+        "range": {
+          "end": 115,
+          "endColumn": 18,
+          "endLine": 5,
+          "start": 100,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "reset": true
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "rmo",
+        "identifier": "View",
+        "name": "05",
+        "range": {
+          "end": 132,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 118,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "frame:06",
+        "entityType": "rmo",
+        "identifier": "View2",
+        "name": "06",
+        "range": {
+          "end": 150,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 135,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 38,
+        "endColumn": 25,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 42,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 83,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 18,
+        "endLine": 5,
+        "start": 100,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 132,
+        "endColumn": 17,
+        "endLine": 6,
+        "start": 118,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 150,
+        "endColumn": 18,
+        "endLine": 7,
+        "start": 135,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

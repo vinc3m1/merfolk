@@ -59,6 +59,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-12-09T02:40-08:00 (the ER `MF2008` row: merfolk draws with five `er:` keys, which the row said it did not)
 - **Revised**: 2026-12-09T02:43-08:00 (`MF2006`: with Mermaid 12.2.0's default ELK layout, subgraphs that list each other get no positions; dagre is the layout that throws)
 - **Revised**: 2026-12-09T02:55-08:00 (user journeys: `MF2008` now says which `journey:` keys and values it covers, since merfolk draws with the others; the message for a colon with no score, as the parser writes it)
+- **Revised**: 2026-12-09T02:07-08:00 (event modeling diagrams: their section below, the range `MFx880` to `MFx899` (taken on their branch; the merge moves it to the next free block if another family took it first), new `MF1881` for a frame name given twice; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/api/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Api/Diagnostics.swift`, with the same constants in lower camel case (`UNKNOWN_DIAGRAM_TYPE` is `.unknownDiagramType`).
 
 ## Severity by mode
@@ -162,6 +163,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | C4 | `MF1800` to `MF1819` | `MF2800` to `MF2819` | `MF3800` to `MF3819` | `MF4800` to `MF4819` |
 | info diagram | `MF1820` to `MF1839` | `MF2820` to `MF2839` | `MF3820` to `MF3839` | `MF4820` to `MF4839` |
 | Ishikawa diagram | `MF1860` to `MF1879` | `MF2860` to `MF2879` | `MF3860` to `MF3879` | `MF4860` to `MF4879` |
+| event modeling diagram | `MF1880` to `MF1899` | `MF2880` to `MF2899` | `MF3880` to `MF3899` | `MF4880` to `MF4899` |
 
 Each family's block is also its registry entry's `codeBlock` (`<Name>Family.kt` and `.swift`); `FamilyRegistryTest` and `FamilyRegistryTests` fail when this table and the registry differ, or when a family's codes leave its block, and name the next free block. A new family takes that block, and adds its row here, before it adds a code (conformance/README.md, "Adding a diagram family").
 
@@ -405,3 +407,11 @@ Added 2026-12-09T01:36-08:00 with the Ishikawa (fishbone) diagram family (`Ishik
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1861` | <a id="mf1861"></a>`IshikawaFamily.KEYWORD_LINE` | A line whose text starts with the word `ishikawa` or `ishikawa-beta` (any case, then anything but a letter, digit or `_`): Mermaid's lexer reads it as the diagram's keyword wherever a token starts, and the grammar takes the keyword only as the header, so Mermaid rejects the source. Lenient mode leaves the line out. Message: `A line cannot start with the word '<word>': Mermaid reads it as the diagram's keyword`. | the word |
+
+### Event modeling diagrams
+
+The event modeling parser (`EventModelingParser.kt`, `EventModelingParser.swift`, on Mermaid 12.2.0's Langium grammar `event-modeling.langium` and the check its database's `setAst` makes) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected the frame's name (one to three digits) after 'tf', …`, `Expected a model entity type (ui, pcr, rmo, cmd, evt or their long names) …`, `Expected a name after frame 01, found 'data', a keyword, which cannot be a name`, `Expected a block after data X: …`, `Expected 'when' or 'then' after the 'given' entries, …`, and for `title`, `accTitle` or `accDescr` at the start of a line, which Mermaid's lexer reads as a name: `Mermaid's lexer reads 'title' here as a name: it reads a 'title' statement only after a space or tab on a line, …`), `MF1004` for text no lexer rule reads (`Unrecognized text 'é'`: names are ASCII letters, digits and `_`), `MF1005` for an inline value not closed on its line (`An inline value is not closed with '}' on its line`, or `"` and `'`), a block with no `}` at the start of a later line, or a block comment with no `*/`, `MF2008` for `eventmodeling:` keys merfolk does not use (`useMaxWidth`, `rowHeight`) and a `padding` that is not a number, `MF3002` for frames and the other statements past `maxNodes` (`More than <limit> event modeling frames and other statements`), `MF3003` for frame sources (`->>`) past `maxEdges`. Lenient mode skips the bad statement up to the next statement keyword (`tf`, `timeframe`, `rf`, `resetframe`, `data`, `note`, `entity`, `gwt`). The range was taken on the family's branch while other families were being added, so it may move when they merge.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1881` | <a id="mf1881"></a>`EventModelingParser.DUPLICATE_FRAME` | A frame name given twice, by a time frame or a reset frame (`01` and `1` are two names): Mermaid's database throws (`Duplicate event modeling frame ID "01" on line 4`), so strict mode rejects the source. Message: `Duplicate event modeling frame ID "<name>"`. Lenient mode leaves the later frame out. | the frame's statement |

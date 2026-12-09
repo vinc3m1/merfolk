@@ -1,0 +1,41 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 201
+    },
+    {
+      "frame": "02",
+      "swimlane": 202
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "Inventory.InventoryChanged",
+      "modelEntityType": "evt",
+      "name": "01",
+      "reset": true
+    },
+    {
+      "entityIdentifier": "External.InventoryChanged",
+      "modelEntityType": "evt",
+      "name": "02",
+      "reset": true
+    }
+  ],
+  "relations": [],
+  "swimlanes": [
+    {
+      "index": 201,
+      "label": "Stream: Inventory"
+    },
+    {
+      "index": 202,
+      "label": "Stream: External"
+    }
+  ]
+}

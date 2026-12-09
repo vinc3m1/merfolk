@@ -1,0 +1,15 @@
+{
+  "description": "Frame sources past maxEdges: MF3003 (Mermaid has no limit).",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxEdges": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits frame sources to maxEdges",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -13,7 +13,7 @@ internal object ValidationHints {
         "flowchart", "graph", "sequenceDiagram", "classDiagram", "stateDiagram-v2", "stateDiagram", "erDiagram", "journey",
         "gantt", "pie", "quadrantChart", "requirementDiagram", "gitGraph", "C4Context", "C4Container", "C4Component",
         "C4Dynamic", "C4Deployment", "mindmap", "timeline", "sankey-beta", "sankey", "xychart-beta", "xychart", "block-beta",
-        "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta", "info",
+        "block", "packet-beta", "packet", "architecture-beta", "kanban", "radar-beta", "info", "eventmodeling",
     )
 
     /**

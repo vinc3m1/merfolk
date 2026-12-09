@@ -151,6 +151,7 @@ val pitFamilies: Map<String, Pair<List<String>, String>> = mapOf(
     "c4" to (listOf("C4") to "c4-,mermaid-c4/"),
     "class" to (listOf("Class") to "class-diagram/,mermaid-class/"),
     "er" to (listOf("Er", "SceneEr") to "er-,mermaid-er/"),
+    "eventmodeling" to (listOf("EventModeling") to "eventmodeling-,mermaid-eventmodeling/"),
     "flowchart" to (listOf("Flow", "LayoutFlowchart", "NodeShapes", "ShapeData", "EdgeData") to "flowchart-,mermaid-flowchart/"),
     "gantt" to (listOf("Gantt") to "gantt-,mermaid-gantt/"),
     "info" to (listOf("Info") to "info-,mermaid-info/"),

@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the timeline is turned to run down (flipDirection): each lane a column, its label at the top, the boxes as wide as their column, names broken to fit; as authored and wide, Mermaid's layout; after a turn, wide enough for it across, it turns back; while streaming it stays turned.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

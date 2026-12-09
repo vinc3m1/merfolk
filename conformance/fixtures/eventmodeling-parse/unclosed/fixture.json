@@ -1,0 +1,11 @@
+{
+  "description": "An inline value not closed on its line, then a block with no '}' at the start of a later line (MF1005).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "CartUI",
+        "name": "01",
+        "range": {
+          "end": 31,
+          "endColumn": 18,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "AddItem",
+        "name": "02",
+        "range": {
+          "end": 51,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "ItemAdded",
+        "name": "03",
+        "range": {
+          "end": 73,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "External.InventoryChanged",
+        "name": "04",
+        "range": {
+          "end": 111,
+          "endColumn": 38,
+          "endLine": 5,
+          "start": 76,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "reset": true
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "pcr",
+        "identifier": "InventoryProcessor",
+        "name": "05",
+        "range": {
+          "end": 142,
+          "endColumn": 31,
+          "endLine": 6,
+          "start": 114,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "frame:06",
+        "entityType": "cmd",
+        "identifier": "ChangeInventory",
+        "name": "06",
+        "range": {
+          "end": 170,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 145,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "frame:07",
+        "entityType": "evt",
+        "identifier": "Cart.InventoryChanged",
+        "name": "07",
+        "range": {
+          "end": 204,
+          "endColumn": 34,
+          "endLine": 8,
+          "start": 173,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 31,
+        "endColumn": 18,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 51,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 111,
+        "endColumn": 38,
+        "endLine": 5,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 142,
+        "endColumn": 31,
+        "endLine": 6,
+        "start": 114,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 170,
+        "endColumn": 28,
+        "endLine": 7,
+        "start": 145,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 204,
+        "endColumn": 34,
+        "endLine": 8,
+        "start": 173,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a block after data Udalost02: '{' at the end of its line, then lines, then '}' at the start of a line; found '{ a: 20 }'",
+      "range": {
+        "end": 111,
+        "endColumn": 32,
+        "endLine": 8,
+        "start": 102,
+        "startColumn": 23,
+        "startLine": 8
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a block after data Udalost02: '{' at the end of its line, then lines, then '}' at the start of a line; found '{ a: 20 }'",
+      "range": {
+        "end": 111,
+        "endColumn": 32,
+        "endLine": 8,
+        "start": 102,
+        "startColumn": 23,
+        "startLine": 8
+      },
+      "severity": "error"
+    }
+  ]
+}

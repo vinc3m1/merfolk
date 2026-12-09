@@ -1,0 +1,12 @@
+{
+  "description": "The eventmodeling: settings: padding from the frontmatter, then a directive's; useMaxWidth and rowHeight, which Mermaid's renderer never reads, are MF2008 information.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

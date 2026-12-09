@@ -25,6 +25,7 @@ FAMILIES = [
     ("architecture", ["Architecture"]),
     ("block", ["Block"]),
     ("c4", ["C4"]),
+    ("eventmodeling", ["EventModeling"]),
     ("class", ["Class"]),
     ("er", ["Er", "SceneEr"]),
     ("info", ["Info"]),

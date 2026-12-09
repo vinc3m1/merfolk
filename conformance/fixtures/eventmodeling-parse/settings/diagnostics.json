@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'eventmodeling.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 60,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'eventmodeling.rowHeight' is ignored: merfolk does not use it",
+      "range": {
+        "end": 81,
+        "endColumn": 14,
+        "endLine": 6,
+        "start": 72,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'eventmodeling.useMaxWidth' is ignored: merfolk does not use it",
+      "range": {
+        "end": 60,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'eventmodeling.rowHeight' is ignored: merfolk does not use it",
+      "range": {
+        "end": 81,
+        "endColumn": 14,
+        "endLine": 6,
+        "start": 72,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "info"
+    }
+  ]
+}

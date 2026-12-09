@@ -1,0 +1,26 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 200
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "Start",
+      "modelEntityType": "event",
+      "name": "01"
+    }
+  ],
+  "relations": [],
+  "swimlanes": [
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

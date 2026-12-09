@@ -1,0 +1,11 @@
+{
+  "description": "'title' at the start of a line is a name to Mermaid's lexer, where no statement starts: rejected (MF1003); lenient mode skips it and draws the frames.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

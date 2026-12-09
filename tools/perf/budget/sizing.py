@@ -53,6 +53,7 @@ HEADERS = {
     "packet-beta": "packet", "packet": "packet", "architecture-beta": "architecture",
     "architecture": "architecture", "kanban": "kanban", "radar-beta": "radar", "radar": "radar",
     "c4context": "c4", "c4container": "c4", "c4component": "c4", "c4dynamic": "c4", "c4deployment": "c4",
+    "eventmodeling": "eventmodeling",
 }
 
 

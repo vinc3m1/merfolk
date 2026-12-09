@@ -1,0 +1,112 @@
+{
+  "model": {
+    "accDescr": "\taccDescr {\nadds an item\nto the cart\n}",
+    "accTitle": "accTitle: The cart",
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 63,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 53,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 96,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 85,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "title": " title   An  event model ",
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 38,
+        "endColumn": 39,
+        "endLine": 1,
+        "start": 14,
+        "startColumn": 15,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 82,
+        "endColumn": 32,
+        "endLine": 2,
+        "start": 64,
+        "startColumn": 14,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 96,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 85,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 146,
+        "endColumn": 4,
+        "endLine": 6,
+        "start": 97,
+        "startColumn": 15,
+        "startLine": 3
+      }
+    }
+  ]
+}

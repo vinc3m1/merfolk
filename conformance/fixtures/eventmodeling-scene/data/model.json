@@ -1,0 +1,156 @@
+{
+  "model": {
+    "data": [
+      {
+        "block": "{\n    productId: 7\n    quantity: 1\n      nested: yes\n}\n",
+        "name": "added",
+        "range": {
+          "end": 226,
+          "endColumn": 1,
+          "endLine": 12,
+          "start": 160,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      }
+    ],
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "CartUI",
+        "name": "01",
+        "range": {
+          "end": 31,
+          "endColumn": 18,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "dataInline": "{ productId: 7 }",
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "AddItem",
+        "name": "02",
+        "range": {
+          "end": 68,
+          "endColumn": 37,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "dataInline": "{ ignored: true }",
+        "dataReference": "added",
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "ItemAdded",
+        "name": "03",
+        "range": {
+          "end": 118,
+          "endColumn": 50,
+          "endLine": 4,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "dataInline": "\"items: 1\"",
+        "dataReference": "missing",
+        "elementId": "frame:04",
+        "entityType": "rmo",
+        "identifier": "Cart",
+        "name": "04",
+        "range": {
+          "end": 158,
+          "endColumn": 40,
+          "endLine": 5,
+          "start": 121,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 31,
+        "endColumn": 18,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 68,
+        "endColumn": 37,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 118,
+        "endColumn": 50,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 158,
+        "endColumn": 40,
+        "endLine": 5,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 226,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 160,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

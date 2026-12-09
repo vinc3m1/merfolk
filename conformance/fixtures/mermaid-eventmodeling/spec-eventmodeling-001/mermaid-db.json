@@ -1,0 +1,61 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 0
+    },
+    {
+      "frame": "02",
+      "swimlane": 100
+    },
+    {
+      "frame": "03",
+      "swimlane": 200
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "UI",
+      "modelEntityType": "ui",
+      "name": "01"
+    },
+    {
+      "entityIdentifier": "RunAction",
+      "modelEntityType": "cmd",
+      "name": "02"
+    },
+    {
+      "entityIdentifier": "ActionExecuted",
+      "modelEntityType": "evt",
+      "name": "03"
+    }
+  ],
+  "relations": [
+    {
+      "source": "01",
+      "target": "02"
+    },
+    {
+      "source": "02",
+      "target": "03"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 0,
+      "label": "UI/Automation"
+    },
+    {
+      "index": 100,
+      "label": "Command/Read Model"
+    },
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

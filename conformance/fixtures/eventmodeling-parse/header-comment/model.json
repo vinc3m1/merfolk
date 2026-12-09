@@ -1,0 +1,47 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 38,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 28,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 38,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

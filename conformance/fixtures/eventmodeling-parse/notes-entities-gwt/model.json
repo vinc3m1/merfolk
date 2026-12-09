@@ -1,0 +1,230 @@
+{
+  "model": {
+    "entities": [
+      {
+        "name": "Cart.Item",
+        "range": {
+          "end": 65,
+          "endColumn": 17,
+          "endLine": 5,
+          "start": 49,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "name": "Order",
+        "range": {
+          "end": 78,
+          "endColumn": 13,
+          "endLine": 6,
+          "start": 66,
+          "startColumn": 1,
+          "startLine": 6
+        }
+      }
+    ],
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "cmd",
+        "identifier": "Add",
+        "name": "01",
+        "range": {
+          "end": 29,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "evt",
+        "identifier": "Added",
+        "name": "02",
+        "range": {
+          "end": 47,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "gwts": [
+      {
+        "frame": "02",
+        "given": [
+          {
+            "entity": "Added",
+            "entityType": "evt"
+          },
+          {
+            "entity": "Added",
+            "entityType": "evt"
+          }
+        ],
+        "range": {
+          "end": 187,
+          "endColumn": 17,
+          "endLine": 14,
+          "start": 121,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "then": [
+          {
+            "entity": "Added",
+            "entityType": "evt"
+          }
+        ],
+        "when": [
+          {
+            "entity": "Add",
+            "entityType": "cmd"
+          }
+        ]
+      },
+      {
+        "frame": "99",
+        "given": [
+          {
+            "entity": "Order",
+            "entityType": "rmo"
+          }
+        ],
+        "range": {
+          "end": 224,
+          "endColumn": 37,
+          "endLine": 15,
+          "start": 188,
+          "startColumn": 1,
+          "startLine": 15
+        },
+        "then": [
+          {
+            "entity": "Order",
+            "entityType": "ui"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "block": "{\n  # A note\n  in Markdown\n}\n",
+        "dataType": "md",
+        "frame": "02",
+        "range": {
+          "end": 121,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 79,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 47,
+        "endColumn": 18,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 65,
+        "endColumn": 17,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 78,
+        "endColumn": 13,
+        "endLine": 6,
+        "start": 66,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 79,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 187,
+        "endColumn": 17,
+        "endLine": 14,
+        "start": 121,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 224,
+        "endColumn": 37,
+        "endLine": 15,
+        "start": 188,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

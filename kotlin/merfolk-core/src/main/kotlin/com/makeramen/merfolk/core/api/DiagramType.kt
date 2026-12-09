@@ -47,6 +47,7 @@ public class DiagramType(
         @JvmField public val C4: DiagramType = DiagramType("c4")
         @JvmField public val INFO: DiagramType = DiagramType("info")
         @JvmField public val ISHIKAWA: DiagramType = DiagramType("ishikawa")
+        @JvmField public val EVENT_MODELING: DiagramType = DiagramType("eventmodeling")
     }
 }
 
@@ -144,6 +145,10 @@ public class ElementRole(
         // Ishikawa diagrams.
         @JvmField public val EFFECT: ElementRole = ElementRole("effect")
         @JvmField public val CAUSE: ElementRole = ElementRole("cause")
+
+        // Event modeling diagrams.
+        @JvmField public val FRAME: ElementRole = ElementRole("frame")
+        @JvmField public val SWIMLANE: ElementRole = ElementRole("swimlane")
 
         /**
          * The role of the element [id] of [kind] in a diagram of [type]: the id's first part, or the

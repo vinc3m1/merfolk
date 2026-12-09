@@ -1,0 +1,74 @@
+{
+  "model": {
+    "data": [
+      {
+        "block": "{\n  line0: value\n  line1: value\n  line2: value\n  line3: value\n  line4: value\n  line5: value\n  line6: value\n  line7: value\n  line8: value\n  line9: value\n  line10: value\n  line11: value\n  line12: value\n  line13: value\n  line14: value\n  line15: value\n  line16: value\n  line17: value\n  line18: value\n  line19: value\n  line20: value\n  line21: value\n  line22: value\n  line23: value\n  line24: value\n  line25: value\n  line26: value\n  line27: value\n  line28: value\n  line29: value\n  line30: value\n  line31: value\n  line32: value\n  line33: value\n  line34: value\n  line35: value\n  line36: value\n  line37: value\n  line38: value\n  line39: value\n  line40: value\n  line41: value\n  line42: value\n  line43: value\n  line44: value\n  line45: value\n  line46: value\n  line47: value\n  line48: value\n  line49: value\n  line50: value\n  line51: value\n  line52: value\n  line53: value\n  line54: value\n  line55: value\n  line56: value\n  line57: value\n  line58: value\n  line59: value\n}\n",
+        "name": "big",
+        "range": {
+          "end": 1075,
+          "endColumn": 1,
+          "endLine": 66,
+          "start": 112,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      }
+    ],
+    "frames": [
+      {
+        "dataReference": "big",
+        "elementId": "frame:01",
+        "entityType": "evt",
+        "identifier": "TheEventWithTheLongestNameAnyoneHasEverGivenToAnEventInAnEventModelSoItWraps",
+        "name": "01",
+        "range": {
+          "end": 110,
+          "endColumn": 97,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 97,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 1075,
+        "endColumn": 1,
+        "endLine": 66,
+        "start": 112,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "model": {
+    "data": [
+      {
+        "block": "{\n  from: block\n}\n",
+        "name": "data1",
+        "range": {
+          "end": 222,
+          "endColumn": 1,
+          "endLine": 12,
+          "start": 193,
+          "startColumn": 1,
+          "startLine": 9
+        }
+      }
+    ],
+    "frames": [
+      {
+        "dataInline": "{ x }",
+        "elementId": "frame:01",
+        "entityType": "cmd",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 32,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "dataInline": "{ a } { b }",
+        "elementId": "frame:02",
+        "entityType": "evt",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 58,
+          "endColumn": 26,
+          "endLine": 3,
+          "start": 35,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "dataInline": "{ \"a\": \"}\" }",
+        "dataType": "json",
+        "elementId": "frame:03",
+        "entityType": "cmd",
+        "identifier": "C",
+        "name": "03",
+        "range": {
+          "end": 92,
+          "endColumn": 34,
+          "endLine": 4,
+          "start": 61,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "dataInline": "\"say 'hi'\"",
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "D",
+        "name": "04",
+        "range": {
+          "end": 117,
+          "endColumn": 25,
+          "endLine": 5,
+          "start": 95,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "dataInline": "'single'",
+        "elementId": "frame:05",
+        "entityType": "cmd",
+        "identifier": "E",
+        "name": "05",
+        "range": {
+          "end": 140,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 120,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "dataInline": "{ inline: true }",
+        "dataReference": "data1",
+        "dataType": "jsobj",
+        "elementId": "frame:06",
+        "entityType": "evt",
+        "identifier": "F",
+        "name": "06",
+        "range": {
+          "end": 191,
+          "endColumn": 51,
+          "endLine": 7,
+          "start": 143,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 26,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 34,
+        "endLine": 4,
+        "start": 61,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 25,
+        "endLine": 5,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 140,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 120,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 191,
+        "endColumn": 51,
+        "endLine": 7,
+        "start": 143,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 193,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

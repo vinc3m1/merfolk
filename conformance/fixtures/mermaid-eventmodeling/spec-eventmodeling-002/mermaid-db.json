@@ -1,0 +1,46 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 100
+    },
+    {
+      "frame": "02",
+      "swimlane": 200
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "dataInlineValue": "{ productId: 7 }",
+      "entityIdentifier": "AddItem",
+      "modelEntityType": "cmd",
+      "name": "01"
+    },
+    {
+      "dataInlineValue": "{ productId: 7 }",
+      "entityIdentifier": "ItemAdded",
+      "modelEntityType": "evt",
+      "name": "02"
+    }
+  ],
+  "relations": [
+    {
+      "source": "01",
+      "target": "02"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 100,
+      "label": "Command/Read Model"
+    },
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

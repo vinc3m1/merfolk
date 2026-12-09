@@ -1,0 +1,85 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:001",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "001",
+        "range": {
+          "end": 27,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:999",
+        "entityType": "evt",
+        "identifier": "C",
+        "name": "999",
+        "range": {
+          "end": 58,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 27,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 43,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 30,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

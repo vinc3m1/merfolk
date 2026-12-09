@@ -1,0 +1,7 @@
+eventmodeling
+  tf 01 evt Start
+  tf 02 cmd Act ->> 01
+  tf 03 cmd Again ->> 02 ->> 04
+  tf 04 evt Done ->> 02 ->> 03
+  tf 05 evt Self ->> 05
+  rf 06 rmo Fresh

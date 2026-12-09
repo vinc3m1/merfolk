@@ -1,0 +1,12 @@
+{
+  "description": "Comments: '%%' lines (kept inside a data block, which Mermaid parses with its comments), '//' to the end of a line, '/* … */' across lines between any two tokens, and a '---' block that the hidden YAML rule takes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

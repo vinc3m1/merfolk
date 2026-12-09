@@ -1,0 +1,207 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "CartScreen",
+        "name": "01",
+        "range": {
+          "end": 35,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "dataInline": "{ productId: 7 }",
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "AddItem",
+        "name": "02",
+        "range": {
+          "end": 72,
+          "endColumn": 37,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "ItemAdded",
+        "name": "03",
+        "range": {
+          "end": 94,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 75,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "rmo",
+        "identifier": "CartItems",
+        "name": "04",
+        "range": {
+          "end": 123,
+          "endColumn": 29,
+          "endLine": 5,
+          "start": 97,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "sources": [
+          "03"
+        ]
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "ui",
+        "identifier": "CartScreen2",
+        "name": "05",
+        "range": {
+          "end": 146,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 126,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "frame:06",
+        "entityType": "cmd",
+        "identifier": "RemoveItem",
+        "name": "06",
+        "range": {
+          "end": 169,
+          "endColumn": 23,
+          "endLine": 7,
+          "start": 149,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "frame:07",
+        "entityType": "evt",
+        "identifier": "ItemRemoved",
+        "name": "07",
+        "range": {
+          "end": 193,
+          "endColumn": 24,
+          "endLine": 8,
+          "start": 172,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 37,
+        "endLine": 3,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 94,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 75,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 29,
+        "endLine": 5,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 126,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 23,
+        "endLine": 7,
+        "start": 149,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 193,
+        "endColumn": 24,
+        "endLine": 8,
+        "start": 172,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

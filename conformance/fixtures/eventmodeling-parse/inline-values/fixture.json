@@ -1,0 +1,12 @@
+{
+  "description": "Inline values as whole tokens: '{…}' greedy to the last '}' on its line, quoted values, a data type in backticks before them, a value right after the name, and a data block reference with one.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

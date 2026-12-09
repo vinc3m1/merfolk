@@ -1,0 +1,15 @@
+{
+  "description": "Frames and other statements past maxNodes: MF3002 (Mermaid has no limit).",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits frames and other statements to maxNodes",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Event modeling diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Duplicate event modeling frame ID \"01\" on line 4",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/eventmodeling/eventmodeling.spec.ts parse call 9",
+  "stages": [
+    "mermaidDb"
+  ]
+}

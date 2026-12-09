@@ -1,0 +1,11 @@
+{
+  "description": "The example in Mermaid's demos/eventmodeling.html (commented out there): a data entity needs a block, so its inline value is rejected; lenient mode skips it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/eventmodeling.html (the commented-out pre block)",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

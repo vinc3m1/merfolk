@@ -1,0 +1,9 @@
+{
+  "description": "Event modeling diagram documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/eventmodeling.md block 5",
+  "stages": [
+    "mermaidDb"
+  ]
+}

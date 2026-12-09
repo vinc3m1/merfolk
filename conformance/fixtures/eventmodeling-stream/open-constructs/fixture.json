@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix through an unclosed block comment and an empty data block: until the comment closes, and while a later '}' line could still extend the empty block, nothing after it is drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

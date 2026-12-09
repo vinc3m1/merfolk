@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a model entity type (ui, pcr, rmo, cmd, evt or their long names) after frame 123, found '4'",
+      "range": {
+        "end": 37,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a model entity type (ui, pcr, rmo, cmd, evt or their long names) after frame 123, found '4'",
+      "range": {
+        "end": 37,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+eventmodeling
+  tf 01 ui CartScreen
+  tf 02 cmd AddItem
+    ->> 01
+  tf 03 evt ItemAdded [[added]]
+data added {
+  productId: 7
+}
+  tf 04 rmo Cart

@@ -13,9 +13,13 @@ package com.makeramen.merfolk.core
  * colour is dropped (Mermaid's encodeEntities, [styleSemicolons]); and one `\n` is appended, as
  * Mermaid does before lexing.
  *
+ * With [keepComments] the comment lines stay (Mermaid's `code.withComments`, which a diagram whose
+ * database sets `preserveCommentsWhenParsing` parses: event modeling diagrams); [detectionText] then
+ * has them too, so such a source is for a family's parser, never for [DiagramDetector].
+ *
  * Port changes line by line to `MermaidSource.swift`.
  */
-internal class MermaidSource(private val original: String) {
+internal class MermaidSource(private val original: String, keepComments: Boolean = false) {
     /** The cleaned text. Always ends with the appended `\n`. */
     val text: String
 
@@ -135,7 +139,7 @@ internal class MermaidSource(private val original: String) {
         }
         val m = kept.length
         val removed = ArrayList<Int>()
-        pos = 0
+        pos = if (keepComments) m else 0
         while (pos < m) {
             val lineStart = pos
             var q = pos

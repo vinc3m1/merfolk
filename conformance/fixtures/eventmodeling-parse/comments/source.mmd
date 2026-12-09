@@ -1,0 +1,14 @@
+eventmodeling
+%% a comment line
+  tf 01 ui A // after a frame
+  tf /* inside */ 02 cmd B
+/* across
+   lines */
+---
+hidden: yes
+---
+  tf 03 evt C [[d]]
+data d {
+  %% kept in the block
+  x: 1
+}

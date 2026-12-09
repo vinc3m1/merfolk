@@ -1,0 +1,15 @@
+eventmodeling
+  tf 01 cmd Add
+  tf 02 evt Added
+
+entity Cart.Item
+entity Order
+note 02 `md` {
+  # A note
+  in Markdown
+}
+gwt 02
+  given evt Added evt Added
+  when cmd Add
+  then evt Added
+gwt 99 given rmo Order then ui Order

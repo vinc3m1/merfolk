@@ -1,0 +1,28 @@
+[
+  {
+    "width": 360
+  },
+  {
+    "width": 360,
+    "policy": "asAuthored"
+  },
+  {
+    "width": 2048
+  },
+  {
+    "width": 2048,
+    "prior": {
+      "flipped": true
+    }
+  },
+  {
+    "width": 2048,
+    "prior": {
+      "flipped": true
+    },
+    "streaming": true
+  },
+  {
+    "width": 200
+  }
+]

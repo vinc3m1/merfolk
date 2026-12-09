@@ -1,0 +1,177 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "Shop.Screen",
+        "name": "01",
+        "range": {
+          "end": 38,
+          "endColumn": 25,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "Cart.AddItem",
+        "name": "02",
+        "range": {
+          "end": 63,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 41,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "Cart.ItemAdded",
+        "name": "03",
+        "range": {
+          "end": 90,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "Cart.ItemAdded2",
+        "name": "04",
+        "range": {
+          "end": 136,
+          "endColumn": 46,
+          "endLine": 5,
+          "start": 93,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "rmo",
+        "identifier": "a.b.c",
+        "name": "05",
+        "range": {
+          "end": 154,
+          "endColumn": 18,
+          "endLine": 6,
+          "start": 139,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "frame:06",
+        "entityType": "ui",
+        "identifier": "Shop.Other",
+        "name": "06",
+        "range": {
+          "end": 176,
+          "endColumn": 22,
+          "endLine": 7,
+          "start": 157,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 38,
+        "endColumn": 25,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 25,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 90,
+        "endColumn": 27,
+        "endLine": 4,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 136,
+        "endColumn": 46,
+        "endLine": 5,
+        "start": 93,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 154,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 176,
+        "endColumn": 22,
+        "endLine": 7,
+        "start": 157,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

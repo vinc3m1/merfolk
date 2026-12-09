@@ -1,0 +1,3373 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "swimlane:0",
+      "swimlane:100",
+      "swimlane:200",
+      "swimlane:201",
+      "swimlane:202",
+      "frame:01",
+      "frame:02",
+      "relation:0",
+      "frame:03",
+      "relation:1",
+      "frame:04",
+      "frame:05",
+      "relation:2",
+      "frame:06",
+      "relation:3",
+      "frame:07",
+      "relation:4"
+    ],
+    "report": {
+      "adaptations": [
+        "flipDirection"
+      ],
+      "decision": {
+        "flipped": true
+      },
+      "direction": "TB",
+      "fitTextSize": 9.825,
+      "fits": false,
+      "layouts": 2,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "UI CartUI, frame 01",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 40.000,
+            "width": 72.000,
+            "x": 12.000,
+            "y": 76.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 40.000,
+              "width": 72.000,
+              "x": 12.000,
+              "y": 76.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:01",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:0",
+          "sourceRange": {
+            "end": 31,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 16,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Command AddItem, frame 02",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 47.000,
+            "width": 72.000,
+            "x": 102.000,
+            "y": 96.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 72.000,
+              "x": 102.000,
+              "y": 96.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:02",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:100",
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Event ItemAdded, frame 03",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 47.000,
+            "width": 72.000,
+            "x": 192.000,
+            "y": 120.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 72.000,
+              "x": 192.000,
+              "y": 120.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:03",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:200",
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Event InventoryChanged, reset frame 04",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 82.000,
+            "width": 72.000,
+            "x": 282.000,
+            "y": 143.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 82.000,
+              "width": 72.000,
+              "x": 282.000,
+              "y": 143.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:04",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:201",
+          "sourceRange": {
+            "end": 111,
+            "endColumn": 38,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Processor InventoryProcessor, frame 05",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 82.000,
+            "width": 72.000,
+            "x": 12.000,
+            "y": 184.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 82.000,
+              "width": 72.000,
+              "x": 12.000,
+              "y": 184.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:05",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:0",
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 31,
+            "endLine": 6,
+            "start": 114,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Command ChangeInventory, frame 06",
+          "accessibilityOrder": 13,
+          "bounds": {
+            "height": 64.500,
+            "width": 72.000,
+            "x": 102.000,
+            "y": 225.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 64.500,
+              "width": 72.000,
+              "x": 102.000,
+              "y": 225.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:06",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:100",
+          "sourceRange": {
+            "end": 170,
+            "endColumn": 28,
+            "endLine": 7,
+            "start": 145,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Event InventoryChanged, frame 07",
+          "accessibilityOrder": 15,
+          "bounds": {
+            "height": 82.000,
+            "width": 72.000,
+            "x": 372.000,
+            "y": 257.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 82.000,
+              "width": 72.000,
+              "x": 372.000,
+              "y": 257.750
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:07",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:202",
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "CartUI to AddItem",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 9.000,
+            "width": 18.000,
+            "x": 84.000,
+            "y": 103.167
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 84.000,
+                "y": 103.167
+              },
+              {
+                "x": 102.000,
+                "y": 112.167
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "AddItem to ItemAdded",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 7.833,
+            "width": 18.000,
+            "x": 174.000,
+            "y": 127.833
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 174.000,
+                "y": 127.833
+              },
+              {
+                "x": 192.000,
+                "y": 135.667
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:1",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "InventoryChanged to InventoryProcessor",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 16.470,
+            "width": 198.000,
+            "x": 84.000,
+            "y": 198.167
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 282.000,
+                "y": 198.167
+              },
+              {
+                "x": 84.000,
+                "y": 211.833
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:2",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 31,
+            "endLine": 6,
+            "start": 114,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "InventoryProcessor to ChangeInventory",
+          "accessibilityOrder": 14,
+          "bounds": {
+            "height": 7.833,
+            "width": 18.000,
+            "x": 84.000,
+            "y": 239.167
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 84.000,
+                "y": 239.167
+              },
+              {
+                "x": 102.000,
+                "y": 247.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:3",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 170,
+            "endColumn": 28,
+            "endLine": 7,
+            "start": 145,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "ChangeInventory to InventoryChanged",
+          "accessibilityOrder": 16,
+          "bounds": {
+            "height": 19.237,
+            "width": 198.000,
+            "x": 174.000,
+            "y": 268.500
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 174.000,
+                "y": 268.500
+              },
+              {
+                "x": 372.000,
+                "y": 285.083
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:4",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "UI/Automation swimlane, 2 frames",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 335.750,
+            "width": 80.000,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 335.750,
+              "width": 80.000,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:0",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 31,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 16,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Command/Read Model swimlane, 2 frames",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 335.750,
+            "width": 80.000,
+            "x": 98.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 335.750,
+              "width": 80.000,
+              "x": 98.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:100",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Events swimlane, 1 frame",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 335.750,
+            "width": 80.000,
+            "x": 188.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 335.750,
+              "width": 80.000,
+              "x": 188.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:200",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Stream: External swimlane, 1 frame",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 335.750,
+            "width": 80.000,
+            "x": 278.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 335.750,
+              "width": 80.000,
+              "x": 278.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:201",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 111,
+            "endColumn": 38,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Stream: Cart swimlane, 1 frame",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 335.750,
+            "width": 80.000,
+            "x": 368.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 335.750,
+              "width": 80.000,
+              "x": 368.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:202",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        }
+      ],
+      "height": 351.750,
+      "ops": [
+        {
+          "element": "swimlane:0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 335.750,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 80.000,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 73.920,
+                "x": 11.040,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 7,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 11.040
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 13,
+                  "start": 7,
+                  "width": 55.440,
+                  "x": 20.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "UI/Automation",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:100",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 335.750,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 80.000,
+              "x": 98.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 52.500,
+                "width": 73.920,
+                "x": 101.040,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 7,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 101.040
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 13,
+                  "start": 7,
+                  "width": 46.200,
+                  "x": 114.900
+                },
+                {
+                  "baseline": 62.200,
+                  "end": 18,
+                  "start": 13,
+                  "width": 46.200,
+                  "x": 114.900
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Command/Read Model",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:200",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 335.750,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 80.000,
+              "x": 188.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 200.280,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 200.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:201",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 335.750,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 80.000,
+              "x": 278.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 52.500,
+                "width": 73.920,
+                "x": 281.040,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 8,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 285.660
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 15,
+                  "hyphen": true,
+                  "start": 8,
+                  "width": 73.920,
+                  "x": 281.040
+                },
+                {
+                  "baseline": 62.200,
+                  "end": 16,
+                  "start": 15,
+                  "width": 9.240,
+                  "x": 313.380
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Stream: External",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:202",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 335.750,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 80.000,
+              "x": 368.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 64.680,
+                "x": 375.660,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 8,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 375.660
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 12,
+                  "start": 8,
+                  "width": 36.960,
+                  "x": 389.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Stream: Cart",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:01",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emUiFill"
+              },
+              "height": 40.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emUiStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 12.000,
+              "y": 76.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 20.280,
+                "y": 87.750
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 98.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 20.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "CartUI",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:02",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emCommandFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emCommandStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 102.000,
+              "y": 96.500
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 55.440,
+                "x": 110.280,
+                "y": 102.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 113.700,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 110.280
+                },
+                {
+                  "baseline": 131.200,
+                  "end": 7,
+                  "start": 5,
+                  "width": 18.480,
+                  "x": 128.760
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AddItem",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:03",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 192.000,
+              "y": 120.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 55.440,
+                "x": 200.280,
+                "y": 126.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 137.200,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 200.280
+                },
+                {
+                  "baseline": 154.700,
+                  "end": 9,
+                  "start": 5,
+                  "width": 36.960,
+                  "x": 209.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ItemAdded",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:04",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 82.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 282.000,
+              "y": 143.500
+            },
+            {
+              "box": {
+                "height": 70.000,
+                "width": 55.440,
+                "x": 290.280,
+                "y": 149.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 160.700,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 290.280
+                },
+                {
+                  "baseline": 178.200,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 5,
+                  "width": 55.440,
+                  "x": 290.280
+                },
+                {
+                  "baseline": 195.700,
+                  "end": 15,
+                  "hyphen": true,
+                  "start": 10,
+                  "width": 55.440,
+                  "x": 290.280
+                },
+                {
+                  "baseline": 213.200,
+                  "end": 16,
+                  "start": 15,
+                  "width": 9.240,
+                  "x": 313.380
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryChanged",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:05",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emProcessorFill"
+              },
+              "height": 82.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emProcessorStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 12.000,
+              "y": 184.500
+            },
+            {
+              "box": {
+                "height": 70.000,
+                "width": 55.440,
+                "x": 20.280,
+                "y": 190.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 201.700,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 20.280
+                },
+                {
+                  "baseline": 219.200,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 5,
+                  "width": 55.440,
+                  "x": 20.280
+                },
+                {
+                  "baseline": 236.700,
+                  "end": 15,
+                  "hyphen": true,
+                  "start": 10,
+                  "width": 55.440,
+                  "x": 20.280
+                },
+                {
+                  "baseline": 254.200,
+                  "end": 18,
+                  "start": 15,
+                  "width": 27.720,
+                  "x": 34.140
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryProcessor",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:06",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emCommandFill"
+              },
+              "height": 64.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emCommandStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 102.000,
+              "y": 225.500
+            },
+            {
+              "box": {
+                "height": 52.500,
+                "width": 55.440,
+                "x": 110.280,
+                "y": 231.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 242.700,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 110.280
+                },
+                {
+                  "baseline": 260.200,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 5,
+                  "width": 55.440,
+                  "x": 110.280
+                },
+                {
+                  "baseline": 277.700,
+                  "end": 15,
+                  "start": 10,
+                  "width": 46.200,
+                  "x": 114.900
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ChangeInventory",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:07",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 82.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 72.000,
+              "x": 372.000,
+              "y": 257.750
+            },
+            {
+              "box": {
+                "height": 70.000,
+                "width": 55.440,
+                "x": 380.280,
+                "y": 263.750
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 274.950,
+                  "end": 5,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 380.280
+                },
+                {
+                  "baseline": 292.450,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 5,
+                  "width": 55.440,
+                  "x": 380.280
+                },
+                {
+                  "baseline": 309.950,
+                  "end": 15,
+                  "hyphen": true,
+                  "start": 10,
+                  "width": 55.440,
+                  "x": 380.280
+                },
+                {
+                  "baseline": 327.450,
+                  "end": 16,
+                  "start": 15,
+                  "width": 9.240,
+                  "x": 403.380
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryChanged",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "relation:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 84.000,
+                  "y": 103.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 102.000,
+                  "y": 112.167
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 91.490,
+                  "y": 110.825
+                },
+                {
+                  "cmd": "L",
+                  "x": 102.000,
+                  "y": 112.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 94.621,
+                  "y": 104.564
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 174.000,
+                  "y": 127.833
+                },
+                {
+                  "cmd": "L",
+                  "x": 192.000,
+                  "y": 135.667
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 181.434,
+                  "y": 134.886
+                },
+                {
+                  "cmd": "L",
+                  "x": 192.000,
+                  "y": 135.667
+                },
+                {
+                  "cmd": "L",
+                  "x": 184.227,
+                  "y": 128.467
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 282.000,
+                  "y": 198.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 84.000,
+                  "y": 211.833
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 93.735,
+                  "y": 207.653
+                },
+                {
+                  "cmd": "L",
+                  "x": 84.000,
+                  "y": 211.833
+                },
+                {
+                  "cmd": "L",
+                  "x": 94.217,
+                  "y": 214.636
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 84.000,
+                  "y": 239.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 102.000,
+                  "y": 247.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 91.434,
+                  "y": 246.219
+                },
+                {
+                  "cmd": "L",
+                  "x": 102.000,
+                  "y": 247.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 94.227,
+                  "y": 239.800
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:4",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 174.000,
+                  "y": 268.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 372.000,
+                  "y": 285.083
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 361.743,
+                  "y": 287.737
+                },
+                {
+                  "cmd": "L",
+                  "x": 372.000,
+                  "y": 285.083
+                },
+                {
+                  "cmd": "L",
+                  "x": 362.327,
+                  "y": 280.761
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "emArrowhead": "#ccccccff",
+          "emCommandFill": "#3e547cff",
+          "emCommandStroke": "#5c6d8cff",
+          "emEventFill": "#7c5f3eff",
+          "emEventStroke": "#8c755cff",
+          "emProcessorFill": "#78517bff",
+          "emProcessorStroke": "#8a6d8cff",
+          "emReadModelFill": "#547c3eff",
+          "emReadModelStroke": "#6d8c5cff",
+          "emRelationStroke": "#ccccccff",
+          "emSwimlaneBackgroundOdd": "#404040ff",
+          "emSwimlaneBackgroundStroke": "#525252ff",
+          "emUiFill": "#2d2d2dff",
+          "emUiStroke": "#555555ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "textColor": "#ccccccff",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "emArrowhead": "#000000ff",
+          "emCommandFill": "#bcd6feff",
+          "emCommandStroke": "#679ac3ff",
+          "emEventFill": "#ffb778ff",
+          "emEventStroke": "#c19a0fff",
+          "emProcessorFill": "#edb3f6ff",
+          "emProcessorStroke": "#b88cbfff",
+          "emReadModelFill": "#d3f1a2ff",
+          "emReadModelStroke": "#a3b732ff",
+          "emRelationStroke": "#000000ff",
+          "emSwimlaneBackgroundOdd": "#fafafaff",
+          "emSwimlaneBackgroundStroke": "#f0f0f0ff",
+          "emUiFill": "#ffffffff",
+          "emUiStroke": "#dbdadaff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "textColor": "#28253dff",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "flipDirection"
+        ],
+        "measurerFallback": false
+      },
+      "width": 456.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "swimlane:0",
+      "swimlane:100",
+      "swimlane:200",
+      "swimlane:201",
+      "swimlane:202",
+      "frame:01",
+      "frame:02",
+      "relation:0",
+      "frame:03",
+      "relation:1",
+      "frame:04",
+      "frame:05",
+      "relation:2",
+      "frame:06",
+      "relation:3",
+      "frame:07",
+      "relation:4"
+    ],
+    "report": {
+      "adaptations": [
+        "flipDirection"
+      ],
+      "decision": {
+        "flipped": true
+      },
+      "direction": "TB",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "UI CartUI, frame 01",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 40.000,
+            "width": 100.000,
+            "x": 12.000,
+            "y": 59.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 40.000,
+              "width": 100.000,
+              "x": 12.000,
+              "y": 59.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:01",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:0",
+          "sourceRange": {
+            "end": 31,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 16,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Command AddItem, frame 02",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 40.000,
+            "width": 100.000,
+            "x": 130.000,
+            "y": 79.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 40.000,
+              "width": 100.000,
+              "x": 130.000,
+              "y": 79.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:02",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:100",
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Event ItemAdded, frame 03",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 40.000,
+            "width": 100.000,
+            "x": 248.000,
+            "y": 99.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 40.000,
+              "width": 100.000,
+              "x": 248.000,
+              "y": 99.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:03",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:200",
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Event InventoryChanged, reset frame 04",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 47.000,
+            "width": 100.000,
+            "x": 366.000,
+            "y": 119.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 100.000,
+              "x": 366.000,
+              "y": 119.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:04",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:201",
+          "sourceRange": {
+            "end": 111,
+            "endColumn": 38,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Processor InventoryProcessor, frame 05",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 47.000,
+            "width": 100.000,
+            "x": 12.000,
+            "y": 142.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 100.000,
+              "x": 12.000,
+              "y": 142.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:05",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:0",
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 31,
+            "endLine": 6,
+            "start": 114,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Command ChangeInventory, frame 06",
+          "accessibilityOrder": 13,
+          "bounds": {
+            "height": 47.000,
+            "width": 100.000,
+            "x": 130.000,
+            "y": 166.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 100.000,
+              "x": 130.000,
+              "y": 166.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:06",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:100",
+          "sourceRange": {
+            "end": 170,
+            "endColumn": 28,
+            "endLine": 7,
+            "start": 145,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Event InventoryChanged, frame 07",
+          "accessibilityOrder": 15,
+          "bounds": {
+            "height": 47.000,
+            "width": 100.000,
+            "x": 484.000,
+            "y": 189.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 47.000,
+              "width": 100.000,
+              "x": 484.000,
+              "y": 189.500
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "frame:07",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "swimlane:202",
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "CartUI to AddItem",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 6.755,
+            "width": 18.000,
+            "x": 112.000,
+            "y": 85.578
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 112.000,
+                "y": 85.667
+              },
+              {
+                "x": 130.000,
+                "y": 92.333
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "AddItem to ItemAdded",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 6.755,
+            "width": 18.000,
+            "x": 230.000,
+            "y": 105.578
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 230.000,
+                "y": 105.667
+              },
+              {
+                "x": 248.000,
+                "y": 112.333
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:1",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "InventoryChanged to InventoryProcessor",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 11.023,
+            "width": 254.000,
+            "x": 112.000,
+            "y": 150.333
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 366.000,
+                "y": 150.333
+              },
+              {
+                "x": 112.000,
+                "y": 158.167
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:2",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 31,
+            "endLine": 6,
+            "start": 114,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "InventoryProcessor to ChangeInventory",
+          "accessibilityOrder": 14,
+          "bounds": {
+            "height": 7.833,
+            "width": 18.000,
+            "x": 112.000,
+            "y": 173.833
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 112.000,
+                "y": 173.833
+              },
+              {
+                "x": 130.000,
+                "y": 181.667
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:3",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 170,
+            "endColumn": 28,
+            "endLine": 7,
+            "start": 145,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "ChangeInventory to InventoryChanged",
+          "accessibilityOrder": 16,
+          "bounds": {
+            "height": 11.023,
+            "width": 254.000,
+            "x": 230.000,
+            "y": 197.333
+          },
+          "hitShape": {
+            "halfWidth": 0.500,
+            "points": [
+              {
+                "x": 230.000,
+                "y": 197.333
+              },
+              {
+                "x": 484.000,
+                "y": 205.167
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "relation:4",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "UI/Automation swimlane, 2 frames",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 232.500,
+            "width": 108.000,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 232.500,
+              "width": 108.000,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:0",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 31,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 16,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Command/Read Model swimlane, 2 frames",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 232.500,
+            "width": 108.000,
+            "x": 126.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 232.500,
+              "width": 108.000,
+              "x": 126.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:100",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 51,
+            "endColumn": 20,
+            "endLine": 3,
+            "start": 34,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Events swimlane, 1 frame",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 232.500,
+            "width": 108.000,
+            "x": 244.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 232.500,
+              "width": 108.000,
+              "x": 244.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:200",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 73,
+            "endColumn": 22,
+            "endLine": 4,
+            "start": 54,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Stream: External swimlane, 1 frame",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 232.500,
+            "width": 108.000,
+            "x": 362.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 232.500,
+              "width": 108.000,
+              "x": 362.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:201",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 111,
+            "endColumn": 38,
+            "endLine": 5,
+            "start": 76,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Stream: Cart swimlane, 1 frame",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 232.500,
+            "width": 108.000,
+            "x": 480.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 232.500,
+              "width": 108.000,
+              "x": 480.000,
+              "y": 8.000
+            },
+            "cornerRadius": 3.000,
+            "type": "roundedRect"
+          },
+          "id": "swimlane:202",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 204,
+            "endColumn": 34,
+            "endLine": 8,
+            "start": 173,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        }
+      ],
+      "height": 248.500,
+      "ops": [
+        {
+          "element": "swimlane:0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 232.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 108.000,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 101.640,
+                "x": 11.180,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 11.180
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 13,
+                  "start": 10,
+                  "width": 27.720,
+                  "x": 48.140
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "UI/Automation",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:100",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 232.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 108.000,
+              "x": 126.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 101.640,
+                "x": 129.180,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 10,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 129.180
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 18,
+                  "start": 10,
+                  "width": 69.300,
+                  "x": 145.350
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Command/Read Model",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:200",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 232.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 108.000,
+              "x": 244.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 270.280,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 270.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Events",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:201",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 232.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 108.000,
+              "x": 362.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 73.920,
+                "x": 379.040,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 8,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 383.660
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 16,
+                  "start": 8,
+                  "width": 73.920,
+                  "x": 379.040
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Stream: External",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "swimlane:202",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emSwimlaneBackgroundOdd"
+              },
+              "height": 232.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emSwimlaneBackgroundStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 108.000,
+              "x": 480.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 64.680,
+                "x": 501.660,
+                "y": 16.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 27.200,
+                  "end": 8,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 501.660
+                },
+                {
+                  "baseline": 44.700,
+                  "end": 12,
+                  "start": 8,
+                  "width": 36.960,
+                  "x": 515.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Stream: Cart",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:01",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emUiFill"
+              },
+              "height": 40.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emUiStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 12.000,
+              "y": 59.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 55.440,
+                "x": 34.280,
+                "y": 70.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 81.450,
+                  "end": 6,
+                  "start": 0,
+                  "width": 55.440,
+                  "x": 34.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "CartUI",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:02",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emCommandFill"
+              },
+              "height": 40.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emCommandStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 130.000,
+              "y": 79.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 147.660,
+                "y": 90.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 101.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 147.660
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AddItem",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:03",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 40.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 248.000,
+              "y": 99.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 83.160,
+                "x": 256.420,
+                "y": 110.250
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 121.450,
+                  "end": 9,
+                  "start": 0,
+                  "width": 83.160,
+                  "x": 256.420
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ItemAdded",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:04",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 366.000,
+              "y": 119.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 92.400,
+                "x": 369.800,
+                "y": 125.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 136.200,
+                  "end": 9,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 369.800
+                },
+                {
+                  "baseline": 153.700,
+                  "end": 16,
+                  "start": 9,
+                  "width": 64.680,
+                  "x": 383.660
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryChanged",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:05",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emProcessorFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emProcessorStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 12.000,
+              "y": 142.500
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 92.400,
+                "x": 15.800,
+                "y": 148.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 159.700,
+                  "end": 9,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 15.800
+                },
+                {
+                  "baseline": 177.200,
+                  "end": 18,
+                  "start": 9,
+                  "width": 83.160,
+                  "x": 20.420
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryProcessor",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:06",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emCommandFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emCommandStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 130.000,
+              "y": 166.000
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 92.400,
+                "x": 133.800,
+                "y": 172.000
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 183.200,
+                  "end": 9,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 133.800
+                },
+                {
+                  "baseline": 200.700,
+                  "end": 15,
+                  "start": 9,
+                  "width": 55.440,
+                  "x": 152.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ChangeInventory",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "frame:07",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 3.000,
+              "fill": {
+                "token": "emEventFill"
+              },
+              "height": 47.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "emEventStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 100.000,
+              "x": 484.000,
+              "y": 189.500
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 92.400,
+                "x": 487.800,
+                "y": 195.500
+              },
+              "color": {
+                "token": "textColor"
+              },
+              "lines": [
+                {
+                  "baseline": 206.700,
+                  "end": 9,
+                  "hyphen": true,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 487.800
+                },
+                {
+                  "baseline": 224.200,
+                  "end": 16,
+                  "start": 9,
+                  "width": 64.680,
+                  "x": 501.660
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "InventoryChanged",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "relation:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 112.000,
+                  "y": 85.667
+                },
+                {
+                  "cmd": "L",
+                  "x": 130.000,
+                  "y": 92.333
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 119.407,
+                  "y": 92.142
+                },
+                {
+                  "cmd": "L",
+                  "x": 130.000,
+                  "y": 92.333
+                },
+                {
+                  "cmd": "L",
+                  "x": 121.838,
+                  "y": 85.578
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 230.000,
+                  "y": 105.667
+                },
+                {
+                  "cmd": "L",
+                  "x": 248.000,
+                  "y": 112.333
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 237.407,
+                  "y": 112.142
+                },
+                {
+                  "cmd": "L",
+                  "x": 248.000,
+                  "y": 112.333
+                },
+                {
+                  "cmd": "L",
+                  "x": 239.838,
+                  "y": 105.578
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 366.000,
+                  "y": 150.333
+                },
+                {
+                  "cmd": "L",
+                  "x": 112.000,
+                  "y": 158.167
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 121.887,
+                  "y": 154.360
+                },
+                {
+                  "cmd": "L",
+                  "x": 112.000,
+                  "y": 158.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 122.103,
+                  "y": 161.357
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 112.000,
+                  "y": 173.833
+                },
+                {
+                  "cmd": "L",
+                  "x": 130.000,
+                  "y": 181.667
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 119.434,
+                  "y": 180.886
+                },
+                {
+                  "cmd": "L",
+                  "x": 130.000,
+                  "y": 181.667
+                },
+                {
+                  "cmd": "L",
+                  "x": 122.227,
+                  "y": 174.467
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        },
+        {
+          "element": "relation:4",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 230.000,
+                  "y": 197.333
+                },
+                {
+                  "cmd": "L",
+                  "x": 484.000,
+                  "y": 205.167
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "emRelationStroke"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 473.897,
+                  "y": 208.357
+                },
+                {
+                  "cmd": "L",
+                  "x": 484.000,
+                  "y": 205.167
+                },
+                {
+                  "cmd": "L",
+                  "x": 474.113,
+                  "y": 201.360
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "emArrowhead"
+              },
+              "op": "path",
+              "stroke": null
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "emArrowhead": "#ccccccff",
+          "emCommandFill": "#3e547cff",
+          "emCommandStroke": "#5c6d8cff",
+          "emEventFill": "#7c5f3eff",
+          "emEventStroke": "#8c755cff",
+          "emProcessorFill": "#78517bff",
+          "emProcessorStroke": "#8a6d8cff",
+          "emReadModelFill": "#547c3eff",
+          "emReadModelStroke": "#6d8c5cff",
+          "emRelationStroke": "#ccccccff",
+          "emSwimlaneBackgroundOdd": "#404040ff",
+          "emSwimlaneBackgroundStroke": "#525252ff",
+          "emUiFill": "#2d2d2dff",
+          "emUiStroke": "#555555ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "textColor": "#ccccccff",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "emArrowhead": "#000000ff",
+          "emCommandFill": "#bcd6feff",
+          "emCommandStroke": "#679ac3ff",
+          "emEventFill": "#ffb778ff",
+          "emEventStroke": "#c19a0fff",
+          "emProcessorFill": "#edb3f6ff",
+          "emProcessorStroke": "#b88cbfff",
+          "emReadModelFill": "#d3f1a2ff",
+          "emReadModelStroke": "#a3b732ff",
+          "emRelationStroke": "#000000ff",
+          "emSwimlaneBackgroundOdd": "#fafafaff",
+          "emSwimlaneBackgroundStroke": "#f0f0f0ff",
+          "emUiFill": "#ffffffff",
+          "emUiStroke": "#dbdadaff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "textColor": "#28253dff",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "flipDirection"
+        ],
+        "measurerFallback": false
+      },
+      "width": 596.000
+    },
+    "streaming": false,
+    "widthClass": "w600"
+  }
+]

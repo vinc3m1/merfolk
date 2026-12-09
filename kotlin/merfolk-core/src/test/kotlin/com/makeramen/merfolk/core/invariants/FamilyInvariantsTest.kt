@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core.invariants
 
+import com.makeramen.merfolk.core.Adaptations
 import com.makeramen.merfolk.core.ArchitectureModel
 import com.makeramen.merfolk.core.ArchitectureSide
 import com.makeramen.merfolk.core.BlockModel
@@ -10,6 +11,9 @@ import com.makeramen.merfolk.core.ClassRelationType
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.ErModel
+import com.makeramen.merfolk.core.EventModelingLayout
+import com.makeramen.merfolk.core.EventModelingModel
+import com.makeramen.merfolk.core.EventModelingScene
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GanttSchedule
@@ -23,6 +27,7 @@ import com.makeramen.merfolk.core.IshikawaModel
 import com.makeramen.merfolk.core.KanbanModel
 import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PacketModel
+import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.QuadrantModel
@@ -89,6 +94,7 @@ class FamilyInvariantsTest {
         "c4" to ::c4,
         "info" to ::info,
         "ishikawa" to ::ishikawa,
+        "eventmodeling" to ::eventModeling,
     )
 
     // ---- shared checks ----
@@ -298,6 +304,47 @@ class FamilyInvariantsTest {
         for (el in model.elements) el.alias?.let { ids[it] = el.elementId }
         for (b in model.boundaries) b.alias?.let { ids[it] = b.elementId }
         edgeEnds(case, f, scene, model.rels.map { Triple(it.elementId, ids[it.string("from") ?: ""] ?: "", ids[it.string("to") ?: ""] ?: "") }, 0.5, drawn = true)
+    }
+
+    private fun eventModeling(case: InvariantCase, scene: Scene, f: Failures) {
+        val model = case.model as EventModelingModel
+        val els = byId(scene)
+        // Time runs right: each frame's box starts right of the one before (Mermaid's 70 overlap still
+        // moves it at least 30); turned for a phone, it runs down: each starts below the one before.
+        val down = Adaptations.FLIP_DIRECTION in scene.report.adaptations
+        var last: Box? = null
+        for (fr in model.frames) {
+            val el = els[fr.elementId] ?: continue
+            last?.let {
+                val after = if (down) el.bounds.y > it.y else el.bounds.x > it.x
+                f.check(case, after) { "${el.id} ${el.bounds} does not start ${if (down) "below" else "right of"} the frame before it $it" }
+            }
+            last = el.bounds
+        }
+        // A relation runs from its source's box to its target's box.
+        val s = EventModelingLayout.structure(model)
+        for (r in 0 until s.relations) {
+            val id = "relation:$r"
+            val from = els[model.frames[s.source[r]].elementId]?.bounds ?: continue
+            val to = els[model.frames[s.target[r]].elementId]?.bounds ?: continue
+            val line = groupOps(scene, id).filterIsInstance<DrawOp.Path>().firstOrNull()
+            if (line == null) {
+                f.add(case, "$id draws no line")
+                continue
+            }
+            val a = line.commands.first() as PathCommand.MoveTo
+            val b = line.commands[1] as PathCommand.LineTo
+            f.check(case, InvariantChecks.contains(from, Box(a.x, a.y, 0.0, 0.0), 1e-6)) { "$id starts at (${a.x}, ${a.y}), off its source $from" }
+            f.check(case, InvariantChecks.contains(to, Box(b.x, b.y, 0.0, 0.0), 1e-6)) { "$id ends at (${b.x}, ${b.y}), off its target $to" }
+        }
+        // Read: the swimlanes, then each frame followed by the relations into it.
+        val order = ArrayList<String>()
+        for (k in 0 until s.lanes) order.add(EventModelingScene.laneId(s, k))
+        for (i in model.frames.indices) {
+            order.add(model.frames[i].elementId)
+            for (r in 0 until s.relations) if (s.target[r] == i) order.add("relation:$r")
+        }
+        readingOrder(case, f, scene, order, "swimlanes, then frames each with the relations into it")
     }
 
     private fun mindmap(case: InvariantCase, scene: Scene, f: Failures) {

@@ -539,6 +539,7 @@ public final class com/makeramen/merfolk/core/DiagramType {
 	public static final field CLASS Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field Companion Lcom/makeramen/merfolk/core/DiagramType$Companion;
 	public static final field ER Lcom/makeramen/merfolk/core/DiagramType;
+	public static final field EVENT_MODELING Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field FLOWCHART Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field GANTT Lcom/makeramen/merfolk/core/DiagramType;
 	public static final field GIT_GRAPH Lcom/makeramen/merfolk/core/DiagramType;
@@ -682,6 +683,7 @@ public final class com/makeramen/merfolk/core/ElementRole {
 	public static final field ENTITY Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field EVENT Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field FIELD Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field FRAME Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field GROUP Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field INTERFACE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field LINE Lcom/makeramen/merfolk/core/ElementRole;
@@ -703,6 +705,7 @@ public final class com/makeramen/merfolk/core/ElementRole {
 	public static final field SLICE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field STATE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field SUBGRAPH Lcom/makeramen/merfolk/core/ElementRole;
+	public static final field SWIMLANE Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field TASK Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field TRANSITION Lcom/makeramen/merfolk/core/ElementRole;
 	public static final field VALUE Lcom/makeramen/merfolk/core/ElementRole;
@@ -835,6 +838,88 @@ public final class com/makeramen/merfolk/core/EstimatedSize$Companion {
 	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;)Lcom/makeramen/merfolk/core/EstimatedSize;
 	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;)Lcom/makeramen/merfolk/core/EstimatedSize;
 	public final fun ofText (Ljava/lang/String;)Lcom/makeramen/merfolk/core/EstimatedSize;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingData {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlock ()Ljava/lang/String;
+	public final fun getDataType ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingEntity {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingFrame {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDataInline ()Ljava/lang/String;
+	public final fun getDataReference ()Ljava/lang/String;
+	public final fun getDataType ()Ljava/lang/String;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getEntityType ()Ljava/lang/String;
+	public final fun getIdentifier ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getReset ()Z
+	public final fun getSources ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingGwt {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrame ()Ljava/lang/String;
+	public final fun getGivenEntries ()Ljava/util/List;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getThenEntries ()Ljava/util/List;
+	public final fun getWhenEntries ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingGwtEntry {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntity ()Ljava/lang/String;
+	public final fun getEntityType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getData ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEntities ()Ljava/util/List;
+	public final fun getFrames ()Ljava/util/List;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getGwts ()Ljava/util/List;
+	public final fun getNotes ()Ljava/util/List;
+	public final fun getPadding ()D
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/EventModelingNote {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlock ()Ljava/lang/String;
+	public final fun getDataType ()Ljava/lang/String;
+	public final fun getFrame ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/FlipPolicy {

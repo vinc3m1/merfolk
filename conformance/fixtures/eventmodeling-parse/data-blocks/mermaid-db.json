@@ -1,0 +1,52 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 200
+    },
+    {
+      "frame": "02",
+      "swimlane": 200
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "dataEntities": [
+    {
+      "dataBlockValue": "{\n  a: 1\n  }\n}\n",
+      "dataType": "json",
+      "name": "first"
+    },
+    {
+      "dataBlockValue": "{\n}\nnote 01 {\n  swallowed\n}\n",
+      "name": "second"
+    },
+    {
+      "dataBlockValue": "{\n  c: 3\n}\n",
+      "name": "third"
+    }
+  ],
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "dataReference": "first",
+      "entityIdentifier": "A",
+      "modelEntityType": "evt",
+      "name": "01"
+    },
+    {
+      "dataReference": "second",
+      "entityIdentifier": "B",
+      "modelEntityType": "evt",
+      "name": "02"
+    }
+  ],
+  "relations": [],
+  "swimlanes": [
+    {
+      "index": 200,
+      "label": "Events"
+    }
+  ]
+}

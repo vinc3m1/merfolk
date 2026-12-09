@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a name after frame 01, found 'data', a keyword, which cannot be a name",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected the data block's name after 'data', found 'tf'",
+      "range": {
+        "end": 34,
+        "endColumn": 5,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a name after frame 01, found 'data', a keyword, which cannot be a name",
+      "range": {
+        "end": 29,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

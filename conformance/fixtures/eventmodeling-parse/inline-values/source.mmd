@@ -1,0 +1,11 @@
+eventmodeling
+  tf 01 cmd A{ x }
+  tf 02 evt B { a } { b }
+  tf 03 cmd C `json` { "a": "}" }
+  tf 04 evt D "say 'hi'"
+  tf 05 cmd E 'single'
+  tf 06 evt F [[ data1 ]] `jsobj` { inline: true }
+
+data data1 {
+  from: block
+}

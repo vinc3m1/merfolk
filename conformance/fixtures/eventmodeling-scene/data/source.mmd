@@ -1,0 +1,11 @@
+eventmodeling
+  tf 01 ui CartUI
+  tf 02 cmd AddItem { productId: 7 }
+  tf 03 evt ItemAdded [[added]] { ignored: true }
+  tf 04 rmo Cart [[missing]] "items: 1"
+
+data added {
+    productId: 7
+    quantity: 1
+      nested: yes
+}

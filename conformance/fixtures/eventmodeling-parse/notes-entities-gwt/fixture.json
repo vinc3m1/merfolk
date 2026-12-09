@@ -1,0 +1,12 @@
+{
+  "description": "Notes, entities and given-when-then specifications are read (each entry's type too, which Mermaid's tree drops) and not drawn, as in Mermaid; a reference to a frame that does not exist is not checked.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

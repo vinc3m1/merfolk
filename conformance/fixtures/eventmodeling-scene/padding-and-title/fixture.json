@@ -1,0 +1,13 @@
+{
+  "description": "A padding of 0 and a frontmatter title (the accessibility title; Mermaid draws none), accTitle after it on the header line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

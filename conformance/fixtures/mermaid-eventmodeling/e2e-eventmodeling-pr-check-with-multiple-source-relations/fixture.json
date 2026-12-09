@@ -1,0 +1,9 @@
+{
+  "description": "An event (ItemChanged) that references two separate prior commands (`->> 02 ->> 03`) rather than just one, verifying a frame can carry multiple source relations at once.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/eventmodeling/pr-check/with-multiple-source-relations.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

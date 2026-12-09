@@ -1,0 +1,12 @@
+{
+  "description": "Qualified names: parts joined with '.' whatever white space and comments are between them; exactly two parts make a namespace, which opens a swimlane of its own for every frame (Mermaid looks for one by namespace, but its lanes never record it); three parts are no namespace, and the box shows the whole name.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "boxes": [
+    {
+      "frame": "02",
+      "swimlane": 0
+    },
+    {
+      "frame": "01",
+      "swimlane": 201
+    },
+    {
+      "frame": "03",
+      "swimlane": 202
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "UI",
+      "modelEntityType": "ui",
+      "name": "02"
+    },
+    {
+      "entityIdentifier": "Product.PriceChanged",
+      "modelEntityType": "evt",
+      "name": "01",
+      "reset": true
+    },
+    {
+      "entityIdentifier": "Cart.ItemAdded",
+      "modelEntityType": "evt",
+      "name": "03"
+    }
+  ],
+  "relations": [
+    {
+      "source": "01",
+      "target": "03"
+    }
+  ],
+  "swimlanes": [
+    {
+      "index": 0,
+      "label": "UI/Automation"
+    },
+    {
+      "index": 201,
+      "label": "Stream: Product"
+    },
+    {
+      "index": 202,
+      "label": "Stream: Cart"
+    }
+  ]
+}

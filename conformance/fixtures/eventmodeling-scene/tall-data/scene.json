@@ -1,0 +1,590 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Event TheEventWithTheLongestNameAnyoneHasEverGivenToAnEventInAnEventModelSoItWraps, frame 01, data: line0: value line1: value line2: value line3: value line4: value line5: value line6: value line7: value line8: value line9: value line10: value line11: value line12: value line13: value line14: value line15: value line16: value line17: value line18: value line19: value line20: value line21: value line22: value line23: value line24: value line25: value line26: value line27: value line28: value line29: value line30: value line31: value line32: value line33: value line34: value line35: value line36: value line37: value line38: value line39: value line40: value line41: value line42: value line43: value line44: value line45: value line46: value line47: value line48: value line49: value line50: value line51: value line52: value line53: value line54: value line55: value line56: value line57: value line58: value line59: value",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 770.000,
+        "width": 470.000,
+        "x": 280.000,
+        "y": 45.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 770.000,
+          "width": 470.000,
+          "x": 280.000,
+          "y": 45.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "frame:01",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "swimlane:200",
+      "sourceRange": {
+        "end": 110,
+        "endColumn": 97,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Events swimlane, 1 frame",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 800.000,
+        "width": 745.000,
+        "x": 30.000,
+        "y": 30.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 800.000,
+          "width": 745.000,
+          "x": 30.000,
+          "y": 30.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "swimlane:200",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 110,
+        "endColumn": 97,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ],
+  "height": 860.000,
+  "ops": [
+    {
+      "element": "swimlane:200",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "emSwimlaneBackgroundOdd"
+          },
+          "height": 800.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "emSwimlaneBackgroundStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 745.000,
+          "x": 30.000,
+          "y": 30.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 55.440,
+            "x": 60.000,
+            "y": 48.800
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 60.000,
+              "end": 6,
+              "start": 0,
+              "width": 55.440,
+              "x": 60.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Events",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "element": "frame:01",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "emEventFill"
+          },
+          "height": 770.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "emEventStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 470.000,
+          "x": 280.000,
+          "y": 45.000
+        },
+        {
+          "box": {
+            "height": 35.000,
+            "width": 434.280,
+            "x": 297.860,
+            "y": 55.000
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 66.200,
+              "end": 46,
+              "hyphen": true,
+              "start": 0,
+              "width": 434.280,
+              "x": 297.860
+            },
+            {
+              "baseline": 83.700,
+              "end": 76,
+              "start": 46,
+              "width": 277.200,
+              "x": 376.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "TheEventWithTheLongestNameAnyoneHasEverGivenToAnEventInAnEventModelSoItWraps",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 696.500,
+            "width": 109.200,
+            "x": 297.860,
+            "y": 104.000
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 115.200,
+              "end": 12,
+              "start": 0,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 132.700,
+              "end": 25,
+              "start": 13,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 150.200,
+              "end": 38,
+              "start": 26,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 167.700,
+              "end": 51,
+              "start": 39,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 185.200,
+              "end": 64,
+              "start": 52,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 202.700,
+              "end": 77,
+              "start": 65,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 220.200,
+              "end": 90,
+              "start": 78,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 237.700,
+              "end": 103,
+              "start": 91,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 255.200,
+              "end": 116,
+              "start": 104,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 272.700,
+              "end": 129,
+              "start": 117,
+              "width": 100.800,
+              "x": 297.860
+            },
+            {
+              "baseline": 290.200,
+              "end": 143,
+              "start": 130,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 307.700,
+              "end": 157,
+              "start": 144,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 325.200,
+              "end": 171,
+              "start": 158,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 342.700,
+              "end": 185,
+              "start": 172,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 360.200,
+              "end": 199,
+              "start": 186,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 377.700,
+              "end": 213,
+              "start": 200,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 395.200,
+              "end": 227,
+              "start": 214,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 412.700,
+              "end": 241,
+              "start": 228,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 430.200,
+              "end": 255,
+              "start": 242,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 447.700,
+              "end": 269,
+              "start": 256,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 465.200,
+              "end": 283,
+              "start": 270,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 482.700,
+              "end": 297,
+              "start": 284,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 500.200,
+              "end": 311,
+              "start": 298,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 517.700,
+              "end": 325,
+              "start": 312,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 535.200,
+              "end": 339,
+              "start": 326,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 552.700,
+              "end": 353,
+              "start": 340,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 570.200,
+              "end": 367,
+              "start": 354,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 587.700,
+              "end": 381,
+              "start": 368,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 605.200,
+              "end": 395,
+              "start": 382,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 622.700,
+              "end": 409,
+              "start": 396,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 640.200,
+              "end": 423,
+              "start": 410,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 657.700,
+              "end": 437,
+              "start": 424,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 675.200,
+              "end": 451,
+              "start": 438,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 692.700,
+              "end": 465,
+              "start": 452,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 710.200,
+              "end": 479,
+              "start": 466,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 727.700,
+              "end": 493,
+              "start": 480,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 745.200,
+              "end": 507,
+              "start": 494,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 762.700,
+              "end": 521,
+              "start": 508,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 780.200,
+              "end": 535,
+              "start": 522,
+              "width": 109.200,
+              "x": 297.860
+            },
+            {
+              "baseline": 797.700,
+              "end": 549,
+              "start": 536,
+              "width": 109.200,
+              "x": 297.860
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "spans": [
+            {
+              "end": 829,
+              "italic": false,
+              "role": "monospace",
+              "start": 0,
+              "weight": 400
+            }
+          ],
+          "text": "line0: value\nline1: value\nline2: value\nline3: value\nline4: value\nline5: value\nline6: value\nline7: value\nline8: value\nline9: value\nline10: value\nline11: value\nline12: value\nline13: value\nline14: value\nline15: value\nline16: value\nline17: value\nline18: value\nline19: value\nline20: value\nline21: value\nline22: value\nline23: value\nline24: value\nline25: value\nline26: value\nline27: value\nline28: value\nline29: value\nline30: value\nline31: value\nline32: value\nline33: value\nline34: value\nline35: value\nline36: value\nline37: value\nline38: value\nline39: value\nline40: value\nline41: value\nline42: value\nline43: value\nline44: value\nline45: value\nline46: value\nline47: value\nline48: value\nline49: value\nline50: value\nline51: value\nline52: value\nline53: value\nline54: value\nline55: value\nline56: value\nline57: value\nline58: value\nline59: value",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "emArrowhead": "#ccccccff",
+      "emCommandFill": "#3e547cff",
+      "emCommandStroke": "#5c6d8cff",
+      "emEventFill": "#7c5f3eff",
+      "emEventStroke": "#8c755cff",
+      "emProcessorFill": "#78517bff",
+      "emProcessorStroke": "#8a6d8cff",
+      "emReadModelFill": "#547c3eff",
+      "emReadModelStroke": "#6d8c5cff",
+      "emRelationStroke": "#ccccccff",
+      "emSwimlaneBackgroundOdd": "#404040ff",
+      "emSwimlaneBackgroundStroke": "#525252ff",
+      "emUiFill": "#2d2d2dff",
+      "emUiStroke": "#555555ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "emArrowhead": "#000000ff",
+      "emCommandFill": "#bcd6feff",
+      "emCommandStroke": "#679ac3ff",
+      "emEventFill": "#ffb778ff",
+      "emEventStroke": "#c19a0fff",
+      "emProcessorFill": "#edb3f6ff",
+      "emProcessorStroke": "#b88cbfff",
+      "emReadModelFill": "#d3f1a2ff",
+      "emReadModelStroke": "#a3b732ff",
+      "emRelationStroke": "#000000ff",
+      "emSwimlaneBackgroundOdd": "#fafafaff",
+      "emSwimlaneBackgroundStroke": "#f0f0f0ff",
+      "emUiFill": "#ffffffff",
+      "emUiStroke": "#dbdadaff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 805.000
+}

@@ -1,0 +1,126 @@
+{
+  "model": {
+    "data": [
+      {
+        "block": "{\n  %% kept in the block\n  x: 1\n}\n",
+        "name": "d",
+        "range": {
+          "end": 192,
+          "endColumn": 1,
+          "endLine": 15,
+          "start": 151,
+          "startColumn": 1,
+          "startLine": 11
+        }
+      }
+    ],
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 44,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 88,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "dataReference": "d",
+        "elementId": "frame:03",
+        "entityType": "evt",
+        "identifier": "C",
+        "name": "03",
+        "range": {
+          "end": 150,
+          "endColumn": 20,
+          "endLine": 10,
+          "start": 133,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 13,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 27,
+        "endLine": 4,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 150,
+        "endColumn": 20,
+        "endLine": 10,
+        "start": 133,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 192,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 151,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

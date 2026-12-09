@@ -1,0 +1,9 @@
+{
+  "description": "The translation pattern: an event (ItemAdded) feeds a read model (CartItems, referencing frame 03 via `->>`), which a second event (AccountingItemAdded) is translated from — showing cross-frame data flow through a read-model reference.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/eventmodeling/pr-check/translation-pattern.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

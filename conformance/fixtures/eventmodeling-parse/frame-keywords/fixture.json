@@ -1,0 +1,12 @@
+{
+  "description": "Every frame keyword and model entity type, short and long: time and reset frames, one box each in the type's swimlane (ui, pcr and processor in UI/Automation; rmo, readmodel, cmd and command in Command/Read Model; evt and event in Events).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

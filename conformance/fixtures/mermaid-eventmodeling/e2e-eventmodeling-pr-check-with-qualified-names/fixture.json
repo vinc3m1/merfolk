@@ -1,0 +1,9 @@
+{
+  "description": "A command and event using dotted, namespace-qualified names (Inventory.AddItem, Inventory.ItemAdded) rather than bare identifiers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/eventmodeling/pr-check/with-qualified-names.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

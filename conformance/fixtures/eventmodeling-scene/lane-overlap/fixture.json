@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's 70 overlap can place a box over an earlier box of its own lane, hiding its text; merfolk starts the box 10 past that one instead.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

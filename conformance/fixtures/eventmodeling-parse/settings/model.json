@@ -1,0 +1,74 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 162,
+          "endColumn": 13,
+          "endLine": 10,
+          "start": 152,
+          "startColumn": 3,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "B",
+        "name": "02",
+        "range": {
+          "end": 176,
+          "endColumn": 14,
+          "endLine": 11,
+          "start": 165,
+          "startColumn": 3,
+          "startLine": 11
+        }
+      }
+    ],
+    "padding": "8",
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 149,
+        "endColumn": 14,
+        "endLine": 9,
+        "start": 136,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 162,
+        "endColumn": 13,
+        "endLine": 10,
+        "start": 152,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 176,
+        "endColumn": 14,
+        "endLine": 11,
+        "start": 165,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ]
+}

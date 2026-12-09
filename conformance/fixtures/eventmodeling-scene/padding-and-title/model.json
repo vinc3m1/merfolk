@@ -1,0 +1,88 @@
+{
+  "model": {
+    "accDescr": " accDescr: adds to a cart",
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "Cart",
+        "name": "01",
+        "range": {
+          "end": 120,
+          "endColumn": 16,
+          "endLine": 8,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "frame:02",
+        "entityType": "cmd",
+        "identifier": "Add",
+        "name": "02",
+        "range": {
+          "end": 136,
+          "endColumn": 16,
+          "endLine": 9,
+          "start": 123,
+          "startColumn": 3,
+          "startLine": 9
+        }
+      }
+    ],
+    "frontmatterTitle": "Cart model",
+    "padding": "0",
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 79,
+        "endColumn": 14,
+        "endLine": 7,
+        "start": 66,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 104,
+        "endColumn": 39,
+        "endLine": 7,
+        "start": 80,
+        "startColumn": 15,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 120,
+        "endColumn": 16,
+        "endLine": 8,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 136,
+        "endColumn": 16,
+        "endLine": 9,
+        "start": 123,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

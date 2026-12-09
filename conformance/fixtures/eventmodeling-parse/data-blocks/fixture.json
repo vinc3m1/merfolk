@@ -1,0 +1,12 @@
+{
+  "description": "Data blocks: '}' closes only at the start of a line before a line break, white space or the end (an indented one is text); white space after '{'; a data type; an empty block that runs on to the next '}' line, as Mermaid's regular expression tries its optional middle first; the same block on the next line after the name.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "model": {
+    "frames": [
+      {
+        "elementId": "frame:01",
+        "entityType": "ui",
+        "identifier": "A",
+        "name": "01",
+        "range": {
+          "end": 26,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "frame:04",
+        "entityType": "evt",
+        "identifier": "D",
+        "name": "04",
+        "range": {
+          "end": 73,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 62,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "frame:05",
+        "entityType": "rmo",
+        "identifier": "E",
+        "name": "05",
+        "range": {
+          "end": 113,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 102,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "type": "eventmodeling"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 42,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 59,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 14,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 99,
+        "endColumn": 26,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 113,
+        "endColumn": 14,
+        "endLine": 7,
+        "start": 102,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

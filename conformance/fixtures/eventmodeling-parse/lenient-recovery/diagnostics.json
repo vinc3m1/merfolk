@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a model entity type (ui, pcr, rmo, cmd, evt or their long names) after frame 02, found 'bogus'",
+      "range": {
+        "end": 40,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a data block's name after '[[', found 'tf'",
+      "range": {
+        "end": 64,
+        "endColumn": 5,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a model entity type and a name after 'given', found 'then'",
+      "range": {
+        "end": 93,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 89,
+        "startColumn": 16,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a model entity type (ui, pcr, rmo, cmd, evt or their long names) after frame 02, found 'bogus'",
+      "range": {
+        "end": 40,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

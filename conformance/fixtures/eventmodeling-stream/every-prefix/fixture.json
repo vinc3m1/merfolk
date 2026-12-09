@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a statement is drawn once the next statement starts on a later line (a frame's sources or data may follow on the next line); a data block once its '}' line is followed by another; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "boxes": [
+    {
+      "frame": "01",
+      "swimlane": 0
+    }
+  ],
+  "config": {
+    "padding": 30
+  },
+  "diagramType": "eventmodeling",
+  "frames": [
+    {
+      "entityIdentifier": "A",
+      "modelEntityType": "ui",
+      "name": "01"
+    }
+  ],
+  "relations": [],
+  "swimlanes": [
+    {
+      "index": 0,
+      "label": "UI/Automation"
+    }
+  ]
+}

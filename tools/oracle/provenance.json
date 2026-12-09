@@ -140,6 +140,7 @@
           "packages/mermaid/src/diagrams/c4/c4Detector.ts",
           "packages/mermaid/src/diagrams/class/classDetector-V2.ts",
           "packages/mermaid/src/diagrams/er/erDetector.ts",
+          "packages/mermaid/src/diagrams/eventmodeling/detector.ts",
           "packages/mermaid/src/diagrams/flowchart/flowDetector-v2.ts",
           "packages/mermaid/src/diagrams/flowchart/elk/detector.ts",
           "packages/mermaid/src/diagrams/gantt/ganttDetector.ts",
@@ -506,6 +507,19 @@
       "family": "ishikawa",
       "ports": {
         "mermaid": ["packages/mermaid/src/diagrams/ishikawa/"]
+      }
+    },
+    {
+      "kotlin": "families/eventmodeling",
+      "swift": "Families/EventModeling",
+      "family": "eventmodeling",
+      "ports": {
+        "mermaid": [
+          "packages/parser/src/language/eventmodeling/",
+          "packages/mermaid/src/diagrams/eventmodeling/",
+          "packages/mermaid/src/themes/theme-default.js",
+          "packages/mermaid/src/themes/theme-dark.js"
+        ]
       }
     }
   ]

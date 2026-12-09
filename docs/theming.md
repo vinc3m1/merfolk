@@ -62,7 +62,7 @@ MermaidConfiguration.registerFont("Inter", ResourcesCompat.getFont(context, R.fo
 Mermaid(source, style = MermaidStyle(font = MermaidFont.Named("Inter")))
 ```
 
-Shortcuts that register and name in one step:
+Each toolkit can also make a `MermaidFont` straight from its own font type. On Android these register the typeface and name it in one step:
 
 | Toolkit | Font |
 |---|---|

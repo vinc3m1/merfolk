@@ -24,6 +24,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:07-08:00 (the packet page and its counts)
 - **Revised**: 2026-12-09T03:09-08:00 (the pie chart page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:10-08:00 (the architecture page and its counts)
+- **Revised**: 2026-12-09T03:10-08:00 (the block diagram page, and its counts)
 - **Revised**: 2026-12-09T03:11-08:00 (the kanban page, with its counts)
 - **Revised**: 2026-12-09T03:12-08:00 (the shared features' counts: kanban icons have their own row, Supported)
 - **Revised**: 2026-12-09T03:13-08:00 (the ER counts after its review fixes)
@@ -98,7 +99,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Quadrant chart](quadrant.md) | `quadrantChart` | stable | [50 of 50](../../conformance/fixtures/mermaid-quadrant/) | 66 | 10 | 0 | 25 | 3 |
 | [XY chart](xychart.md) | `xychart`, `xychart-beta` | stable | [120 of 120](../../conformance/fixtures/mermaid-xychart/) | 111 | 13 | 0 | 7 | 3 |
 | [Sankey](sankey.md) | `sankey`, `sankey-beta` | stable | [35 of 35](../../conformance/fixtures/mermaid-sankey/) | 65 | 15 | 0 | 6 | 6 |
-| Block (page coming) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | | | | | |
+| [Block](block.md) | `block`, `block-beta` | stable | [118 of 118](../../conformance/fixtures/mermaid-block/) | 102 | 14 | 0 | 10 | 5 |
 | [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
 | [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 56 | 12 | 2 | 3 | 2 |
 | Requirement (page coming) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | | | | | |

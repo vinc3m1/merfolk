@@ -950,10 +950,29 @@ enum Samples {
         ),
     ]
 
+    /// An event modeling diagram: Mermaid's swimlanes along a timeline, turned to run down a phone.
+    /// Shown after `ishikawa`; not in `all`.
+    static let eventModeling: [Sample] = [
+        Sample(
+            id: "eventmodeling", title: "Event modeling: a checkout's screens, commands, events and read models",
+            source: """
+                eventmodeling
+                  tf 01 ui CartScreen
+                  tf 02 cmd AddItem `json` { "sku": "A-42", "quantity": 1 }
+                  tf 03 evt ItemAdded
+                  tf 04 rmo CartItems ->> 03
+                  tf 05 cmd Checkout
+                  tf 06 evt PaymentRequested
+                  tf 07 pcr PaymentGateway ->> 06
+                  tf 08 evt PaymentSettled
+                """
+        ),
+    ]
+
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
-            + blocks + boards + c4 + info + ishikawa + [broken]
+            + blocks + boards + c4 + info + ishikawa + eventModeling + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

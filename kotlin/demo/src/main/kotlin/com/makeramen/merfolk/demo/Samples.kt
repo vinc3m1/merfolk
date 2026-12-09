@@ -821,6 +821,27 @@ object Samples {
         ),
     )
 
+    /**
+     * An event modeling diagram: Mermaid's swimlanes along a timeline, turned to run down a phone.
+     * Shown after [ishikawa]; not in [all].
+     */
+    val eventModeling: List<Sample> = listOf(
+        Sample(
+            "eventmodeling", "Event modeling: a checkout's screens, commands, events and read models",
+            """
+            eventmodeling
+              tf 01 ui CartScreen
+              tf 02 cmd AddItem `json` { "sku": "A-42", "quantity": 1 }
+              tf 03 evt ItemAdded
+              tf 04 rmo CartItems ->> 03
+              tf 05 cmd Checkout
+              tf 06 evt PaymentRequested
+              tf 07 pcr PaymentGateway ->> 06
+              tf 08 evt PaymentSettled
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

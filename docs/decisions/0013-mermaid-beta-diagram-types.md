@@ -3,6 +3,7 @@
 - **Status**: Accepted, except point 4 of the decision (radar and architecture stay), which is proposed and waits for the owner
 - **Date**: 2026-12-09T01:15-08:00
 - **Revised**: 2026-12-09T01:41-08:00 (treemap's and Ishikawa's Mermaid pages carry the same "new diagram type" warning as the beta types, and why they still count as stable; which points the owner stated and which are inferred; point 4 waits for the owner)
+- **Revised**: 2026-12-09T02:31-08:00 (Ishikawa is built: point 3 names it as added, with the caveat; `info`, treemap and event modeling are still being added)
 - **Source**: the owner's question of 2026-12-09, on seeing how many of the diagram types merfolk lacks are still beta in Mermaid: "how much of these are beta? perhaps we group those separately and don't ship them then? ... can we group the table on the readme by like core and beta?" Points 1, 2 and the split README follow from it. Points 3 and 4 are inferred, not said: see "What the owner said and what is inferred" under the decision.
 - **Depends on**: [ADR 0006](0006-mermaid-compatibility-target-and-conformance.md) (Mermaid 12.2.0 is the compatibility target)
 
@@ -46,7 +47,7 @@ They still count as stable under this record's test, because Mermaid 12.2.0 take
 
 1. **merfolk builds and ships only diagram types that are stable in Mermaid**, at the Mermaid version merfolk targets (12.2.0 today).
 2. **The eight beta types are not built** until Mermaid graduates them, that is, until a Mermaid release takes them under a keyword without `-beta`. This is checked again on every Mermaid upgrade.
-3. **The four stable types are being added now**: `info`, treemap, Ishikawa and event modeling, treemap and Ishikawa with the caveat above.
+3. **The four stable types are being added**, treemap and Ishikawa with the caveat above. Ishikawa is built and listed in the README's stable table, with Mermaid's warning in its notes ([its design](../design/2026-12-09-ishikawa.md)); `info`, treemap and event modeling are still being added.
 4. **Radar and architecture stay supported** (proposed; waits for the owner). They were built before this decision, and dropping working families would break apps that draw them. They are listed separately in the README, as beta in Mermaid, and follow Mermaid's beta grammar: when Mermaid changes it, merfolk follows on the upgrade.
 
 ### What the owner said and what is inferred
@@ -72,3 +73,4 @@ They still count as stable under this record's test, because Mermaid 12.2.0 take
 
 - 2026-12-09T01:15-08:00 — Accepted (owner decision recorded).
 - 2026-12-09T01:41-08:00 — Revised: treemap's and Ishikawa's documentation warnings added, and why the keyword test still counts them stable; the owner's words quoted, with points 3 and 4 marked as inferred; point 4 (radar and architecture stay) proposed, waiting for the owner.
+- 2026-12-09T02:31-08:00 — Revised: Ishikawa is built (point 3); the other three stable types are still being added.

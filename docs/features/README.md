@@ -33,6 +33,7 @@ A list of Mermaid's features, diagram type by diagram type, with what merfolk do
 - **Revised**: 2026-12-09T03:16-08:00 (the mindmap counts after its review fixes)
 - **Revised**: 2026-12-09T03:17-08:00 (the state and common pages' counts after their review fixes)
 - **Revised**: 2026-12-09T03:17-08:00 (the requirement diagram page and its counts)
+- **Revised**: 2026-12-09T03:19-08:00 (the C4 page and its counts; C4 is stable, though Mermaid's page still calls it experimental)
 - **Revised**: 2026-12-09T03:19-08:00 (the timeline page's counts after its review fixes)
 - **Revised**: 2026-12-09T03:20-08:00 (the quadrant chart's counts, after its review fixes)
 - **Revised**: 2026-12-09T03:21-08:00 (the user journey counts after its review fixes)
@@ -107,7 +108,7 @@ The counts are the rows on each page with that status. A row is one feature a us
 | [Packet](packet.md) | `packet`, `packet-beta` | stable | [29 of 29](../../conformance/fixtures/mermaid-packet/) | 62 | 9 | 0 | 7 | 4 |
 | [Kanban](kanban.md) | `kanban` | stable | [46 of 46](../../conformance/fixtures/mermaid-kanban/) | 56 | 12 | 2 | 3 | 2 |
 | [Requirement](requirement.md) | `requirementDiagram` | stable | [81 of 81](../../conformance/fixtures/mermaid-requirement/) | 71 | 13 | 0 | 19 | 5 |
-| C4 (page coming) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable | [196 of 196](../../conformance/fixtures/mermaid-c4/) | | | | | |
+| [C4](c4.md) | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` | stable, though Mermaid's page still calls it experimental | [196 of 196](../../conformance/fixtures/mermaid-c4/) | 109 | 15 | 0 | 11 | 5 |
 | Info (page coming) | `info` | stable | [7 of 7](../../conformance/fixtures/mermaid-info/) | | | | | |
 | Ishikawa (fishbone) (page coming) | `ishikawa`, `ishikawa-beta` | stable, though Mermaid's page warns that its syntax may change | [16 of 16](../../conformance/fixtures/mermaid-ishikawa/) | | | | | |
 | Event modeling (page coming) | `eventmodeling` | stable | [34 of 34](../../conformance/fixtures/mermaid-eventmodeling/) | | | | | |

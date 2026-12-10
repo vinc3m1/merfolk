@@ -19,6 +19,7 @@ Everything merfolk does not do the way Mermaid 12.2.0 does: what differs, why, w
 - **Revised**: 2026-12-09T04:05-08:00 (where strict mode does not give Mermaid's verdict: every case known today, in one place, linked from the intro and the README)
 - **Revised**: 2026-12-09T04:06-08:00 (treemaps compare layout numbers too)
 - **Revised**: 2026-12-09T04:06-08:00 (radar and architecture: merfolk draws them today, and whether it keeps them while Mermaid calls them beta is not decided yet, said plainly)
+- **Revised**: 2026-12-09T23:11-08:00 (radar and architecture stay, listed as beta: the owner's decision)
 - **Revised**: 2026-12-09T04:08-08:00 (a completeness check against Mermaid 12.2.0: "The rest of Mermaid's registry" accounts for its four entries that are no diagram type (`flowchart-elk`, `flowchart-v2`, `error`, `---`) and its two layout packages; mindmap layout says `layout: tidy-tree` is ignored; math drawn as text joins the smaller differences)
 - **Revised**: 2026-12-09T04:09-08:00 (where strict mode does not give Mermaid's verdict: the diagram types merfolk does not draw, and what `merfolk check` says of them)
 - **Revised**: 2026-12-09T04:17-08:00 (`merfolk check`'s first line no longer says Mermaid rejects a diagram type merfolk does not draw: it says merfolk cannot tell, so that part of the entry is done)
@@ -50,7 +51,7 @@ Contents:
 
 ## Diagram types
 
-> **The rule, since 2026-12-09.** merfolk builds and ships only the diagram types that are stable in Mermaid 12.2.0. The types Mermaid still marks beta are deliberately not built until Mermaid graduates them; this is checked again on each Mermaid upgrade. Radar and architecture are beta types merfolk built before the rule: merfolk draws them today; whether it keeps drawing them while Mermaid calls them beta is not decided yet. The decision record proposes keeping them, since dropping them would break apps that draw them. The reasoning is in [the decision record on Mermaid's beta diagram types](decisions/0013-mermaid-beta-diagram-types.md).
+> **The rule, since 2026-12-09.** merfolk builds and ships only the diagram types that are stable in Mermaid 12.2.0. The types Mermaid still marks beta are deliberately not built until Mermaid graduates them; this is checked again on each Mermaid upgrade. Radar and architecture are beta types merfolk built before the rule. They stay supported, listed as beta in Mermaid: the owner decided this on 2026-12-09, since dropping them would break apps that draw them. The reasoning is in [the decision record on Mermaid's beta diagram types](decisions/0013-mermaid-beta-diagram-types.md).
 
 The test is the header: a type is beta when Mermaid 12.2.0 takes it only under a header ending in `-beta`. Once Mermaid also takes the plain word, the type counts as stable.
 

@@ -6,7 +6,7 @@ kotlin = "2.5.0"
 # version the Kotlin 2.5 compiler takes without a deprecation warning (docs/decisions/0012).
 kotlin-floor = "2.3.21"
 # API docs for merfolk-core (its javadoc jar). The AARs get theirs from the Android Gradle plugin.
-dokka = "2.3.0"
+dokka = "2.3.1"
 junit = "6.1.3"
 # androidx.core and the Compose BOM are the newest that apps on compileSdk 35 and Android Gradle
 # plugin 8.13 can use (their AAR metadata: core 1.17 needs compileSdk 36, Compose 1.12 needs 37 and

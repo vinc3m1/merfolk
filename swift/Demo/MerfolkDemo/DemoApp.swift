@@ -24,6 +24,7 @@ struct DemoApp: App {
 /// Launch arguments, for UI tests and screenshots: `-variant uikit|swiftui`, `-dark YES|NO`,
 /// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
 /// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart),
+/// `-streamCheckpoints YES` (wait for Next after each of the first three flowchart statements),
 /// `-screen list` (the long list of 30 diagrams instead of the samples), `-screen hosts -host <host>` (30
 /// diagrams in another list host: HostLists.swift), `-adaptation asAuthored`
 /// (lay every diagram out as authored; by default they adapt to the width), `-slowMainMs <n>` (keep the
@@ -51,6 +52,7 @@ enum DemoSettings {
     }
 
     static var streamSample: String? { UserDefaults.standard.string(forKey: "streamSample") }
+    static var streamCheckpoints: Bool { UserDefaults.standard.bool(forKey: "streamCheckpoints") }
 
     /// Milliseconds the main thread is kept busy out of every one and a half times as many: a stand-in
     /// for a slow machine (the CI runners). 0, the default, for none.
@@ -117,6 +119,7 @@ final class DemoModel: ObservableObject {
     @Published var streamRuns = 0
     @Published var streamText = ""
     @Published var streamComplete = true
+    @Published private(set) var streamCheckpoint: (number: Int, continuation: CheckedContinuation<Void, Never>)?
     /// Per variant (`uikit`), what the streaming view showed so far, checked as it arrives: see `StreamCheck`.
     @Published var streamChecks: [String: String] = [:]
 
@@ -128,23 +131,39 @@ final class DemoModel: ObservableObject {
     /// surrogate pair), with `streamComplete` false until the last one.
     func startStream() {
         streamTask?.cancel()
+        advanceStream() // Let the cancelled task leave its checkpoint.
         checks = [:]
         streamChecks = [:]
         streamRuns += 1
         streamComplete = false
         streamText = ""
         let units = Array(Samples.streamed.source.utf16)
+        // Skip the flowchart header. Keep typing one character at a time between checkpoints.
+        let checkpoints = DemoSettings.streamCheckpoints
+            ? units.indices.filter { units[$0] == 10 }.dropFirst().prefix(3).map { $0 + 1 } : []
         let delay = UInt64(DemoSettings.streamDelayMs) * 1_000_000
         streamTask = Task { [weak self] in
             for end in 0...units.count {
                 if end > 0 && end < units.count && UTF16.isLeadSurrogate(units[end - 1]) { continue }
                 if Task.isCancelled { return }
                 self?.streamText = String(decoding: units[0..<end], as: UTF16.self)
+                if let step = checkpoints.firstIndex(of: end) {
+                    await withCheckedContinuation { continuation in
+                        guard let self else { return continuation.resume() }
+                        self.streamCheckpoint = (step + 1, continuation)
+                    }
+                }
                 try? await Task.sleep(nanoseconds: delay)
             }
             if Task.isCancelled { return }
             self?.streamComplete = true
         }
+    }
+
+    func advanceStream() {
+        guard let checkpoint = streamCheckpoint else { return }
+        streamCheckpoint = nil
+        checkpoint.continuation.resume()
     }
 
     /// A state of the streaming view in `variant`, as reported (a turn of the run loop late, so

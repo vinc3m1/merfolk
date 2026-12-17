@@ -183,10 +183,14 @@ final class TapDeliveryTests: XCTestCase {
 /// result in `stream-check:<variant>`; the tests also sample the element ids through accessibility
 /// while the text arrives.
 final class MerfolkDemoStreamingUITests: XCTestCase {
-    /// The ids of `Samples.streaming` once complete: nodes then edges, in model order.
-    static let expectedIds: Set<String> = [
-        "node:Q", "node:R", "node:D", "node:M", "node:V", "node:T",
-        "edge:Q->R#0", "edge:R->D#0", "edge:D->M#0", "edge:M->V#0", "edge:D->T#0", "edge:V->T#0",
+    /// The ids added by each statement in `Samples.streaming`.
+    static let additions = [
+        ["node:Q", "node:R", "edge:Q->R#0"],
+        ["node:D", "edge:R->D#0"],
+        ["node:M", "edge:D->M#0"],
+        ["node:V", "edge:M->V#0"],
+        ["node:T", "edge:D->T#0"],
+        ["edge:V->T#0"],
     ]
 
     override func setUp() {
@@ -227,33 +231,42 @@ final class MerfolkDemoStreamingUITests: XCTestCase {
         return Int(words[i + 1]) ?? 0
     }
 
+    /// At each pause the source has reached the statement, but the view may still be rendering it.
+    /// Wait for the partial diagram and check its actual accessible elements before allowing more text.
+    @MainActor
+    private func checkpoint(_ app: XCUIApplication, _ variant: String, run: Int, step: Int) throws -> XCUIElement {
+        let next = app.buttons["stream-next:\(run):\(step)"]
+        XCTAssertTrue(next.waitUntil("enabled == true", timeout: 10), "\(variant): stream \(run) did not reach statement \(step)")
+        let expected = Set(Self.additions.prefix(step).joined())
+        let check = app.staticTexts["stream-check:\(variant)"]
+        XCTAssertTrue(wait(check, labelContains: "ids \(expected.count) · partial yes"), "\(variant): \(check.label)")
+        XCTAssertEqual(try elementIds(app), expected, "\(variant): stream \(run), statement \(step)")
+        return next
+    }
+
+    @MainActor
+    private func finishStream(_ app: XCUIApplication, _ variant: String, run: Int) throws {
+        for step in 1...3 {
+            try checkpoint(app, variant, run: run, step: step).tap()
+        }
+        let check = app.staticTexts["stream-check:\(variant)"]
+        XCTAssertTrue(wait(check, labelContains: "partial no"), "\(variant): never complete: \(check.label)")
+        let label = check.label
+        XCTAssertTrue(label.contains("violations none"), "\(variant): \(label)")
+        XCTAssertTrue(label.contains("ids 12 "), "\(variant): \(label)")
+        XCTAssertTrue(label.contains("failed 0"), "\(variant): \(label)")
+        XCTAssertGreaterThanOrEqual(steps(label), 4, "\(variant): drawn in too few steps: \(label)")
+        XCTAssertEqual(try elementIds(app), Set(Self.additions.joined()), variant)
+    }
+
     @MainActor
     func testTheStreamButtonGrowsTheChartInBothVariants() throws {
         for variant in ["uikit", "swiftui"] {
-            let app = launch(["-variant", variant])
+            let app = launch(["-variant", variant, "-streamCheckpoints", "YES"])
             let button = app.buttons["stream-button"]
             XCTAssertTrue(button.waitForExistence(timeout: 10))
             button.tap()
-            let check = app.staticTexts["stream-check:\(variant)"]
-            XCTAssertTrue(check.waitForExistence(timeout: 10), "\(variant): no stream check")
-            // Sample the ids on screen while the text arrives: they only grow.
-            var samples: [Set<String>] = []
-            let deadline = Date().addingTimeInterval(40)
-            while Date() < deadline && !check.label.contains("partial no") {
-                let ids = try elementIds(app)
-                if !ids.isEmpty && ids != samples.last { samples.append(ids) }
-            }
-            XCTAssertTrue(wait(check, labelContains: "partial no"), "\(variant): never complete: \(check.label)")
-            let label = check.label
-            XCTAssertTrue(label.contains("violations none"), "\(variant): \(label)")
-            XCTAssertTrue(label.contains("ids 12 "), "\(variant): \(label)")
-            XCTAssertTrue(label.contains("failed 0"), "\(variant): \(label)")
-            XCTAssertGreaterThanOrEqual(steps(label), 4, "\(variant): drawn in too few steps: \(label)")
-            for (before, after) in zip(samples, samples.dropFirst()) {
-                XCTAssertTrue(before.isSubset(of: after), "\(variant): ids lost: \(before.subtracting(after).sorted())")
-            }
-            XCTAssertGreaterThanOrEqual(samples.count, 2, "\(variant): saw the chart grow in \(samples.count) samples")
-            XCTAssertEqual(try elementIds(app), Self.expectedIds, variant)
+            try finishStream(app, variant, run: 1)
             let caption = variant == "uikit" ? "MermaidUIView" : "MermaidView"
             XCTAssertTrue(app.staticTexts["status:\(variant):stream"].label.hasPrefix("\(caption) · ready"))
             let shot = XCTAttachment(screenshot: app.screenshot())
@@ -266,20 +279,15 @@ final class MerfolkDemoStreamingUITests: XCTestCase {
 
     @MainActor
     func testTheStreamCanBeRestartedMidway() throws {
-        // 60 ms a character, about 14 s for the whole text: midway lasts long enough for the
-        // accessibility snapshots a slow machine takes (about one a second) to see it.
-        let app = launch(["-variant", "uikit", "-streamDelayMs", "60"])
+        let app = launch(["-variant", "uikit", "-streamCheckpoints", "YES"])
         let button = app.buttons["stream-button"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
-        let check = app.staticTexts["stream-check:uikit"]
-        // Midway: drawn twice or more, and still partial.
-        let midway = "label CONTAINS 'partial yes' AND NOT (label BEGINSWITH 'steps 0 ') AND NOT (label BEGINSWITH 'steps 1 ')"
-        XCTAssertTrue(check.waitUntil(midway, timeout: 40), check.label)
+        try checkpoint(app, "uikit", run: 1, step: 1).tap()
+        _ = try checkpoint(app, "uikit", run: 1, step: 2)
+        // Restart while the first stream is held. Run 2 must show the shorter first diagram again.
         button.tap()
-        XCTAssertTrue(wait(check, labelContains: "partial no"), check.label)
-        XCTAssertTrue(check.label.contains("violations none"), check.label)
-        XCTAssertEqual(try elementIds(app), Self.expectedIds)
+        try finishStream(app, "uikit", run: 2)
         app.terminate()
     }
 

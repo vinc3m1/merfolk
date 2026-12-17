@@ -82,6 +82,10 @@ struct DemoScreen: View {
                 Button("Stream") { model.startStream() }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("stream-button")
+                if let checkpoint = model.streamCheckpoint {
+                    Button("Next") { model.advanceStream() }
+                        .accessibilityIdentifier("stream-next:\(model.streamRuns):\(checkpoint.number)")
+                }
                 DebugCounters()
             }
         }

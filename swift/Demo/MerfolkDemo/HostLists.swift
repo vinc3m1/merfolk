@@ -458,10 +458,7 @@ final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
     private let bottomMargin: (UIView) -> CGFloat
     private let cells: () -> [(Int, UIView)]
     private var stale = 0
-    private let watchDrags = UserDefaults.standard.bool(forKey: "watchDrags")
-    private var drags = 0
-    private var changes = 0
-    private var lastChanges = 0
+    private let drag = UserDefaults.standard.bool(forKey: "watchDrags") ? HostDragObserver() : nil
 
     init(list: UIScrollView, model: HostListModel, bottomMargin: @escaping (UIView) -> CGFloat, cells: @escaping () -> [(Int, UIView)]) {
         self.list = list
@@ -469,8 +466,8 @@ final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
         self.bottomMargin = bottomMargin
         self.cells = cells
         super.init()
-        if watchDrags {
-            let pan = UIPanGestureRecognizer(target: self, action: #selector(observe(_:)))
+        if let pan = drag {
+            pan.addTarget(self, action: #selector(observe(_:)))
             pan.maximumNumberOfTouches = 1
             pan.cancelsTouchesInView = false
             pan.delaysTouchesEnded = false
@@ -492,15 +489,8 @@ final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
         true
     }
 
-    @objc private func observe(_ pan: UIPanGestureRecognizer) {
-        switch pan.state {
-        case .began: changes = 0
-        case .changed: changes += 1
-        case .ended:
-            drags += 1
-            lastChanges = changes
-        default: break
-        }
+    @objc private func observe(_ pan: HostDragObserver) {
+        if pan.state == .changed { pan.changes += 1 }
     }
 
     private func run() {
@@ -541,7 +531,7 @@ final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
         let pendingText: String = pending.isEmpty ? "none" : pending.map(String.init).joined(separator: ",")
         let wrongText: String = wrong.isEmpty ? "none" : wrong.joined(separator: "; ")
         var parts = ["list \(listFrame)", "rows \(rowText)", "pending \(pendingText)", "stale \(stale)", "wrong \(wrongText)"]
-        if watchDrags { parts.append("drag \(drags),\(lastChanges)") }
+        if let drag { parts.append("drag \(drag.completed),\(drag.lastChanges)") }
         let report = parts.joined(separator: " · ")
         if model.report != report { model.report = report }
     }
@@ -576,4 +566,25 @@ final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
     static func point(_ value: CGFloat) -> String { String(Int(value.rounded())) }
 
     static func points(_ r: CGRect) -> String { [r.minX, r.minY, r.width, r.height].map(point).joined(separator: ",") }
+}
+
+/// A stalled simulator can deliver the entire touch to the recognizer and then drop *all* its
+/// actions, including the one for .ended. Count completed pans at lift, independently of the
+/// .changed actions the host actually received. A tap, pinch or cancelled pan does not count.
+private final class HostDragObserver: UIPanGestureRecognizer {
+    var changes = 0
+    private(set) var completed = 0
+    private(set) var lastChanges = 0
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesEnded(touches, with: event)
+        guard state == .ended else { return }
+        completed += 1
+        lastChanges = changes
+    }
+
+    override func reset() {
+        super.reset()
+        changes = 0
+    }
 }

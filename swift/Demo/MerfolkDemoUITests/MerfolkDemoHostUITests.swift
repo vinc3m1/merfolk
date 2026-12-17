@@ -110,7 +110,7 @@ final class MerfolkDemoHostUITests: XCTestCase {
     @MainActor
     private func checkHost(_ host: String) throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-dark", "NO", "-screen", "hosts", "-host", host]
+        app.launchArguments = ["-dark", "NO", "-screen", "hosts", "-host", host, "-watchDrags", "YES"]
         app.launch()
         let label = app.staticTexts["host-rows"]
         XCTAssertTrue(wait(label, label: "label CONTAINS ' 0='", []), "\(host): row 0 shown: \(label.label)")
@@ -135,11 +135,13 @@ final class MerfolkDemoHostUITests: XCTestCase {
 
         // A sideways drag pans it, and not the list.
         let viewport = app.staticTexts["wide-viewport"]
-        drag(app, from: CGPoint(x: row.maxX - 40, y: row.midY), to: CGPoint(x: row.minX + 40, y: row.midY))
+        rows = try dragWideRow(
+            app, host, "panned", rows, viewport,
+            from: CGPoint(x: row.maxX - 40, y: row.midY), to: CGPoint(x: row.minX + 40, y: row.midY)
+        )
         XCTAssertTrue(
             wait(viewport, label: "label CONTAINS 'scale' AND NOT (label CONTAINS ' x 0 ')", []), "\(host): a sideways drag did not pan row \(wide): \(viewport.label)"
         )
-        rows = try settled(app, host, "panned")
         let panned = try XCTUnwrap(rows.frames[wide], "\(host): row \(wide) left the list when panned")
         XCTAssertEqual(panned.minY, row.minY, accuracy: 2, "\(host): a sideways drag on row \(wide) scrolled the list")
         let rest = try XCTUnwrap(Viewport(viewport.label), viewport.label)
@@ -166,12 +168,10 @@ final class MerfolkDemoHostUITests: XCTestCase {
         var ys = [zoomed.y]
         var moves: [Int] = []
         for _ in 0..<8 {
-            let before = viewport.label
-            let start = CGPoint(x: current.midX, y: min(current.maxY, rows.reachableMaxY) - 15)
-            drag(app, from: start, to: CGPoint(x: start.x, y: start.y - min(120, max(40, start.y - current.minY - 15))))
-            // The row reports where it settled once it stops; a drag that scrolls the list moves nothing in it.
-            _ = wait(viewport, label: "label != %@", [before], timeout: 2.5)
-            rows = try settled(app, host, "zoomed drag")
+            // Start clear of the horizontal scroll indicator, whose knob can take a touch near the bottom.
+            let start = CGPoint(x: current.midX, y: min(current.maxY - 40, rows.reachableMaxY))
+            let length = min(120, max(40, start.y - current.minY - 15))
+            rows = try dragWideRow(app, host, "zoomed drag", rows, viewport, from: start, to: CGPoint(x: start.x, y: start.y - length))
             let next = try XCTUnwrap(rows.frames[wide], "\(host): row \(wide) left the list")
             let moved = Int((current.minY - next.minY).rounded())
             moves.append(moved)
@@ -203,6 +203,32 @@ final class MerfolkDemoHostUITests: XCTestCase {
         XCTAssertTrue(rows.shows(0), "\(host): \(flings) flings and not back at the top: rows \(rows.frames.keys.sorted())")
         print("\(host): streamed row heights \(heights); zoomed \(rest.scale) -> \(zoomed.scale), drags moved the diagram to y \(ys) and the list \(moves)")
         app.terminate()
+    }
+
+    /// In CI #281 SpringBoard processed a drag after lift. A separate pan recognizer on the host
+    /// sees a completed drag with no intermediate changes in that case. Repeat once only with that
+    /// evidence and no movement. A delivered drag that the diagram ignores still fails the test.
+    @MainActor
+    private func dragWideRow(
+        _ app: XCUIApplication, _ host: String, _ step: String, _ rows: HostRows, _ viewport: XCUIElement,
+        from: CGPoint, to: CGPoint
+    ) throws -> HostRows {
+        let before = viewport.label
+        func attempt() throws -> HostRows {
+            drag(app, from: from, to: to)
+            // The row reports where it settled once it stops. A drag that scrolls the list leaves it unchanged.
+            _ = wait(viewport, label: "label != %@", [before], timeout: 2.5)
+            return try settled(app, host, step)
+        }
+        let after = try attempt()
+        guard after.missedDrag(since: rows, viewportBefore: before, viewportAfter: viewport.label) else { return after }
+        print("\(host), \(step): UIKit delivered no pan changes and nothing moved. Repeating the drag once.")
+        let retry = try attempt()
+        XCTAssertFalse(
+            retry.missedDrag(since: after, viewportBefore: before, viewportAfter: viewport.label),
+            "\(host), \(step): two consecutive drags ended without pan changes or movement"
+        )
+        return retry
     }
 
     /// The app's check (`host-rows`) once the list holds still and every row on screen has its diagram
@@ -296,7 +322,8 @@ final class MerfolkDemoHostUITests: XCTestCase {
     }
 }
 
-/// The demo's `host-rows` label: `list x,y,w,h · rows 6=x,y,w,h,nodes … · pending 8,9 · stale 0 · wrong none`.
+/// The demo's `host-rows` label: `list x,y,w,h · rows 6=x,y,w,h,nodes … · pending 8,9 · stale 0 · wrong none`
+/// and, with `-watchDrags`, `· drag number,changes`.
 struct HostRows: Equatable, CustomStringConvertible {
     var list: CGRect = .zero
     /// The rows on screen, by their Mermaid view's frame.
@@ -306,6 +333,8 @@ struct HostRows: Equatable, CustomStringConvertible {
     var pending: [Int] = []
     var stale = 0
     var wrong = ""
+    private var dragNumber: Int?
+    private var dragChanges: Int?
 
     init(_ label: String) throws {
         func rect(_ text: Substring) -> CGRect? {
@@ -328,6 +357,11 @@ struct HostRows: Equatable, CustomStringConvertible {
             case "pending": pending = value.split(separator: ",").compactMap { Int($0) }
             case "stale": stale = Int(value) ?? -1
             case "wrong": wrong = String(value)
+            case "drag":
+                let pair = value.split(separator: ",", omittingEmptySubsequences: false)
+                guard pair.count == 2 else { continue }
+                dragNumber = Int(pair[0])
+                dragChanges = Int(pair[1])
             default: break
             }
         }
@@ -335,6 +369,11 @@ struct HostRows: Equatable, CustomStringConvertible {
     }
 
     var description: String { "rows \(frames.keys.sorted()), pending \(pending)" }
+
+    func missedDrag(since before: HostRows, viewportBefore: String, viewportAfter: String) -> Bool {
+        guard let previous = before.dragNumber, dragNumber == previous + 1, dragChanges == 0 else { return false }
+        return viewportAfter == viewportBefore && list == before.list && frames == before.frames
+    }
 
     /// Whether row `row` is all inside the list.
     func shows(_ row: Int) -> Bool {
@@ -362,6 +401,24 @@ struct HostRows: Equatable, CustomStringConvertible {
 
 struct HostRowsError: Error {
     let label: String
+}
+
+final class HostDragTests: XCTestCase {
+    func testOnlyANewDragWithoutUpdatesOrMovementCanBeRepeated() throws {
+        let row = "list 0,121,402,753 · rows 7=16,419,370,177,8 · pending none · stale 0 · wrong none"
+        let before = try HostRows(row + " · drag 4,18")
+        func repeatDrag(_ report: String, viewport: String = "y 73") throws -> Bool {
+            try HostRows(report).missedDrag(since: before, viewportBefore: "y 73", viewportAfter: viewport)
+        }
+        let missed = row + " · drag 5,0"
+        XCTAssertTrue(try repeatDrag(missed))
+        XCTAssertFalse(try repeatDrag(row + " · drag 5,1"), "a delivered drag that moved nothing")
+        XCTAssertFalse(try repeatDrag(missed, viewport: "y 122"), "the diagram moved")
+        XCTAssertFalse(try repeatDrag(missed.replacingOccurrences(of: "419", with: "309")), "the list scrolled")
+        XCTAssertFalse(try repeatDrag(row + " · drag 4,0"), "stale report")
+        XCTAssertFalse(try repeatDrag(row + " · drag 6,0"), "unrelated drag")
+        XCTAssertFalse(try repeatDrag(row), "missing observer")
+    }
 }
 
 /// "scale 0.79 · x 120 · y 0 · rest no" → (0.79, 120, 0).

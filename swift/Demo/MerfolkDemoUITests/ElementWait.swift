@@ -14,8 +14,8 @@ extension XCUIElement {
     ///
     /// The reads keep that expectation's pace, one a second, the first a second in: tests that start a
     /// gesture as soon as a wait returns were written to it. (Read every 0.1 s, the configuration host's
-    /// zoomed drags failed 3 runs in 6. The host checks' zoomed drags start 15 pt above the diagram's
-    /// bottom edge, which is on its horizontal scroll indicator, and UIKit makes a scroll indicator
+    /// zoomed drags failed 3 runs in 6. Those drags used to start 15 pt above the diagram's
+    /// bottom edge, on its horizontal scroll indicator, and UIKit makes a scroll indicator
     /// interactive for about a second after a scroll: there its knob's long press,
     /// `UIScrollViewKnobLongPressGestureRecognizer`, took a drag that started with the 0.1 s press,
     /// and a vertical drag on a horizontal indicator moves nothing, so neither the diagram nor the

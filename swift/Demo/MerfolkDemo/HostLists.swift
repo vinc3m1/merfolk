@@ -13,6 +13,8 @@ import UIKit
 /// turn, every seventh one failing, all laid out as authored. "Stream row 0" grows row 0 a box at a
 /// time, then completes it. `host-rows` says what the list shows, as the app checks it five times a
 /// second (`HostRowCheck`); `wide-viewport` where row 7 (wide) settled after its last pan or zoom.
+/// With `-watchDrags YES`, `host-rows` also reports the last completed one-finger drag and how many
+/// intermediate pan updates UIKit delivered.
 ///
 /// `-presses menu|handlers` (the press tests): `menu` gives every row a context menu of the host's own
 /// (a `UIContextMenuInteraction` on the table's cells, `.contextMenu` in the SwiftUI hosts), with no
@@ -450,18 +452,31 @@ final class HostTable: UIViewController, UITableViewDataSource, UIContextMenuInt
 /// diagram (its intrinsic height at its width, to a pixel), or one that reaches past its cell or leaves
 /// more room below it than the host's margin. Only reads: it lays nothing out.
 @MainActor
-final class HostRowCheck {
+final class HostRowCheck: NSObject, UIGestureRecognizerDelegate {
     private weak var list: UIScrollView?
     private let model: HostListModel
     private let bottomMargin: (UIView) -> CGFloat
     private let cells: () -> [(Int, UIView)]
     private var stale = 0
+    private let watchDrags = UserDefaults.standard.bool(forKey: "watchDrags")
+    private var drags = 0
+    private var changes = 0
+    private var lastChanges = 0
 
     init(list: UIScrollView, model: HostListModel, bottomMargin: @escaping (UIView) -> CGFloat, cells: @escaping () -> [(Int, UIView)]) {
         self.list = list
         self.model = model
         self.bottomMargin = bottomMargin
         self.cells = cells
+        super.init()
+        if watchDrags {
+            let pan = UIPanGestureRecognizer(target: self, action: #selector(observe(_:)))
+            pan.maximumNumberOfTouches = 1
+            pan.cancelsTouchesInView = false
+            pan.delaysTouchesEnded = false
+            pan.delegate = self
+            list.addGestureRecognizer(pan)
+        }
         let timer = Timer(timeInterval: 0.2, repeats: true) { [weak self] timer in
             // Gone with its list: stop.
             guard let self else { return timer.invalidate() }
@@ -469,6 +484,23 @@ final class HostRowCheck {
         }
         // In the common modes, so it also runs while a finger scrolls the list.
         RunLoop.main.add(timer, forMode: .common)
+    }
+
+    // Observe input independently of which scroll view (if either) takes the drag. Never compete
+    // with a diagram or the list, and only publish a count once the finger has lifted.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    @objc private func observe(_ pan: UIPanGestureRecognizer) {
+        switch pan.state {
+        case .began: changes = 0
+        case .changed: changes += 1
+        case .ended:
+            drags += 1
+            lastChanges = changes
+        default: break
+        }
     }
 
     private func run() {
@@ -508,7 +540,8 @@ final class HostRowCheck {
         let rowText: String = rows.isEmpty ? "none" : rows.joined(separator: " ")
         let pendingText: String = pending.isEmpty ? "none" : pending.map(String.init).joined(separator: ",")
         let wrongText: String = wrong.isEmpty ? "none" : wrong.joined(separator: "; ")
-        let parts: [String] = ["list \(listFrame)", "rows \(rowText)", "pending \(pendingText)", "stale \(stale)", "wrong \(wrongText)"]
+        var parts = ["list \(listFrame)", "rows \(rowText)", "pending \(pendingText)", "stale \(stale)", "wrong \(wrongText)"]
+        if watchDrags { parts.append("drag \(drags),\(lastChanges)") }
         let report = parts.joined(separator: " · ")
         if model.report != report { model.report = report }
     }

@@ -1,12 +1,14 @@
 import MerfolkSwiftUI
 @_spi(Internal) import MerfolkUIKit
 import SwiftUI
+import UIKit
 
 /// The demo: a header with the dark toggle, the variant picker, the last tap and the debug
 /// counters, then every sample in the chosen variant.
 struct DemoScreen: View {
     @ObservedObject var model: DemoModel
     @Environment(\.colorScheme) private var systemScheme
+    @State private var lastTouch = "0"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -55,9 +57,17 @@ struct DemoScreen: View {
             Toggle("Transcript", isOn: transcriptBinding)
                 .fixedSize()
                 .accessibilityIdentifier("transcript-switch")
-            Text(model.lastTap)
-                .font(.footnote)
-                .accessibilityIdentifier("last-tap")
+            Group {
+                if UserDefaults.standard.bool(forKey: "watchTaps") {
+                    Text(model.lastTap)
+                        .accessibilityValue(lastTouch)
+                        .background(TouchWatch { lastTouch = $0 })
+                } else {
+                    Text(model.lastTap)
+                }
+            }
+            .font(.footnote)
+            .accessibilityIdentifier("last-tap")
             if model.showsList {
                 Text(model.viewports["last"] ?? "Pinch, double-tap or pan a diagram")
                     .font(.caption2.monospacedDigit())
@@ -87,6 +97,60 @@ struct DemoScreen: View {
 
     private var darkBinding: Binding<Bool> {
         Binding(get: { model.dark ?? (systemScheme == .dark) }, set: { model.dark = $0 })
+    }
+}
+
+/// With `-watchTaps YES`, report the window's raw touch endings independently of the diagram
+/// and the scroll view. The observer never recognizes a gesture or competes with another recognizer.
+private struct TouchWatch: UIViewRepresentable {
+    let report: (String) -> Void
+
+    func makeUIView(context: Context) -> Anchor {
+        let anchor = Anchor()
+        anchor.watch.report = report
+        anchor.watch.cancelsTouchesInView = false
+        anchor.watch.delaysTouchesEnded = false
+        return anchor
+    }
+
+    func updateUIView(_ view: Anchor, context: Context) {}
+
+    final class Anchor: UIView {
+        let watch = Watch(target: nil, action: nil)
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            watch.view?.removeGestureRecognizer(watch)
+            window?.addGestureRecognizer(watch)
+        }
+    }
+
+    final class Watch: UIGestureRecognizer {
+        var report: ((String) -> Void)?
+        private var count = 0
+
+        override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+        override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesBegan(touches, with: event)
+            count += touches.count
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesEnded(touches, with: event)
+            report?("\(count) ended")
+            state = .failed
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesCancelled(touches, with: event)
+            // Require cancellation in the event itself, not just a recognizer that stopped tracking.
+            if event.allTouches?.count == 1, event.allTouches?.first?.phase == .cancelled {
+                report?("\(count) cancelled")
+            }
+            state = .failed
+        }
     }
 }
 

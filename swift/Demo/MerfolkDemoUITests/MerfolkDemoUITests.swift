@@ -56,16 +56,15 @@ final class MerfolkDemoUITests: XCTestCase {
     }
 
     @MainActor
-    func testATapReportsTheElementId() {
+    func testATapReportsTheElementId() throws {
         for (variant, title) in [("uikit", "UIKit"), ("swiftui", "SwiftUI")] {
-            let app = launch(["-variant", variant, "-sample", "shapes", "-dark", "NO"])
+            let app = launch(["-variant", variant, "-sample", "shapes", "-dark", "NO", "-watchTaps", "YES"])
             XCTAssertTrue(waitForLabel(app.staticTexts["status:\(variant):shapes"], prefix: variant == "uikit" ? "MermaidUIView · ready" : "MermaidView · ready"))
             // The node's accessibility element covers the node; tapping it taps the drawn node.
             let node = app.descendants(matching: .any)["node:D"]
             XCTAssertTrue(node.waitForExistence(timeout: 5), "\(variant): node:D is exposed to accessibility")
             XCTAssertEqual(node.label, "Diamond")
-            node.tap()
-            XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): node:D (Diamond)"), app.staticTexts["last-tap"].label)
+            try checkTap(app, reports: "\(title): node:D (Diamond)") { node.tap() }
             let edgeLabel = app.descendants(matching: .any)["edge:D->E#0"]
             XCTAssertEqual(edgeLabel.label, "Diamond to Circle: yes")
             app.terminate()
@@ -73,26 +72,45 @@ final class MerfolkDemoUITests: XCTestCase {
     }
 
     @MainActor
-    func testATapInASubgraphAwayFromItsNodesReportsTheSubgraph() {
+    func testATapInASubgraphAwayFromItsNodesReportsTheSubgraph() throws {
         for (variant, title) in [("uikit", "UIKit"), ("swiftui", "SwiftUI")] {
-            let app = launch(["-variant", variant, "-sample", "subgraphs", "-dark", "NO"])
+            let app = launch(["-variant", variant, "-sample", "subgraphs", "-dark", "NO", "-watchTaps", "YES"])
             XCTAssertTrue(waitForLabel(app.staticTexts["status:\(variant):subgraphs"], prefix: variant == "uikit" ? "MermaidUIView · ready" : "MermaidView · ready"))
             // The subgraph is exposed to accessibility, read before the nodes in it.
             let checkout = app.descendants(matching: .any)["cluster:checkout"]
             XCTAssertTrue(checkout.waitForExistence(timeout: 5), "\(variant): cluster:checkout is exposed to accessibility")
             XCTAssertEqual(checkout.label, "Checkout")
             // Just inside its bottom-left corner: no node or edge there, so the tap is the subgraph's.
-            checkout.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 1)).withOffset(CGVector(dx: 6, dy: -6)).tap()
-            XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): cluster:checkout (Checkout)"), app.staticTexts["last-tap"].label)
+            try checkTap(app, reports: "\(title): cluster:checkout (Checkout)") {
+                checkout.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 1)).withOffset(CGVector(dx: 6, dy: -6)).tap()
+            }
             // A node inside it still wins.
-            app.descendants(matching: .any)["node:pay"].tap()
-            XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): node:pay (Take payment)"), app.staticTexts["last-tap"].label)
+            try checkTap(app, reports: "\(title): node:pay (Take payment)") {
+                app.descendants(matching: .any)["node:pay"].tap()
+            }
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "\(variant)-subgraphs"
             shot.lifetime = .keepAlways
             add(shot)
             app.terminate()
         }
+    }
+
+    /// In CI #280 the simulator lost the lift over node:pay and cancelled the touch when the
+    /// virtual digitizer detached. Repeat only that case, once. A delivered tap must work first try.
+    @MainActor
+    private func checkTap(_ app: XCUIApplication, reports expected: String, tap: () -> Void) throws {
+        let last = app.staticTexts["last-tap"]
+        let before = try last.snapshot()
+        tap()
+        if waitForLabel(last, prefix: expected) { return }
+        let after = try last.snapshot()
+        guard cancelledTap(before.value as? String, after.value as? String, before.label, after.label) else {
+            return XCTFail("Expected \(expected), got \(after.label) (touch: \(after.value ?? "unknown"))")
+        }
+        print("The simulator cancelled the touch for \(expected). Repeating the tap once.")
+        tap()
+        XCTAssertTrue(waitForLabel(last, prefix: expected), "Expected \(expected), got \(last.label)")
     }
 
     @MainActor
@@ -139,6 +157,23 @@ final class MerfolkDemoUITests: XCTestCase {
             add(shot)
             app.terminate()
         }
+    }
+}
+
+private func cancelledTap(_ before: String?, _ after: String?, _ oldLabel: String, _ newLabel: String) -> Bool {
+    guard oldLabel == newLabel, let n = before?.split(separator: " ").first.flatMap({ Int($0) }) else { return false }
+    return after == "\(n + 1) cancelled"
+}
+
+final class TapDeliveryTests: XCTestCase {
+    func testOnlyANewCancelledTouchWithNoResponseCanBeRepeated() {
+        XCTAssertTrue(cancelledTap("0", "1 cancelled", "none", "none"))
+        XCTAssertTrue(cancelledTap("1 ended", "2 cancelled", "Checkout", "Checkout"))
+        XCTAssertFalse(cancelledTap("1 ended", "2 ended", "Checkout", "Checkout"), "a delivered tap had no effect")
+        XCTAssertFalse(cancelledTap("1 ended", "2 cancelled", "Checkout", "Paid?"), "the tap hit the wrong element")
+        XCTAssertFalse(cancelledTap("1 cancelled", "1 cancelled", "Checkout", "Checkout"), "stale report")
+        XCTAssertFalse(cancelledTap("1 ended", "3 cancelled", "Checkout", "Checkout"), "multiple touches")
+        XCTAssertFalse(cancelledTap(nil, nil, "Checkout", "Checkout"), "missing observer")
     }
 }
 

@@ -207,7 +207,8 @@ jobs:
     # skipped or failed (its own check then shows the failure).
     needs: [changes, xfuzz-inputs]
     if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.core_swift == 'true' }}
-    runs-on: ubuntu-latest
+    # Match the runner's cached Python to the Swift container's Ubuntu release.
+    runs-on: ubuntu-24.04
     # Swift 6.3.3, the compiler of the macOS image's Xcode 26.6: the oldest Swift the package supports
     # is the one its tests run on.
     container: swift:6.3.3-noble
@@ -251,12 +252,14 @@ jobs:
           # In the workspace: in a container job, runner.temp names the host's folder, not the container's.
           path: .build/xfuzz-smoke
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: needs.xfuzz-inputs.result == 'success'
+        with:
+          python-version: "3.12"
+
       - name: Differential smoke (Swift against Kotlin)
         if: needs.xfuzz-inputs.result == 'success'
-        run: |
-          # The image has no Python; the comparison needs only its standard library.
-          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
-          python3 tools/xfuzz/xfuzz.py --swift-config debug --skip-swift-build check-swift .build/xfuzz-smoke
+        run: python3 tools/xfuzz/xfuzz.py --swift-config debug --skip-swift-build check-swift .build/xfuzz-smoke
 
       - name: Upload differential divergences
         if: failure()

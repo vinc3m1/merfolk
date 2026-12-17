@@ -106,15 +106,17 @@ jobs:
 
   swift-perf:
     name: Swift performance gate (Linux)
-    runs-on: ubuntu-latest
+    # Match the runner's cached Python to the Swift container's Ubuntu release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     container: swift:6.3.3-noble
     steps:
       - uses: actions/checkout@v7
 
-      # The gate's inputs come from tools/perf/budget/inputs.py, which the image has no python3 for.
-      - name: Install python3
-        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+      # For tools/perf/budget/inputs.py, which the gate runs to build its input bundle.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
 
       # Only the bench and MerfolkCore, with the optimiser on; the same work units as Kotlin's
       # (tools/perf/work-units.tsv), the budget coverage check and calibrated wall time against

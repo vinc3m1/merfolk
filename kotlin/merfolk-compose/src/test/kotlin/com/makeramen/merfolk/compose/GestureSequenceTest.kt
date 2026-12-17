@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
@@ -99,6 +100,8 @@ class GestureSequenceTest {
      * The fewest steps of sequences a nightly run failed on, kept so each runs on every change. Seed
      * 58588 (2026-12-04): a press right after a pinch, down and up within a pixel of where the pinch's
      * first finger lifted, is a tap of its own, which the check took for one of the pinch.
+     * The next four caught a tap waiting on a held second press. Its timeout can fire after new
+     * content is requested but before the frame that replaces the diagram.
      */
     @Test
     fun sequencesTheNightlyRunFoundKeepTheGestureRules() {
@@ -108,8 +111,33 @@ class GestureSequenceTest {
                 Stream(1), Down(151.51826f, 194.61462f), Move(8.666139f, 5.635997f), Move(107.73772f, 18.01717f),
                 SecondDown(154.08911f, 391.07605f), Up, Down(267.4496f, 218.04651f),
             ),
+            69990L to listOf(
+                Stream(2), Tap(55.898083f, 283.95917f), Restore(MermaidViewportSnapshot(3.0, 825.0, 69.0)),
+                Down(431.06128f, 416.61972f), Idle(50), Move(12.831488f, 27.130705f),
+                Restore(MermaidViewportSnapshot(3.0, 1252.0, 34.0)), Idle(350), With(Given(0), Reset),
+            ),
+            99316L to listOf(
+                Stream(2), Given(1), Down(629.6446f, 447.49756f), Up, Fail, Down(364.19446f, 424.79462f),
+                Given(1), Idle(350), Move(-1.7311907f, 23.662434f), Idle(50), Given(0),
+            ),
+            103895L to listOf(
+                Stream(2), Tap(680.232f, 295.85327f), Tap(167.39143f, 160.14694f), Down(602.88684f, 210.519f),
+                Fail, Restore(MermaidViewportSnapshot(3.0, 1195.0, 67.0)), Idle(350), Idle(50), Placeholder,
+            ),
+            129366L to listOf(
+                Stream(1), Given(1), Tap(446.89978f, 210.49301f), Idle(150), Down(530.7634f, 370.15836f),
+                Zoom(1.5), With(Given(1), Zoom(1.5)), Idle(50), Idle(350), Given(0),
+            ),
         )
         for ((seed, steps) in found) run(steps)?.let { fail("seed $seed's fewest steps, step ${it.step}: ${it.message}") }
+    }
+
+    @Test
+    fun tapsAtTheSamePointBelongToTheirOwnPress() {
+        warmUp()
+        val tap = Tap(300f, 200f)
+        run(listOf(Stream(0), tap, Idle(600), tap, Idle(600), Given(0), tap))
+            ?.let { fail("step ${it.step}: ${it.message}") }
     }
 
     // The content.
@@ -129,6 +157,9 @@ class GestureSequenceTest {
         var warm: MermaidState? = null
         source = streams[0][0]
         compose.setContent {
+            // A timeout can fire between requesting new content and the frame that applies it.
+            // Keep a single record of the applied generation across both call sites and Hide.
+            val applied by rememberUpdatedState(run?.gen)
             if (visible) {
                 val v = viewport
                 val modifier = Modifier.fillMaxWidth().height(HEIGHT_DP.dp)
@@ -136,9 +167,9 @@ class GestureSequenceTest {
                 if (g == null) {
                     Mermaid(
                         source, modifier, isComplete = complete, contentId = contentId, options = asAuthored, viewportState = v,
-                        onTap = { run?.heard("onTap", it.element, null, it.x, it.y) },
-                        onBackgroundTap = { run?.heard("onBackgroundTap", null, it.diagram, it.x, it.y) },
-                        onLongPress = { run?.heard("onLongPress", it.element, it.diagram, it.x, it.y) },
+                        onTap = { run?.heard(applied, "onTap", it.element, null, it.x, it.y) },
+                        onBackgroundTap = { run?.heard(applied, "onBackgroundTap", null, it.diagram, it.x, it.y) },
+                        onLongPress = { run?.heard(applied, "onLongPress", it.element, it.diagram, it.x, it.y) },
                         onStateChange = {
                             warm = it
                             run?.stateChanged(it)
@@ -147,9 +178,9 @@ class GestureSequenceTest {
                 } else {
                     Mermaid(
                         g, modifier, viewportState = v,
-                        onTap = { run?.heard("onTap", it.element, null, it.x, it.y) },
-                        onBackgroundTap = { run?.heard("onBackgroundTap", null, it.diagram, it.x, it.y) },
-                        onLongPress = { run?.heard("onLongPress", it.element, it.diagram, it.x, it.y) },
+                        onTap = { run?.heard(applied, "onTap", it.element, null, it.x, it.y) },
+                        onBackgroundTap = { run?.heard(applied, "onBackgroundTap", null, it.diagram, it.x, it.y) },
+                        onLongPress = { run?.heard(applied, "onLongPress", it.element, it.diagram, it.x, it.y) },
                     )
                 }
             }
@@ -378,8 +409,13 @@ class GestureSequenceTest {
     /** Which content the viewport state sees: by the render loop's rule, a source by its content id, a given diagram by itself. */
     private data class Key(val id: Any?, val diagram: MermaidDiagram?)
 
+    /** A stream that grows keeps its generation and all the diagrams its handlers may report. */
+    private class Generation(val id: Int) {
+        val diagrams: MutableSet<MermaidDiagram> = Collections.newSetFromMap(IdentityHashMap())
+    }
+
     /** One touch, from its first finger down to its last finger up, and what it was heard as. */
-    private class Press(val step: Int, val gen: Int, val diagram: MermaidDiagram?, val downAt: Long, val first: Boolean, val downX: Float, val downY: Float) {
+    private class Press(val step: Int, val gen: Generation, val diagram: MermaidDiagram?, val downAt: Long, val first: Boolean, val downX: Float, val downY: Float) {
         var upAt = -1L
         var upX = 0f
         var upY = 0f
@@ -418,10 +454,7 @@ class GestureSequenceTest {
         var y1 = 0f
 
         /** Which content is under a finger: a new number for each new content and each time the diagram goes (a stream that grows keeps it). */
-        var gen = 0
-
-        /** The diagrams shown since [gen] last changed, which a handler may report. */
-        val ofGen: MutableSet<MermaidDiagram> = Collections.newSetFromMap(IdentityHashMap())
+        var gen = Generation(0)
         var kind = Kind.NONE
         var stream = 0
         var prefix = 0
@@ -442,9 +475,6 @@ class GestureSequenceTest {
         var live = false
         val presses = ArrayList<Press>()
 
-        /** When [gen] last changed. */
-        var genChangedAt = -1L
-
         init {
             // A fresh composition and viewport state for each run.
             visible = false
@@ -461,33 +491,22 @@ class GestureSequenceTest {
             if (givenState != null) return
             lastState = state
             shown = state.diagram
-            state.diagram?.let { ofGen += it }
+            state.diagram?.let { gen.diagrams += it }
         }
 
-        fun heard(name: String, element: MermaidElement?, diagram: MermaidDiagram?, x: Double, y: Double) {
-            val p = presses.lastOrNull() ?: return problem("$name with no touch")
+        fun heard(applied: Generation?, name: String, element: MermaidElement?, diagram: MermaidDiagram?, x: Double, y: Double) {
+            // A tap can belong to a previous press while the next is still down. Use the
+            // nearest lift (seed 58588), preferring the latest for taps at the same point.
+            val lifted = if (name == "onLongPress") null else presses.asReversed().asSequence()
+                .filter { q -> q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 }
+                .minByOrNull { q -> abs(q.upX - x) + abs(q.upY - y) }
+            val p = lifted ?: presses.lastOrNull() ?: return problem("$name with no touch")
             val what = "$name at (${x.toInt()}, ${y.toInt()}) ${now - p.downAt} ms after the down"
-            if (p.gen != gen && now - genChangedAt <= 32) {
-                // A tap whose double-tap timeout, or a long press whose long-press timeout, ran out on
-                // the frame that new content came: which of the two that frame takes first is not the
-                // README's to say. A tap is found by its release.
-                val window = genChangedAt - 32..now + 16
-                val due = if (name == "onLongPress") {
-                    p.downAt + LONG_PRESS_TIMEOUT in window
-                } else {
-                    presses.any { q -> q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 && q.upAt + DOUBLE_TAP_TIMEOUT in window }
-                }
-                if (due) return
-            }
-            // The press a tap is of: the one that lifted nearest where the tap reports. Not any within a
-            // pixel: the next press can go down (and lift) within a pixel of where a pinch lifted, and
-            // its own tap is no tap of the pinch (seed 58588).
-            val lifted = if (name == "onLongPress") null else presses.filter { q -> q.upAt >= 0 && abs(q.upX - x) < 1 && abs(q.upY - y) < 1 }.minByOrNull { q -> abs(q.upX - x) + abs(q.upY - y) }
             when {
                 p.diagram == null -> problem("$what for the touch of step ${p.step}, which began with no diagram")
-                p.gen != gen -> problem("$what for the touch of step ${p.step}, on content since replaced")
-                diagram != null && diagram !in ofGen -> problem("$what gave a diagram not of the content on screen")
-                element != null && ofGen.none { d -> d.elements.any { it === element } } -> problem("$what gave an element of no diagram of the content on screen")
+                p.gen != applied -> problem("$what for the touch of step ${p.step}, on content since replaced")
+                diagram != null && diagram !in p.gen.diagrams -> problem("$what gave a diagram not of the content on screen")
+                element != null && p.gen.diagrams.none { d -> d.elements.any { it === element } } -> problem("$what gave an element of no diagram of the content on screen")
                 p.longPresses > 0 -> problem("$what after a long press, in the touch of step ${p.step}")
                 name != "onLongPress" && p.taps > 0 -> problem("a second tap for the touch of step ${p.step}")
                 // A tap reports where its finger lifted: a touch that had a second finger is a pinch to its end.
@@ -689,7 +708,7 @@ class GestureSequenceTest {
                     this@GestureSequenceTest.complete = this.complete
                 }
                 is Stream -> {
-                    show(Key("c${gen + 1}", null))
+                    show(Key("c${gen.id + 1}", null))
                     kind = Kind.STREAM
                     stream = step.k
                     prefix = 0
@@ -697,7 +716,7 @@ class GestureSequenceTest {
                     givenState = null
                     source = streams[stream][0]
                     this@GestureSequenceTest.complete = true
-                    contentId = "c$gen"
+                    contentId = "c${gen.id}"
                     visible = true
                 }
                 is Given -> {
@@ -713,7 +732,7 @@ class GestureSequenceTest {
                     kind = Kind.GIVEN
                     givenState = MermaidState.Ready(d)
                     shown = d
-                    ofGen += d
+                    gen.diagrams += d
                     visible = true
                 }
                 Fail -> {
@@ -747,12 +766,12 @@ class GestureSequenceTest {
                 }
                 Uncached -> {
                     hold()
-                    show(Key("c${gen + 1}", null))
+                    show(Key("c${gen.id + 1}", null))
                     kind = Kind.UNCACHED
                     givenState = null
                     source = chart(20, 6, UUID.randomUUID().toString())
                     this@GestureSequenceTest.complete = true
-                    contentId = "c$gen"
+                    contentId = "c${gen.id}"
                     shown = null
                     visible = true
                 }
@@ -794,9 +813,7 @@ class GestureSequenceTest {
 
         private fun newGen() {
             interrupt()
-            genChangedAt = now
-            gen++
-            ofGen.clear()
+            gen = Generation(gen.id + 1)
             live = false
         }
 

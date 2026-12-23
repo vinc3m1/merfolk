@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "jsdom": "25.0.1",
+    "jsdom": "31.3.0",
     "mermaid": "12.2.0"
   }
 }

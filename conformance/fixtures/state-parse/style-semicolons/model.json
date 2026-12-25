@@ -1,0 +1,184 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "movement",
+        "styles": [
+          "font-style:italic"
+        ],
+        "textStyles": []
+      },
+      {
+        "id": "heavy",
+        "styles": [
+          "font-weight:bold",
+          "stroke-width:3px"
+        ],
+        "textStyles": []
+      },
+      {
+        "id": "wrong",
+        "styles": [
+          "font-style:slanted"
+        ],
+        "textStyles": []
+      }
+    ],
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 44,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 37,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "classes": [
+          "movement"
+        ],
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 38,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 37,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "parent": null,
+        "range": {
+          "end": 44,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rect",
+        "styles": [
+          "font-size:20px",
+          "color:red"
+        ]
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 86,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 90,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 179,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 144,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 218,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 183,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 239,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 222,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    }
+  ]
+}

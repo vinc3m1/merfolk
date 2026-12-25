@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF4002",
+      "message": "The font-style value 'slanted' is not a font style; it is ignored",
+      "range": {
+        "end": 178,
+        "endColumn": 39,
+        "endLine": 6,
+        "start": 159,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF4002",
+      "message": "The font-style value 'slanted' is not a font style; it is ignored",
+      "range": {
+        "end": 178,
+        "endColumn": 39,
+        "endLine": 6,
+        "start": 159,
+        "startColumn": 20,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ]
+}

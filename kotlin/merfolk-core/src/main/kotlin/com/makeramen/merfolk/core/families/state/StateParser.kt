@@ -184,7 +184,7 @@ internal class StateParser(private val ctx: ParseContext) {
                 take()
                 val id = expect(StateTok.CLASSDEF_ID, "a class name") ?: return fail(start)
                 val opts = expect(StateTok.CLASSDEF_STYLEOPTS, "styles") ?: return fail(start)
-                checkStyles(opts.value, opts.start)
+                checkStyles(opts.value, opts.start, StateStyles::removeFirstSemicolon)
                 add(SClassDef(MermaidLexing.jsTrim(id.value), MermaidLexing.jsTrim(opts.value), start, opts.end))
                 finish(start, opts.end, StatementKind.STYLE)
             }
@@ -192,7 +192,7 @@ internal class StateParser(private val ctx: ParseContext) {
                 take()
                 val ids = expect(StateTok.STYLE_IDS, "state ids") ?: return fail(start)
                 val opts = expect(StateTok.STYLEDEF_STYLEOPTS, "styles") ?: return fail(start)
-                checkStyles(opts.value, opts.start)
+                checkStyles(opts.value, opts.start, StateStyles::removeSemicolons)
                 add(SStyle(MermaidLexing.jsTrim(ids.value), MermaidLexing.jsTrim(opts.value), start, opts.end))
                 finish(start, opts.end, StatementKind.STYLE)
             }
@@ -621,14 +621,17 @@ internal class StateParser(private val ctx: ParseContext) {
         return -1
     }
 
-    /** `MF4002` for each `style` or `classDef` declaration merfolk cannot draw, as the flowchart parser warns. */
-    private fun checkStyles(opts: String, at: Int) {
+    /**
+     * `MF4002` for each `style` or `classDef` declaration merfolk cannot draw, as the flowchart parser
+     * warns. Each is checked as StateDB stores it: [stored] drops its `;`, as it does there.
+     */
+    private fun checkStyles(opts: String, at: Int, stored: (String) -> String) {
         var start = 0
         while (start <= opts.length) {
             var comma = opts.indexOf(',', start)
             if (comma < 0) comma = opts.length
             val declaration = opts.substring(start, comma)
-            val problem = ElementStyles.problem(declaration)
+            val problem = ElementStyles.problem(stored(declaration))
             if (problem != null) ctx.warning(DiagnosticCode.INVALID_STYLE_VALUE, problem, at + start, at + comma)
             start = comma + 1
         }

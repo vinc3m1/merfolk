@@ -1,0 +1,24 @@
+---
+config:
+  gantt:
+    displayMode: compact
+---
+gantt
+    title Release train
+    dateFormat YYYY-MM-DD
+    section Build
+    Core :a1, 2024-01-01, 10d
+    Views :a2, 2024-01-05, 5d
+    Docs :a3, after a1, 5d
+    Fixes :a4, after a2, 9d
+    Late start :a5, 2024-01-03, 1d
+    section 2
+    Beta :b1, 2024-01-08, 4d
+    Cut :milestone, b2, 2024-01-12, 0d
+    Freeze :vert, v1, 2024-01-10, 0d
+    section Build
+    Ship :a6, after a4, 1d
+    section Same start
+    One :c1, 2024-01-02, 3d
+    Two :c2, 2024-01-02, 3d
+    Three :c3, 2024-01-02, 3d

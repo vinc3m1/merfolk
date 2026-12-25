@@ -113,10 +113,11 @@ internal object GanttScene {
         if (!work.flush()) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
         val diagnostics = ArrayList<Diagnostic>()
         if (strict.error != null) {
+            val why = if (strict.error == GanttSchedule.TOO_MUCH_WORK) strict.error else "Mermaid cannot draw this Gantt chart (${strict.error})"
             diagnostics.add(
                 Diagnostic(
                     CANNOT_SCHEDULE, Severity.WARNING,
-                    "Mermaid cannot draw this Gantt chart (${strict.error}); merfolk draws the tasks it can place",
+                    "$why; merfolk draws the tasks it can place",
                     chartRange(model),
                 ),
             )

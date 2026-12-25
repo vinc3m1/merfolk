@@ -369,7 +369,8 @@ final class GanttSchedule {
     /// without the days the walk would add.
     private static let tolerantWalkDays: Int64 = 50_000
 
-    private static let tooMuchWork = "The Gantt chart takes too much work to schedule"
+    /// merfolk's own bound was reached (`taskWalkDays`): Mermaid may schedule the chart.
+    static let tooMuchWork = "The Gantt chart takes too much work to schedule"
 
     /// Why a schedule ended when its work was stopped (the scene reports the stop instead).
     private static let stopped = "The Gantt chart's schedule was stopped"

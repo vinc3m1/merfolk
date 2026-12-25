@@ -100,9 +100,10 @@ enum GanttScene {
         if !work.flush() { return SceneResult(nil, [Merfolk.stopDiagnostic(control)]) }
         var diagnostics: [Diagnostic] = []
         if let error = strict.error {
+            let why = error == GanttSchedule.tooMuchWork ? error : "Mermaid cannot draw this Gantt chart (\(error))"
             diagnostics.append(Diagnostic(
                 code: cannotSchedule, severity: .warning,
-                message: "Mermaid cannot draw this Gantt chart (\(error)); merfolk draws the tasks it can place", range: chartRange(model)
+                message: "\(why); merfolk draws the tasks it can place", range: chartRange(model)
             ))
         }
         let metrics = GanttMetrics(model, theme.metrics.fontSize)

@@ -1,0 +1,98 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "leaf:0",
+        "kind": "leaf",
+        "name": "A",
+        "range": {
+          "end": 152,
+          "endColumn": 8,
+          "endLine": 11,
+          "start": 145,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "value": "12"
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "treemap.titleFontSize",
+        "range": {
+          "end": 68,
+          "endColumn": 26,
+          "endLine": 5,
+          "start": 64,
+          "startColumn": 22,
+          "startLine": 5
+        },
+        "value": "30px"
+      },
+      {
+        "name": "treemap.labelFontSize",
+        "range": {
+          "end": 94,
+          "endColumn": 26,
+          "endLine": 6,
+          "start": 90,
+          "startColumn": 22,
+          "startLine": 6
+        },
+        "value": "20px"
+      },
+      {
+        "name": "treemap.valueFontSize",
+        "range": {
+          "end": 120,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 116,
+          "startColumn": 22,
+          "startLine": 7
+        },
+        "value": "12px"
+      }
+    ],
+    "title": "Sizes",
+    "type": "treemap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 132,
+        "endColumn": 8,
+        "endLine": 9,
+        "start": 125,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 144,
+        "endColumn": 12,
+        "endLine": 10,
+        "start": 133,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 152,
+        "endColumn": 8,
+        "endLine": 11,
+        "start": 145,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

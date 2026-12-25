@@ -351,8 +351,8 @@ internal object GanttLayout {
         val sorted = categories(tasks)
         val categories = sorted.names
         val categoryOf = sorted.of
-        var nonVert = 0
-        for (t in tasks) if (!t.vert) nonVert++
+        // The rows the tasks take: one each, or fewer in compact mode.
+        var rowCount = 0
         val gap = m.barHeight + m.barGap
 
         var h = 2.0 * m.topPadding
@@ -363,13 +363,15 @@ internal object GanttLayout {
             for (k in 0 until n) if (categoryOf[k] >= 0) membersOf[categoryOf[k]].add(k)
             for (c in objectKeyOrder(categories)) {
                 val members = membersOf[c]
-                val height = maxIntersections(members, starts, ends, orders, intersections) + 1
+                val height = shareRows(members, starts, ends, orders, intersections)
                 intersections += height
                 h += height * gap
                 categoryHeights[c] = height
             }
+            rowCount = intersections
         } else {
-            h += nonVert * gap
+            for (t in tasks) if (!t.vert) rowCount++
+            h += rowCount * gap
             for (k in 0 until n) if (!tasks[k].vert) categoryHeights[categoryOf[k]]++
         }
 
@@ -443,10 +445,10 @@ internal object GanttLayout {
             if (t.vert) {
                 val x = s + m.leftPadding
                 // Mermaid's 60 is its line's two bar heights and 20 more, at 11 px: kept apart from the line at any size.
-                val baseline = m.gridLineStartPadding + nonVert * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
+                val baseline = m.gridLineStartPadding + rowCount * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
                 val label = if (x.isNaN()) null else GanttText(req, mm, x - textWidth / 2.0, baseline)
                 if (label != null) sceneHeight = maxOf(sceneHeight, baseline - (if (mm.lines.isEmpty()) 0.0 else mm.lines[0].baseline) + mm.height + 4.0)
-                bars.add(GanttBar(k, x, m.gridLineStartPadding, 0.08 * m.barHeight, nonVert * gap + m.barHeight * 2.0, false, true, label, 0, null))
+                bars.add(GanttBar(k, x, m.gridLineStartPadding, 0.08 * m.barHeight, rowCount * gap + m.barHeight * 2.0, false, true, label, 0, null))
                 continue
             }
             val y = orders[k] * gap + m.topPadding
@@ -558,9 +560,16 @@ internal object GanttLayout {
         return if (a > b) 1 else if (a < b) -1 else 0
     }
 
-    /** getMaxIntersections: compact mode's rows, a task on the first row free when it starts; sets [orders]. */
-    private fun maxIntersections(members: List<Int>, starts: DoubleArray, ends: DoubleArray, orders: IntArray, offset: Int): Int {
-        val timeline = DoubleArray(members.size) { Double.NEGATIVE_INFINITY }
+    /**
+     * getMaxIntersections: compact mode's rows, a task on the first row free when it starts; sets
+     * [orders] and returns how many rows the section takes. A task without a start, whose chart Mermaid
+     * does not draw, takes a row of its own below them.
+     */
+    private fun shareRows(members: List<Int>, starts: DoubleArray, ends: DoubleArray, orders: IntArray, offset: Int): Int {
+        // Mermaid's timeline starts at -Infinity, which is this code's unset time: [used] tells a row
+        // nothing is on yet, which takes any task, from one whose last task has no end, which takes none.
+        val timeline = DoubleArray(members.size)
+        var used = 0
         val sorted = IntArray(members.size) { members[it] }
         StableSort.mergeSort(sorted) { a, b ->
             val sa = starts[a]
@@ -568,22 +577,26 @@ internal object GanttLayout {
             val d = if (sa == GanttSchedule.UNSET || sb == GanttSchedule.UNSET) Double.NaN else sa - sb
             if (d.isNaN() || d == 0.0) orders[a] - orders[b] else if (d < 0.0) -1 else 1
         }
-        var max = 0
         for (k in sorted) {
             val s = starts[k]
             if (s == GanttSchedule.UNSET || s.isNaN()) continue
-            for (j in timeline.indices) {
+            var row = 0
+            while (row < used) {
                 // `element.startTime >= timeline[j]`: an unset end left there compares false.
-                val slot = timeline[j]
-                if (!slot.isNaN() && slot != GanttSchedule.UNSET && s >= slot) {
-                    timeline[j] = ends[k]
-                    orders[k] = j + offset
-                    if (j > max) max = j
-                    break
-                }
+                val end = timeline[row]
+                if (!end.isNaN() && end != GanttSchedule.UNSET && s >= end) break
+                row++
             }
+            if (row == used) used++
+            timeline[row] = ends[k]
+            orders[k] = row + offset
         }
-        return max
+        for (k in members) {
+            if (starts[k] != GanttSchedule.UNSET && !starts[k].isNaN()) continue
+            orders[k] = used + offset
+            used++
+        }
+        return used
     }
 
     /**

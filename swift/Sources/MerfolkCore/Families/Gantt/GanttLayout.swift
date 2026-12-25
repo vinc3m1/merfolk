@@ -398,8 +398,8 @@ enum GanttLayout {
         let sorted = categories(tasks)
         let categories = sorted.names
         let categoryOf = sorted.of
-        var nonVert = 0
-        for t in tasks where !t.vert { nonVert += 1 }
+        // The rows the tasks take: one each, or fewer in compact mode.
+        var rowCount = 0
         let gap = m.barHeight + m.barGap
 
         var h = 2.0 * m.topPadding
@@ -410,13 +410,15 @@ enum GanttLayout {
             for k in 0..<n where categoryOf[k] >= 0 { membersOf[categoryOf[k]].append(k) }
             for c in objectKeyOrder(categories) {
                 let members = membersOf[c]
-                let height = maxIntersections(members, starts, ends, &orders, intersections) + 1
+                let height = shareRows(members, starts, ends, &orders, intersections)
                 intersections += height
                 h += Double(height) * gap
                 categoryHeights[c] = height
             }
+            rowCount = intersections
         } else {
-            h += Double(nonVert) * gap
+            for t in tasks where !t.vert { rowCount += 1 }
+            h += Double(rowCount) * gap
             for k in 0..<n where !tasks[k].vert && categoryOf[k] >= 0 { categoryHeights[categoryOf[k]] += 1 }
         }
 
@@ -497,11 +499,11 @@ enum GanttLayout {
             if t.vert {
                 let x = s + m.leftPadding
                 // Mermaid's 60 is its line's two bar heights and 20 more, at 11 px: kept apart from the line at any size.
-                let baseline = m.gridLineStartPadding + Double(nonVert) * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
+                let baseline = m.gridLineStartPadding + Double(rowCount) * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
                 let label = x.isNaN ? nil : GanttText(request: r, measured: mm, left: x - textWidth / 2.0, baseline: baseline)
                 if label != nil { sceneHeight = max(sceneHeight, baseline - (mm.lines.first?.baseline ?? 0.0) + mm.height + 4.0) }
                 bars.append(GanttBar(
-                    task: k, x: x, y: m.gridLineStartPadding, width: 0.08 * m.barHeight, height: Double(nonVert) * gap + m.barHeight * 2.0,
+                    task: k, x: x, y: m.gridLineStartPadding, width: 0.08 * m.barHeight, height: Double(rowCount) * gap + m.barHeight * 2.0,
                     milestone: false, vert: true, label: label, labelPlace: 0, row: nil
                 ))
                 continue
@@ -620,9 +622,14 @@ enum GanttLayout {
         return a > b ? 1 : (a < b ? -1 : 0)
     }
 
-    /// getMaxIntersections: compact mode's rows, a task on the first row free when it starts; sets `orders`.
-    private static func maxIntersections(_ members: [Int], _ starts: [Double], _ ends: [Double], _ orders: inout [Int], _ offset: Int) -> Int {
-        var timeline = [Double](repeating: -Double.infinity, count: members.count)
+    /// getMaxIntersections: compact mode's rows, a task on the first row free when it starts; sets
+    /// `orders` and returns how many rows the section takes. A task without a start, whose chart Mermaid
+    /// does not draw, takes a row of its own below them.
+    private static func shareRows(_ members: [Int], _ starts: [Double], _ ends: [Double], _ orders: inout [Int], _ offset: Int) -> Int {
+        // Mermaid's timeline starts at -Infinity, which is this code's unset time: `used` tells a row
+        // nothing is on yet, which takes any task, from one whose last task has no end, which takes none.
+        var timeline = [Double](repeating: 0.0, count: members.count)
+        var used = 0
         var sorted = members
         let current = orders
         StableSort.mergeSort(&sorted) { a, b in
@@ -632,22 +639,25 @@ enum GanttLayout {
             if d.isNaN || d == 0.0 { return current[a] - current[b] }
             return d < 0.0 ? -1 : 1
         }
-        var most = 0
         for k in sorted {
             let s = starts[k]
             if s == GanttSchedule.unset || s.isNaN { continue }
-            for j in 0..<timeline.count {
+            var row = 0
+            while row < used {
                 // `element.startTime >= timeline[j]`: an unset end left there compares false.
-                let slot = timeline[j]
-                if !slot.isNaN && slot != GanttSchedule.unset && s >= slot {
-                    timeline[j] = ends[k]
-                    orders[k] = j + offset
-                    if j > most { most = j }
-                    break
-                }
+                let end = timeline[row]
+                if !end.isNaN && end != GanttSchedule.unset && s >= end { break }
+                row += 1
             }
+            if row == used { used += 1 }
+            timeline[row] = ends[k]
+            orders[k] = row + offset
         }
-        return most
+        for k in members where starts[k] == GanttSchedule.unset || starts[k].isNaN {
+            orders[k] = used + offset
+            used += 1
+        }
+        return used
     }
 
     /// drawExcludeDays: each run of excluded days between the first start and the last end (none when

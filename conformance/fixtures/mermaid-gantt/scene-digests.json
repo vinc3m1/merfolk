@@ -36,7 +36,7 @@
     "w320": "e350b842c557bdc3"
   },
   "demo-gantt-010": {
-    "unbounded": "6b4b2bcb4498ec8c",
+    "unbounded": "0cdac66ee959b9d6",
     "w320": "dcaf1563b09ed543"
   },
   "docs-config-accessibility-005": {
@@ -48,7 +48,7 @@
     "w320": "cb1af49585f02c4c"
   },
   "docs-intro-syntax-reference-002": {
-    "unbounded": "a19417d2d6e6c654",
+    "unbounded": "528ca7d13cadeeb0",
     "w320": "8c44d10b57b7c5e9"
   },
   "docs-syntax-gantt-001": {
@@ -80,7 +80,7 @@
     "w320": "b66d18433350c6db"
   },
   "docs-syntax-gantt-008": {
-    "unbounded": "76bfb3ab8fbcb83e",
+    "unbounded": "78d79d1b58636206",
     "w320": "7cad100ea3016fdc"
   },
   "docs-syntax-gantt-009": {
@@ -92,7 +92,7 @@
     "w320": "32f5e0e6cc690a7a"
   },
   "docs-syntax-gantt-011": {
-    "unbounded": "dc621ea18f6dd6e9",
+    "unbounded": "51fd2eac5aa0df6b",
     "w320": "359cb94437833951"
   },
   "e2e-gantt-nightly-check-handle-multiline-section-titles-with-different-line-breaks": {

@@ -379,7 +379,7 @@ Not a heading of Mermaid's page, but how its themes colour a flowchart.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| The layout engine | `config:` `layout: dagre` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| The layout engine | `config:` `layout: dagre` | Ignored | Info `MF2008` ("merfolk lays out every diagram itself"). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | `flowchart-elk` | `flowchart-elk TD` | Supported | Mermaid 12.2.0 draws it as a flowchart laid out by ELK, its default anyway. merfolk reads it as `flowchart` and gives info `MF2008`, since it lays out every flowchart itself. |
 | `defaultRenderer` | `flowchart:` `defaultRenderer: elk` | Supported | Mermaid 12 removed it, and its check drops it; merfolk drops it too, with info `MF2008` ("Mermaid does not know it"). |
 

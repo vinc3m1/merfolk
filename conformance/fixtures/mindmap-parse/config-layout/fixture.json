@@ -1,0 +1,11 @@
+{
+  "description": "The top-level layout: ignored (MF2008) in words that hold for every type.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

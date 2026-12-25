@@ -25,6 +25,7 @@ What merfolk does with the parts of Mermaid that are not tied to one diagram typ
 - **Revised**: 2026-12-09T04:00-08:00 (icons follow one rule: Drawn differently where merfolk draws a placeholder (flowchart icons and images, architecture icons other than the five built-in ones), Supported where Mermaid draws no icon either (mindmaps, kanban boards); why: not decided yet)
 - **Revised**: 2026-12-09T04:04-08:00 (each reason given in the index's three words: deliberate, not yet, not decided yet)
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
+- **Revised**: 2026-12-24T19:35-08:00 (`markdownAutoWrap` in mindmaps, and the types it does not reach; `MF2009` only for icons Mermaid draws, a sequence participant's among them; the `layout` note; the web page's own settings are marked Supported, as their rows say)
 
 These rows were checked against `merfolk check` (strict and lenient) and Mermaid 12.2.0 itself on the examples shown, mostly with a sequence diagram or a flowchart after the frontmatter or directive.
 
@@ -73,7 +74,7 @@ The `---` block before the diagram, read as js-yaml 4 reads it with its JSON sch
 
 ## Settings
 
-Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's `config:` or a directive. Keys Mermaid does not know are dropped, as Mermaid's own check drops them (info `MF2008`, "Mermaid does not know it"). Keys Mermaid keeps for the web page alone (its `secure` list: `secure`, `securityLevel`, `startOnLoad`, `maxTextSize`, `maxEdges`, `suppressErrorRendering`) are ignored by Mermaid in a diagram too, so merfolk behaves as Mermaid does there; they are marked Ignored because the setting has no effect.
+Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's `config:` or a directive. Keys Mermaid does not know are dropped, as Mermaid's own check drops them (info `MF2008`, "Mermaid does not know it"). Keys Mermaid keeps for the web page alone (its `secure` list: `secure`, `securityLevel`, `startOnLoad`, `maxTextSize`, `maxEdges`, `suppressErrorRendering`) are ignored by Mermaid in a diagram too, so merfolk behaves as Mermaid does there, and they are marked Supported.
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
@@ -87,15 +88,15 @@ Every top-level key of Mermaid 12.2.0's configuration, set in the frontmatter's 
 | Other theme variables that are not colours | `themeVariables:` `strokeWidth: 3`, `dropShadow: none`, `nodeShadow`, `useGradient`, `fontWeight`, `THEME_COLOR_LIMIT` | Ignored | No note. merfolk draws its own line widths, shadows and palette size. Some types read their own size variables (pie's `pieStrokeWidth`, radar's `radar.*`, packet's `packet.*`, architecture's `archEdgeWidth`); their pages say. In Mermaid they change line widths, shadows, gradients and the like. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
 | `themeCSS` | `themeCSS: '.actor {fill: red}'` | Ignored | Info `MF2008` ("merfolk draws without CSS"). In Mermaid it adds the CSS to the diagram's stylesheet. Why: deliberate; merfolk draws natively. |
 | `look` | `look: handDrawn` | Ignored | Info `MF2008`. merfolk always draws neo-lite, after Mermaid's `neo` look; `classic` and `handDrawn` are not drawn. Why: deliberate ([one look](../differences-from-mermaid.md#one-look)). |
-| `handDrawnSeed` | `handDrawnSeed: 1` | Ignored | Info `MF2008`. In Mermaid it fixes the random strokes of the hand-drawn look, which merfolk does not draw (`look`, below). |
+| `handDrawnSeed` | `handDrawnSeed: 1` | Ignored | Info `MF2008`. In Mermaid it fixes the random strokes of the hand-drawn look, which merfolk does not draw (`look`, above). |
 | `darkMode` | `darkMode: true` | Ignored | Info `MF2008` ("the colour scheme comes from the system or the host"). |
 | `fontFamily` | `fontFamily: serif` | Ignored | Info `MF2008` ("the host sets the font"). In Mermaid it sets the font of the text. Why: deliberate ([fonts](../differences-from-mermaid.md#fonts)). |
 | `altFontFamily` | `altFontFamily: serif` | Supported | Info `MF2008`. Mermaid's own check drops it. |
 | `fontSize` | `fontSize: 20` | Ignored | Info `MF2008` ("the host sets the font"). The app sets the base size with `MermaidStyle.fontSize`. |
-| `layout` | `layout: elk` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"). In Mermaid it chooses the layout engine (`dagre`, `elk`, …) for the types that have more than one. Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| `layout` | `layout: elk` | Ignored | Info `MF2008` ("merfolk lays out every diagram itself"). In Mermaid it chooses the layout engine (`dagre`, `elk`, …) for the types that have more than one. Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | `elk` | `elk: {}` | Ignored | Info `MF2008`. In Mermaid it tunes the ELK layout, which merfolk does not run (`layout`, above). |
 | `htmlLabels` | `htmlLabels: false` | Ignored | Info `MF2008` ("merfolk draws its own labels"). merfolk's labels are text either way ([HTML in labels](#labels-and-text)). In Mermaid `false` draws labels as SVG text instead of HTML. |
-| `markdownAutoWrap` | `markdownAutoWrap: false` | Supported | `false` keeps Markdown labels on the lines they are written on. Not in mindmaps: merfolk still wraps their labels, with no note ([mindmap page](mindmap.md#markdown-strings)). |
+| `markdownAutoWrap` | `markdownAutoWrap: false` | Supported | `false` keeps Markdown labels on the lines they are written on, in flowcharts, state diagrams and mindmaps. The other types merfolk reads Markdown in (ER, kanban and requirement diagrams) wrap their labels whatever it says, with no note. |
 | `wrap` | `wrap: true` | Supported | Read by sequence and C4 diagrams. Other types: info `MF2008` ("merfolk does not use it"). |
 | `securityLevel` | `securityLevel: loose` | Supported | Info `MF2008` ("only the host may set it"). merfolk never opens a link or runs a callback, whatever the level ([links](#links-callbacks-and-tooltips)). Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
 | `secure` | `secure: [theme]` | Supported | Info `MF2008`. Mermaid drops it from a diagram's own settings too (frontmatter and directives): only the web page may set it, with `mermaid.initialize`. |
@@ -138,11 +139,11 @@ Beyond Mermaid, every node, edge, participant and slice is its own screen-reader
 | Feature | Example | Status | Details |
 |---|---|---|---|
 | Icons and images in flowchart shapes | `A@{ icon: "fa:user" }`, `A@{ img: "https://…" }` | Drawn differently | Read as Mermaid reads them, and drawn as a placeholder: a box with a cross where the icon or image would be, at the size and in the frame Mermaid gives it. `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. merfolk has no icon packs and never fetches an image. Why: not decided yet ([icons and images](../differences-from-mermaid.md#icons-and-images)). See [the flowchart page](flowchart.md#expanded-node-shapes). |
-| Mindmap icons | `::icon(fa fa-book)` | Supported | Kept in the parsed diagram and not drawn, as in Mermaid 12.2.0, none of whose mindmap shapes draws an icon. `Merfolk.validate` still warns with `MF2009`, whose message says merfolk draws the node without it. See [the mindmap page](mindmap.md#icons). |
-| Kanban icons | `::icon(fa fa-book)`, `c1[Card]@{ icon: "fa:user" }` | Supported | Kept in the parsed board and not drawn, as in Mermaid, whose kanban renderer draws no icon. `Merfolk.validate` still warns with `MF2009`. See [the kanban page](kanban.md#not-in-mermaids-docs). |
+| Mindmap icons | `::icon(fa fa-book)` | Supported | Kept in the parsed diagram and not drawn, as in Mermaid 12.2.0, none of whose mindmap shapes draws an icon. See [the mindmap page](mindmap.md#icons). |
+| Kanban icons | `::icon(fa fa-book)`, `c1[Card]@{ icon: "fa:user" }` | Supported | Kept in the parsed board and not drawn, as in Mermaid, whose kanban renderer draws no icon. See [the kanban page](kanban.md#not-in-mermaids-docs). |
 | Mermaid's built-in architecture icons | `service db(database)[DB]` | Supported | `cloud`, `database`, `disk`, `internet` and `server`. |
 | Other architecture icons | `service b(blank)[B]`, `service u(unknown)[U]`, `service a(logos:aws)[A]` | Drawn differently | Read as Mermaid reads them, and drawn as a placeholder: a square with the icon's name in it, after its pack prefix (`logos:aws` shows `aws`), or a plain square for a group. Mermaid draws `blank` as an empty icon, `unknown` as its question-mark icon, and an icon pack's icon when the page has loaded that pack (else the question mark). `MF2009` from `Merfolk.validate`, as above. Why: not decided yet ([architecture icons](../differences-from-mermaid.md#architecture-icons)). See [the architecture page](architecture.md#icons). |
-| A sequence participant's `properties` icon | `properties Alice: {"icon": "https://…/i.png"}` | Ignored | No note, not even from `Merfolk.validate`. Mermaid draws the image in the participant's corner. See [the sequence page](sequence.md#not-in-mermaids-docs). |
+| A sequence participant's `properties` icon | `properties Alice: {"icon": "https://…/i.png"}` | Ignored | `Merfolk.validate` (and `merfolk check`) warns with `MF2009`; the views draw without a word. Mermaid draws the image in the participant's corner. See [the sequence page](sequence.md#not-in-mermaids-docs). |
 
 ## Links, callbacks and tooltips
 

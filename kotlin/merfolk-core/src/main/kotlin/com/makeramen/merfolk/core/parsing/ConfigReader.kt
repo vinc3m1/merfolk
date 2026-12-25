@@ -1887,7 +1887,7 @@ internal class ConfigReader(
         val why = when (key) {
             "theme", "look", "handDrawnSeed" -> "merfolk draws one look, in light or dark"
             "darkMode" -> "the colour scheme comes from the system or the host"
-            "layout", "elk" -> "merfolk lays out every flowchart itself"
+            "layout", "elk" -> "merfolk lays out every diagram itself"
             "htmlLabels" -> "merfolk draws its own labels"
             "fontFamily", "fontSize", "altFontFamily" -> "the host sets the font"
             "themeCSS" -> "merfolk draws without CSS"

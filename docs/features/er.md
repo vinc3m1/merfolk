@@ -213,7 +213,7 @@ Each end of a relationship is a cardinality: how many of the entity at that end 
 
 | Feature | Example | Status | Details |
 |---|---|---|---|
-| `layout: dagre` or `layout: elk` | `config:` `layout: dagre` | Ignored | Info `MF2008` ("merfolk lays out every flowchart itself"; the same layout draws ER diagrams). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
+| `layout: dagre` or `layout: elk` | `config:` `layout: dagre` | Ignored | Info `MF2008` ("merfolk lays out every diagram itself"). Why: deliberate ([layout](../differences-from-mermaid.md#flowcharts-and-other-graphs-peles-layered-layout-not-elk-or-dagre)). |
 | Settings from the web page (`mermaid.initialize`) | `mermaid.initialize({ layout: 'dagre', er: { theme: 'default' } })` | Not supported | An app has no merfolk call that sets Mermaid's diagram settings for every diagram. Each diagram takes its settings from its own frontmatter or `%%{init}%%` directive ([settings](#settings)); the app sets colours, font and size with `MermaidStyle` and layout with `MermaidOptions`. Why: not decided yet; no decision records it. |
 
 ## Settings

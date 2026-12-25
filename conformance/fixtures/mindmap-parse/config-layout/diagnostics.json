@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'layout' is ignored: merfolk lays out every diagram itself",
+      "range": {
+        "end": 20,
+        "endColumn": 9,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'layout' is ignored: merfolk lays out every diagram itself",
+      "range": {
+        "end": 20,
+        "endColumn": 9,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "info"
+    }
+  ]
+}

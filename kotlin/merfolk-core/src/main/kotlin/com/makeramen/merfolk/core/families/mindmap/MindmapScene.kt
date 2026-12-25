@@ -20,8 +20,9 @@ package com.makeramen.merfolk.core
 // `nodeBorder`; every node casting the shared 4,4 `shadowColor` shadow; each link in `nodeBorder`, as
 // wide as Mermaid's neo `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
 // Pele sizes them, except the cloud and the bang, which are Mermaid's outlines (NodeShapes, its
-// arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200). Icons are
-// data only: merfolk has no icon font, and Pele too gives an icon it has not got no room.
+// arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200) unless
+// `markdownAutoWrap` is false. Icons are data only: merfolk has no icon font, and Pele too gives an
+// icon it has not got no room.
 
 internal object MindmapScene {
     // Pele's spacing.
@@ -187,9 +188,11 @@ internal object MindmapScene {
 
     /**
      * Where each label wraps: the wrap width, or in an outline the room the view has less what the
-     * node's level is set in (at least 72), as Pele fits its outline rows.
+     * node's level is set in (at least 72), as Pele fits its outline rows; nowhere when the config turns
+     * `markdownAutoWrap` off, as in a flowchart.
      */
     private fun fit(model: MindmapModel, theme: Theme, down: Boolean, budget: Double, depth: Int): Double {
+        if (!model.markdownAutoWrap) return Double.POSITIVE_INFINITY
         val wrap = model.maxNodeWidth
         if (!down || budget == Double.POSITIVE_INFINITY) return wrap
         val room = budget - 2.0 * theme.metrics.diagramPadding
@@ -225,6 +228,25 @@ internal object MindmapScene {
         val h = DoubleArray(model.nodes.size)
         for (k in model.nodes.indices) {
             val wrap = fit(model, theme, down, budget, depth[k])
+            if (wrap == Double.POSITIVE_INFINITY) {
+                // Kept on the lines written: as wide as the longest.
+                val text = model.nodes[k].text
+                var longest = 0
+                var count = 1
+                var length = 0
+                for (u in text) {
+                    if (u == '\n') {
+                        count++
+                        length = 0
+                        continue
+                    }
+                    length++
+                    if (length > longest) longest = length
+                }
+                w[k] = longest * 0.6 * size
+                h[k] = count * 1.25 * size
+                continue
+            }
             val natural = model.nodes[k].text.length * 0.6 * size
             val lines = if (natural > wrap) ceil(natural / wrap) else 1.0
             w[k] = if (natural > wrap) wrap else natural

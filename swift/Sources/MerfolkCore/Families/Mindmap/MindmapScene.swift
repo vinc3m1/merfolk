@@ -18,8 +18,9 @@
 // `nodeBorder`; every node casting the shared 4,4 `shadowColor` shadow; each link in `nodeBorder`, as
 // wide as Mermaid's neo `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
 // Pele sizes them, except the cloud and the bang, which are Mermaid's outlines (NodeShapes, its
-// arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200). Icons are
-// data only: merfolk has no icon font, and Pele too gives an icon it has not got no room.
+// arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200) unless
+// `markdownAutoWrap` is false. Icons are data only: merfolk has no icon font, and Pele too gives an
+// icon it has not got no room.
 
 enum MindmapScene {
     // Pele's spacing.
@@ -186,8 +187,10 @@ enum MindmapScene {
     }
 
     /// Where each label wraps: the wrap width, or in an outline the room the view has less what the
-    /// node's level is set in (at least 72), as Pele fits its outline rows.
+    /// node's level is set in (at least 72), as Pele fits its outline rows; nowhere when the config turns
+    /// `markdownAutoWrap` off, as in a flowchart.
     private static func fit(_ model: MindmapModel, _ theme: Theme, _ down: Bool, _ budget: Double, _ depth: Int) -> Double {
+        if !model.markdownAutoWrap { return Double.infinity }
         let wrap = model.maxNodeWidth
         if !down || budget == Double.infinity { return wrap }
         let room = budget - 2.0 * theme.metrics.diagramPadding
@@ -217,6 +220,24 @@ enum MindmapScene {
         var h: [Double] = []
         for k in 0..<model.nodes.count {
             let wrap = fit(model, theme, down, budget, depth[k])
+            if wrap == Double.infinity {
+                // Kept on the lines written: as wide as the longest.
+                var longest = 0
+                var count = 1
+                var length = 0
+                for u in model.nodes[k].text.utf16 {
+                    if u == 0x0A {
+                        count += 1
+                        length = 0
+                        continue
+                    }
+                    length += 1
+                    if length > longest { longest = length }
+                }
+                w.append(Double(longest) * 0.6 * size)
+                h.append(Double(count) * 1.25 * size)
+                continue
+            }
             let natural = Double(model.nodes[k].text.utf16.count) * 0.6 * size
             let lines = natural > wrap ? (natural / wrap).rounded(.up) : 1.0
             w.append(natural > wrap ? wrap : natural)

@@ -1,0 +1,159 @@
+{
+  "model": {
+    "markdownAutoWrap": false,
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "A root label long enough to wrap at two hundred",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 107,
+          "endColumn": 58,
+          "endLine": 6,
+          "start": 52,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "section": null,
+        "shape": "circle"
+      },
+      {
+        "elementId": "node:A plain label that runs well past the wrapping width of a mindmap",
+        "id": "A plain label that runs well past the wrapping width of a mindmap",
+        "index": 1,
+        "label": "A plain label that runs well past the wrapping width of a mindmap",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 177,
+          "endColumn": 70,
+          "endLine": 7,
+          "start": 112,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:id2",
+        "id": "id2",
+        "index": 2,
+        "label": "The dog in **the** hog\n      on two lines, the second *longer* than the first",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 268,
+          "endColumn": 58,
+          "endLine": 9,
+          "start": 182,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": 1,
+        "shape": "rect",
+        "spans": [
+          {
+            "end": 14,
+            "italic": false,
+            "role": "body",
+            "start": 11,
+            "weight": 700
+          },
+          {
+            "end": 50,
+            "italic": true,
+            "role": "body",
+            "start": 44,
+            "weight": 400
+          }
+        ],
+        "text": "The dog in the hog\non two lines, the second longer than the first"
+      },
+      {
+        "elementId": "node:Short",
+        "id": "Short",
+        "index": 3,
+        "label": "Short",
+        "level": 4,
+        "parent": 2,
+        "range": {
+          "end": 280,
+          "endColumn": 12,
+          "endLine": 10,
+          "start": 275,
+          "startColumn": 7,
+          "startLine": 10
+        },
+        "section": 1,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 42,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 50,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 178,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 108,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 269,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 178,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 281,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 269,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    }
+  ]
+}

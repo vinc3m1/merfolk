@@ -208,6 +208,24 @@ internal object SequenceFamily : DiagramFamily<SequenceModel> {
         labels.check(null, model.title, model.frontmatterTitle)
     }
 
+    /**
+     * A participant's `properties` icon, which Mermaid draws in the corner of a box, a stack or a queue
+     * (`@name` one of its own, else an image's URL): merfolk draws none.
+     */
+    override fun notDrawn(model: SequenceModel, out: NotDrawn) {
+        for (p in model.participants) {
+            if (p.type != "participant" && p.type != "collections" && p.type != "queue") continue
+            val value = p.properties.get("icon") as? JsValue.Str ?: continue
+            val icon = MermaidLexing.jsTrim(value.value)
+            if (icon.isEmpty()) continue
+            if (icon[0] == '@') {
+                out.icon(p.range, icon, "the participant without it")
+            } else {
+                out.image(p.range, icon, "the participant without it")
+            }
+        }
+    }
+
     override fun derivedColors(resolved: ResolvedColors, base: Palette, dark: Boolean): List<PaletteEntry> =
         SequenceScene.derived(resolved, dark)
 }

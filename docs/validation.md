@@ -53,7 +53,7 @@ Some problems don't stop a diagram drawing, but it may not draw what was meant. 
 | Code | Warns of |
 |---|---|
 | `MF5003` | The render used more than a quarter of the work budget (250,000 of the default 1,000,000 units). A larger diagram like it may be too complex to draw. |
-| `MF2009` | Something merfolk reads but does not draw, such as icons. |
+| `MF2009` | Something Mermaid draws and merfolk does not, such as a flowchart icon. |
 | `MF5001` | A stray Markdown code fence, drawn as a node. |
 
 Every code has an entry in [the diagnostic codes registry](../conformance/diagnostics.md).

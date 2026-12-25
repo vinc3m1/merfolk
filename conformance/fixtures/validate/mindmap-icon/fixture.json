@@ -1,5 +1,5 @@
 {
-  "description": "A mindmap ::icon, which merfolk does not draw (MF2009).",
+  "description": "A mindmap ::icon, which neither Mermaid nor merfolk draws: no warning.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "provenance": "hand-written for merfolk",

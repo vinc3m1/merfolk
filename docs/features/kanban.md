@@ -8,6 +8,7 @@ Every feature of Mermaid's kanban boards, and what merfolk does with it. The sta
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:12-08:00 (each row about a source Mermaid and merfolk both reject says so first, so it is counted as rejected by both, not as a supported feature)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
+- **Revised**: 2026-12-24T19:35-08:00 (no `MF2009` for an icon Mermaid does not draw either)
 
 | | |
 |---|---|
@@ -135,7 +136,7 @@ Syntax Mermaid 12.2.0's grammar takes that its kanban page does not describe.
 | HTML | `a[Some <b>bold</b> text]` | Drawn differently | Mermaid draws kanban text as HTML, so `<b>` is bold; merfolk draws the tags as written. Why: deliberate, no HTML engine ([HTML in labels](../differences-from-mermaid.md#html-in-labels-is-drawn-as-text)). |
 | Entity codes | `a[Fish #amp; chips #9829;]` | Drawn differently | Read as Mermaid reads them, drawn as written: merfolk shows `#9829;` where Mermaid shows ♥. Why: not decided yet ([entity codes](../differences-from-mermaid.md#entity-codes-are-drawn-as-written)). |
 | Math | `a[$$x^2$$]` | Drawn differently | Drawn as the source text; Mermaid draws it with KaTeX. Why: not yet; no decision records it. |
-| `::icon(…)` | `::icon(fa fa-book)` on the line after a card or column | Supported | Kept in the parsed board (`KanbanItem.icon`) and not drawn, as in Mermaid, whose kanban renderer draws no icon. `Merfolk.validate` (and `merfolk check`) still warns with `MF2009`, whose message says merfolk draws the card without it. |
+| `::icon(…)` | `::icon(fa fa-book)` on the line after a card or column | Supported | Kept in the parsed board (`KanbanItem.icon`) and not drawn, as in Mermaid, whose kanban renderer draws no icon. No warning, since nothing is missing from the picture. |
 | `icon` in the metadata | `a[Card]@{ icon: "fa:user" }` | Supported | As `::icon(…)`. |
 | `:::` on a line of its own | `:::urgent` on the line after a card or column | Supported | Kept in the parsed board (`KanbanItem.cssClass`), with no effect, as in Mermaid, whose board data leaves the class out of what it draws. |
 | `:::` on the node's own line | `a[Card]:::urgent` | Supported | Mermaid rejects it, and so does merfolk (`MF1003`). |

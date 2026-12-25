@@ -102,9 +102,17 @@ struct ValidationTests {
         #expect(icon.diagnostics.first?.phase == .layout)
         #expect(icon.diagnostics.first?.message == "The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place")
 
+        // Mermaid keeps a mindmap node's or a kanban card's icon and draws none either.
         let mindmap = Merfolk().validate("mindmap\n  root((Root))\n    A\n    ::icon(fa fa-book)\n")
-        #expect(mindmap.verdict == .drawsWithWarnings)
-        #expect(codes(mindmap) == ["MF2009"])
+        #expect(codes(mindmap).isEmpty)
+        let kanban = Merfolk().validate("kanban\n  todo[Todo]\n    a[One]@{ icon: \"fa:user\" }\n")
+        #expect(codes(kanban).isEmpty)
+
+        // Mermaid draws a participant's icon on a box, not on a stick figure.
+        let sequence = Merfolk().validate(
+            "sequenceDiagram\n  participant A\n  actor B\n  A->>B: Hi\n  properties A: {\"icon\": \"@clock\"}\n  properties B: {\"icon\": \"@clock\"}\n"
+        )
+        #expect(sequence.diagnostics.map(\.message) == ["The icon '@clock' is not drawn: merfolk draws the participant without it"])
 
         // Mermaid's five built-in architecture icons are drawn; a pack's is not.
         let architecture = Merfolk().validate("architecture-beta\n  service db(database)[DB]\n  service fn(logos:aws-lambda)[Fn]\n")

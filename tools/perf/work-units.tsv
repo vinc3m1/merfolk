@@ -711,6 +711,8 @@ gantt-phone-fit/today-line	69	213	117	20/10/11	0/18/9	0/160/66
 gantt-scene/accessibility	65	229	67	18/10/11	0/13/9	0/114/71
 gantt-scene/basic	185	431	351	36/10/12	0/25/23	0/534/472
 gantt-scene/compact	59	286	77	19/10/11	0/17/9	0/124/40
+gantt-scene/compact-sections	156	235	153	41/10/11	0/26/18	0/197/105
+gantt-scene/compact-unscheduled	59	587	348	19/11/13	0/19/11	0/150/63
 gantt-scene/config-every-setting	107	46	46	22/10/11	0/8/8	0/40/37
 gantt-scene/empty	13	2	2	6/9/9	0/0/0	0/0/0
 gantt-scene/excludes-just-over-six-years	47	86	304	12/10/14	0/9/33	0/64/248
@@ -6088,6 +6090,7 @@ mindmap-parse/basic	22	12	12	14/4/4	0/6/6	0/9/9
 mindmap-parse/canonically-equivalent-ids	14	6	6	8/4/4	0/3/3	0/7/7
 mindmap-parse/color-by-depth	35	12	18	15/4/7	0/6/12	0/12/24
 mindmap-parse/comments-and-blank-lines	22	6	6	8/4/4	0/3/3	0/14/14
+mindmap-parse/config-layout	13	4	4	7/4/4	0/2/2	0/5/5
 mindmap-parse/config-max-node-width-out-of-range	20	4	4	7/4/4	0/2/2	0/9/9
 mindmap-parse/decorations	30	8	8	14/4/4	0/4/4	0/8/8
 mindmap-parse/empty	3	0	0	3/3/3	0/0/0	0/0/0
@@ -6111,6 +6114,7 @@ mindmap-scene/basic	289	50	85	33/4/7	0/15/30	0/224/448
 mindmap-scene/id-arrows	21	10	15	12/4/7	0/5/10	0/11/22
 mindmap-scene/id-repeat-suffix	17	8	8	10/4/4	0/4/4	0/9/9
 mindmap-scene/markdown	111	15	27	8/4/7	0/3/6	0/85/170
+mindmap-scene/markdown-auto-wrap-off	227	29	54	11/4/7	0/4/8	0/182/364
 mindmap-scene/phone-fit	135	28	44	26/4/7	0/12/24	0/98/196
 mindmap-scene/root-only	9	2	2	4/4/4	0/1/1	0/5/5
 mindmap-scene/shapes	69	16	24	18/4/7	0/8/16	0/46/92
@@ -6406,6 +6410,7 @@ state-parse/root-id	25	20	20	8/18/18	0/2/2	0/2/2
 state-parse/scale-without-width	25	27	27	9/20/20	0/2/2	0/2/2
 state-parse/start-named-composite	27	34	34	8/21/21	0/3/3	0/3/3
 state-parse/start-named-with-trailing-space	22	27	27	7/20/20	0/2/2	0/2/2
+state-parse/style-semicolons	84	34	34	22/20/20	0/2/2	0/2/2
 state-parse/styles	151	78	78	43/26/26	0/7/7	0/15/15
 state-parse/trailing-divider	50	83	83	14/43/43	0/5/5	0/5/5
 state-parse/unclosed-composite	30	52	52	7/24/24	0/5/5	0/5/5
@@ -6475,6 +6480,7 @@ treemap-parse/reject-white-space-before-indent	11	33	33	8/11/11	0/13/13	0/12/12
 treemap-parse/same-line	13	41	41	10/13/13	0/17/17	0/16/16
 treemap-parse/separators	24	63	63	16/19/19	0/27/27	0/37/37
 treemap-parse/tabs	16	49	49	12/15/15	0/21/21	0/20/20
+treemap-parse/theme-font-sizes	30	23	23	11/11/11	0/5/5	0/11/11
 treemap-parse/trailing-white-space-indents	10	33	33	8/11/11	0/13/13	0/12/12
 treemap-phone-fit/fit-chart	44	90	95	23/25/25	0/35/39	0/180/200
 treemap-phone-fit/small-config	16	32	32	9/11/11	0/12/12	0/11/11
@@ -6504,7 +6510,8 @@ validate/flowchart-icon	53	35	35	9/23/23	0/3/3	0/5/5
 validate/header-only	5	0	0	2/5/5	0/0/0	0/0/0
 validate/header-only-sequence	4	0	0	3/1/1	0/0/0	0/0/0
 validate/init-not-json	15	21	21	6/19/19	0/2/2	0/2/2
-validate/json-escapes	15	4	4	7/4/4	0/2/2	0/5/5
+validate/json-escapes	15	2	2	5/3/3	0/1/1	0/1/1
+validate/kanban-icon	29	5	5	10/3/3	0/3/3	0/10/10
 validate/label-parens	20	0	0	5/5/5	0/0/0	0/0/0
 validate/label-pipe	34	0	0	6/5/5	0/0/0	0/0/0
 validate/label-semicolon	22	28	28	5/19/19	0/3/3	0/24/24
@@ -6524,6 +6531,7 @@ validate/not-drawn-type	0	0	0	0/0/0	0/0/0	0/0/0
 validate/note-semicolon	15	7	7	7/8/20	0/4/16	0/14/54
 validate/prose-before-header	0	0	0	0/0/0	0/0/0	0/0/0
 validate/sankey-loop	8	177	437	5/66/174	0/3/6	0/11/22
+validate/sequence-icon	42	10	10	11/10/20	0/4/14	0/15/49
 validate/smart-quotes	22	0	0	4/5/5	0/0/0	0/0/0
 validate/stray-end	18	21	21	7/19/19	0/2/2	0/2/2
 validate/strict-twin	17	26	26	5/19/19	0/3/3	0/6/6

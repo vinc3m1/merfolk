@@ -146,8 +146,8 @@ The counts are the rows on each page with that status. *Rejected by both* counts
 | [Class](class.md) | `classDiagram`, `classDiagram-v2` | stable | [604 of 604](../../conformance/fixtures/mermaid-class/) | 59 | 19 | 49 | 7 | 14 | 7 |
 | [Entity relationship](er.md) | `erDiagram` | stable | [672 of 672](../../conformance/fixtures/mermaid-er/) | 101 | 17 | 14 | 0 | 13 | 7 |
 | [Pie](pie.md) | `pie` | stable | [62 of 62](../../conformance/fixtures/mermaid-pie/) | 50 | 15 | 11 | 1 | 2 | 3 |
-| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 99 | 10 | 20 | 4 | 6 | 5 |
-| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 39 | 13 | 13 | 1 | 11 | 3 |
+| [Gantt](gantt.md) | `gantt` | stable | [129 of 129](../../conformance/fixtures/mermaid-gantt/) | 101 | 10 | 22 | 4 | 6 | 3 |
+| [Mindmap](mindmap.md) | `mindmap` | stable | [84 of 84](../../conformance/fixtures/mermaid-mindmap/) | 40 | 13 | 13 | 1 | 10 | 3 |
 | [Timeline](timeline.md) | `timeline`, `timeline LR`, `timeline TD` | stable | [44 of 44](../../conformance/fixtures/mermaid-timeline/) | 52 | 6 | 11 | 0 | 15 | 4 |
 | [Git graph](gitgraph.md) | `gitGraph` | stable | [268 of 268](../../conformance/fixtures/mermaid-gitgraph/) | 64 | 25 | 14 | 0 | 17 | 6 |
 | [User journey](journey.md) | `journey` | stable | [28 of 28](../../conformance/fixtures/mermaid-journey/) | 56 | 7 | 11 | 0 | 5 | 3 |

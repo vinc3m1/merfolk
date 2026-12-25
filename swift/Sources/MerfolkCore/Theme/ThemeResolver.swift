@@ -132,6 +132,7 @@ package enum ThemeResolver {
         "radar.axisStrokeWidth", "radar.axisLabelFontSize", "radar.curveOpacity", "radar.curveStrokeWidth", "radar.graticuleOpacity",
         "radar.graticuleStrokeWidth", "radar.legendBoxSize", "radar.legendFontSize",
         "packet.byteFontSize", "packet.labelFontSize", "packet.titleFontSize", "packet.blockStrokeWidth",
+        "treemap.labelFontSize", "treemap.titleFontSize", "treemap.valueFontSize",
     ]
 
     /// `nonColorNames` for lookup: a list of thousands of variables is not compared with each.

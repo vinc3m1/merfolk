@@ -196,6 +196,22 @@ enum SequenceFamily: DiagramFamily {
         labels.check(nil, model.title, model.frontmatterTitle)
     }
 
+    /// A participant's `properties` icon, which Mermaid draws in the corner of a box, a stack or a queue
+    /// (`@name` one of its own, else an image's URL): merfolk draws none.
+    static func notDrawn(_ model: SequenceModel, _ out: inout NotDrawn) {
+        for p in model.participants {
+            if p.type != "participant" && p.type != "collections" && p.type != "queue" { continue }
+            guard case .str(let value)? = p.properties.get(Array("icon".utf16)) else { continue }
+            let icon = MermaidLexing.jsTrim(value)
+            guard let first = icon.first else { continue }
+            if first == 0x40 {
+                out.icon(p.range, utf16String(icon), "the participant without it")
+            } else {
+                out.image(p.range, utf16String(icon), "the participant without it")
+            }
+        }
+    }
+
     static func derivedColors(_ resolved: ResolvedColors, _ base: Palette, dark: Bool) -> [PaletteEntry] {
         SequenceScene.derived(resolved, dark)
     }

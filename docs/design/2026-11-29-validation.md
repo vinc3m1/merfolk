@@ -8,6 +8,7 @@
 - **Revised**: 2026-12-01T17:10-08:00 (render limits: `Validation.workUsed` and `MF5003` past a quarter of the budget; with the views' deadline gone, `validate`'s verdict is the phone's on every device)
 - **Revised**: 2026-12-09T04:17-08:00 (the plain-text form's first line gives Mermaid's verdict only where merfolk knows it: for a type merfolk does not read, such as Mermaid's beta types and its `error` diagram, syntax it does not support yet, its limits or an internal error, it says merfolk cannot tell; `mermaidAccepts` keeps its meaning, the strict parse's verdict, and no public API changes)
 - **Revised**: 2026-12-09T04:35-08:00 (the first line knows two of Mermaid's types merfolk has no family for: a source that still starts with `---` once frontmatter is read, which Mermaid always rejects, and Mermaid's `error` diagram, which it accepts; the known cases where strict mode rejects a source Mermaid accepts, and the line still says Mermaid rejects it, are named)
+- **Revised**: 2026-12-24T19:35-08:00 (`MF2009`: a sequence participant's icon, and no longer a mindmap or kanban icon, which Mermaid does not draw either)
 - **Evidence**: section 5 of the [API review by use case](../research/2026-11-29-api-use-case-review.md) (what exists, what web Mermaid does, the eight model mistakes)
 
 ## The problem
@@ -114,7 +115,7 @@ Strict mode stops at its first error, so only the first theme value Mermaid thro
 
 ### New codes (conformance/diagnostics.md)
 
-- `MF2009` `NOT_DRAWN` (Swift `notDrawn`), a warning: part of the source merfolk reads and Mermaid draws, but merfolk does not. For now icons and images: a flowchart node's shape data `icon` or `img` (drawn as a box with a cross), a mindmap or kanban node's `::icon(…)` or `icon` (left out), an architecture service or group icon other than Mermaid's five built-in ones (drawn as a square with its name). One per element, over its range. In `MF2xxx` because it is a difference from Mermaid.
+- `MF2009` `NOT_DRAWN` (Swift `notDrawn`), a warning: part of the source merfolk reads and Mermaid draws, but merfolk does not. For now icons and images: a flowchart node's shape data `icon` or `img` (drawn as a box with a cross), a sequence participant's `properties` `icon` where Mermaid draws it (left out; a mindmap or kanban icon is not reported, since Mermaid draws none either), an architecture service or group icon other than Mermaid's five built-in ones (drawn as a square with its name). One per element, over its range. In `MF2xxx` because it is a difference from Mermaid.
 - `MF5xxx` is new: **the lints**, what only `validate` reports, never `parse` or `scene`. They are about a source both Mermaid and merfolk read, which is probably not what its author meant.
   - `MF5001` `CODE_FENCE` (Swift `codeFence`), a warning: a line that is a Markdown code fence (three or more backticks or tildes, and perhaps a word such as `mermaid`) that the lenient parse took in without a diagnostic: in a flowchart it is a node labelled ```` ``` ````. Over the line.
   - `MF5002` `NOTHING_TO_DRAW` (Swift `nothingToDraw`), an error: the source has a header and nothing to draw, so the phone shows an empty placeholder. Over the header.

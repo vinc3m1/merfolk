@@ -1,0 +1,12 @@
+{
+  "description": "displayMode compact with a task merfolk cannot place, whose chart Mermaid does not draw: it takes a row of its own below its section's shared rows.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

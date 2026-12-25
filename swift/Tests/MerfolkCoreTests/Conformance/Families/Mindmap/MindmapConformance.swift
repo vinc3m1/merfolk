@@ -37,6 +37,7 @@ enum MindmapConformance {
             if let v = m.title { members["title"] = .string(v) }
             if m.maxNodeWidth != 200.0 { members["maxNodeWidth"] = (try? Json.decimal(m.maxNodeWidth)) ?? .null }
             if m.colorByDepth { members["colorByDepth"] = .bool(true) }
+            if !m.markdownAutoWrap { members["markdownAutoWrap"] = .bool(false) }
             if !m.themeVariables.isEmpty {
                 members["themeVariables"] = .array(
                     m.themeVariables.map { v in .object(["name": .string(v.name), "value": .string(v.value), "range": Fixtures.rangeJson(v.range)]) }

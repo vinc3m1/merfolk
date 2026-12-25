@@ -1974,7 +1974,7 @@ final class ConfigReader {
         switch key {
         case "theme", "look", "handDrawnSeed": why = "merfolk draws one look, in light or dark"
         case "darkMode": why = "the colour scheme comes from the system or the host"
-        case "layout", "elk": why = "merfolk lays out every flowchart itself"
+        case "layout", "elk": why = "merfolk lays out every diagram itself"
         case "htmlLabels": why = "merfolk draws its own labels"
         case "fontFamily", "fontSize", "altFontFamily": why = "the host sets the font"
         case "themeCSS": why = "merfolk draws without CSS"

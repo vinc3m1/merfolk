@@ -338,14 +338,14 @@ final class StateParser {
             _ = take()
             guard let id = expect(.classDefId, "a class name") else { return fail(start) }
             guard let opts = expect(.classDefStyleOpts, "styles") else { return fail(start) }
-            checkStyles(opts.value, opts.start)
+            checkStyles(opts.value, opts.start, StateStyles.removeFirstSemicolon)
             add(SClassDef(MermaidLexing.jsTrim(id.value), MermaidLexing.jsTrim(opts.value)))
             finish(start, opts.end, .style)
         case .style:
             _ = take()
             guard let ids = expect(.styleIds, "state ids") else { return fail(start) }
             guard let opts = expect(.styleDefStyleOpts, "styles") else { return fail(start) }
-            checkStyles(opts.value, opts.start)
+            checkStyles(opts.value, opts.start, StateStyles.removeSemicolons)
             add(SStyle(MermaidLexing.jsTrim(ids.value), MermaidLexing.jsTrim(opts.value)))
             finish(start, opts.end, .style)
         case .classWord:
@@ -767,15 +767,16 @@ final class StateParser {
         return -1
     }
 
-    /// `MF4002` for each `style` or `classDef` declaration merfolk cannot draw, as the flowchart parser warns.
-    private func checkStyles(_ opts: String, _ at: Int) {
+    /// `MF4002` for each `style` or `classDef` declaration merfolk cannot draw, as the flowchart parser
+    /// warns. Each is checked as StateDB stores it: `stored` drops its `;`, as it does there.
+    private func checkStyles(_ opts: String, _ at: Int, _ stored: (String) -> String) {
         let u = StateStrings.units(opts)
         var start = 0
         while start <= u.count {
             var comma = StateStrings.indexOf(u, [ch(",")], start)
             if comma < 0 { comma = u.count }
             let declaration = utf16String(u[start..<comma])
-            if let problem = ElementStyles.problem(declaration) { ctx.warning(.invalidStyleValue, problem, at + start, at + comma) }
+            if let problem = ElementStyles.problem(stored(declaration)) { ctx.warning(.invalidStyleValue, problem, at + start, at + comma) }
             start = comma + 1
         }
     }

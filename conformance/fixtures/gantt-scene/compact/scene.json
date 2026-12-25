@@ -71,14 +71,14 @@
         "height": 25.000,
         "width": 420.000,
         "x": 705.000,
-        "y": 110.000
+        "y": 50.000
       },
       "hitShape": {
         "box": {
           "height": 25.000,
           "width": 420.000,
           "x": 705.000,
-          "y": 110.000
+          "y": 50.000
         },
         "cornerRadius": 3.000,
         "type": "roundedRect"
@@ -103,14 +103,14 @@
         "height": 25.000,
         "width": 420.000,
         "x": 495.000,
-        "y": 140.000
+        "y": 110.000
       },
       "hitShape": {
         "box": {
           "height": 25.000,
           "width": 420.000,
           "x": 495.000,
-          "y": 140.000
+          "y": 110.000
         },
         "cornerRadius": 3.000,
         "type": "roundedRect"
@@ -132,14 +132,14 @@
       "accessibilityLabel": "Section One",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 87.000,
+        "height": 60.000,
         "width": 1162.500,
         "x": 0.000,
         "y": 48.000
       },
       "hitShape": {
         "box": {
-          "height": 30.000,
+          "height": 60.000,
           "width": 1162.500,
           "x": 0.000,
           "y": 48.000
@@ -164,17 +164,17 @@
       "accessibilityLabel": "Section Two",
       "accessibilityOrder": 4,
       "bounds": {
-        "height": 87.000,
+        "height": 30.000,
         "width": 1162.500,
         "x": 0.000,
-        "y": 78.000
+        "y": 108.000
       },
       "hitShape": {
         "box": {
           "height": 30.000,
           "width": 1162.500,
           "x": 0.000,
-          "y": 78.000
+          "y": 108.000
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -193,14 +193,14 @@
       }
     }
   ],
-  "height": 160.000,
+  "height": 190.000,
   "ops": [
     {
       "commands": [
         {
           "cmd": "M",
           "x": 75.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -223,7 +223,7 @@
         {
           "cmd": "M",
           "x": 180.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -246,7 +246,7 @@
         {
           "cmd": "M",
           "x": 285.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -269,7 +269,7 @@
         {
           "cmd": "M",
           "x": 390.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -292,7 +292,7 @@
         {
           "cmd": "M",
           "x": 495.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -315,7 +315,7 @@
         {
           "cmd": "M",
           "x": 600.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -338,7 +338,7 @@
         {
           "cmd": "M",
           "x": 705.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -361,7 +361,7 @@
         {
           "cmd": "M",
           "x": 810.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -384,7 +384,7 @@
         {
           "cmd": "M",
           "x": 915.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -407,7 +407,7 @@
         {
           "cmd": "M",
           "x": 1020.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -430,7 +430,7 @@
         {
           "cmd": "M",
           "x": 1125.000,
-          "y": 110.000
+          "y": 140.000
         },
         {
           "cmd": "L",
@@ -453,14 +453,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 39.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -477,14 +477,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 144.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -501,14 +501,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 249.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -525,14 +525,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 354.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -549,14 +549,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 459.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -573,14 +573,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 564.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -597,14 +597,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 669.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -621,14 +621,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 774.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -645,14 +645,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 879.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -669,14 +669,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 984.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -693,14 +693,14 @@
         "height": 15.000,
         "width": 72.000,
         "x": 1089.000,
-        "y": 115.400
+        "y": 145.400
       },
       "color": {
         "token": "ganttAxisText"
       },
       "lines": [
         {
-          "baseline": 125.000,
+          "baseline": 155.000,
           "end": 10,
           "start": 0,
           "width": 72.000,
@@ -739,18 +739,6 @@
           "width": 1162.500,
           "x": 0.000,
           "y": 78.000
-        },
-        {
-          "cornerRadius": 0.000,
-          "fill": {
-            "token": "ganttSection[0]"
-          },
-          "height": 30.000,
-          "op": "rect",
-          "stroke": null,
-          "width": 1162.500,
-          "x": 0.000,
-          "y": 108.000
         }
       ]
     },
@@ -768,7 +756,7 @@
           "stroke": null,
           "width": 1162.500,
           "x": 0.000,
-          "y": 138.000
+          "y": 108.000
         }
       ]
     },
@@ -840,7 +828,7 @@
           },
           "width": 420.000,
           "x": 495.000,
-          "y": 140.000
+          "y": 110.000
         }
       ]
     },
@@ -864,7 +852,7 @@
           },
           "width": 420.000,
           "x": 705.000,
-          "y": 110.000
+          "y": 50.000
         }
       ]
     },
@@ -937,14 +925,14 @@
             "height": 17.500,
             "width": 8.400,
             "x": 700.800,
-            "y": 146.300
+            "y": 116.300
           },
           "color": {
             "token": "taskTextColor"
           },
           "lines": [
             {
-              "baseline": 157.500,
+              "baseline": 127.500,
               "end": 2,
               "start": 0,
               "width": 8.400,
@@ -967,14 +955,14 @@
             "height": 17.500,
             "width": 8.400,
             "x": 910.800,
-            "y": 116.300
+            "y": 56.300
           },
           "color": {
             "token": "taskTextColor"
           },
           "lines": [
             {
-              "baseline": 127.500,
+              "baseline": 67.500,
               "end": 2,
               "start": 0,
               "width": 8.400,
@@ -997,14 +985,14 @@
             "height": 17.500,
             "width": 25.200,
             "x": 10.000,
-            "y": 58.000
+            "y": 73.000
           },
           "color": {
             "token": "titleColor"
           },
           "lines": [
             {
-              "baseline": 69.200,
+              "baseline": 84.200,
               "end": 3,
               "start": 0,
               "width": 25.200,
@@ -1027,14 +1015,14 @@
             "height": 17.500,
             "width": 25.200,
             "x": 10.000,
-            "y": 88.000
+            "y": 118.000
           },
           "color": {
             "token": "titleColor"
           },
           "lines": [
             {
-              "baseline": 99.200,
+              "baseline": 129.200,
               "end": 3,
               "start": 0,
               "width": 25.200,

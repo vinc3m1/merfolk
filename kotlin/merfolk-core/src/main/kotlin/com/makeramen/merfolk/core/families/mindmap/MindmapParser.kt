@@ -368,7 +368,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
         for (k in nodes.indices) out.add(nodes[k].withSection(if (k == 0) null else sections[k]))
         return MindmapModel(
             out, reader?.title, reader?.themeVariables() ?: emptyList(), section.maxNodeWidth ?: MindmapModel.DEFAULT_MAX_NODE_WIDTH,
-            byDepth,
+            byDepth, reader?.markdownAutoWrap ?: true,
         )
     }
 }

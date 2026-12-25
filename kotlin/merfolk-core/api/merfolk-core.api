@@ -2093,6 +2093,7 @@ public final class com/makeramen/merfolk/core/MindmapModel : com/makeramen/merfo
 	public final fun getColorByDepth ()Z
 	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
 	public final fun getEdges ()Ljava/util/List;
+	public final fun getMarkdownAutoWrap ()Z
 	public final fun getMaxNodeWidth ()D
 	public final fun getNodes ()Ljava/util/List;
 	public final fun getThemeVariables ()Ljava/util/List;

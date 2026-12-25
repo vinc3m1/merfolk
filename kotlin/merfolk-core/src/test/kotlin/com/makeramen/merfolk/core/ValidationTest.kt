@@ -110,9 +110,17 @@ class ValidationTest {
         assertEquals(DiagnosticPhase.LAYOUT, icon.diagnostics[0].phase)
         assertEquals("The icon 'fa:user' is not drawn: merfolk draws a box with a cross in its place", icon.diagnostics[0].message)
 
+        // Mermaid keeps a mindmap node's or a kanban card's icon and draws none either.
         val mindmap = Merfolk().validate("mindmap\n  root((Root))\n    A\n    ::icon(fa fa-book)\n")
-        assertEquals(Verdict.DRAWS_WITH_WARNINGS, mindmap.verdict)
-        assertEquals(listOf("MF2009"), codes(mindmap))
+        assertEquals(emptyList(), codes(mindmap))
+        val kanban = Merfolk().validate("kanban\n  todo[Todo]\n    a[One]@{ icon: \"fa:user\" }\n")
+        assertEquals(emptyList(), codes(kanban))
+
+        // Mermaid draws a participant's icon on a box, not on a stick figure.
+        val sequence = Merfolk().validate(
+            "sequenceDiagram\n  participant A\n  actor B\n  A->>B: Hi\n  properties A: {\"icon\": \"@clock\"}\n  properties B: {\"icon\": \"@clock\"}\n",
+        )
+        assertEquals(listOf("The icon '@clock' is not drawn: merfolk draws the participant without it"), sequence.diagnostics.map { it.message })
 
         // Mermaid's five built-in architecture icons are drawn; a pack's is not.
         val architecture = Merfolk().validate("architecture-beta\n  service db(database)[DB]\n  service fn(logos:aws-lambda)[Fn]\n")

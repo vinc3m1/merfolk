@@ -8,6 +8,7 @@ Every feature of Mermaid's sequence diagrams, and what merfolk does with it. The
 - **Revised**: 2026-12-09T04:10-08:00 (Ignored means Mermaid uses it and merfolk does not: the settings Mermaid does nothing with either (useWidth outside Gantt charts, a layout or look the type's renderer never reads, the secure keys a diagram cannot set, and the rest each row already said) are Supported, and the shared settings say what Mermaid does with them)
 - **Revised**: 2026-12-09T04:15-08:00 (the header sums up what is not Supported in one row per status, Drawn differently, Data only, Ignored and Not supported, each named exactly, in place of rows that mixed them; Where it is drawn differently is now Layout)
 - **Revised**: 2026-12-09T04:21-08:00 (the corpus figure after the harvest read page blocks as a browser does: 403 sources, 395 accepted and 8 rejected)
+- **Revised**: 2026-12-24T19:35-08:00 (`MF2009` for a participant's icon)
 
 | | |
 |---|---|
@@ -310,7 +311,7 @@ Syntax Mermaid 12.2.0's grammar takes that its sequence page does not describe.
 | `autonumber off` | `autonumber off` | Supported | Messages after it are not numbered. |
 | `wrap:` and `nowrap:` before a text | `A->>B: wrap: a long message` | Supported | Turn wrapping on or off for that one message, note, block label or box label. |
 | `%%{wrap}%%` and a top-level `wrap` | `%%{wrap}%%` | Supported | Turn wrapping on for every message, note and participant, as in Mermaid. |
-| `properties` | `properties Alice: {"class": "svc", "icon": "https://…/i.png"}` | Ignored | No note. Read as Mermaid reads it, but merfolk does nothing with it: Mermaid draws the `icon` image in the participant's corner and gives it the `class` as a CSS class; merfolk draws no images and has no CSS. Why: not yet for icons ([icons and images](common.md#icons-and-images)); CSS is deliberate. |
+| `properties` | `properties Alice: {"class": "svc", "icon": "https://…/i.png"}` | Ignored | `Merfolk.validate` (and `merfolk check`) warns with `MF2009` for the icon, where Mermaid draws one (a box, a stack or a queue; not a stick figure or the other drawn types); the views draw without a word. No note for the class. Read as Mermaid reads it, but merfolk does nothing with it: Mermaid draws the `icon` image in the participant's corner and gives it the `class` as a CSS class; merfolk draws no images and has no CSS. Why: not yet for icons ([icons and images](common.md#icons-and-images)); CSS is deliberate. |
 | `details` | `details Alice: menu-id` | Ignored | Info `MF2102`. Mermaid reads that menu from an element of the web page it draws in; there is no web page. |
 | A participant type Mermaid does not know | `participant D@{ "type": "printer" }` | Drawn differently | merfolk draws an ordinary participant box. Mermaid draws nothing for it: no box and no lifeline. |
 | A stray `<`, `>` or `)` at a statement's start | `< A->>B: x` | Supported | Mermaid skips the character; merfolk does too, with warning `MF2101`. |

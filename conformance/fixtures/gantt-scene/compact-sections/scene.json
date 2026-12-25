@@ -1,0 +1,1980 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "Release train"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "Core, 2024-01-01 to 2024-01-10",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 25.000,
+        "width": 553.000,
+        "x": 75.000,
+        "y": 80.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 553.000,
+          "x": 75.000,
+          "y": 80.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 153,
+        "endColumn": 30,
+        "endLine": 10,
+        "start": 128,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "Views, 2024-01-05 to 2024-01-09",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 25.000,
+        "width": 276.000,
+        "x": 296.000,
+        "y": 110.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 276.000,
+          "x": 296.000,
+          "y": 110.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 183,
+        "endColumn": 30,
+        "endLine": 11,
+        "start": 158,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "Docs, 2024-01-11 to 2024-01-15",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 25.000,
+        "width": 276.000,
+        "x": 628.000,
+        "y": 80.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 276.000,
+          "x": 628.000,
+          "y": 80.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 210,
+        "endColumn": 27,
+        "endLine": 12,
+        "start": 188,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "accessibilityLabel": "Fixes, 2024-01-10 to 2024-01-18",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 25.000,
+        "width": 498.000,
+        "x": 572.000,
+        "y": 110.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 498.000,
+          "x": 572.000,
+          "y": 110.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 238,
+        "endColumn": 28,
+        "endLine": 13,
+        "start": 215,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "accessibilityLabel": "Late start, 2024-01-03",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 25.000,
+        "width": 139.800,
+        "x": 186.000,
+        "y": 110.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 139.800,
+          "x": 186.000,
+          "y": 110.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a5",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 273,
+        "endColumn": 35,
+        "endLine": 14,
+        "start": 243,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "accessibilityLabel": "Beta, 2024-01-08 to 2024-01-11",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 25.000,
+        "width": 221.000,
+        "x": 462.000,
+        "y": 50.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 221.000,
+          "x": 462.000,
+          "y": 50.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:b1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:2",
+      "sourceRange": {
+        "end": 316,
+        "endColumn": 29,
+        "endLine": 16,
+        "start": 292,
+        "startColumn": 5,
+        "startLine": 16
+      }
+    },
+    {
+      "accessibilityLabel": "Cut, milestone, 2024-01-12",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 28.284,
+        "width": 56.842,
+        "x": 668.858,
+        "y": 48.358
+      },
+      "hitShape": {
+        "box": {
+          "height": 28.284,
+          "width": 56.842,
+          "x": 668.858,
+          "y": 48.358
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:b2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:2",
+      "sourceRange": {
+        "end": 355,
+        "endColumn": 39,
+        "endLine": 17,
+        "start": 321,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    },
+    {
+      "accessibilityLabel": "Freeze, marker, 2024-01-10",
+      "accessibilityOrder": 14,
+      "bounds": {
+        "height": 264.045,
+        "width": 68.727,
+        "x": 537.636,
+        "y": 35.000
+      },
+      "hitShape": {
+        "halfWidth": 4.000,
+        "points": [
+          {
+            "x": 573.000,
+            "y": 35.000
+          },
+          {
+            "x": 573.000,
+            "y": 265.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "task:v1",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 23.864,
+        "width": 68.727,
+        "x": 537.636,
+        "y": 275.182
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 392,
+        "endColumn": 37,
+        "endLine": 18,
+        "start": 360,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "accessibilityLabel": "Ship, 2024-01-19",
+      "accessibilityOrder": 9,
+      "bounds": {
+        "height": 25.000,
+        "width": 55.000,
+        "x": 1070.000,
+        "y": 80.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 55.000,
+          "x": 1070.000,
+          "y": 80.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:a6",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Build",
+      "sourceRange": {
+        "end": 437,
+        "endColumn": 27,
+        "endLine": 20,
+        "start": 415,
+        "startColumn": 5,
+        "startLine": 20
+      }
+    },
+    {
+      "accessibilityLabel": "One, 2024-01-02 to 2024-01-04",
+      "accessibilityOrder": 11,
+      "bounds": {
+        "height": 25.000,
+        "width": 166.000,
+        "x": 130.000,
+        "y": 140.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 166.000,
+          "x": 130.000,
+          "y": 140.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:c1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Same start",
+      "sourceRange": {
+        "end": 488,
+        "endColumn": 28,
+        "endLine": 22,
+        "start": 465,
+        "startColumn": 5,
+        "startLine": 22
+      }
+    },
+    {
+      "accessibilityLabel": "Two, 2024-01-02 to 2024-01-04",
+      "accessibilityOrder": 12,
+      "bounds": {
+        "height": 25.000,
+        "width": 166.000,
+        "x": 130.000,
+        "y": 170.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 166.000,
+          "x": 130.000,
+          "y": 170.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:c2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Same start",
+      "sourceRange": {
+        "end": 516,
+        "endColumn": 28,
+        "endLine": 23,
+        "start": 493,
+        "startColumn": 5,
+        "startLine": 23
+      }
+    },
+    {
+      "accessibilityLabel": "Three, 2024-01-02 to 2024-01-04",
+      "accessibilityOrder": 13,
+      "bounds": {
+        "height": 25.000,
+        "width": 166.000,
+        "x": 130.000,
+        "y": 200.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 166.000,
+          "x": 130.000,
+          "y": 200.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:c3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:Same start",
+      "sourceRange": {
+        "end": 546,
+        "endColumn": 30,
+        "endLine": 24,
+        "start": 521,
+        "startColumn": 5,
+        "startLine": 24
+      }
+    },
+    {
+      "accessibilityLabel": "Section Build",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 60.000,
+        "width": 1162.500,
+        "x": 0.000,
+        "y": 78.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 60.000,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 78.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:Build",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 123,
+        "endColumn": 18,
+        "endLine": 9,
+        "start": 110,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Section 2",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 30.000,
+        "width": 1162.500,
+        "x": 0.000,
+        "y": 48.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 30.000,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 48.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:2",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 287,
+        "endColumn": 14,
+        "endLine": 15,
+        "start": 278,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "accessibilityLabel": "Section Same start",
+      "accessibilityOrder": 10,
+      "bounds": {
+        "height": 90.000,
+        "width": 1162.500,
+        "x": 0.000,
+        "y": 138.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 90.000,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 138.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:Same start",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 460,
+        "endColumn": 23,
+        "endLine": 21,
+        "start": 442,
+        "startColumn": 5,
+        "startLine": 21
+      }
+    }
+  ],
+  "height": 303.045,
+  "ops": [
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 75.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 75.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 186.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 186.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 296.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 296.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 407.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 407.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 517.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 517.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 628.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 628.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 738.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 738.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 849.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 849.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 959.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 959.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 1070.000,
+          "y": 230.000
+        },
+        {
+          "cmd": "L",
+          "x": 1070.000,
+          "y": 35.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "ganttGridLine"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 39.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 39.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-01",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 150.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 150.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-03",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 260.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 260.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-05",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 371.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 371.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-07",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 481.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 481.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-09",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 592.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 592.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-11",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 702.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 702.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-13",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 813.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 813.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-15",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 923.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 923.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-17",
+      "weight": 400
+    },
+    {
+      "box": {
+        "height": 15.000,
+        "width": 72.000,
+        "x": 1034.000,
+        "y": 235.400
+      },
+      "color": {
+        "token": "ganttAxisText"
+      },
+      "lines": [
+        {
+          "baseline": 245.000,
+          "end": 10,
+          "start": 0,
+          "width": 72.000,
+          "x": 1034.000
+        }
+      ],
+      "op": "text",
+      "size": 12.000,
+      "text": "2024-01-19",
+      "weight": 400
+    },
+    {
+      "element": "section:Build",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[0]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 78.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[0]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 108.000
+        }
+      ]
+    },
+    {
+      "element": "section:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[1]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 48.000
+        }
+      ]
+    },
+    {
+      "element": "section:Same start",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[2]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 138.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[2]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 168.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "ganttSection[2]"
+          },
+          "height": 30.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 1162.500,
+          "x": 0.000,
+          "y": 198.000
+        }
+      ]
+    },
+    {
+      "element": "task:a1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 553.000,
+          "x": 75.000,
+          "y": 80.000
+        }
+      ]
+    },
+    {
+      "element": "task:c1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 166.000,
+          "x": 130.000,
+          "y": 140.000
+        }
+      ]
+    },
+    {
+      "element": "task:c2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 166.000,
+          "x": 130.000,
+          "y": 170.000
+        }
+      ]
+    },
+    {
+      "element": "task:c3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 166.000,
+          "x": 130.000,
+          "y": 200.000
+        }
+      ]
+    },
+    {
+      "element": "task:a5",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 55.000,
+          "x": 186.000,
+          "y": 110.000
+        }
+      ]
+    },
+    {
+      "element": "task:a2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 276.000,
+          "x": 296.000,
+          "y": 110.000
+        }
+      ]
+    },
+    {
+      "element": "task:b1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 221.000,
+          "x": 462.000,
+          "y": 50.000
+        }
+      ]
+    },
+    {
+      "element": "task:a4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 498.000,
+          "x": 572.000,
+          "y": 110.000
+        }
+      ]
+    },
+    {
+      "element": "task:a3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 276.000,
+          "x": 628.000,
+          "y": 80.000
+        }
+      ]
+    },
+    {
+      "element": "task:b2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 683.000,
+              "y": 48.358
+            },
+            {
+              "cmd": "L",
+              "x": 697.142,
+              "y": 62.500
+            },
+            {
+              "cmd": "L",
+              "x": 683.000,
+              "y": 76.642
+            },
+            {
+              "cmd": "L",
+              "x": 668.858,
+              "y": 62.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "task:a6",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 25.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "taskBorderColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 55.000,
+          "x": 1070.000,
+          "y": 80.000
+        }
+      ]
+    },
+    {
+      "element": "task:v1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "taskBkgColor"
+          },
+          "height": 230.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "vertLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 2.000,
+          "x": 572.000,
+          "y": 35.000
+        }
+      ]
+    },
+    {
+      "element": "task:a1",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 334.700,
+            "y": 86.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 97.500,
+              "end": 5,
+              "start": 0,
+              "width": 33.600,
+              "x": 334.700
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Core ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:c1",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 200.400,
+            "y": 146.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 157.500,
+              "end": 4,
+              "start": 0,
+              "width": 25.200,
+              "x": 200.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "One ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:c2",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 200.400,
+            "y": 176.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 187.500,
+              "end": 4,
+              "start": 0,
+              "width": 25.200,
+              "x": 200.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Two ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:c3",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 192.000,
+            "y": 206.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 217.500,
+              "end": 6,
+              "start": 0,
+              "width": 42.000,
+              "x": 192.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Three ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:a5",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 79.800,
+            "x": 246.000,
+            "y": 116.300
+          },
+          "color": {
+            "token": "taskTextOutsideColor"
+          },
+          "lines": [
+            {
+              "baseline": 127.500,
+              "end": 11,
+              "start": 0,
+              "width": 79.800,
+              "x": 246.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Late start ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:a2",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 413.000,
+            "y": 116.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 127.500,
+              "end": 6,
+              "start": 0,
+              "width": 42.000,
+              "x": 413.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Views ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:b1",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 555.700,
+            "y": 56.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 67.500,
+              "end": 5,
+              "start": 0,
+              "width": 33.600,
+              "x": 555.700
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Beta ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:a4",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 800.000,
+            "y": 116.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 127.500,
+              "end": 6,
+              "start": 0,
+              "width": 42.000,
+              "x": 800.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Fixes ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:a3",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 749.200,
+            "y": 86.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 97.500,
+              "end": 5,
+              "start": 0,
+              "width": 33.600,
+              "x": 749.200
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Docs ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:b2",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 700.500,
+            "y": 56.300
+          },
+          "color": {
+            "token": "taskTextOutsideColor"
+          },
+          "lines": [
+            {
+              "baseline": 67.500,
+              "end": 4,
+              "start": 0,
+              "width": 25.200,
+              "x": 700.500
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "spans": [
+            {
+              "end": 4,
+              "italic": true,
+              "role": "body",
+              "start": 0,
+              "weight": 400
+            }
+          ],
+          "text": "Cut ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:a6",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 1080.700,
+            "y": 86.300
+          },
+          "color": {
+            "token": "taskTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 97.500,
+              "end": 5,
+              "start": 0,
+              "width": 33.600,
+              "x": 1080.700
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Ship ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:v1",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 23.864,
+            "width": 68.727,
+            "x": 537.636,
+            "y": 275.182
+          },
+          "color": {
+            "token": "vertLineColor"
+          },
+          "lines": [
+            {
+              "baseline": 290.455,
+              "end": 7,
+              "start": 0,
+              "width": 68.727,
+              "x": 537.636
+            }
+          ],
+          "op": "text",
+          "size": 19.091,
+          "text": "Freeze ",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:Build",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 10.000,
+            "y": 103.000
+          },
+          "color": {
+            "token": "titleColor"
+          },
+          "lines": [
+            {
+              "baseline": 114.200,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 10.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Build",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:2",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 10.000,
+            "y": 58.000
+          },
+          "color": {
+            "token": "titleColor"
+          },
+          "lines": [
+            {
+              "baseline": 69.200,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 10.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "section:Same start",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 17.500,
+            "width": 79.800,
+            "x": 10.000,
+            "y": 178.000
+          },
+          "color": {
+            "token": "titleColor"
+          },
+          "lines": [
+            {
+              "baseline": 189.200,
+              "end": 10,
+              "start": 0,
+              "width": 79.800,
+              "x": 10.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Same start",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "box": {
+        "height": 22.500,
+        "width": 135.000,
+        "x": 532.500,
+        "y": 10.600
+      },
+      "color": {
+        "token": "titleColor"
+      },
+      "lines": [
+        {
+          "baseline": 25.000,
+          "end": 13,
+          "start": 0,
+          "width": 135.000,
+          "x": 532.500
+        }
+      ],
+      "op": "text",
+      "size": 18.000,
+      "text": "Release train",
+      "weight": 400
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "activeTaskBkgColor": "#595c5cff",
+      "activeTaskBorderColor": "#1f2020ff",
+      "altSectionBkgColor": "#333333ff",
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "critBkgColor": "#ff0000ff",
+      "critBorderColor": "#ff8888ff",
+      "doneTaskBkgColor": "#38383eff",
+      "doneTaskBorderColor": "#808080ff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "excludeBkgColor": "#eeeeeeff",
+      "ganttAxisText": "#cccccccc",
+      "ganttGridLine": "#cccccccc",
+      "ganttSection[0]": "#f4a8ff33",
+      "ganttSection[1]": "#33333333",
+      "ganttSection[2]": "#46ecd533",
+      "ganttSection[3]": "#33333333",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "sectionBkgColor": "#f4a8ffff",
+      "sectionBkgColor2": "#46ecd5ff",
+      "shadowColor": "#0000003d",
+      "taskBkgColor": "#1f2020ff",
+      "taskBorderColor": "#ccccccff",
+      "taskTextClickableColor": "#003163ff",
+      "taskTextColor": "#ccccccff",
+      "taskTextDarkColor": "#ccccccff",
+      "taskTextOutsideColor": "#ccccccff",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff",
+      "todayLineColor": "#ff0000ff",
+      "vertLineColor": "#ccccccff"
+    },
+    "light": {
+      "activeTaskBkgColor": "#ffffffff",
+      "activeTaskBorderColor": "#ececfeff",
+      "altSectionBkgColor": "#ffffffff",
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "critBkgColor": "#ff0000ff",
+      "critBorderColor": "#ff8888ff",
+      "doneTaskBkgColor": "#d3d3d3ff",
+      "doneTaskBorderColor": "#808080ff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "excludeBkgColor": "#eeeeeeff",
+      "ganttAxisText": "#28253dcc",
+      "ganttGridLine": "#28253dcc",
+      "ganttSection[0]": "#f4a8ff33",
+      "ganttSection[1]": "#ffffff33",
+      "ganttSection[2]": "#46ecd533",
+      "ganttSection[3]": "#ffffff33",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "sectionBkgColor": "#f4a8ffff",
+      "sectionBkgColor2": "#46ecd5ff",
+      "shadowColor": "#0000000f",
+      "taskBkgColor": "#ececfeff",
+      "taskBorderColor": "#171717ff",
+      "taskTextClickableColor": "#003163ff",
+      "taskTextColor": "#28253dff",
+      "taskTextDarkColor": "#28253dff",
+      "taskTextOutsideColor": "#28253dff",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff",
+      "todayLineColor": "#ff0000ff",
+      "vertLineColor": "#171717ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 1200.000
+}

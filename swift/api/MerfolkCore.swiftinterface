@@ -2376,6 +2376,7 @@ public struct Validation : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
   @_spi(Preview) public let maxNodeWidth: Swift::Double
   @_spi(Preview) public let colorByDepth: Swift::Bool
+  @_spi(Preview) public let markdownAutoWrap: Swift::Bool
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }

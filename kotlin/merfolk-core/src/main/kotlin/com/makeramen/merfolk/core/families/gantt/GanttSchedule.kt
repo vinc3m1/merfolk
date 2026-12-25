@@ -344,7 +344,8 @@ internal class GanttSchedule private constructor(
          */
         private const val TOLERANT_WALK_DAYS = 50_000L
 
-        private const val TOO_MUCH_WORK = "The Gantt chart takes too much work to schedule"
+        /** merfolk's own bound was reached ([TASK_WALK_DAYS]): Mermaid may schedule the chart. */
+        const val TOO_MUCH_WORK = "The Gantt chart takes too much work to schedule"
 
         /** Why a schedule ended when its work was stopped (the scene reports the stop instead). */
         private const val STOPPED = "The Gantt chart's schedule was stopped"

@@ -1,0 +1,11 @@
+draws with warnings: the phone draws it, with the warnings below; Mermaid 12.2.0 accepts it (sequence)
+
+warning MF2009 (layout) at line 2, column 3: The icon '@clock' is not drawn: merfolk draws the participant without it
+  2 |   participant A as Alice
+    |   ^^^^^^^^^^^^^^^^^^^^^^
+  hint: Leave the icon out: merfolk has no icon fonts or icon packs
+
+warning MF2009 (layout) at line 3, column 3: The image 'https://example.com/bob.png' is not drawn: merfolk draws the participant without it
+  3 |   participant B as Bob
+    |   ^^^^^^^^^^^^^^^^^^^^
+  hint: Leave the image out: merfolk does not fetch images

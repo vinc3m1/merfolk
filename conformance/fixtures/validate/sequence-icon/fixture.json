@@ -1,0 +1,9 @@
+{
+  "description": "A participant's properties icon, which Mermaid draws on a box, a stack or a queue and merfolk does not (MF2009); Mermaid draws none on a stick figure.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "validate"
+  ]
+}

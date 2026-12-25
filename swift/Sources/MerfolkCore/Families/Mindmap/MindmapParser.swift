@@ -373,7 +373,8 @@ final class MindmapParser {
         for k in 0..<nodes.count { out.append(nodes[k].withSection(k == 0 ? nil : sections[k])) }
         return MindmapModel(
             out, title: reader?.title, themeVariables: reader?.themeVariables() ?? [],
-            maxNodeWidth: section.maxNodeWidth ?? MindmapModel.defaultMaxNodeWidth, colorByDepth: byDepth
+            maxNodeWidth: section.maxNodeWidth ?? MindmapModel.defaultMaxNodeWidth, colorByDepth: byDepth,
+            markdownAutoWrap: reader?.markdownAutoWrap ?? true
         )
     }
 }

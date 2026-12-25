@@ -1,0 +1,809 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "A root label long enough to wrap at two hundred",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 373.617,
+        "width": 373.617,
+        "x": 562.800,
+        "y": 8.000
+      },
+      "hitShape": {
+        "centerX": 749.609,
+        "centerY": 194.809,
+        "radiusX": 186.809,
+        "radiusY": 186.809,
+        "type": "ellipse"
+      },
+      "id": "node:root",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 107,
+        "endColumn": 58,
+        "endLine": 6,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "accessibilityLabel": "A plain label that runs well past the wrapping width of a mindmap",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 45.000,
+        "width": 531.600,
+        "x": 988.417,
+        "y": 172.309
+      },
+      "hitShape": {
+        "box": {
+          "height": 45.000,
+          "width": 531.600,
+          "x": 988.417,
+          "y": 172.309
+        },
+        "cornerRadius": 12.000,
+        "type": "roundedRect"
+      },
+      "id": "node:A plain label that runs well past the wrapping width of a mindmap",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 177,
+        "endColumn": 70,
+        "endLine": 7,
+        "start": 112,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "The dog in the hog on two lines, the second longer than the first",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 59.000,
+        "width": 388.800,
+        "x": 122.000,
+        "y": 165.309
+      },
+      "hitShape": {
+        "box": {
+          "height": 59.000,
+          "width": 388.800,
+          "x": 122.000,
+          "y": 165.309
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "node:id2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 268,
+        "endColumn": 58,
+        "endLine": 9,
+        "start": 182,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "Short",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 45.000,
+        "width": 78.000,
+        "x": 8.000,
+        "y": 172.309
+      },
+      "hitShape": {
+        "box": {
+          "height": 45.000,
+          "width": 78.000,
+          "x": 8.000,
+          "y": 172.309
+        },
+        "cornerRadius": 12.000,
+        "type": "roundedRect"
+      },
+      "id": "node:Short",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 280,
+        "endColumn": 12,
+        "endLine": 10,
+        "start": 275,
+        "startColumn": 7,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "A root label long enough to wrap at two hundred to A plain label that runs well past the wrapping width of a mindmap",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 8.000,
+        "width": 60.000,
+        "x": 932.417,
+        "y": 190.809
+      },
+      "hitShape": {
+        "halfWidth": 4.000,
+        "points": [
+          {
+            "x": 936.417,
+            "y": 194.809
+          },
+          {
+            "x": 945.050,
+            "y": 194.809
+          },
+          {
+            "x": 951.855,
+            "y": 194.809
+          },
+          {
+            "x": 957.441,
+            "y": 194.809
+          },
+          {
+            "x": 962.417,
+            "y": 194.809
+          },
+          {
+            "x": 967.394,
+            "y": 194.809
+          },
+          {
+            "x": 972.980,
+            "y": 194.809
+          },
+          {
+            "x": 979.784,
+            "y": 194.809
+          },
+          {
+            "x": 988.417,
+            "y": 194.809
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:A plain label that runs well past the wrapping width of a mindmap",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 177,
+        "endColumn": 70,
+        "endLine": 7,
+        "start": 112,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "A root label long enough to wrap at two hundred to The dog in the hog on two lines, the second longer than the first",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 8.000,
+        "width": 60.000,
+        "x": 506.800,
+        "y": 190.809
+      },
+      "hitShape": {
+        "halfWidth": 4.000,
+        "points": [
+          {
+            "x": 562.800,
+            "y": 194.809
+          },
+          {
+            "x": 554.167,
+            "y": 194.809
+          },
+          {
+            "x": 547.363,
+            "y": 194.809
+          },
+          {
+            "x": 541.777,
+            "y": 194.809
+          },
+          {
+            "x": 536.800,
+            "y": 194.809
+          },
+          {
+            "x": 531.823,
+            "y": 194.809
+          },
+          {
+            "x": 526.238,
+            "y": 194.809
+          },
+          {
+            "x": 519.433,
+            "y": 194.809
+          },
+          {
+            "x": 510.800,
+            "y": 194.809
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:id2",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 268,
+        "endColumn": 58,
+        "endLine": 9,
+        "start": 182,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "The dog in the hog on two lines, the second longer than the first to Short",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 4.000,
+        "width": 40.000,
+        "x": 84.000,
+        "y": 192.809
+      },
+      "hitShape": {
+        "halfWidth": 4.000,
+        "points": [
+          {
+            "x": 122.000,
+            "y": 194.809
+          },
+          {
+            "x": 116.023,
+            "y": 194.809
+          },
+          {
+            "x": 111.313,
+            "y": 194.809
+          },
+          {
+            "x": 107.445,
+            "y": 194.809
+          },
+          {
+            "x": 104.000,
+            "y": 194.809
+          },
+          {
+            "x": 100.555,
+            "y": 194.809
+          },
+          {
+            "x": 96.688,
+            "y": 194.809
+          },
+          {
+            "x": 91.977,
+            "y": 194.809
+          },
+          {
+            "x": 86.000,
+            "y": 194.809
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:Short",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 280,
+        "endColumn": 12,
+        "endLine": 10,
+        "start": 275,
+        "startColumn": 7,
+        "startLine": 10
+      }
+    }
+  ],
+  "height": 390.000,
+  "ops": [
+    {
+      "element": "edge:A plain label that runs well past the wrapping width of a mindmap",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 936.417,
+              "y": 194.809
+            },
+            {
+              "cmd": "C",
+              "x": 988.417,
+              "x1": 962.417,
+              "x2": 962.417,
+              "y": 194.809,
+              "y1": 194.809,
+              "y2": 194.809
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 8.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:id2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 562.800,
+              "y": 194.809
+            },
+            {
+              "cmd": "C",
+              "x": 510.800,
+              "x1": 536.800,
+              "x2": 536.800,
+              "y": 194.809,
+              "y1": 194.809,
+              "y2": 194.809
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 8.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:Short",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 122.000,
+              "y": 194.809
+            },
+            {
+              "cmd": "C",
+              "x": 86.000,
+              "x1": 104.000,
+              "x2": 104.000,
+              "y": 194.809,
+              "y1": 194.809,
+              "y2": 194.809
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 4.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:A plain label that runs well past the wrapping width of a mindmap",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 531.600,
+          "x": 992.417,
+          "y": 176.309
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "cScale1"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 531.600,
+          "x": 988.417,
+          "y": 172.309
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 495.600,
+            "x": 1006.417,
+            "y": 186.059
+          },
+          "color": {
+            "token": "cScaleLabel1"
+          },
+          "lines": [
+            {
+              "baseline": 197.259,
+              "end": 65,
+              "start": 0,
+              "width": 495.600,
+              "x": 1006.417
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A plain label that runs well past the wrapping width of a mindmap",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:id2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 59.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 388.800,
+          "x": 126.000,
+          "y": 169.309
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "cScale2"
+          },
+          "height": 59.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale2"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 388.800,
+          "x": 122.000,
+          "y": 165.309
+        },
+        {
+          "box": {
+            "height": 35.000,
+            "width": 352.800,
+            "x": 140.000,
+            "y": 177.309
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 188.509,
+              "end": 18,
+              "start": 0,
+              "width": 136.920,
+              "x": 247.940
+            },
+            {
+              "baseline": 206.009,
+              "end": 65,
+              "start": 19,
+              "width": 352.800,
+              "x": 140.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "spans": [
+            {
+              "end": 14,
+              "italic": false,
+              "role": "body",
+              "start": 11,
+              "weight": 700
+            },
+            {
+              "end": 50,
+              "italic": true,
+              "role": "body",
+              "start": 44,
+              "weight": 400
+            }
+          ],
+          "text": "The dog in the hog\non two lines, the second longer than the first",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Short",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 78.000,
+          "x": 12.000,
+          "y": 176.309
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "cScale2"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale2"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 78.000,
+          "x": 8.000,
+          "y": 172.309
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 26.000,
+            "y": 186.059
+          },
+          "color": {
+            "token": "cScaleLabel2"
+          },
+          "lines": [
+            {
+              "baseline": 197.259,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 26.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Short",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:root",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 753.609,
+          "centerY": 198.809,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "op": "ellipse",
+          "radiusX": 186.809,
+          "radiusY": 186.809,
+          "stroke": null
+        },
+        {
+          "centerX": 749.609,
+          "centerY": 194.809,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "op": "ellipse",
+          "radiusX": 186.809,
+          "radiusY": 186.809,
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 357.000,
+            "x": 571.109,
+            "y": 186.059
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 197.259,
+              "end": 47,
+              "start": 0,
+              "width": 357.000,
+              "x": 571.109
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A root label long enough to wrap at two hundred",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel1": "#000000ff",
+      "cScaleLabel10": "#000000ff",
+      "cScaleLabel11": "#220004ff",
+      "cScaleLabel2": "#000000ff",
+      "cScaleLabel3": "#1a0032ff",
+      "cScaleLabel4": "#000000ff",
+      "cScaleLabel5": "#0b0035ff",
+      "cScaleLabel6": "#230000ff",
+      "cScaleLabel7": "#000000ff",
+      "cScaleLabel8": "#000623ff",
+      "cScaleLabel9": "#000000ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
+      "cScale1": "#46ecd5ff",
+      "cScale10": "#74d4ffff",
+      "cScale11": "#ffa1adff",
+      "cScale2": "#ffb86aff",
+      "cScale3": "#dab2ffff",
+      "cScale4": "#7bf1a8ff",
+      "cScale5": "#c4b4ffff",
+      "cScale6": "#ffa2a2ff",
+      "cScale7": "#ffdf20ff",
+      "cScale8": "#a3b3ffff",
+      "cScale9": "#bbf451ff",
+      "cScaleLabel1": "#28253dff",
+      "cScaleLabel10": "#28253dff",
+      "cScaleLabel11": "#28253dff",
+      "cScaleLabel2": "#28253dff",
+      "cScaleLabel3": "#28253dff",
+      "cScaleLabel4": "#28253dff",
+      "cScaleLabel5": "#28253dff",
+      "cScaleLabel6": "#28253dff",
+      "cScaleLabel7": "#28253dff",
+      "cScaleLabel8": "#28253dff",
+      "cScaleLabel9": "#28253dff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 1529.000
+}

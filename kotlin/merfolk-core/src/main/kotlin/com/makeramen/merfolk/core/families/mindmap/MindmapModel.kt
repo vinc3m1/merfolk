@@ -105,7 +105,8 @@ public class MindmapNode internal constructor(
  * A mindmap (`mindmap`): [nodes] in source order (the root first, then the tree in preorder), the
  * frontmatter `title`, the source's `themeVariables`, and the `mindmap:` settings merfolk draws with:
  * [maxNodeWidth] (where labels wrap, Mermaid's `mindmap.maxNodeWidth`, 200 by default) and
- * [colorByDepth] (`mindmap.colorBy: depth`). Mermaid's mindmap grammar has no `accTitle` or
+ * [colorByDepth] (`mindmap.colorBy: depth`), and [markdownAutoWrap] (`markdownAutoWrap`: false keeps
+ * labels on the lines they are written on). Mermaid's mindmap grammar has no `accTitle` or
  * `accDescr`; a mindmap has no direction.
  */
 @MerfolkPreview
@@ -115,6 +116,7 @@ public class MindmapModel internal constructor(
     public val themeVariables: List<ThemeVariable> = emptyList(),
     public val maxNodeWidth: Double = DEFAULT_MAX_NODE_WIDTH,
     public val colorByDepth: Boolean = false,
+    public val markdownAutoWrap: Boolean = true,
 ) : DiagramModel {
     override val direction: FlowDirection?
         get() = null
@@ -136,7 +138,8 @@ public class MindmapModel internal constructor(
 
     override fun equals(other: Any?): Boolean =
         other is MindmapModel && nodes == other.nodes && title == other.title && themeVariables == other.themeVariables &&
-            maxNodeWidth == other.maxNodeWidth && colorByDepth == other.colorByDepth
+            maxNodeWidth == other.maxNodeWidth && colorByDepth == other.colorByDepth &&
+            markdownAutoWrap == other.markdownAutoWrap
 
     override fun hashCode(): Int {
         var result = nodes.hashCode()
@@ -144,6 +147,7 @@ public class MindmapModel internal constructor(
         result = 31 * result + themeVariables.hashCode()
         result = 31 * result + maxNodeWidth.hashCode()
         result = 31 * result + colorByDepth.hashCode()
+        result = 31 * result + markdownAutoWrap.hashCode()
         return result
     }
 

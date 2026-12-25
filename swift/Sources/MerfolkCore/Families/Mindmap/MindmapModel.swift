@@ -109,7 +109,8 @@ public struct MindmapEdge: Hashable, Sendable {
 
 /// A mindmap (`mindmap`): `nodes` in source order (the root first, then the tree in preorder), the
 /// frontmatter `title`, the source's `themeVariables`, and the `mindmap:` settings merfolk draws with:
-/// `maxNodeWidth` (where labels wrap, 200 by default) and `colorByDepth` (`mindmap.colorBy: depth`).
+/// `maxNodeWidth` (where labels wrap, 200 by default) and `colorByDepth` (`mindmap.colorBy: depth`),
+/// and `markdownAutoWrap` (`markdownAutoWrap`: false keeps labels on the lines they are written on).
 /// Mermaid's mindmap grammar has no `accTitle` or `accDescr`; a mindmap has no direction.
 @_spi(Preview)
 public struct MindmapModel: Hashable, Sendable, CustomStringConvertible {
@@ -118,18 +119,20 @@ public struct MindmapModel: Hashable, Sendable, CustomStringConvertible {
     public let themeVariables: [ThemeVariable]
     public let maxNodeWidth: Double
     public let colorByDepth: Bool
+    public let markdownAutoWrap: Bool
 
     static let defaultMaxNodeWidth = 200.0
 
     package init(
         _ nodes: [MindmapNode], title: String? = nil, themeVariables: [ThemeVariable] = [], maxNodeWidth: Double = 200.0,
-        colorByDepth: Bool = false
+        colorByDepth: Bool = false, markdownAutoWrap: Bool = true
     ) {
         self.nodes = nodes
         self.title = title
         self.themeVariables = themeVariables
         self.maxNodeWidth = maxNodeWidth
         self.colorByDepth = colorByDepth
+        self.markdownAutoWrap = markdownAutoWrap
     }
 
     /// A mindmap has no direction.
